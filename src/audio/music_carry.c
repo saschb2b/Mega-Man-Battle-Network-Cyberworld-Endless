@@ -44,6 +44,20 @@ static void game_write8(int reg, uint8_t v) { emu_io_write8(IO + (uint32_t)reg, 
 static void game_write32(int reg, uint32_t v) { emu_io_write32(IO + (uint32_t)reg, v); }
 const Mp2kRegs music_game_regs = { game_read8, game_write8, game_write32 };
 
+void music_game_begin(uint32_t header) {
+	Mp2kGameMusic g;
+	Mp2kWrite writes[MP2K_CARRY_WRITES];
+	music_game_read(&g);
+	audio_lock();
+	mp2k_game_rom(emu_rom_byte);
+	int n = mp2k_carry_begin(&g, header) ? mp2k_carry_out(&g, &music_game_regs, writes) : -1;
+	mp2k_game_rom(NULL);
+	audio_unlock();
+	if (n < 0) return;
+	music_game_write(&g, writes, n);
+	emu_write8(BN6_SOUND_REVERB, g.reverb);
+}
+
 /* ---- the check (CYBERWORLD_CARRY_CHECK=N:M:HOW@FRAME): at the engine's
  * frame FRAME the game's music handed to the engine for N frames and given
  * back (HOW 1), or left to the game those N (HOW 0), then M frames of the

@@ -21,6 +21,15 @@
 #include "xchips.h"
 #include "xchips_registry.h"
 
+/* How a run comes by a chip no find holds for its darkness: 1 a dark win, 2
+ * a flame, 0 for any other (docs/game/meta/darkchips.md) */
+static int dark_route(int id) {
+	if (!id || !(xreg4_dark(id) || xchips_for_dark(id))) return 0;
+	for (int k = DARK_KINDS; k < DARK_TOTAL; ++k)
+		if (dark_chip_id(k) == id) return 2;
+	return 1;
+}
+
 /* Include blank rows, shared names, pseudo-chips and all advances. Keep
  * the source class separate from the run's potentially different one. */
 static void source(FILE *out, int game, const uint8_t *base, int count) {
@@ -38,7 +47,7 @@ static void source(FILE *out, int game, const uint8_t *base, int count) {
 			id = r ? r->bn6 : xchips_bn6_of(i);
 			if (r) how = r->how;
 		}
-		fprintf(out, "@chip %d %d %d %d %d %d %d\n", game, i, cls, codes, id, how, id && xreg4_dark(id));
+		fprintf(out, "@chip %d %d %d %d %d %d %d\n", game, i, cls, codes, id, how, dark_route(id));
 	}
 }
 

@@ -1,9 +1,9 @@
 ---
 type: Feature
 title: "DarkChips"
-description: "The flame offers twelve BN5 kinds or a subset under BN6 rules, and ten more on BN4 layers. Using dark power costs 20 max HP per battle."
+description: "The flame offers twelve BN5 kinds or a subset under BN6 rules, and ten more on BN4 layers. Using dark power costs 20 max HP per battle, and a BN5 or BN4 Navi beaten with it leaves his DS chip."
 tags: [game, meta]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T06:24:43Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T01:50:00Z }
 ---
 
 # DarkChips (3 October 2026; in every battle since issue #82)
@@ -51,7 +51,9 @@ engine's, and all twelve BN5 kinds play there alongside BN4's dark chips
   act): BN5's flame (Nebula Area's, copied from the player's BN5 ROM as
   its HeelNavi is, and turned purple: the owner's "dark purple ghost
   flame") on the acts BN5's areas dress, offering every kind, DarkPlus
-  among them where BN5's code plays it. A BN4 area's flame offers one of
+  among them where BN5's code plays it, and BlakWing and DjangoDS once the
+  run holds a dark power ([Dark victories](#dark-victories)). A BN4 area's
+  flame offers one of
   its ten chips. BN6's areas offer their four, never DarkPlus. MegaMan names the chip, what DarkPlus
   does ("My next attack chip hits 50 harder!", its power the record's),
   when it comes and its price before it is taken, all of it the first
@@ -146,8 +148,8 @@ engine's, and all twelve BN5 kinds play there alongside BN4's dark chips
   once; a battle won with BN6's own Cannon, 140 still. `tools/xreg_bn4.py`
   lists a dark chip as playing since. The autopilot never picks one, as
   it picks no DarkChip. BN4's dark chips BN6 has by name (Static,
-  Muramasa, Anubis, BlakWing) stay BN6's own chips, one chip a name, at
-  no price; its light chips, 63, play for any MegaMan at no price. The
+  Muramasa, Anubis) stay BN6's own chips, one chip a name, at
+  no price, and BlakWing is BN5's; its light chips, 63, play for any MegaMan at no price. The
   first dark units of BN4's code are moved (11 November 2026): Hole,
   DrkLine and DrkStage, which dig the Hole panels a DS Navi chip's power
   counts, BN4's Hole now a panel of BN6's engine ([BN4's chips in a
@@ -165,3 +167,50 @@ engine's, and all twelve BN5 kinds play there alongside BN4's dark chips
   a battle a DarkChip was used in, the darkness fighting with his body
   a while (session 68), and MegaMan said so; BN6's engine has its own
   dark, and that rise does not come with it.
+
+## Dark victories
+
+A Navi beaten in a battle a dark power ran in leaves his DS chip instead of
+his usual one. BN4 does so below its karma line, and BN4's Navis have done it
+in a run since 20 December 2026. On 24 December 2026 the owner extended it to
+BN5's.
+
+BN5 lets 20 of its chips out only while MegaMan is dark: BlakWing and the DS
+chips of its 18 Navis and of Django. At any other time the chip is used up and
+nothing happens ([Transplanted Souls](../../multirom/souls.md), BN5's dark
+gate), and no card says so. Until then they made up 0.7% of a plain find's
+chips in BN5's areas and 3% of a prize's, so a run without a DarkChip could
+carry one home for nothing.
+
+| Beaten with dark power | What he leaves |
+| --- | --- |
+| A guardian of either BN5 team, LarkMan, GridMan, or one of BN4's | His DS chip in the Guardian Data, whatever the act |
+| A round's Navi in the [tournament](../tournament.md) | His DS chip in the champion's prize. Each round counts for itself |
+| BN5's Darkloid on a [dark layer](../liberation/building/par-prize.md) | His DS chip where the par pays a chip. Over par it stays zenny |
+| One of BN6's Navis or a legend | The same as always, because he has no DS chip |
+
+MegaMan says with the chip that it only works after a DarkChip.
+
+- **No find holds them.** `xchips_kept_out` takes the 20 out of Mystery Data,
+  shops, Servers, Tab's boxes, Battlers, gifts and prizes, as it does BN4's
+  dark chips.
+- **BlakWing and DjangoDS** have no Navi to leave them, so BN5's flame offers
+  both once the run holds a DarkChip or a dark chip of BN4's (`dark_any`), in
+  W and in D. Each is about one flame in fourteen. DjangoDS has to stay within
+  reach: [SolCross](forms.md) needs it in the Library, and the Program Advance
+  CrosOver needs it in D. Neither costs max HP by itself.
+- **Any dark power lets them out** for the rest of its battle: a DarkChip of
+  BN5's, one of BN6's with a BugFrag, or a dark chip of BN4's
+  (`BN6_SOUL_POWER`, `soulmood_chip_refused`). BN5 has twelve DarkChips and all
+  twelve make him dark there. A run plays DrkSword, DarkThnd and DrkRecov by
+  BN6's rule, which leaves his mood alone, so without this a DS chip won with
+  DrkSword wouldn't work after DrkSword. HolyDrem and a Navi's V1 and SP chips
+  still shut only while he is dark by BN5's rule.
+- **What a dark run gets.** The win costs 20 max HP and the chip asks for a
+  dark power again each time. A run without one loses nothing by it, and a run
+  that has chosen the dark finds something no other run does.
+- **The results screen.** In BN5's rows a Navi's DS chip has four slots of
+  twenty at V3 and at SP. A slot of it pays his first chip now, which the rest
+  of the V3's row is (`row_chip`, `src/core/xchips.c`).
+- **The Library** still counts all 20.
+- **BN4's 17 DS chips** play at any time and cost 20 max HP, as before.

@@ -3,7 +3,7 @@ type: Design
 title: "One net: the design"
 description: "Issue #82's design for one Battle Network: every battle in BN6's engine, BN5's territories keeping their identity with visitors at the seams, Souls in every battle, DarkChips at one price, and its rounds as built."
 tags: [multirom, bn5]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:33:47Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T01:50:00Z }
 ---
 
 # One net: the design (issue #82)
@@ -257,7 +257,9 @@ patterns of parity across the nets, an honest telegraph, costed power):
 - **A BN5 guardian's Guardian Data** gives his own Navi chip, BN5's V1 of
   him in the first three acts and his SP from the fourth on (and on later
   cycles), as BN6's guardians give V1 there and EX or SP after: BN5 has
-  no EX between them. The DS grade has its own dark gate. His
+  no EX between them. Beaten with dark power he gives his DS chip instead,
+  whatever the act, since 24 December 2026 ([Dark
+  victories](../game/meta/darkchips.md#dark-victories)). His
   reward rows' Navi chips pay an Unlocker's price, as Gregar's do.
 - **His HP**: his own at the version his act's band takes, capped at
   its top as he spawns (BN6_SPAWN_HP), the Net's clock's tenth a notch on

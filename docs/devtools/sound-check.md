@@ -3,7 +3,7 @@ type: Tool
 title: "The engine's sound against the game's"
 description: "`python3 tools/mp2k_verify.py [SONG...]` lays the engine's MP2K beside BN6's own sound in romlab frame by frame, comparing SoundInfo, channels, registers and the sound for PASS or each first difference, with mute and phase switches; `xN/SONG` lays another game's song, copied into BN6 by xsong.c, beside that game playing it. `tools/ds_verify.py` holds the engine's DS sound driver to Double Team DS's own."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T01:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T05:05:00Z }
 ---
 
 # The engine's sound against the game's
@@ -37,10 +37,10 @@ game's own power-on decides.
 
 ```bash
 python3 tools/mp2k_verify.py x1/12        # BN4 Red Sun's net theme
-python3 tools/mp2k_verify.py x1/all x0/all   # every song of BN4's music (0x00-0x21) and BN5's (0x01-0x24)
+python3 tools/mp2k_verify.py x1/all x0/all   # every song of BN4's music (0x00-0x21) and of BN5's GBA version (0x01-0x24)
 ```
 
-`xN/SONG` (x0 BN5, x1 BN4, as `--render-song` names them) proves
+`xN/SONG` (x0 BN5's GBA version, x1 BN4) proves
 [`src/audio/xsong.c`'s copy](../multirom/music.md) against the song's own
 game: that game in romlab, its title's song entry pointed at the song
 (BN4's entry 0 and BN5's 1, their songs' first engine frame 198), recorded
@@ -51,7 +51,10 @@ its 8 MB), its title's entry pointed at the copy, and at frame 294 given the
 other game's phases (SoundInfo +0x0A and +0x04) and master volume (+0x07)
 as they stood the frame before its song. The copy is the engine's own:
 `--xsong-pack xN/SONG:PATH` writes the song as `xsong_pack` lays it out
-from `FREE_SONGS` and prints its header's address.
+from `FREE_SONGS` and prints its header's address. For BN5 it is the
+song the game takes [from Team Colonel](../multirom/music.md#bn5s-music-from-the-gba)
+(`--bn5-music gba`, row 0x1B0 + SONG), whose ROM lies beside the three
+others for this.
 
 `tools/mp2k_diff.py ... --map MAP` then compares the two as it compares
 the engine's trace, the other game's pointers moved first: its SoundInfo,
@@ -75,4 +78,4 @@ python3 tools/ds_verify.py all            # all of them
 driver, `src/audio/ds_*.c`, and have a check of their own against the
 cartridge in an emulated DS. What it compares and what it can't tell:
 [The DS's sound driver](../rom/ds-sound.md#checking-it). `x0/SONG` above
-compares the MP2K copy.
+is the GBA version's song, not the DS's.

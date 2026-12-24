@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "The chip registry"
 description: "How BN5 and BN4 chips share BN6’s expanded chip tables, with stable IDs and an extended pack in EWRAM."
 tags: [multirom, bn5]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T16:45:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T01:50:00Z }
 ---
 
 # The chip registry
@@ -50,8 +50,10 @@ id through `xchips_bn4_paid`. The table has no pending rows. Its
 | Program Advances | 19 | Results formed from recipes |
 
 The ordinary pool excludes the dark routes, including RollDS and
-BugCurse when the lookup starts in BN5. `xchips_kept_out` enforces
-the same restriction on translated drops. The [one-net design](one-net.md)
+BugCurse when the lookup starts in BN5, and the 20 of BN5's own that wait
+for a dark power: BlakWing and its Navis' DS chips ([Dark
+victories](../game/meta/darkchips.md#dark-victories)). `xchips_kept_out`
+enforces the same restriction on translated drops. The [one-net design](one-net.md)
 describes which catalogue an area draws from.
 
 ## Stable numbers and records

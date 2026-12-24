@@ -13,10 +13,12 @@
 #include <string.h>
 #include <strings.h>
 
+#include "bn5_gba.h"
 #include "compat.h"
 #include "desktop.h"
 #include "game.h"
 #include "launcher_text.h"
+#include "options.h"
 #include "platform.h"
 #include "rom.h"
 #include "bn5_ds.h"
@@ -151,6 +153,8 @@ static int read_one(const char *path, RomScan *scan, bool picked) {
 	int x = xrom_of_code(code);
 	int slot = rom_edition(code) ? SLOT_BN6 : x >= 0 ? 1 + x : -1;
 	if (slot < 0) {
+		/* (taken or refused once the whole drop is in: gba_in) */
+		if (picked && rom_bn5_gba(head, size)) { snprintf(scan->gba, sizeof scan->gba, "%s", path); return -1; }
 		int other = refuse_slot(code);
 		if (picked || other >= 0) refused(scan, other, file, refuse_why(code, -1), picked);
 		return -1;
@@ -234,6 +238,49 @@ void roms_reload(const char *rom_dir, bool defaults, RomScan *scan) {
 #endif
 }
 
+/* ---- BN5's GBA version, for its music alone (bn5_gba.h) ---- */
+
+/* its copy, as Android's and iOS's looks and the browser's page name it too */
+#define GBA_COPY "bn5c.gba"
+
+bool roms_picked_gba(RomScan *scan) {
+	if (bn5_gba_there()) return false;
+	bn5_gba_look();
+	if (!bn5_gba_there()) return false;
+	scan->music = options_bn5_keep(true);
+	if (!scan->music) refused(scan, SLOT_BN5, GBA_COPY, launcher_word(W_GBA_SILENT), true);
+	return true;
+}
+
+#ifdef CW_DESKTOP
+static bool keep_gba(const char *path, const char *dir) {
+	if (bn5_gba_in(dir)) return true;
+	uint8_t *raw = malloc(ROM_SIZE);
+	bool ok = raw && rom_file_read(path, raw, ROM_SIZE) && write_copy(GBA_COPY, dir, raw, ROM_SIZE);
+	free(raw);
+	return ok;
+}
+#endif
+
+/* The one handed over: BN5's songs play from it, and a copy is kept beside
+ * the others'. Without the DS ROM it is told as it always was, a game that
+ * fills no slot */
+static void gba_in(RomScan *scan, const char *rom_dir) {
+	uint8_t head[HEAD];
+	const char *file = base_name(scan->gba);
+	if (!scan->gba[0]) return;
+	if (!roms_have(SLOT_BN5)) {
+		if (rom_file_head(scan->gba, head, sizeof head) >= HEAD) refused(scan, SLOT_BN5, file, refuse_why(rom_code(head), -1), true);
+	} else if (!bn5_gba_take(scan->gba)) refused(scan, SLOT_BN5, file, launcher_word(W_GBA_SILENT), true);
+	else scan->music = options_bn5_keep(true);
+#ifdef CW_DESKTOP
+	if (scan->music && !keep_gba(scan->gba, rom_dir) && !scan->problem[0])
+		snprintf(scan->problem, sizeof scan->problem, "%s", launcher_word(W_GBA_LOST));
+#else
+	(void)rom_dir;
+#endif
+}
+
 /* The set changed only after every file in the drop has had its turn.
  * One bad pick cannot hide the good ones, or vice versa. */
 int roms_result(RomScan *scan, const char *rom_dir, char *out, size_t n) {
@@ -242,18 +289,19 @@ int roms_result(RomScan *scan, const char *rom_dir, char *out, size_t n) {
 	for (int i = 0; i < SLOTS; ++i)
 		if ((added & ~scan->local) & (1u << i))
 			if (!keep_copy(i, rom_dir)) lost |= 1u << i;
-#else
-	(void)rom_dir;
 #endif
+	gba_in(scan, rom_dir);
 	const char *why = scan->problem;
 	for (int s = 0; !*why && s < SLOTS; ++s)
 		if (!roms_have(s) && scan->near_miss[s][0]) why = scan->near_miss[s];
 	scan->copy_failed = lost != 0;
-	if (lost) note_not_kept(lost, out, n);
-	else if (*why) note_problem(why, scan->rejected, added, out, n);
-	else if (added || scan->already) note_added(added, scan->already, in, out, n);
-	else out[0] = 0;
-	return lost || *why ? NOTE_BAD : added ? NOTE_GOOD : NOTE_INFO;
+	char games[600] = "";
+	if (lost) note_not_kept(lost, games, sizeof games);
+	else if (*why) note_problem(why, scan->rejected, added, games, sizeof games);
+	else if (added || scan->already) note_added(added, scan->already, in, games, sizeof games);
+	if (scan->music && games[0]) snprintf(out, n, "%s %s", launcher_word(W_GBA_TOO), games);
+	else snprintf(out, n, "%s", scan->music ? launcher_word(W_GBA_ON) : games);
+	return lost || *why ? NOTE_BAD : added || scan->music ? NOTE_GOOD : NOTE_INFO;
 }
 
 /* ---- first visit ---- */

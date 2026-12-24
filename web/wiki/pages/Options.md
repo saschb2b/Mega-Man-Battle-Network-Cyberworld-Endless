@@ -46,7 +46,7 @@ How the picture is shown. [[Display]] explains each line.
 
 ## Audio
 
-What is heard, and what a controller lets the hand feel. [[Sound]] explains the first four lines, [[Controls#Rumble_and_triggers]] the last two.
+What is heard, and what a controller lets the hand feel. [[Sound]] explains the first five lines, [[Controls#Rumble_and_triggers]] the last two.
 
 | Line | Choices | As it comes | Shown |
 | --- | --- | --- | --- |
@@ -54,6 +54,7 @@ What is heard, and what a controller lets the hand feel. [[Sound]] explains the 
 | **Effects** | 10 down to 1, Off | 10 | Everywhere |
 | **Output** | Speakers, Headphones, Mono | Speakers | Everywhere |
 | **Sound** | GBA, Soft, mGBA | GBA | Everywhere |
+| **BN5 music** | DS, GBA | DS | With a [[Sound#BN5's_music_from_the_GBA|GBA version of BN5]] beside the three ROMs |
 | **Vibration** | Strong, Medium, Weak, Off | Medium | Where a controller can rumble |
 | **Trigger effects** | On, Off | On | While a DualSense is the controller in use |
 

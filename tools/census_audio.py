@@ -46,6 +46,7 @@ void emu_write32(uint32_t addr, uint32_t value) { put32(at(addr, 4), value); }
 void emu_write_audio(uint32_t a, const void *d, const void *s, size_t n) {
     memcpy(at(a, n), d, n);
 }
+void emu_read_bytes(uint32_t a, uint8_t *out, uint32_t n) { memcpy(out, at(a, n), n); }
 
 int main(void) {
     if (fread(view, 1, sizeof view, stdin) != sizeof view) return 1;

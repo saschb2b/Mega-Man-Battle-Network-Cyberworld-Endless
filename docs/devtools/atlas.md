@@ -3,7 +3,7 @@ type: Tool
 title: "Atlas: every layer drawn"
 description: "`python3 build.py atlas [BIOMES] [SEEDS]` draws every area's layers in its own tiles without running the game: sheets, seam and defect pictures and a report in `.build/atlas`, failing where a layer is worse than `tests/atlas_baseline.txt`."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T01:07:51Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T03:05:00Z }
 ---
 
 # Atlas: every layer drawn
@@ -114,7 +114,9 @@ dark layers by the batteries and switches they have. A field of
 EvilSpirits it plays twice, by the strikes it was made from and by the
 biggest strike each time, and says how many each clears. Its spirits are
 drawn by the way a strong one looks and `r` for a red one, the panels it
-is struck from by number. With `--net-biome N` it builds that area's
+is struck from by number. Of ChargeMan's stops it counts, by area, the
+exits he has, those where his board stands alone and those with no place
+for it. With `--net-biome N` it builds that area's
 alone, the first two layers of its act for each seed and the two above
 each net's Nest.
 

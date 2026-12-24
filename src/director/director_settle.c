@@ -8,7 +8,8 @@
  * kept where the battle left him (docs/engine/emulation/layer.md). A
  * battle under way is not run on, nor a guardian's, which the arena's door
  * keeps. A layer's exit taken is run on the same way, to MegaMan free on
- * the next layer (arriving, below). */
+ * the next layer (arriving, below), but for a ride on the train, half a
+ * minute that is the player's: it goes back to the pad's save. */
 #include "director_state.h"
 
 #include "bn6.h"
@@ -44,7 +45,7 @@ void director_settle_watch(void) {
  * what they paid lost (the fuzz of quits' first find,
  * docs/devtools/scenarios.md, A quit at any frame). Not home's trip, nor
  * with a box open, which has its own save before it. */
-static bool arriving(void) { return (D.warping && !leave_homeward()) || (D.checkpoint && on_map() && !emu_read8(BN6_CHATBOX)); }
+static bool arriving(void) { return (D.warping && !leave_homeward() && !leave_rides()) || (D.checkpoint && on_map() && !emu_read8(BN6_CHATBOX)); }
 
 bool director_settles(void) {
 	return (won_back || arriving()) && D.active && !D.town && !D.gameover && boss_idle() && !D.challenge && !D.battler_series &&

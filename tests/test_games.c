@@ -23,6 +23,13 @@ static int failures;
 
 static const int step[4][2] = { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 } };
 
+/* Whether the layer just made with Area games off is `with` without its
+ * game, and without ChargeMan's stop (test_train.c), last of its objects */
+static bool same_but(const Layer *with) {
+	int stop = with->nobj && with->obj[with->nobj - 1].type == OBJ_TRAIN;
+	return !memcmp(with->cell, layer.cell, sizeof layer.cell) && with->nobj - stop == layer.nobj && !memcmp(with->obj, layer.obj, (size_t)layer.nobj * sizeof *layer.obj);
+}
+
 /* ---- which layers ---- */
 
 static void chosen(bool *weekly) {
@@ -149,8 +156,7 @@ static void lookouts(const LayerKit *kit) {
 			layer_generate(run.seed ^ (uint32_t)depth, depth, BIOME_UNDERNET, on[k].kind, kit);
 			run.extras_off = 0;
 			CHECK(!layer.game.kind && !layer.game.n, "seed %u, layer %d: lookouts with Area games off", s, depth);
-			CHECK(!memcmp(with.cell, layer.cell, sizeof layer.cell) && with.nobj == layer.nobj && !memcmp(with.obj, layer.obj, (size_t)layer.nobj * sizeof *layer.obj),
-				"seed %u, layer %d: more than the lookouts changed without them", s, depth);
+			CHECK(same_but(&with), "seed %u, layer %d: more than the lookouts changed without them", s, depth);
 		}
 	}
 	CHECK(stand >= layers * 3, "%d lookouts on %d layers", stand, layers);
@@ -211,8 +217,7 @@ static void kitchens(const LayerKit *kit) {
 			run.extras_off = 1 << EXTRA_GAMES;
 			layer_generate(seed, depth, biome, kind, kit);
 			run.extras_off = 0;
-			CHECK(!memcmp(with.cell, layer.cell, sizeof layer.cell) && with.nobj == layer.nobj && !memcmp(with.obj, layer.obj, (size_t)layer.nobj * sizeof *layer.obj),
-				"seed %u, layer %d: more than the vegetables changed without them", s, depth);
+			CHECK(same_but(&with), "seed %u, layer %d: more than the vegetables changed without them", s, depth);
 		}
 	}
 	CHECK(cooked * 2 > layers, "%d kitchens on %d layers", cooked, layers);
@@ -234,6 +239,7 @@ static void cube(int i, unsigned seed, int depth) {
 	CHECK(near > 0, "seed %u, layer %d: cube %d is too far from the way to be met", seed, depth, i);
 	for (int k = 0; k < layer.nobj; ++k) {
 		int ox = (int)layer.obj[k].x, oy = (int)layer.obj[k].y, t = layer.obj[k].type;
+		if (t == OBJ_TRAIN && !layer.obj[k].solid) continue;   /* (his board alone, past the edge) */
 		bool seen = apart(p->x, p->y, ox, oy) > 1 || ((t == OBJ_MYSTERY || t == OBJ_EXIT) && (p->x < ox || p->y < oy));
 		CHECK(seen && (ox != x || oy != y), "seed %u, layer %d: cube %d hides object %d, or its lee is taken", seed, depth, i, k);
 	}
@@ -274,8 +280,7 @@ static void cubes(const LayerKit *kit) {
 				layer.cell[p->y][p->x] = C_SOLID;
 				walk[p->y][p->x] = -1;
 			}
-			CHECK(!memcmp(with.cell, layer.cell, sizeof layer.cell) && with.nobj == layer.nobj && !memcmp(with.obj, layer.obj, (size_t)layer.nobj * sizeof *layer.obj),
-				"seed %u, layer %d: more than the cubes changed without them", s, depth);
+			CHECK(same_but(&with), "seed %u, layer %d: more than the cubes changed without them", s, depth);
 			int cut = 0;
 			for (int y = 0; y < MAP_H; ++y)
 				for (int x = 0; x < MAP_W; ++x) cut += walk[y][x] >= 0 && round_them[y][x] < 0;
@@ -381,8 +386,7 @@ static void rounds(const LayerKit *kit) {
 			run.extras_off = 1 << EXTRA_GAMES;
 			layer_generate(seed, depth, BIOME_SKY, on[k].kind, kit);
 			run.extras_off = 0;
-			CHECK(!memcmp(with.cell, layer.cell, sizeof layer.cell) && with.nobj == layer.nobj && !memcmp(with.obj, layer.obj, (size_t)layer.nobj * sizeof *layer.obj),
-				"seed %u, layer %d: more than the rounds changed without them", s, depth);
+			CHECK(same_but(&with), "seed %u, layer %d: more than the rounds changed without them", s, depth);
 		}
 	}
 	CHECK(walkers >= layers * 3, "%d rounds on %d layers", walkers, layers);
@@ -458,8 +462,7 @@ static void spirits(const LayerKit *kit) {
 			run.extras_off = 1 << EXTRA_GAMES;
 			layer_generate(seed, depth, biome, LAYER_NORMAL, kit);
 			run.extras_off = 0;
-			CHECK(!memcmp(with.cell, layer.cell, sizeof layer.cell) && with.nobj == layer.nobj && !memcmp(with.obj, layer.obj, (size_t)layer.nobj * sizeof *layer.obj),
-				"seed %u, layer %d: more than the spirits changed without them", s, depth);
+			CHECK(same_but(&with), "seed %u, layer %d: more than the spirits changed without them", s, depth);
 		}
 	}
 	CHECK(without * 40 <= layers, "%d of %d layers above a Nest have no spirits", without, layers);

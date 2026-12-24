@@ -46,6 +46,10 @@ bool mp2k_carry_plays(const Mp2kGameMusic *g);
  * sounding on, the PSG's set going on the engine's; false where there is
  * no engine (no BN6 ROM) */
 bool mp2k_carry_in(const Mp2kGameMusic *g);
+/* ... or song `header` of the game's ROM copy begun in its place, held
+ * where `g`'s was, `g`'s notes none of its (mp2k_carry_out ends them) and
+ * the reverb it sets `g`'s: false, nothing taken, where `g` has no track on */
+bool mp2k_carry_begin(Mp2kGameMusic *g, uint32_t header);
 /* ... and the game's PSG notes of its music, which the engine now
  * sounds, silenced in `g` and on `to` (the game's registers) at once,
  * rather than let BN6's envelope fade them as the music is quieted

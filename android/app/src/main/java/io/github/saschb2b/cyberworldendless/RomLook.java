@@ -56,7 +56,7 @@ final class RomLook {
         Rom(int slot, String code, String sha1, String file, String tag) {
             this.slot = slot; this.code = code; this.sha1 = sha1; this.file = file; this.tag = tag;
         }
-        long size() { return slot == BN5 ? DS_SIZE : ROM_SIZE; }
+        long size() { return file.endsWith(".nds") ? DS_SIZE : ROM_SIZE; }
         String changed() { return tag + ", but changed: patched, trimmed or a bad dump"; }
     }
     /** Every edition of each, a Japanese cartridge's copy named as the USA
@@ -71,6 +71,9 @@ final class RomLook {
         new Rom(BN4, "B4BE", "5e017c803ddc768efb8010314b46bc17e9757f71", "bn4bm.gba", "BN4 Blue Moon (USA)"),
         new Rom(BN4, "B4BJ", "c4302ada1ff652c740dff51df6dec801fd5b7854", "bn4bm.gba", "BN4 Blue Moon (Japan)"),
     };
+    /** BN5's GBA version, whichever of OTHERS' it is: kept for its music
+     *  alone (src/audio/bn5_gba.h), so no SHA-1 is asked of it. */
+    static final Rom BN5_GBA = new Rom(BN5, null, null, "bn5c.gba", "BN5's GBA version");
     /** The other versions by header code, as in src/core/rom.c. */
     static final String[][] OTHERS = {
         { "BR6E", "BN6 Cybeast Falzar, not Gregar" },
@@ -213,6 +216,7 @@ final class RomLook {
         String lost;                                    // the folder could not be opened: why
         int files, roms, battleNetwork;                 // files picked; .gba and .nds looked at; Battle Network ROMs refused
         final Rom[] kept = new Rom[SLOTS];              // copied in now
+        boolean music;                                  // BN5's GBA version kept, for its music
         final List<String> refused = new ArrayList<>();    // "name: why", Battle Network ROMs first
         final List<String> zipped = new ArrayList<>();
 
@@ -254,25 +258,34 @@ final class RomLook {
         return l;
     }
 
-    /** The files picked: whatever their names, each is looked at (the player chose it). */
+    /** The files picked: whatever their names, each is looked at (the player
+     *  chose it), BN5's GBA version after the DS ROM it may have come with. */
     Look lookFiles(List<Uri> files) {
         Look l = new Look();
         l.files = files.size();
+        List<Uri> last = new ArrayList<>();
+        byte[] head = new byte[0xB0];
         for (Uri u : files) {
-            String name = "a file";
-            long size = -1;
-            try (Cursor c = ctx.getContentResolver().query(u, new String[] { OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE }, null, null, null)) {
-                if (c != null && c.moveToFirst()) {
-                    if (!c.isNull(0)) name = c.getString(0);
-                    if (!c.isNull(1)) size = c.getLong(1);
-                }
-            } catch (Exception e) { /* (named generically) */ }
-            if (zipped(name, l)) continue;
-            ++l.roms;
-            offer(u, name, size, l);
+            if (readHead(u, head) == head.length && bn5Gba(head)) last.add(u);
+            else lookFile(u, l);
         }
-        Log.i(TAG, "looked at " + l.files + " files picked: kept " + l.bits() + (l.refused.isEmpty() ? "" : ", refused " + l.refused));
+        for (Uri u : last) lookFile(u, l);
+        Log.i(TAG, "looked at " + l.files + " files picked: kept " + l.bits() + (l.music ? " and BN5's music" : "") + (l.refused.isEmpty() ? "" : ", refused " + l.refused));
         return l;
+    }
+
+    private void lookFile(Uri u, Look l) {
+        String name = "a file";
+        long size = -1;
+        try (Cursor c = ctx.getContentResolver().query(u, new String[] { OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE }, null, null, null)) {
+            if (c != null && c.moveToFirst()) {
+                if (!c.isNull(0)) name = c.getString(0);
+                if (!c.isNull(1)) size = c.getLong(1);
+            }
+        } catch (Exception e) { /* (named generically) */ }
+        if (zipped(name, l)) return;
+        ++l.roms;
+        offer(u, name, size, l);
     }
 
     private void walk(Uri tree, String doc, int depth, boolean quick, Set<String> seen, Look l) throws FileNotFoundException {
@@ -322,7 +335,14 @@ final class RomLook {
             else l.refuse(name, why, true);
             return true;
         }
-        String code = new String(head, 0xAC, 4, StandardCharsets.US_ASCII);
+        if (l.files > 0 && bn5Gba(head) && kept(ctx, BN5)) {
+            /* (picked beside BN5's DS ROM: the game takes its music from the copy, and tells of it) */
+            String why = size >= 0 && size != BN5_GBA.size() ? BN5_GBA.changed() : copy(uri, BN5_GBA);
+            if (why == null) l.music = true;
+            else l.refuse(name, why, true);
+            return true;
+        }
+        String code = gbaCode(head);
         for (String[] o : OTHERS) {
             if (!o[0].equals(code)) continue;
             l.refuse(name, o[1], true);
@@ -331,6 +351,11 @@ final class RomLook {
         l.refuse(name, OTHER_GAME, false);
         return true;
     }
+
+    private static String gbaCode(byte[] head) { return new String(head, 0xAC, 4, StandardCharsets.US_ASCII); }
+
+    /** Whether a header is BN5's GBA version's: Team Colonel's or Team ProtoMan's */
+    private static boolean bn5Gba(byte[] head) { return gbaCode(head).startsWith("BRK") || gbaCode(head).startsWith("BRB"); }
 
     private int readHead(Uri uri, byte[] head) {
         try (InputStream in = ctx.getContentResolver().openInputStream(uri)) {
@@ -343,7 +368,7 @@ final class RomLook {
         }
     }
 
-    /** Copies the ROM `edition` in from uri, its SHA-1 checked on the way; null when it is that ROM, unchanged. */
+    /** Copies the ROM `edition` in from uri, its SHA-1 (where it has one) checked on the way; null when it is that ROM, unchanged. */
     private String copy(Uri uri, Rom edition) {
         File dir = romDir(ctx), part = new File(dir, edition.file + ".part");
         if (!dir.isDirectory() && !dir.mkdirs()) return "the app could not make its ROM folder";
@@ -360,7 +385,7 @@ final class RomLook {
             }
             StringBuilder hex = new StringBuilder();
             for (byte b : sha1.digest()) hex.append(String.format("%02x", b));
-            if (n != edition.size() || !edition.sha1.equals(hex.toString())) {
+            if (n != edition.size() || (edition.sha1 != null && !edition.sha1.equals(hex.toString()))) {
                 part.delete();
                 return edition.changed();
             }

@@ -52,6 +52,7 @@ def stories():
     new_song = scenario('capsule').MANY['new-song']
     joins = scenario('extras_battler').MANY['rare-joins-the-card']
     way = scenario('layer_way')
+    train = scenario('layer_train')
     gift = scenario('run_opening_gift')
     job = scenario('home_requests')
     archive = scenario('home_archive')
@@ -85,6 +86,7 @@ def stories():
         Story('missed', 'Signal lost', hp.HOME + ' --dev missed', 'wayrow=2', hp.ARRIVED + [
             ('do', hp.PAD), ('until', 'ways=up', 300), ('expect', 'waykinds=line line missed'), 'press DOWN; press DOWN; wait 150']),
         Story('fork', 'Risk and price', way.FORK, 'screen=route', way.ARRIVE + way.PANEL + ['wait 50; press DOWN; wait 18']),
+        Story('train', 'Three ways, one open', train.START, 'wayto=Rescue train', [*train.TO_THE_PAD, 'press DOWN; wait 6; press DOWN; wait 150']),
         Story('gift', 'Dive Gift · memory', opening, 'giftroll=ready', gift.OPEN),
         Story('chip', 'Dive Gift · chip', opening, 'pickof=chip', gift.OPEN + ['press DOWN; wait 18'], device='Keyboard'),
         Story('chip-pad', 'Dive Gift · chip', opening + ' --pad xbox', 'pickof=chip', gift.OPEN + ['press PAD.dpdown; wait 18'], device='Xbox'),

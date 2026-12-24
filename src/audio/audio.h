@@ -60,6 +60,9 @@ void audio_music_id(int id);
 void audio_song_start(int rom, int song);
 void audio_song_stop(int rom, int song);
 int audio_song_state(int rom, int song, uint8_t *levels, int max, int *tracks);
+/* (bn5_gba.h: BN5's songs play from its other cartridge now. One begun
+ * above stops, which its scene takes for its end) */
+void audio_bn5_moved(void);
 /* The PET's song (src/jukebox/pet_player.h), on a player of its own beside
  * BN6's (mp2k.h, mp2k_pet_start), which the game's music carried under a
  * screen or fast forward leaves alone: begun, faded over 16 x `speed`

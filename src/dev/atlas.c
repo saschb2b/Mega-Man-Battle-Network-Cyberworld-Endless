@@ -130,7 +130,7 @@ static int at_mouths(void) {
 	for (int i = 1; i < layer.nobj; ++i) {
 		const NetObj *o = &layer.obj[i];
 		bool stands = o->type == OBJ_SHOP || o->type == OBJ_HEAL || o->type == OBJ_TRADER || o->type == OBJ_BUGTRADER ||
-			o->type == OBJ_NPC || o->type == OBJ_CHALLENGE || o->type == OBJ_PROGRAMS || o->type == OBJ_GIFT;
+			o->type == OBJ_NPC || o->type == OBJ_CHALLENGE || o->type == OBJ_PROGRAMS || o->type == OBJ_GIFT || o->type == OBJ_TRAIN;
 		if (!stands || o->prop >= 0) continue;
 		static const int d4[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
 		for (int k = 0; k < 4; ++k) {

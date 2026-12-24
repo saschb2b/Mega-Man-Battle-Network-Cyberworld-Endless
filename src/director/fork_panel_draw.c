@@ -45,6 +45,7 @@
 _Static_assert(CORE_W - NAV_X - LOOK_RAIL - 1 - 45 - 8 == FORK_READ_W, "FORK_READ_W is the NAVIGATOR page's text width");
 #define FACT rgba(173, 255, 189, 255)   /* a row's second line, FOLDER EDIT's light green */
 #define MARK rgba(189, 107, 231, 255)   /* a dark layer's core */
+#define ROW_OPEN 29   /* a row of two lines among three (LOOK_LINE and a pixel round it) */
 #define SEALED_INK rgba(148, 189, 206, 255)   /* the sealed way's row: dimmer than a list's letters, and read */
 
 /* ---- a kind's shape: a layer's node on the slot, and before a row's name ---- */
@@ -53,8 +54,8 @@ _Static_assert(CORE_W - NAV_X - LOOK_RAIL - 1 - 45 - 8 == FORK_READ_W, "FORK_REA
  * a layer a square, the Undernet's a wedge down, the Glitch layer's torn
  * in two, a dark layer's a frame round a core, a special route's a plus,
  * a way back's an arrowhead, the sealed way's a barred frame, the older
- * Net's legend's a crown (docs/game/bosses/legends.md): each a
- * silhouette of its own (the first set, squares told by what was inside
+ * Net's legend's a crown (docs/game/bosses/legends.md), ChargeMan's train
+ * an engine from the side: each a silhouette of its own (the first set, squares told by what was inside
  * them, were one shape at a phone's size) */
 static void shape(int x, int y, int kind, SDL_Color c, int tear) {
 	SDL_Color in = LOOK_NAVY;
@@ -99,6 +100,16 @@ static void shape(int x, int y, int kind, SDL_Color c, int tear) {
 		for (int k = -3; k <= 3; k += 3) fill_rect(x + k, y - 3, 1, 2, c);
 		fill_rect(x - 3, y - 1, 7, 5, c);
 		fill_rect(x - 1, y + 1, 3, 1, in);
+		break;
+	case WAY_TRAIN:
+		/* (an engine: its funnel, the cab's roof and window, the boiler, two wheels) */
+		fill_rect(x - 2, y - 3, 1, 2, c);
+		fill_rect(x, y - 3, 4, 1, c);
+		fill_rect(x + 1, y - 2, 1, 1, c);
+		fill_rect(x + 3, y - 2, 1, 1, c);
+		fill_rect(x - 3, y - 1, 7, 3, c);
+		fill_rect(x - 2, y + 2, 2, 2, c);
+		fill_rect(x + 1, y + 2, 2, 2, c);
 		break;
 	case WAY_SEALED:
 		/* (shut: an empty frame, barred) */
@@ -323,21 +334,22 @@ static int slip(int kind) {
 	return (FK.t / 3 % 3 - 1) * 2;
 }
 
-/* an act's fork: its second layer and the layer in its place, side by side, both on to the one guardian */
-static void slot_fork(SDL_Rect s, const int *at, int on, int cx, int foot) {
+/* an act's fork: its second layer, the layer in its place and the train
+ * past both, side by side, all on to the one guardian */
+static void slot_fork(SDL_Rect s, const int *at, int n, int on, int cx, int foot) {
 	int gy = s.y + 11, top = s.y + 22, py = s.y + 30, bus = s.y + 38;
 	for (int pass = 0; pass < 2; ++pass)
-		for (int i = 0; i < 2; ++i) {
+		for (int i = 0; i < n; ++i) {
 			if ((i == on) != (pass == 1)) continue;
-			int kind = FK.o.w[at[i]].kind, j = slip(kind), px = across(cx, i, 2, 15) + j;
+			int kind = FK.o.w[at[i]].kind, j = slip(kind), px = across(cx, i, n, 15) + j;
 			Ink k = way_ink(WAY_LINE, i == on);
 			SDL_Point pt[6] = { { cx, foot - 1 }, { cx, bus }, { px, bus }, { px, top }, { cx, top }, { cx, gy + 9 } };
 			way_line(pt, 6, &k, j ? 4 : 0, i == on);
 		}
 	flow();
-	for (int i = 0; i < 2; ++i) {
+	for (int i = 0; i < n; ++i) {
 		const ForkWay *w = &FK.o.w[at[i]];
-		plate(across(cx, i, 2, 15) + slip(w->kind), py, w->kind, i == on, w->kind == WAY_GLITCH && FK.t / 20 % 3 == 0);
+		plate(across(cx, i, n, 15) + slip(w->kind), py, w->kind, i == on, w->kind == WAY_GLITCH && FK.t / 20 % 3 == 0);
 	}
 	guardian_slot(cx, gy, at[0], on >= 0, false);
 }
@@ -446,7 +458,7 @@ static void slot(int x, int y) {
 	nlit = 0;
 	if (!n) return;
 	if (FK.o.w[at[0]].kind == WAY_BACK) slot_back(s, n, on, cx, foot);
-	else if (n == 2 && FK.o.w[at[1]].alt) slot_fork(s, at, on, cx, foot);
+	else if (n > 1 && FK.o.w[at[1]].alt) slot_fork(s, at, n, on, cx, foot);
 	else slot_ways(s, at, n, on, cx, foot);
 	if (on >= 0) pulse(kind);
 }
@@ -492,6 +504,15 @@ static void row_mark(int x, int cy, const ForkWay *w, bool focus) {
 	int cx = x + LOOK_CURSOR_W + 10;
 	if (WAY_SHUT(w->kind)) shape(cx, cy, w->kind, SEALED_INK, 0);
 	else plate(cx, cy, w->kind, focus, w->kind == WAY_GLITCH && FK.t / 20 % 3 == 0);
+}
+
+/* A row's top on a page of `n`, `h` tall, the cursor on row `on`. Three
+ * rows without tabs over them have a second line for one of them alone:
+ * the cursor's opens. */
+static int row_top(int r, int n, int on, int h, bool opens) {
+	if (!opens) return r * h / n;
+	int rest = (h - ROW_OPEN) / (n - 1);
+	return r <= on ? r * rest : r < n ? ROW_OPEN + (r - 1) * rest : h;
 }
 
 /* Line up the guardian or cost with the place it belongs to. One
@@ -599,8 +620,10 @@ static void screen(int x0, int y0) {
 		SDL_Rect note = look_panel(f.x, f.y + f.h, f.w, 16);
 		look_text(note.x + note.w / 2, note.y, FK.o.w[at[0]].fact, LOOK_TEXT, LOOK_PANEL_SHADE, TEXT_CENTER);
 	}
+	bool opens = n == FORK_MOST && !paged;
+	int on = director_fork_row();
 	for (int r = 0; r < n; ++r) {
-		int top = f.y + r * f.h / n, bottom = f.y + (r + 1) * f.h / n;
+		int top = f.y + row_top(r, n, on, f.h, opens), bottom = f.y + row_top(r + 1, n, on, f.h, opens);
 		SDL_Rect cell = { f.x, top, f.w, bottom - top };
 		row(cell, &FK.o.w[at[r]], at[r] == FK.cursor);
 		if (r) look_rule(f.x + 3, top, f.w - 6, LOOK_SHADE);

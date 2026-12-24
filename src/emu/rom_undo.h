@@ -13,6 +13,7 @@
 #include <stdint.h>
 
 bool rom_undo_begin(void);   /* false for want of memory: no visit then */
+bool rom_undo_on(void);      /* a visit is on */
 /* `len` bytes at `at` are about to be written (emu.c's and emu_gpsp.c's
  * writes call it); nothing but a comparison while no visit is on. */
 void rom_undo_note(uint32_t at, uint32_t len);

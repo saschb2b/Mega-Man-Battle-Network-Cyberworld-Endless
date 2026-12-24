@@ -3,7 +3,7 @@ type: Code Map
 title: "The emulator, its hooks and the moved code"
 description: "What `src/emu/` holds, file by file: the mGBA core, hooks and gamecalls, the moved virus families, Navis, chips and Souls, BN5's panels, free space and write claims, and the bn6*.h headers naming BN6's addresses."
 tags: [code]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T01:07:51Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T03:05:00Z }
 ---
 
 # The emulator, its hooks and the moved code
@@ -20,6 +20,7 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T01:07:51Z }
 | `src/emu/bn4_blue.h` | [Blue Moon](../rom/bn4.md#blue-moon) file ranges and displacements relative to the BN4 recipes. |
 | `src/emu/partner_call.c`, `partner_call.h` | The [call chip](../game/virus-partner.md) attack, the native spawn, time, HP and credit for finishes per core and caller. |
 | `src/emu/bn6_field_games.h`, `bn4_objects.h` | Addresses of [the games BN6 plays on the map](../rom/field-games.md) and of [BN4's map objects](../rom/bn4.md), read for [the doodads' audit](../multirom/doodads.md). The first are what [the areas' games](../game/field-games.md) run on. |
+| `src/emu/bn6_train.h` | Addresses of [ChargeMan's ride](../rom/field-games.md), its state, what is on its tracks and the commands of its course. |
 | `src/emu/bn4_chip_units.h`, `bn6_holding.h` | [BN4 chip routines](../rom/bn4.md), their Gregar counterparts and the movement and display hooks for Holding. |
 | `src/emu/xchips_barrier.c` | BlakBarr’s break and recharge in Gregar’s barrier routine. |
 | `src/emu/xchips_support.c`, `xchips_bugs.h` | BugChain’s link check and bug transfer and SignlRed’s first animation step. |

@@ -92,7 +92,7 @@ A chip that both games have by name is one chip, BN6's. The rest have an id of t
 | Battle Network 5 (Double Team DS) | 121 | 153 (95 standard, 57 Mega, 1 Giga) | none |
 | Battle Network 4 (either US edition) | one chip a name: BN6's, or BN5's own | 77 in a run: 73 standard, 4 Mega | 89: 29 standard, 55 Mega, 5 Giga |
 
-Most of BN4's that sit out are its Navi chips (GutsMan's and his SP play). Eight more of BN4's chips are moved and play, but they are dark chips and no run hands them out: see [[DarkChips]]. Each game's [[Program_Advances]] are counted there.
+Most of BN4's that sit out are its Navi chips (GutsMan's and his SP play). Its dark chips come from its flames and from Navis beaten with dark power, and so do BlakWing and BN5's DS chips: see [[DarkChips]]. Each game's [[Program_Advances]] are counted there.
 
 The Library lists each game's chips on a page of its own, in that game's numbers.
 

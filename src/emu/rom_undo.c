@@ -41,6 +41,8 @@ bool rom_undo_begin(void) {
 	return true;
 }
 
+bool rom_undo_on(void) { return U.on; }
+
 static bool keep(uint32_t at) {
 	if (U.n == U.room) {
 		int room = U.room ? 2 * U.room : 64;

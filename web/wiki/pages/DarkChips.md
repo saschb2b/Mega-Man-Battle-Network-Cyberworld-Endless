@@ -1,6 +1,6 @@
 ---
 title: DarkChips
-summary: DarkChips in a run: twelve kinds offered by a flame of darkness on each act's middle layer, each battle a dark power runs in costing 20 max HP for the rest of the run.
+summary: DarkChips in a run: a flame of darkness on each act's middle layer offers one, each battle a dark power runs in costs 20 max HP for the rest of the run, and a BN5 or BN4 Navi beaten with it leaves his DS chip.
 categories: Chips
 sources: docs/game/meta/darkchips.md, docs/game/meta/bn6-darkchips.md, docs/game/meta/souls.md, docs/multirom/bn4-chips.md, docs/GUIDE.md, src/director/darkchips.c, src/core/xchips_registry.c, src/core/xchips_registry_bn4.c
 redirects: DarkChip, Dark_chips, Flame_of_darkness
@@ -31,7 +31,7 @@ BN6's ROM still holds five of BN5's DarkChips with their battle code, cut from i
 
 ![BN6's flame of darkness on a layer](shots/dark-flame.png)
 
-A flame of darkness burns on the middle layer of each act and holds one DarkChip the run lacks, set by the run's seed and the act. On an act one of BN5's [[Areas|areas]] dresses it is BN5's own flame, turned purple, and it may hold any of the twelve. Everywhere else it is BN6's flame with one of BN6's four; it never offers DarkPlus, since BN6's own DarkPlus does nothing.
+A flame of darkness burns on the middle layer of each act and holds one DarkChip the run lacks, set by the run's seed and the act. On an act one of BN5's [[Areas|areas]] dresses it is BN5's own flame, turned purple, and it may hold any of the twelve. On BN4's areas it holds one of [[#Battle_Network_4|BN4's ten]]. Everywhere else it is BN6's flame with one of BN6's four; it never offers DarkPlus, since BN6's own DarkPlus does nothing.
 
 MegaMan names the chip, says when it comes to the hand and what it costs, and asks. The question starts on No. On Yes the chip goes to the Pack and the flame goes out; after a No the flame keeps burning on its layer and can be asked again. The PET's folder EDIT puts the chip in the folder, three DarkChips at most by BN6's own rule, their cards purple.
 
@@ -79,11 +79,29 @@ A DarkChip given up to unite with a [[Souls|Soul]] of its kind is a Chaos Unison
 
 Since a DarkChip comes only while MegaMan worries and UNITE stands only while he does not, a Chaos Unison asks for a chip dealt when hurt and kept for a calmer turn.
 
+## Dark victories
+
+Beat a Navi of BN5's or BN4's in a battle in which a dark power ran, and he leaves his DS chip in place of his V1 or SP.
+
+| Beaten with dark power | Where the DS chip is |
+| --- | --- |
+| A guardian of BN5's or BN4's | In his [[Guardians#Guardian_Data|Guardian Data]] |
+| A round's Navi in a [[Tournament]] | In the champion's prize, where that round pays its Navi's chip |
+| BN5's Darkloid in a [[Liberation_Missions|Liberation Mission]] | In the board's prize, within par or better |
+
+BN6's Navis and the [[Super_bosses#Legends|legends]] have no DS chip and leave what they always do.
+
+BN5's DS chips and its BlakWing do nothing until a dark power has run in the same battle. Any of the three games' DarkChips will do, and MegaMan says so when he gets one. No Mystery Data, shop or prize holds them.
+
+No Navi leaves BlakWing or DjangoDS, so BN5's flame offers them once the run holds a DarkChip. DjangoDS is one of the three chips that open [[BassCross_and_SolCross|SolCross]].
+
+BN4's DS chips work at any time. Each battle one is used in costs 20 max HP, like any of BN4's dark chips.
+
 ## Battle Network 4
 
-[[Battle_Network_4|Battle Network 4]] marks its dark chips by alignment and plays them only for a dark MegaMan. A run has no such karma, so the one rule holds for them too: a battle one is used in costs 20 max HP. Twenty-eight of its chips count as dark here (Hole, DrkLine, ElemDark, BugCurse, BlakBarr, the seventeen DS Navi chips, its five DarkChips of names the run lacks, and the Program Advance DarkNeo).
+[[Battle_Network_4|Battle Network 4]] marks its dark chips by alignment and plays them only for a dark MegaMan. A run has no such karma, so the one rule holds for them too: a battle one is used in costs 20 max HP. Twenty-eight of its chips count as dark here: ten its flame offers, the seventeen DS Navi chips and the Program Advance DarkNeo.
 
-No flame offers them yet, and no find or reward holds one: BN4's dark chips stay out of a run. Its dark chips that BN6 has by name (Static, Muramasa, Anubis, BlakWing) are BN6's own chips at no price.
+The ten are DrkCanon, DarkBomb, DrkVulcn, DrkSpred, DrkStage, Hole, DrkLine, ElemDark, BugCurse and BlakBarr. No find or shop holds a dark chip of BN4's. Those BN6 has by name (Static, Muramasa and Anubis) are BN6's own chips at no price.
 
 ## Strategy
 
@@ -96,6 +114,7 @@ No flame offers them yet, and no find or reward holds one: BN4's dark chips stay
 - {{v|0.9.0}}: DarkChips in runs, BN6's own four with BN6's flame on every system.
 - {{v|0.12.0}}: all twelve kinds in BN6's battles; DarkInvs and DarkPlus by BN5's rule; Chaos Unison.
 - {{v|0.21.0}}: the price counts for Battle Network 4's dark chips; they stay out of a run.
+- {{v|0.29.0}}: BN4's flames offer ten of its dark chips, and a BN4 Navi beaten with dark power leaves his DS chip.
 
 ## Gallery
 

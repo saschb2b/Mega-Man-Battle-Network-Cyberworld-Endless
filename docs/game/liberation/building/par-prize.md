@@ -3,7 +3,7 @@ type: Feature
 title: "The par's prize, as built"
 description: "The par prize as built, BN5's tiers exactly, with its game-design reasoning: the Darkloid's own SP two under par and his V1 at par where the registry holds his chips (ShadeMan's, BlizzardMan's, CosmoMan's, CloudMan's), else a Server's chip and one a tier lower, zenny over par from 1000 to 2000 by act (`lib_prizes.c`)."
 tags: [game, liberation, bn5]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-06T15:21:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T01:50:00Z }
 ---
 
 # The par's prize, as built (25 October 2026)
@@ -40,6 +40,13 @@ game-design skill (`src/layer/lib_prizes.c`, `lib_par_zenny` in
   2,000) stays below either. SP and V1 differ in power, not in tier. A
   Darkloid of BN6's (no BN5 ROM, or none fightable) keeps the Server's
   chips below.
+- **A dark win (24 December 2026):** a Darkloid beaten in a battle a dark
+  power ran in leaves his DS chip in place of either chip
+  (`lib_prize_script`, the board's `dark_win`, kept through a CONTINUE), as a
+  guardian does ([Dark victories](../../meta/darkchips.md#dark-victories)).
+  BN5 pays its Darkloids' DS chips from the seventh mission on. Over par it's
+  zenny as before, so a dark win doesn't replace the race against the par.
+  DarkMegaMan and a Darkloid of BN6's have no DS chip and pay as they did.
 - **The zenny:** BN5 pays 1000 a mission, 5000 from the fifth. The run
   pays BN5's first mission's 1000 at the second act, where a board first
   stands, and a quarter of it more each act, to 2000 at the sixth; dearer

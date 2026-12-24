@@ -50,7 +50,7 @@ The game explains why it refused a file. Nothing else happens: no file of the pl
 
 | The file is | The game says |
 | --- | --- |
-| The other version (Cybeast Falzar, Team Colonel, Team ProtoMan) | Its name, and which one works: "BN6 Cybeast Falzar, not Gregar" |
+| The other version (Cybeast Falzar, or Team Colonel or Team ProtoMan in Double Team DS's place) | Its name, and which one works: "BN6 Cybeast Falzar, not Gregar" |
 | Europe's release | Its name, and "not the USA or Japanese version" |
 | The right game, but patched, trimmed or a bad dump | "changed: patched, trimmed or a bad dump" |
 | A .zip in the Android or iOS picker, a browser ZIP over 40 MiB, or a .7z or .rar anywhere | Extract the ROM first |

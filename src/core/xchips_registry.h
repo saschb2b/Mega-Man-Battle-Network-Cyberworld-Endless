@@ -147,6 +147,10 @@ const XChipReg4 *xreg4_of(int bn4);
 const XChipReg4 *xreg4_at(int bn6);
 /* Whether id `bn6` is a dark chip of BN4's (xreg4_dark_ids) */
 bool xreg4_dark(int bn6);
+/* Whether using chip `bn6` runs a dark power: one of the twelve DarkChips
+ * (BN5's, five of them BN6's too) or a dark chip of BN4's. It costs max HP
+ * (darkchips.h) and lets BN5's chips that wait for the dark out (soulmood.h) */
+bool xreg_dark_power(int bn6);
 /* `n` rows checked against BN5's rows `rows5` (`n5`): every BN4 id once,
  * every id once, free (xreg_free_id), none of BN5's rows' and from
  * XREG4_PACK_FIRST; a folder chip's with a pack entry or from

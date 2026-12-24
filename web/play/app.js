@@ -106,6 +106,7 @@ const W = JA ? {
 	loading: '少々お待ちください。エンジンを読み込んでいます。',
 	checking: (files) => (files.length === 1 ? files[0].name : files.length + ' 個のファイル') + 'を確認中…',
 	unreadable: '読み込めませんでした',
+	gbaMusic: 'BN5の曲をGBA版で鳴らします。ゲームの Options で変えられます。',
 	zipped: (name) => name + ' は圧縮されています。先に展開してください。', refused: (name, why) => name + '：' + why + '。',
 	more: (n) => 'ほか ' + n + ' 件。',
 	savesNeedRom: 'SAVES を開くには、先に3本のROMをセットしてください。',
@@ -131,6 +132,7 @@ const W = JA ? {
 	loading: 'One moment: the engine is still loading.',
 	checking: (files) => 'Checking ' + (files.length === 1 ? files[0].name : files.length + ' files') + '…',
 	unreadable: 'could not be read',
+	gbaMusic: "BN5 now plays its GBA music. The game's Options change it.",
 	zipped: (name) => name + ' could not be opened. Extract the ROM first.', refused: (name, why) => name + ': ' + why + '.',
 	more: (n) => 'and ' + n + ' more.',
 	savesNeedRom: 'Add all three ROMs before opening SAVES.',
@@ -398,8 +400,8 @@ async function checkRom(file) {
 	if (head.length < 0xB0) return { why: W.notGba, reason: 'other-game' };
 	const is = editionOf(head);
 	if (!is) {
-		const code = codeAt(head, 0xAC), other = OTHERS[code];
-		return { slot: other && OTHER_OF(code), why: other || otherGame(), reason: other ? 'version' : 'other-game' };
+		const code = codeAt(head, 0xAC), other = OTHERS[code], slot = other && OTHER_OF(code);
+		return { slot, why: other || otherGame(), reason: other ? 'version' : 'other-game', gba: slot === 'bn5' && file.size === ROM_SIZE && file };
 	}
 	const { id, rom } = is, changed = W.changed(rom.tag);
 	if (file.size !== ROMS[id].size) return { slot: id, why: changed, reason: 'size' };
@@ -407,12 +409,23 @@ async function checkRom(file) {
 	if ((await sha1(bytes)) !== rom.sha1) return { slot: id, why: changed, reason: 'changed' };
 	if (kept(id)) return { id, duplicate: true };
 	// (BN6's in place of any .gba but the extra ROMs': the page kept one ROM before)
-	const FS = Module.FS, extra = (name) => name === 'bn5c.gba' || Object.keys(ROMS).some((k) => k !== 'bn6' && ROMS[k].editions.some((r) => r.file === name));
+	const FS = Module.FS, extra = (name) => name === BN5_GBA || Object.keys(ROMS).some((k) => k !== 'bn6' && ROMS[k].editions.some((r) => r.file === name));
 	for (const name of FS.readdir(ROM_DIR))
 		if (name === rom.file || (id === 'bn6' && /\.gba$/i.test(name) && !extra(name))) FS.unlink(ROM_DIR + '/' + name);
 	FS.writeFile(ROM_DIR + '/' + rom.file, bytes);
 	verified.set(id, rom);
 	return { id };
+}
+
+// BN5's GBA version fills no slot. Chosen beside the DS ROM it is kept for its
+// music alone (src/audio/bn5_gba.h), which settings.ini turns on as the game's
+// Options would.
+const BN5_GBA = 'bn5c.gba';
+async function takeMusic(file) {
+	const FS = Module.FS, path = DATA + '/settings.ini', line = 'bn5_music = gba', had = /^bn5_music *=.*$/m;
+	FS.writeFile(ROM_DIR + '/' + BN5_GBA, new Uint8Array(await file.arrayBuffer()));
+	const old = FS.analyzePath(path).exists ? FS.readFile(path, { encoding: 'utf8' }) : '';
+	FS.writeFile(path, had.test(old) ? old.replace(had, line) : old + line + '\n');
 }
 
 // Look one level into a chosen folder. Ignore ordinary library contents,
@@ -426,7 +439,7 @@ async function takeRoms(files, library = false) {
 	$('play').disabled = $('rom').disabled = $('folder').disabled = true;
 	say(W.checking(files));
 	const refused = [], close = new Map();
-	let took = 0, matched = false;
+	let took = 0, matched = false, music = null;
 	for (const file of files) {
 		if (library && complete()) break;
 		const r = await checkRom(file).catch(() => ({ why: W.unreadable, reason: 'unreadable' }));
@@ -437,20 +450,28 @@ async function takeRoms(files, library = false) {
 			track('rom-accepted', { rom: r.id });
 		} else if (library) {
 			if (r.slot && !close.has(r.slot)) close.set(r.slot, W.refused(file.name, r.why));
+		} else if (r.gba && !music) {
+			music = { name: file.name, ...r };   // (the DS ROM may still come)
 		} else {
 			refused.push(r.zipped ? W.zipped(file.name) : W.refused(file.name, r.why));
 			track('rom-rejected', { reason: r.reason });
 		}
 	}
+	const keep = music && kept('bn5') && await takeMusic(music.gba).then(() => true, () => false);
+	if (music && !keep) {
+		refused.push(W.refused(music.name, kept('bn5') ? W.unreadable : music.why));
+		track('rom-rejected', { reason: music.reason });
+	}
 	for (const [id, why] of close) if (!kept(id)) refused.push(why);
 	if (library && !matched && !refused.length) refused.push(W.noRoms);
 	checking = false;
 	$('play').disabled = $('rom').disabled = $('folder').disabled = false;
-	if (took) persist();
+	if (took || keep) persist();
 	if (!refused.length && took && complete()) { start(); return; }
 	const lines = refused.slice(0, 4);
 	if (refused.length > 4) lines.push(W.more(refused.length - 4));
 	offer(lines.join('\n'));
+	if (keep && !lines.length) say(W.gbaMusic + '\n' + keptWords());
 }
 
 for (const input of [$('rom'), $('folder')]) input.addEventListener('change', () => {

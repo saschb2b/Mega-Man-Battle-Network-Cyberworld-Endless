@@ -55,7 +55,7 @@ const char *layer_objs_dark_does = "";
  * BN6's own words on DarkChips, a rumor before the find) */
 static bool dark_rumor_due;
 const char *layer_objs_server_navi = "";
-bool layer_objs_dark_first;
+int layer_objs_dark_says;
 
 #define FRAGMENT_CHANCE 35   /* % a deep layer hides a ScrtData */
 #define SPECIAL_FROM    9    /* place in the cycle from which a Chip Trader may be a Special */
@@ -374,7 +374,7 @@ static void flame_stand(TextArchive *text, LayerObjs *out, Talker *tk, int i) {
 	tk->sprite = layer_objs_dark_flame;
 	ScriptsChoice c = { LAYER_DARK_TAKEN_FLAG, LAYER_TOLD_FLAME };
 	tk->script = out->dark_flame = layer_objs_dark6 ? ta_dark_flame6(text, c, layer_objs_dark6)
-		: ta_dark_flame(text, c, layer_objs_dark_chip, layer_objs_dark_does, layer_objs_dark_first);
+		: ta_dark_flame(text, c, layer_objs_dark_chip, layer_objs_dark_does, layer_objs_dark_says);
 	tk->gone_flag = LAYER_DARK_TAKEN_FLAG;
 	out->dark_flame_obj = i;
 	if (emu_debug_on()) fprintf(stderr, "dark: the flame of darkness at %d %d\n", tk->x, tk->y);
@@ -492,7 +492,7 @@ static void install_begin(Install *in) {
 	for (int i = 0; i < OBJ_KINDS; ++i) out->script_of[i] = -1;
 	out->gate_navi = 0;
 	out->gate_reward = -1;
-	out->lib_prize[0] = out->lib_prize[1] = out->lib_prize[2] = -1;
+	for (int k = 0; k <= LIB_PRIZE_DARK; ++k) out->lib_prize[k] = -1;
 	for (int k = 0; k < (int)(sizeof out->lib_loot / sizeof out->lib_loot[0]); ++k) out->lib_loot[k] = -1;
 	out->lib_zenny = -1;
 	for (int k = 0; k < (int)(sizeof out->lib_bonus / sizeof out->lib_bonus[0]); ++k) out->lib_bonus[k] = -1;
@@ -774,6 +774,17 @@ static void install_unit(Install *in, const NetObj *o, int wx, int wy) {
 	in->out->lib_body[u] = at ? at + 2 : 0;
 }
 
+/* ChargeMan's board, and he before it where he has the room (net_station.c) */
+static void install_station(Install *in, const NetObj *o, Talker *tk) {
+	int faces = o->param & ~TRAIN_BOARD_ALONE;
+	uint32_t board = in->npcs.n < 32 ? train_stop_board(&in->npcs, faces, (int)o->x, (int)o->y) : 0;
+	if (board) in->npcs.script[in->npcs.n++] = board;
+	NpcBody b = train_stop_body(faces);
+	if (!o->solid || !npc_need_sprite(&in->npcs, b.list, b.index)) return;
+	tk->cat = b.list; tk->sprite = b.index; tk->anim = b.anim;
+	tk->script = train_stop_talk(in->text);
+}
+
 /* What stands on the layer without a chat: where MegaMan comes in, the
  * ways out, the guardian (its own actors and scripts: guardian_objs.c). */
 static bool install_place(Install *in, const NetObj *o, int wx, int wy, int wz) {
@@ -827,6 +838,7 @@ static bool install_talk(Install *in, const NetObj *o, Talker *tk, int i) {
 	case OBJ_OFFICIAL: install_official(in, o, tk); return false;
 	case OBJ_VAULT: install_vault(in, tk); return false;
 	case OBJ_TOURNEY: return tourney_objs_stand(in->text, o->param, &tk->cat, &tk->sprite, &tk->script, &tk->anim);   /* (a tournament's Mr.Prog, a watcher, BN4's projector) */
+	case OBJ_TRAIN: install_station(in, o, tk); return false;
 	case OBJ_RELAY:
 		tk->sprite = SPR_PROG_BLUE; npc_need_sprite(&in->npcs, 6, SPR_PROG_BLUE);
 		return true;

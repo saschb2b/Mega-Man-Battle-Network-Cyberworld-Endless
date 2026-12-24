@@ -3,7 +3,7 @@ type: Code Map
 title: "The core: entry, platform, Options, ROM access, run state and saves"
 description: "What `src/core/` holds, file by file: main and startup, platform and input, Options, ROM access and RomLayout, chips and loot, BN5's records, the chip registry, run state, the .cwsave carrier, jobs, the economy's plans."
 tags: [code]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T22:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T05:05:00Z }
 ---
 
 # The core: entry, platform, Options, ROM access, run state and saves
@@ -28,8 +28,10 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T22:00:00Z }
 | `src/core/chip_worth.c`, `chip_worth.h` | [What a chip is worth](../game/progression/chip-worth.md) to a run beside the others, and whether it attacks or helps. A Server and Tab's boxes choose by it. |
 | `src/core/chip_power.c`, `chip_power.h` | [A chip's power as its card shows it](../multirom/chips-code.md#a-chips-power-on-a-card), a number, `???` or nothing, for every card, list and sort the engine draws, and the number a roll weighs a Navi chip SP by. |
 | `src/core/rom_ds_music.c`, `rom_ds_music.h` | Converts the two DS music banks and the effects bank to [MP2K music and sound effects](../multirom/music.md). |
+| `src/core/options_bn5.c` | Options' BN5 music, a line for the player who has [BN5's GBA version](../multirom/music.md#bn5s-music-from-the-gba) too. |
 | `src/core/rom_ds_songs.c`, `rom_ds_songs.h` | Keeps Double Team DS's songs and sound effects, their instrument banks and waves as the cartridge has them, for [the DS's sound driver](../rom/ds-sound.md). |
 | `src/core/run_crosstalk.c`, `platform_radio.h`, `platform_radio.c` | [Crosstalk](../game/crosstalk.md) fork selection and the local Wi-Fi signal reading. |
+| `src/core/run_train.c` | The one exit a cycle [ChargeMan's train](../game/field-games.md#the-train) stops at, and how hard a course it runs from there. |
 | `src/core/partner.c`, `partner.h`, `xchips_partner.h` | [Virus partners](../game/virus-partner.md), the card's families, care, gifts, battle feats and learned forms across dives, with a chip id for each form. |
 | `src/core/frame_pace.c`, `frame_pace.h` | When the loop plays a frame, presents one again or waits: [a frame to a refresh](../engine/frame-pacing.md). Knows neither SDL nor the time. |
 | `src/core/save_work.c`, `save_work.h` | One work at a time on the saves beside the frame, the save queue's writes held till it has read them: [the automatic copy](../engine/saves.md#the-automatic-copy) and the cloud's pack. |

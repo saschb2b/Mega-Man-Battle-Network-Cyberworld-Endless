@@ -7,7 +7,6 @@
 #include "chip_power.h"
 #include "chips.h"
 #include "data.h"
-#include "xchips.h"
 
 typedef struct { uint16_t first, last; uint8_t worth; } Row;
 
@@ -97,7 +96,6 @@ static int on_bn6s_scale(int id, int mb) {
 int chip_worth(int id) {
 	for (size_t i = 0; i < sizeof own / sizeof *own; ++i)
 		if (id >= own[i].first && id <= own[i].last) return own[i].worth;
-	if (xchips_for_dark(id)) return NO_USE;
 	ChipInfo ci;
 	chip_info(id, &ci);
 	return on_bn6s_scale(id, ci.mb);

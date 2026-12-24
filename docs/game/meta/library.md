@@ -3,7 +3,7 @@ type: Design
 title: "The Library, a page per entry"
 description: "The chip Library as a dex over the entries: the PET's Library row opens a screen of ours, BN6's own Library to the pixel, with pages for BN6, BN5 and BN4, each game's own Library in its own order and numbers, counting what a run can hand out; the owner's calls, what each page lists today, what the vaults and the title's marks count, and what is left out."
 tags: [game, meta, pet, multirom]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:52:14Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T01:50:00Z }
 sources:
   - id: bn6-rom
     resource: "Mega Man Battle Network 6: Cybeast Gregar (USA), SHA-1 89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6"
@@ -129,7 +129,9 @@ running game.
 - **Double Team DS.** Of 113 shared slots, 110 use Gregar ids. RollSP,
   RollDS and BugCurse use BN4 ids 533, 534 and 730. Earning RollDS in
   a dark victory or accepting BugCurse at the BN4 flame fills that
-  chip's slot on both pages. Otenko, GunDelEX, LeaderR, ChaosL and
+  chip's slot on both pages. The other DS chips come from [dark
+  victories](darkchips.md#dark-victories) as well, BlakWing and DjangoDS
+  from BN5's flame. Otenko, GunDelEX, LeaderR, ChaosL and
   OmegaRkt have DS reward ids of their own.
 - **BN4.** `library_bn4_rows` has 275 rows, including 80 Megas.
   BugChain, Mega 7, is a [Net Square](../../online/square/pet.md) loan for

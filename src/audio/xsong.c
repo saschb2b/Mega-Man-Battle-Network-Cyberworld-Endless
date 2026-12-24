@@ -6,10 +6,12 @@
 #include "xsong.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "bn4.h"
 #include "bn4_tournament.h"
+#include "bn5_ds.h"
 #include "bn5_liberation.h"
 #include "bn5_music.h"
 #include "bn6.h"
@@ -146,26 +148,47 @@ bool xsong_track_keys(const uint8_t *seq, uint32_t n, uint32_t base, uint32_t st
 static struct {
 	bool ready;
 	uint32_t next;
-	uint8_t *buf;          /* (xsong_pack: what is put goes here, as it would stand from buf_at, room bytes, not into the core) */
-	uint32_t buf_at, room;
+	XsongRoom *room;       /* (a pack: what is put goes into these, in turn, not into the core; the one in use, */
+	int rooms, in;
+	bool shares;           /* ... and whether its songs share a drum kit, as the core's do) */
 	bool full;
 	int nsongs;
-	struct { int rom, song, slot; uint32_t header; } song[SOUND_LAST - SLOT_FIRST + 1 + XSONG_GROWN];   /* (and the grown table's) */
+	struct { int rom, song, slot; uint32_t header, over; } song[SOUND_LAST - SLOT_FIRST + 1 + XSONG_GROWN];   /* (and the grown table's; over: the header in its place, xsong_bn5_rows, 0 its own) */
 	int nmoved;
 	struct { int rom; uint32_t from, to; } moved[PTRS_MAX];
 } X;
 
-static const uint8_t *xr;   /* the ROM the song comes from */
-static int xr_id;
+static XsongPart xr;   /* the ROM the song comes from, or as much of it as is read */
 /* The keys of every track whose VOICE selects each program. */
 static uint8_t kit_keys[128][16];
 
+/* `len` bytes of that ROM at a bus address, NULL where it does not hold them all */
+static const uint8_t *bytes(uint32_t ptr, uint32_t len) {
+	uint32_t off = ptr - xr.at;
+	return off < xr.size && len <= xr.size - off ? xr.data + off : NULL;
+}
+
+/* An address in a pack's rooms, NULL in none of them */
+static uint8_t *packed(uint32_t at) {
+	for (int i = 0; i < X.rooms; ++i)
+		if (at - X.room[i].at < X.room[i].size) return X.room[i].out + (at - X.room[i].at);
+	return NULL;
+}
+
+/* Where the next `len` bytes go: on from the last, or a pack's next room where this one cannot take them */
+static uint32_t place(uint32_t len) {
+	while (X.in + 1 < X.rooms && X.next + len > X.room[X.in].at + X.room[X.in].size) X.next = X.room[++X.in].at;
+	return X.next;
+}
+
 /* `len` bytes into the free space, at a word; 0 where it is full. */
 static uint32_t put(const uint8_t *src, uint32_t len) {
-	uint32_t at = X.next;
-	if (X.buf) {
-		if (!len || at < X.buf_at || at - X.buf_at > X.room || len > X.room - (at - X.buf_at)) { X.full = true; return 0; }
-		memcpy(X.buf + (at - X.buf_at), src, len);
+	uint32_t at = place(len);
+	if (X.room) {
+		XsongRoom *r = &X.room[X.in];
+		if (!len || at < r->at || at - r->at > r->size || len > r->size - (at - r->at)) { X.full = true; return 0; }
+		memcpy(r->out + (at - r->at), src, len);
+		r->used = at - r->at + len;
 		X.next = (at + len + 3) & ~3u;
 		return at;
 	}
@@ -183,31 +206,30 @@ static uint32_t put(const uint8_t *src, uint32_t len) {
 
 static uint32_t moved(uint32_t from) {
 	for (int i = 0; i < X.nmoved; ++i)
-		if (X.moved[i].rom == xr_id && X.moved[i].from == from) return X.moved[i].to;
+		if (X.moved[i].rom == xr.id && X.moved[i].from == from) return X.moved[i].to;
 	return 0;
 }
 
 static uint32_t keep(uint32_t from, uint32_t to) {
-	if (to && X.nmoved < PTRS_MAX) X.moved[X.nmoved++] = (__typeof__(X.moved[0])){ xr_id, from, to };
+	if (to && X.nmoved < PTRS_MAX) X.moved[X.nmoved++] = (__typeof__(X.moved[0])){ xr.id, from, to };
 	return to;
 }
 
 /* `len` bytes at `ptr` of the song's ROM, copied once; 0 where they are
  * not in it or there is no room. */
 static uint32_t copy_once(uint32_t ptr, uint32_t len) {
-	uint32_t off = ptr - BUS, to = moved(ptr);
-	if (to) return to;
-	if (ptr < BUS || off >= ROM_SIZE || len > ROM_SIZE - off) return 0;
-	return keep(ptr, put(xr + off, len));
+	const uint8_t *from = bytes(ptr, len);
+	uint32_t to = moved(ptr);
+	if (to || !from) return to;
+	return keep(ptr, put(from, len));
 }
 
 /* A sample: its 16-byte header (the length at +12), then the length and
  * one more byte, as the mixer reads one past the end. */
 static uint32_t copy_wave(uint32_t ptr) {
-	uint32_t off = ptr - BUS;
-	if (ptr < BUS || off > ROM_SIZE - 16) return 0;
-	uint32_t len = get32(xr + off + 12);
-	return len < 0x100000 ? copy_once(ptr, 16 + len + 1) : 0;
+	const uint8_t *head = bytes(ptr, 16);
+	uint32_t len = head ? get32(head + 12) : 0;
+	return head && len < 0x100000 ? copy_once(ptr, 16 + len + 1) : 0;
 }
 
 static bool copy_voice(const uint8_t *v, uint8_t out[12], bool sub, const uint8_t *keys);
@@ -215,12 +237,12 @@ static bool copy_voice(const uint8_t *v, uint8_t out[12], bool sub, const uint8_
 /* A key split's or drum kit's sub-voices (`n`), copied once; 0 where they
  * cannot be. */
 static uint32_t copy_subs(uint32_t ptr, int n) {
-	uint32_t off = ptr - BUS, to = moved(ptr);
-	if (to) return to;
-	if (ptr < BUS || off >= ROM_SIZE || (uint32_t)n * 12 > ROM_SIZE - off) return 0;
+	const uint8_t *from = bytes(ptr, (uint32_t)n * 12);
+	uint32_t to = moved(ptr);
+	if (to || !from) return to;
 	uint8_t subs[128 * 12];
 	for (int i = 0; i < n; ++i)
-		if (!copy_voice(xr + off + (uint32_t)i * 12, subs + i * 12, true, NULL)) return 0;
+		if (!copy_voice(from + i * 12, subs + i * 12, true, NULL)) return 0;
 	return keep(ptr, put(subs, (uint32_t)n * 12));
 }
 
@@ -229,20 +251,24 @@ static uint32_t copy_subs(uint32_t ptr, int n) {
  * fills only still-silent keys. Previously installed keys and their
  * wave pointers stay untouched. Standalone packs remain independent. */
 static uint32_t copy_kit(uint32_t ptr, const uint8_t keys[16]) {
-	uint32_t off = ptr - BUS, to = X.buf ? 0 : moved(ptr);
-	if (ptr < BUS || off >= ROM_SIZE || 128 * 12 > ROM_SIZE - off) return 0;
+	const uint8_t *from = bytes(ptr, 128 * 12);
+	uint32_t to = X.room && !X.shares ? 0 : moved(ptr);
+	if (!from) return 0;
 	uint8_t subs[128 * 12] = { 0 };
 	for (int k = 0; k < 128; ++k) {
 		uint32_t pos = 12u * (uint32_t)k;
 		if (!(keys[k >> 3] >> (k & 7) & 1)) subs[pos] = 0x80;
-		else if (!copy_voice(xr + off + pos, subs + pos, true, NULL)) return 0;
+		else if (!copy_voice(from + pos, subs + pos, true, NULL)) return 0;
 	}
-	if (X.buf) return put(subs, sizeof subs);
+	if (X.room && !X.shares) return put(subs, sizeof subs);
 	claims_begin("Shared drum kits (xsong.c)");
 	if (!to) to = keep(ptr, put(subs, sizeof subs));
-	else for (unsigned pos = 0; pos < sizeof subs; pos += 12)
-		if (subs[pos] != 0x80 && emu_read32(to + pos) == 0x80)
-			emu_write_audio(to + pos, subs + pos, NULL, 12);
+	else for (unsigned pos = 0; pos < sizeof subs; pos += 12) {
+		uint8_t *key = X.room ? packed(to + pos) : NULL;
+		if (subs[pos] == 0x80 || (key ? get32(key) : emu_read32(to + pos)) != 0x80) continue;
+		if (key) memcpy(key, subs + pos, 12);
+		else emu_write_audio(to + pos, subs + pos, NULL, 12);
+	}
 	claims_end();
 	return to;
 }
@@ -268,10 +294,11 @@ static bool copy_voice(const uint8_t *v, uint8_t out[12], bool sub, const uint8_
 		}
 		/* (a key split: the table, read at the note's key, names the
 		 * sub-voices it needs) */
-		uint32_t q = get32(v + 8), qo = q - BUS;
-		if (q < BUS || qo > ROM_SIZE - 128) return false;
+		uint32_t q = get32(v + 8);
+		const uint8_t *key = bytes(q, 128);
+		if (!key) return false;
 		int n = 0;
-		for (int k = 0; k < 128; ++k) if (xr[qo + (uint32_t)k] >= n) n = xr[qo + (uint32_t)k] + 1;
+		for (int k = 0; k < 128; ++k) if (key[k] >= n) n = key[k] + 1;
 		uint32_t table = copy_once(q, 128);
 		if (n > 128 || !table || !(to = copy_subs(p, n))) return false;
 		put32(out + 4, to);
@@ -288,18 +315,18 @@ static bool copy_voice(const uint8_t *v, uint8_t out[12], bool sub, const uint8_
 /* The song's voice group, the voices it selects copied (the rest left
  * empty); its address, 0 where it cannot be. */
 static uint32_t copy_voices(uint32_t group, const uint8_t programs[16]) {
-	uint32_t off = group - BUS;
 	int last = -1;
 	for (int p = 0; p < 128; ++p) if (programs[p >> 3] >> (p & 7) & 1) last = p;
-	if (last < 0 || group < BUS || off >= ROM_SIZE || (uint32_t)(last + 1) * 12 > ROM_SIZE - off) return 0;
+	const uint8_t *from = bytes(group, (uint32_t)(last + 1) * 12);
+	if (last < 0 || !from) return 0;
 	uint8_t voices[128 * 12];
 	memset(voices, 0, sizeof voices);
 	for (int p = 0; p <= last; ++p) {
 		if (!(programs[p >> 3] >> (p & 7) & 1)) continue;
-		const uint8_t *voice = xr + off + (uint32_t)p * 12;
+		const uint8_t *voice = from + p * 12;
 		/* Program zero is included by default. The DS credits leave it
 		 * empty and select other programs before the first note. */
-		if (!p && last > 0 && xr_id == XROM_BN5_DS_US && !memcmp(voice, (const uint8_t[12]){ 0 }, 12)) continue;
+		if (!p && last > 0 && xr.id == XROM_BN5_DS_US && !memcmp(voice, (const uint8_t[12]){ 0 }, 12)) continue;
 		if (!copy_voice(voice, voices + p * 12, false, kit_keys[p])) return 0;
 	}
 	return put(voices, (uint32_t)(last + 1) * 12);
@@ -307,42 +334,42 @@ static uint32_t copy_voices(uint32_t group, const uint8_t programs[16]) {
 
 /* The song copied: its header's address here, 0 where it cannot be. */
 static uint32_t copy_song(uint32_t header) {
-	uint32_t ho = header - BUS;
-	if (header < BUS || ho > ROM_SIZE - 8) return 0;
-	int nt = xr[ho];
-	if (nt < 1 || nt > TRACKS_MAX || ho + 8 + 4 * (uint32_t)nt > ROM_SIZE) return 0;
-	uint32_t lo = ho, hi = ho + 8 + 4 * (uint32_t)nt, starts[TRACKS_MAX];
+	const uint8_t *head = bytes(header, 8);
+	int nt = head ? head[0] : 0;
+	if (nt < 1 || nt > TRACKS_MAX || !bytes(header, 8 + 4 * (uint32_t)nt)) return 0;
+	uint32_t lo = header, hi = header + 8 + 4 * (uint32_t)nt, starts[TRACKS_MAX];
 	for (int t = 0; t < nt; ++t) {
-		uint32_t tp = get32(xr + ho + 8 + 4 * (uint32_t)t);
-		if (tp < BUS || tp - BUS >= ho) return 0;
-		if (tp - BUS < lo) lo = tp - BUS;
+		starts[t] = get32(head + 8 + 4 * t);
+		if (starts[t] >= header) return 0;
+		if (starts[t] < lo) lo = starts[t];
 	}
-	if (hi - lo > SEQ_MAX) return 0;
-	for (int t = 0; t < nt; ++t) starts[t] = get32(xr + ho + 8 + 4 * (uint32_t)t) - BUS - lo;
+	const uint8_t *song = hi - lo > SEQ_MAX ? NULL : bytes(lo, hi - lo);
+	if (!song) return 0;
+	for (int t = 0; t < nt; ++t) starts[t] -= lo;
 	/* (program 0: a track's voice before any VOICE) */
 	uint8_t programs[16] = { 1 };
 	static uint32_t ptrs[PTRS_MAX];
 	int nptrs = 0;
-	if (!xsong_walk(xr + lo, hi - lo, BUS + lo, starts, nt, ptrs, &nptrs, PTRS_MAX, programs)) return 0;
+	if (!xsong_walk(song, hi - lo, lo, starts, nt, ptrs, &nptrs, PTRS_MAX, programs)) return 0;
 	/* (each track's keys to the kits its VOICEs select, and key 0, which a
 	 * note before any key's plays: a track begins with it, Clear64byte's) */
 	memset(kit_keys, 0, sizeof kit_keys);
 	for (int t = 0; t < nt; ++t) {
 		uint8_t selects[16] = { 0 }, keys[16] = { 1 };
-		if (!xsong_track_keys(xr + lo, hi - lo, BUS + lo, starts[t], selects, keys)) return 0;
+		if (!xsong_track_keys(song, hi - lo, lo, starts[t], selects, keys)) return 0;
 		for (int p = 0; p < 128; ++p)
 			for (int k = 0; selects[p >> 3] >> (p & 7) & 1 && k < 16; ++k) kit_keys[p][k] |= keys[k];
 	}
-	uint32_t voices = copy_voices(get32(xr + ho + 4), programs);
+	uint32_t voices = copy_voices(get32(head + 4), programs);
 	if (!voices) return 0;
 	/* the sequence where it will be: its pointers moved by as much */
 	static uint8_t seq[SEQ_MAX];
-	memcpy(seq, xr + lo, hi - lo);
-	uint32_t at = X.next, shift = at - (BUS + lo);
+	memcpy(seq, song, hi - lo);
+	uint32_t at = place(hi - lo), shift = at - lo;
 	for (int i = 0; i < nptrs; ++i) put32(seq + ptrs[i], get32(seq + ptrs[i]) + shift);
-	put32(seq + (ho - lo) + 4, voices);
-	for (int t = 0; t < nt; ++t) put32(seq + (ho - lo) + 8 + 4 * (uint32_t)t, at + starts[t]);
-	return put(seq, hi - lo) == at ? at + (ho - lo) : 0;
+	put32(seq + (header - lo) + 4, voices);
+	for (int t = 0; t < nt; ++t) put32(seq + (header - lo) + 8 + 4 * (uint32_t)t, at + starts[t]);
+	return put(seq, hi - lo) == at ? at + (header - lo) : 0;
 }
 
 /* a sound's slot: one of the tracks' fixed ones among BN6's empty songs, or one of the grown table's */
@@ -369,6 +396,14 @@ static int link_song(int song) {
 	}
 }
 
+XsongPart xsong_part(int xrom) {
+	if (xrom < 0 || xrom >= XROM_COUNT || !XR[xrom].data || !XR[xrom].layout->song_table) return (XsongPart){ .id = xrom };
+	return (XsongPart){ XR[xrom].data, BUS, ROM_SIZE, BUS + XR[xrom].layout->song_table, xrom };
+}
+
+/* A song's row in its ROM's table, NULL past what is read of it */
+static const uint8_t *song_row(int song) { return song < 0 ? NULL : bytes(xr.table + (uint32_t)song * 8, 8); }
+
 /* Song `song` of extra ROM `xrom` copied in after those before it, and
  * entered in slot `slot` (a theme's, theme_slot), played by
  * BN6's music player, or (`own`: a sound's, SOUND_FIRST to SOUND_LAST) by
@@ -382,15 +417,11 @@ static bool theme_slot(int slot) {
 		((slot == WIN_THEME + 2 || slot == WIN_THEME + 3) && song_slot_ok(slot));
 }
 
-static bool copy_in(int xrom, int song, bool own, int slot) {
-	if ((own ? !sound_slot(slot) : !theme_slot(slot)) || X.nsongs >= (int)(sizeof X.song / sizeof *X.song) ||
-		xrom < 0 || xrom >= XROM_COUNT || !XR[xrom].data || !XR[xrom].layout->song_table || song < 0 ||
-		(uint32_t)song * 8 + 8 > ROM_SIZE - XR[xrom].layout->song_table)
-		return false;
-	xr = XR[xrom].data;
-	xr_id = xrom;
-	const uint8_t *was = xr + XR[xrom].layout->song_table + (uint32_t)song * 8;
-	uint32_t header = copy_song(get32(was));
+static bool copy_at(int xrom, int song, bool own, int slot) {
+	if ((own ? !sound_slot(slot) : !theme_slot(slot)) || X.nsongs >= (int)(sizeof X.song / sizeof *X.song)) return false;
+	xr = xsong_part(xrom);
+	const uint8_t *was = song_row(song);
+	uint32_t header = was ? copy_song(get32(was)) : 0;
 	if (!header) return false;
 	uint8_t entry[8];
 	put32(entry, header);
@@ -401,7 +432,7 @@ static bool copy_in(int xrom, int song, bool own, int slot) {
 	if (common < 0 || common >= (int)BN6_SONG_COUNT) return false;
 	const uint8_t *shared = R.data + R.layout->song_table + (uint32_t)common * 8;
 	song_entry_write(slot, entry, shared);
-	X.song[X.nsongs++] = (__typeof__(X.song[0])){ xrom, song, slot, header };
+	X.song[X.nsongs++] = (__typeof__(X.song[0])){ xrom, song, slot, header, 0 };
 	if (emu_debug_on())
 		fprintf(stderr, "xsong: song %#x of %s in slot %#x, %u bytes of songs so far\n", song, XR[xrom].layout->name, slot, X.next - XSONG_AT);
 	return true;
@@ -413,10 +444,110 @@ static int slot_of(int xrom, int song) {
 	return -1;
 }
 
+/* ---- BN5's music laid over with other rows of its table (xsong_bn5_rows) ---- */
+
+static struct {
+	int (*row)(int song);        /* which, NULL its own */
+	int (*laid)(int song);       /* ... as they lie there now */
+	XsongRoom room[4];           /* where BN5's themes are, and how much of it is laid over */
+	int rooms;
+	uint8_t *under;              /* what that held */
+} G;
+
+/* What the first install lays from `at` on is of BN5's music */
+static void over_room(uint32_t at) {
+	XsongRoom *last = G.rooms ? &G.room[G.rooms - 1] : NULL;
+	if (last && last->at + last->size == at) last->size = X.next - last->at;
+	else if (G.rooms < (int)(sizeof G.room / sizeof *G.room)) G.room[G.rooms++] = (XsongRoom){ .at = at, .size = X.next - at };
+}
+
+static void over_lift(void) {
+	const uint8_t *p = G.under;
+	for (int i = 0; p && i < G.rooms; p += G.room[i++].used) emu_write_audio(G.room[i].at, p, NULL, G.room[i].used);
+	for (int i = 0; i < X.nsongs; ++i) {
+		if (X.song[i].over) song_entry_local(X.song[i].slot, X.song[i].header);
+		X.song[i].over = 0;
+	}
+	free(G.under);
+	G.under = NULL;
+}
+
+/* The songs `rooms` hold in the place of what lies there */
+static bool over_put(const XsongRoom *rooms, const int *which, const uint32_t *headers, int n) {
+	uint32_t used = 0;
+	for (int i = 0; i < G.rooms; ++i) used += G.room[i].used = rooms[i].used;
+	uint8_t *p = G.under = malloc(used);
+	if (!p) return false;
+	for (int i = 0; i < G.rooms; p += G.room[i++].used) {
+		emu_read_bytes(G.room[i].at, p, G.room[i].used);
+		emu_write_audio(G.room[i].at, rooms[i].out, NULL, G.room[i].used);
+	}
+	for (int k = 0; k < n; ++k) song_entry_local(X.song[which[k]].slot, X.song[which[k]].over = headers[k]);
+	if (emu_debug_on()) fprintf(stderr, "xsong: %d of BN5's songs laid over, %u bytes\n", n, (unsigned)used);
+	return true;
+}
+
+static void over_lay(void) {
+	enum { SONGS = 24 };
+	uint16_t rows[SONGS];
+	uint32_t headers[SONGS], size = 0;
+	int which[SONGS], n = 0;
+	for (int i = 0; i < X.nsongs && n < SONGS; ++i) {
+		int row = X.song[i].rom == XROM_BN5_DS_US ? G.row(X.song[i].song) : 0;
+		if (row <= 0) continue;
+		rows[n] = (uint16_t)row;
+		which[n++] = i;
+	}
+	XsongRoom rooms[sizeof G.room / sizeof *G.room];
+	for (int i = 0; i < G.rooms; ++i) size += G.room[i].size;
+	uint8_t *room = n && size ? malloc(size) : NULL, *p = room;
+	if (!room) return;
+	for (int i = 0; i < G.rooms; p += rooms[i++].size) rooms[i] = (XsongRoom){ .out = p, .at = G.room[i].at, .size = G.room[i].size };
+	const XsongPart bn5 = xsong_part(XROM_BN5_DS_US);
+	if (!xsong_pack_all(&bn5, rows, n, rooms, G.rooms, headers) || !over_put(rooms, which, headers, n))
+		fprintf(stderr, "xsong: BN5's songs stay as they are, no room for the others\n");
+	free(room);
+}
+
+static void over_settle(void) {
+	if (!X.ready || G.laid == G.row) return;
+	over_lift();
+	G.laid = G.row;
+	if (G.row) over_lay();
+}
+
+/* The core's ROM copy made anew: the songs went with the old */
+static void check_core(void) {
+	if (!X.nsongs || emu_read32(song_entry_bus(X.song[0].slot)) == (X.song[0].over ? X.song[0].over : X.song[0].header)) return;
+	memset(&X, 0, sizeof X);
+	free(G.under);
+	G = (__typeof__(G)){ .row = G.row };
+}
+
+void xsong_bn5_rows(int (*row)(int song)) {
+	check_core();
+	G.row = row;
+	over_settle();
+}
+
+static bool copy_in(int xrom, int song, bool own, int slot) {
+	/* (BN5's later songs share drum kits and waves with its themes) */
+	bool over = G.under && xrom == XROM_BN5_DS_US && song <= BN5_DS_LAST_MUSIC;
+	if (over) over_lift();
+	bool ok = copy_at(xrom, song, own, slot);
+	if (over) over_lay();
+	return ok;
+}
+
+/* A theme of the first install's */
+static void theme_in(int xrom, int song, int slot) {
+	uint32_t at = X.next;
+	if (copy_in(xrom, song, false, slot) && xrom == XROM_BN5_DS_US) over_room(at);
+}
+
 int xsong_install(int xrom, int song, int fallback) {
 	if (!R.layout || !R.layout->song_table) return fallback;
-	/* (the core's ROM copy made anew: the songs went with the old) */
-	if (X.nsongs && emu_read32(song_entry_bus(X.song[0].slot)) != X.song[0].header) memset(&X, 0, sizeof X);
+	check_core();
 	/* every song the other games' areas play, the first time, in their
 	 * order: each lands where it did in the session a checkpoint's state
 	 * was saved in, whose music player points into it, whichever area the
@@ -426,14 +557,14 @@ int xsong_install(int xrom, int song, int fallback) {
 		X.next = XSONG_AT;
 		for (int k = 0; k < XAREAS_MAX; ++k) {
 			const NetAreaDef *x = net_area_def(NET_AREAS + k);
-			if (x && x->xrom > 0 && x->xsong && slot_of(x->xrom - 1, x->xsong) < 0) copy_in(x->xrom - 1, x->xsong, false, SLOT_FIRST + X.nsongs);
+			if (x && x->xrom > 0 && x->xsong && slot_of(x->xrom - 1, x->xsong) < 0) theme_in(x->xrom - 1, x->xsong, SLOT_FIRST + X.nsongs);
 		}
 		/* then the battle themes of the games whose areas are there (after
 		 * the areas' own, which a state saved before them points into) */
 		for (int i = 0; i < XROM_COUNT; ++i)
 			for (int b = 0; b < 2; ++b) {
 				int theme = XR[i].data && XR[i].layout->nareas ? XR[i].layout->battle_songs[b] : 0;
-				if (theme && slot_of(i, theme) < 0) copy_in(i, theme, false, SLOT_FIRST + X.nsongs);
+				if (theme && slot_of(i, theme) < 0) theme_in(i, theme, SLOT_FIRST + X.nsongs);
 			}
 		/* then BN5's Liberation Missions' songs, a dark layer's board's
 		 * (docs/game/liberation/), after the rest, which keep their places:
@@ -444,36 +575,51 @@ int xsong_install(int xrom, int song, int fallback) {
 		static const int board_slots[] = { BOARD_THEME, BOARD_THEME + 1, WIN_THEME + 2, WIN_THEME + 3 };
 		for (size_t k = 0; k < sizeof board_songs; ++k) {
 			if (board_slots[k] >= (int)SONG_GROWN_FIRST && !song_table_grow()) break;
-			copy_in(XROM_BN5_DS_US, board_songs[k], false, board_slots[k]);
+			theme_in(XROM_BN5_DS_US, board_songs[k], board_slots[k]);
 		}
 	}
+	over_settle();
 	int slot = slot_of(xrom, song);
 	return slot < 0 ? fallback : slot;
 }
 
-uint32_t xsong_pack(int xrom, int song, uint32_t at, uint8_t *out, uint32_t room) {
-	if (xrom < 0 || xrom >= XROM_COUNT || !XR[xrom].data || !XR[xrom].layout || !XR[xrom].layout->song_table || song < 0 || (at & 3) ||
-		(uint32_t)song * 8 + 8 > ROM_SIZE - XR[xrom].layout->song_table)
-		return 0;
+/* `n` songs laid out in `rooms`, their headers' addresses into `headers` */
+static bool pack(const XsongPart *from, const uint16_t *songs, int n, XsongRoom *rooms, int nrooms, bool shares, uint32_t *headers) {
 	/* (the music's copies and what they share kept aside: a pack shares nothing with them) */
 	static __typeof__(X) kept;
-	const uint8_t *kept_xr = xr;
-	int kept_id = xr_id;
+	const XsongPart kept_xr = xr;
 	kept = X;
 	memset(&X, 0, sizeof X);
-	X.next = at;
-	X.buf = out;
-	X.buf_at = at;
-	X.room = room;
-	memset(out, 0, room);
-	xr = XR[xrom].data;
-	xr_id = xrom;
-	uint32_t header = copy_song(get32(xr + XR[xrom].layout->song_table + (uint32_t)song * 8));
-	bool fit = !X.full;
+	X.room = rooms;
+	X.rooms = nrooms;
+	X.shares = shares;
+	X.next = rooms->at;
+	for (int i = 0; i < nrooms; ++i) {
+		memset(rooms[i].out, 0, rooms[i].size);
+		rooms[i].used = 0;
+	}
+	xr = *from;
+	bool ok = true;
+	for (int i = 0; ok && i < n; ++i) {
+		const uint8_t *row = song_row(songs[i]);
+		headers[i] = row ? copy_song(get32(row)) : 0;
+		ok = headers[i] && !X.full;
+	}
 	X = kept;
 	xr = kept_xr;
-	xr_id = kept_id;
-	return fit ? header : 0;
+	return ok;
+}
+
+uint32_t xsong_pack(int xrom, int song, uint32_t at, uint8_t *out, uint32_t room) {
+	const XsongPart from = xsong_part(xrom);
+	XsongRoom r = { .out = out, .at = at, .size = room };
+	const uint16_t number = (uint16_t)song;
+	uint32_t header;
+	return !(at & 3) && song == number && pack(&from, &number, 1, &r, 1, false, &header) ? header : 0;
+}
+
+bool xsong_pack_all(const XsongPart *from, const uint16_t *songs, int n, XsongRoom *rooms, int nrooms, uint32_t *headers) {
+	return nrooms > 0 && pack(from, songs, n, rooms, nrooms, true, headers);
 }
 
 int xsong_slot_holding(uint32_t header) {
@@ -492,6 +638,8 @@ int xsong_copy_of(int slot, int *xrom) {
 }
 
 int xsong_with_header(int xrom, uint32_t header) {
+	for (int i = 0; i < X.nsongs; ++i)
+		if (X.song[i].over && X.song[i].over == header) return -1;
 	for (int i = 0; i < X.nsongs; ++i)
 		if (X.song[i].header == header && X.song[i].rom == xrom) return X.song[i].song;
 	return -1;
@@ -678,7 +826,7 @@ bool xsong_found(int xrom, int song, int slot) {
 		return false;
 	if (slot_of(xrom, song) == slot) return true;
 	if (X.nsongs >= (int)(sizeof X.song / sizeof *X.song)) return false;
-	X.song[X.nsongs++] = (__typeof__(X.song[0])){ xrom, song, slot, emu_read32(song_entry_bus(slot)) };
+	X.song[X.nsongs++] = (__typeof__(X.song[0])){ xrom, song, slot, emu_read32(song_entry_bus(slot)), 0 };
 	return true;
 }
 

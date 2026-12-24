@@ -294,6 +294,12 @@ void runlog_layer_left(int battles, int guardian) {
 	if (run.side_kind == LAYER_NORMAL && (layer_in_act(run.depth) == 2 || pacing_act(run.depth) == 6)) act_over(true);
 }
 
+void runlog_ride(int faces) {
+	char line[60];
+	snprintf(line, sizeof line, "seed %08x depth %d train %s faces %d", (unsigned)run.seed, run.depth, faces ? "arrived" : "threw off", faces);
+	append(line);
+}
+
 void runlog_run_end(bool won) {
 	/* (who deleted MegaMan, for the statistics: the battle he was in) */
 	const char *by = !L.open ? "viruses" : L.guardian ? guardian(L.guardian)->name : L.duel ? "ProtoMan" : "viruses";

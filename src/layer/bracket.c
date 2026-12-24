@@ -101,8 +101,9 @@ void bracket_draw(int depth, int rank, int rematch, RunBracket *b) {
 
 int bracket_chip(int navi, int version, int depth, bool dark, int *code) {
 	*code = 26;
-	if (guardian_older(navi) || guardian_team(navi)) return xguardian_chip(navi, depth, code);
-	int chip = guardian_bn4(navi) ? xguardian_bn4_chip(navi, version, dark) : navi_chip(navi, version);
+	int chip = dark ? xguardian_ds_chip(navi) : 0;
+	if (!chip && (guardian_older(navi) || guardian_team(navi))) return xguardian_chip(navi, depth, code);
+	if (!chip) chip = guardian_bn4(navi) ? xguardian_bn4_chip(navi, version, false) : navi_chip(navi, version);
 	if (chip <= 0) return 0;
 	/* (its letter where the folder holds it, else its *, as a guardian's Navi chip comes) */
 	*code = guardian_chip_code(chip);

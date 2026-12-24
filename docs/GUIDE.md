@@ -3,7 +3,7 @@ type: Player Guide
 title: "The player's guide"
 description: "The player's guide on GitHub: what you need, the install on each system, controls, a run in full, saving and moving saves, online play in the Net Square, screen, sound, the Jukebox, troubleshooting and building."
 tags: [player]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T01:07:51Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T03:05:00Z }
 ---
 
 # The player's guide
@@ -60,7 +60,8 @@ players whose three cartridges come from the same regions.
   supplies both teams. If you used Team Colonel before, add the DS file
   before starting the game. Keep your saves. Its [music](multirom/music.md)
   plays as on a DS and includes five alternate battle themes. Double Team DS also supplies
-  sound effects.
+  sound effects. If you like the GBA's music better, Team Colonel or Team
+  ProtoMan can [play it beside the DS file](#bn5s-music-from-the-gba).
   BN5's net areas then turn up
   in runs, in place of the BN6 areas they resemble (ACDC Area, Oran
   Area, SciLab, End Area, its Undernet and Nebula Area), each in about
@@ -74,7 +75,10 @@ players whose three cartridges come from the same regions.
   TomahawkMan, Meddy for ToadMan, and DarkProto, BN5's ProtoMan, for
   Colonel in the Undernet. The five partners appear in their own bodies and
   speak with their own portraits. Both teams leave their Navi chips,
-  V1 in acts 1 to 3 and SP from act 4.
+  V1 in acts 1 to 3 and SP from act 4. Win with dark power and a Navi
+  leaves his DS chip instead. So does the Darkloid of a dark layer. BN5's
+  DS chips only work after a DarkChip in the same battle, and nothing else
+  hands them out.
   The Undernet's and
   the Graveyard's acts draw their guardians from both games' Navis, all
   twelve of these and BN5's LarkMan and GridMan among them there. Beaten
@@ -82,16 +86,16 @@ players whose three cartridges come from the same regions.
   twelve gives his Soul, which MegaMan can UNITE with in every battle
   after: Team Colonel's six, and GyroSoul, SearchSoul with its
   SHUFFLE on the Custom screen, NapalmSoul, MagnetSoul, MeddySoul with
-  her capsules there, and ProtoSoul. A partner leaves a chip of his
-  Soul's kind where the others leave their Navi chip (LarkMan and
-  GridMan have no Soul: their Guardian Data holds their Navi chip). Each act of
+  her capsules there, and ProtoSoul. LarkMan and GridMan have no Soul to
+  give. Each act of
   a run is about one virus family, named on the act's card ("BombCorn
   signal"): its first layer meets it alone, the second beside a partner,
   the third in a battle built around it, and that family can be BN5's
   in a BN6 area, more often the deeper the run. Such a battle pays from
   that family's own rewards. Half the chips their shops and
   Mystery Data hold are BN5's, which the Library lists on BN5's page, and its
-  flames of darkness hold BN5's DarkChips. You can collect its songs for the
+  flames of darkness hold BN5's DarkChips, and BlakWing or DjangoDS once you
+  carry one. You can collect its songs for the
   [Jukebox](#the-jukebox).
 - **Mega Man Battle Network 4: Red Sun or Blue Moon**.
   Use one unmodified cartridge dump. Both editions fill the same BN4 slot
@@ -1127,6 +1131,16 @@ offers one, or the run's Glitch layer ("???", and the exit pad itself
 glitches where one waits).
 The cursor never starts on the risked row.
 
+Once a cycle ChargeMan waits at one of these pads, by the departure
+board of his train, and the ROUTE screen has a third row: **Rescue
+train**. It takes you past the act's second layer and everything on it,
+straight to the guardian's, if you can drive. Up and down change tracks.
+Pick up every Mr. Prog and keep clear of the rocks, or hold A until the
+engine glows and let go to ram them. Each one left behind and each crash
+turns a face red. They pay by the faces still green when you arrive, and
+the fourth red one ends the ride on the layer you meant to skip. With
+ChargeCross the engine glows in half the time.
+
 The Undernet has no random battles. HeelNavis stand watch there, each
 with one stretch of the walk he looks along and away from again. The
 bracket on the floor is his look. Stay in it too long and he comes at
@@ -1417,7 +1431,8 @@ starts it from any page. RUN holds:
   non-elemental attack chip to UNITE for three turns with **BassCross
   Gold** (Shooting Buster) or **BassCross Silver** (Hell's Rolling).
   For **SolCross**, register Django, DjangoSP and DjangoDS in the
-  Library. Give up a GunDelSol or Django chip to UNITE, then charge
+  Library. DjangoDS waits at a flame of darkness on a BN5 layer once you
+  carry a DarkChip. Give up a GunDelSol or Django chip to UNITE, then charge
   the buster for GunDelSol.
 - **Threat:** ten rungs that each add one constraint (stronger viruses
   from act 2, fewer heals, dearer dealers, EX guardians, SP Navis in
@@ -1451,9 +1466,10 @@ begun in December has snow falling on Central Town, frozen battlefields
 in the Net, Dad's holiday mail and gift, the town's people in a
 holiday mood, and with BN4's ROM ColdMan among the deep acts' guardians),
 and Area games (the Undernet's lookouts, Green's vegetables, Robot
-Control's fire, Sky's patrols and the EvilSpirits above a Nest; off, the
-Undernet and Sky have random battles, Green a Recovery Mr. Prog's patch
-and the others a quiet floor, like any other area). A run keeps what it was started with, counts for
+Control's fire, Sky's patrols, the EvilSpirits above a Nest and
+ChargeMan's train; off, the Undernet and Sky have random battles, Green a
+Recovery Mr. Prog's patch and the others a quiet floor, like any other
+area, and no train stops). A run keeps what it was started with, counts for
 everything, and its summary names what was off.
 
 **What does the Chip Archive take?** Mr.Prog introduces himself on
@@ -2379,6 +2395,31 @@ on **Sound** changes it at once, so you hear it, and it is kept. The
 browser player's menu has a **Sound** button too, and `sound = gba`,
 `sound = soft` or `sound = mgba` in `settings.ini` in the data folder
 sets it as well.
+
+### BN5's music from the GBA
+
+BN5's songs come from Double Team DS. The GBA games have their own versions
+of them. If you like those better and have **Team Colonel** or **Team
+ProtoMan** as an unmodified `.gba`, add it beside your three ROMs. You still
+need Double Team DS for everything else.
+
+- **PC or Mac.** Drop the file on the title or on the
+  [ROMs screen](#the-roms-screen). The music changes at once.
+- **Android, iPhone or iPad.** Press BN5's cartridge on the ROMs screen, then
+  press it again to pick the file. This works on a PC or Mac too.
+- **Browser.** Drop the file on the page before you press **Play**, or click a
+  cartridge there to pick it.
+- **Handhelds and consoles.** Copy it into the folder your other ROMs are in
+  and set **BN5 music** to **GBA** in Options' **Audio**.
+
+Options' **Audio** has **BN5 music** from then on, **DS** or **GBA**. It
+changes the song that is playing, and it is kept (`bn5_music = ds` or `gba`
+in `settings.ini`). The line is only there if the file is, so if you don't
+see it, the game hasn't found one. On GBA you hear those songs on the layers,
+in battles and in the Jukebox. The five extra battle themes and the sound
+effects stay the DS's. A NetBattle has BN6's own music, as before.
+
+### Output and levels
 
 **Output** lays the sound out for where you listen:
 

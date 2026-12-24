@@ -50,8 +50,8 @@ MANY = {
         STEPS=[
             *ARRIVE, *HAUNTED, ('expect', 'spirits=6'), ('expect', 'strikes=2 1 1 0'),
             *SEEN,
-            *strike(1, AXE), FREE, ('expect', 'spirits=3'),
-            *strike(2, SWORD), FREE, ('expect', 'spirits=1'), ('expect', 'strikes=2 0 0 0'),
+            *strike(1, SWORD), FREE, ('expect', 'spirits=4'),
+            *strike(2, AXE), FREE, ('expect', 'spirits=1'), ('expect', 'strikes=2 0 0 0'),
             *strike(3, KNIFE), *OVER, *QUIET,
             ('expect', 'hp=100/100'), ('expect', 'bugfrags=7'),
             *CONTINUE, *QUIET, ('expect', 'bugfrags=7'),
@@ -82,12 +82,12 @@ MANY = {
         START=haunt(dev='god'),
         STEPS=[
             *ARRIVE, *HAUNTED, *SEEN,
-            *strike(1, AXE), FREE, ('expect', 'spirits=3'),
+            *strike(1, SWORD), FREE, ('expect', 'spirits=4'),
             ('repeat', WALK, 'screen=battle', 90), *WIN,
-            *HAUNTED, ('expect', 'battles=1'), ('expect', 'spirits=3'), ('expect', 'strikes=2 1 0 0'),
+            *HAUNTED, ('expect', 'battles=1'), ('expect', 'spirits=4'), ('expect', 'strikes=2 0 1 0'),
             *CONTINUE,
-            *HAUNTED, ('expect', 'spirits=3'), ('expect', 'strikes=2 1 0 0'),
-            *strike(2, SWORD), FREE, *strike(3, KNIFE), *OVER, *QUIET, ('expect', 'encounters=off'),
+            *HAUNTED, ('expect', 'spirits=4'), ('expect', 'strikes=2 0 1 0'),
+            *strike(2, AXE), FREE, *strike(3, KNIFE), *OVER, *QUIET, ('expect', 'encounters=off'),
             ('do', '; '.join([WALK] * 60)), ('expect', 'battles=1'), ('expect', 'encounters=off'),
         ]),
     'from-behind': dict(
@@ -117,9 +117,9 @@ MANY = {
         START=haunt(),
         STEPS=[
             *ARRIVE, *SEEN,
-            ('do', 'by strike1; wait 10; hold AHEAD 40; wait 10'), ('expect', 'panel~41 39 '), ('expect', 'spirits=6'),
-            *strike(1, AXE), FREE, ('expect', 'spirits=3'),
-            ('do', 'by strike1; wait 10; hold AHEAD 32; wait 10'), ('expect', 'panel~41 38 '),
+            ('do', 'by strike1; wait 10; hold AHEAD 40; wait 10'), ('expect', 'panel~42 36 '), ('expect', 'spirits=6'),
+            *strike(1, SWORD), FREE, ('expect', 'spirits=4'),
+            ('do', 'by strike1; wait 10; hold AHEAD 32; wait 10'), ('expect', 'panel~41 36 '),
         ]),
     'left-before-a-strike': dict(
         GUARDS='A CONTINUE before the first strike has all of them, all the strikes and their counter, the floor red and the song on.',

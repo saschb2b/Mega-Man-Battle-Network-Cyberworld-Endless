@@ -459,6 +459,15 @@ bool xreg4_dark(int bn6) {
 	return bn6 > 0 && bn6 < XREG_IDS && (idx4.dark[bn6 >> 3] >> (bn6 & 7) & 1);
 }
 
+bool xreg_dark_power(int bn6) {
+	enum { DARK_FIRST = 187, DARK_LAST = 198 };   /* (BN5's DarkCirc to DrkSonic) */
+	for (int x = DARK_FIRST; x <= DARK_LAST; ++x) {
+		const XChipReg *r = xreg_of_bn5(x);
+		if (r && r->bn6 == bn6) return true;
+	}
+	return xreg4_dark(bn6);
+}
+
 const XChipReg4 *xreg4_of(int bn4) {
 	index4_make();
 	return bn4 > 0 && bn4 < BN4_IDS && idx4.of[bn4] ? &xreg4_rows[idx4.of[bn4] - 1] : NULL;

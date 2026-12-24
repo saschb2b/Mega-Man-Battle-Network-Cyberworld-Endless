@@ -3,7 +3,7 @@ type: Tool
 title: "Scenarios: the game played through a course, its state checked"
 description: "`python3 build.py scenarios` plays each file of `tests/scenarios/` headless (`tools/scenarios.py`, on `tools/cw.py`'s games): a scripted course with the state in words checked on the way, so a bug that only a sequence of play shows stays fixed."
 tags: [devtools, tests]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T01:07:51Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T05:05:00Z }
 ---
 
 # Scenarios: the game played through a course, its state checked
@@ -123,6 +123,7 @@ puts them in:
 | --- | --- |
 | `{dir}` | the game's own folder under `.build/scenarios/`, new each time: `--data-dir {dir}/other` is a second device's saves, `HOME={dir}` gives the game a Downloads of its own (SAVES writes its file there) and keeps the ROMs screen from finding this machine's ROMs where downloads and front ends keep theirs |
 | `{bn6}`, `{bn5}`, `{bn4}` | a ROM's file, alone in a folder (one dropped with another game's beside it brings that along) |
+| `{bn5gba}` | the same for BN5's GBA version, Team Colonel (USA), whose [music](../multirom/music.md#bn5s-music-from-the-gba) a player can add. `NEEDS` names it as `bn5gba`, and its scenarios are skipped where nobody has it |
 | `{roms}` | the folder of BN6's ROM and the scenario's `NEEDS` together |
 | `{wrong}`, `{gba5}`, `{short5}`, `{zip}`, `{damaged}` | files made here: a `.gba` whose header names no game of ours, one that names BN5's GBA edition, a `.nds` with Double Team DS's header and no more, an archive, a `.cwsave` cut short |
 | `{update}` | the address of a made-up newer version's `update.json`, which the runner serves on this machine while the scenarios play (`CYBERWORLD_UPDATE_URL={update}`: [The game's own updates](../engine/updates.md)) |
@@ -195,7 +196,7 @@ on every seed ([tools/play.py](play.md) has the steps):
 - `by NAME` puts MegaMan beside the layer's first NAME, facing it, on
   floor he can walk to: a `--talk` kind (`shop`, `heal`, `programs`,
   `npc`, `vault`, `navigate`, `official`, `challenge`, `duel`, `trader`,
-  `bugtrader`, `gate`, `gift`), the exit pad (`exit`: on an act's first layer from the second act it opens the ROUTE screen, `ways up`), a Mystery Data by its colour
+  `bugtrader`, `gate`, `gift`, `train`), the exit pad (`exit`: on an act's first layer from the second act it opens the ROUTE screen, `ways up`), a Mystery Data by its colour
   (`green`, `blue`, `purple`, `red`) or by the key item in it (`scrtdata`,
   `regup`; `rich` the one that holds an HPMemory below BN6's cap; `program` the one that hides a NaviCust program), a lock (`block`), the Navi who knows its P-Code (`teller`) or
   hints at an invisible path (`hinter`); a number after a kind or a colour
@@ -218,7 +219,9 @@ on every seed ([tools/play.py](play.md) has the steps):
   back, onto an arrow lane, along an invisible path, wherever the seed
   laid it. `hold ASKED 1` is the key the area's game asks for on that
   frame, one of the six over a vegetable (`cutnext` in the state). The
-  next frame it asks for the next, so hold it one frame at a time.
+  next frame it asks for the next, so hold it one frame at a time. On
+  ChargeMan's train it is every key of a driver who knows the course, and
+  held for longer it drives: `hold ASKED 60`.
 
 | The state says | Where | Written by |
 | --- | --- | --- |
@@ -228,13 +231,14 @@ on every seed ([tools/play.py](play.md) has the steps):
 | `chips N` (the chips owned, the Folder's and the Pack's: BN6's pack counts both), `programs N`, `unlockers N`, `rushfood N`, `regmemory N` | a run, at home too | `holds_describe`, `director_folder.c` |
 | `runmusic none`, or `runmusic bn6:13 plays`: the [song left on in the Jukebox](../game/pet.md#the-song-on-a-run) by its cartridge and number, and whether it `plays` in place of the layer's own, is `held`, or is `tried` at home on the open capsule | a run, at home too | `run_music_describe`, `run_music.c` |
 | `dsmusic none`, or `dsmusic 13 plays level 256 tempo 256 pitch 0`: the [DS's song](../multirom/music.md#the-dss-own-sound) that BN6's music player holds a copy of, whether it `plays`, is `held` or is `over` (the copy at its end), and what it follows: the level and the tempo in 256ths, the pitch in 64ths of a semitone | a run, at home too | `music_ds_describe`, `music_ds.c` |
+| `bn5music ds 13` or `bn5music gba 13`: whose songs BN5's are, the DS's or [the GBA's](../multirom/music.md#bn5s-music-from-the-gba), and the number of the one BN6's music player holds, left out where that is no song of BN5's | a run, at home too | `bn5_gba_describe`, `bn5_gba.c` |
 | `dseffects none asked 0 last 000`, or `dseffects 0BD asked 1 last 0BD`: the [DS's sound effects](../multirom/music.md#the-sound-effects) that sound now, by their numbers, how many BN6 has asked for since the start and the last of them | a run, at home too | `effects_ds_describe`, `effects_ds.c` |
 | `capsule off`, `song title` or `song -`, `news NAME` (`saved`, `request`, `goal`, `recording`, `emblem`, `virus`, `nextrun`, `mail`) or `open -`, then `t` the frames it has shown that, `w` and `h` its box now and `waits` the news behind it ([The Data Capsule](../game/data-capsule.md)); a line's words on `capsulesays Run saved`; open, `player at next mode repeat heard 1`, `at none` after a tap | a run, at home too | `capsule_describe`, `capsule.c` |
 | `emblemnotice NAME`: the [new Emblem](../game/meta/achievements.md#the-emblem-as-a-shortcut) that waits for its turn or shows, `off` for none, and `emblems [NAME] [NAME]`: all of the Navi Log's earned and unread | a run, at home too | `emblem_news_describe`, `emblem_news.c` |
 | `keynotemail told 1 seen 0 due`: how often the capsule has offered [SciLab's mail](../game/keynote.md#its-mail), whether the keynote was seen, and whether the mail is `due`, `offered` or `quiet`; while the show is on `keynote 3 cue 40 box 2/5`, its state (3: it plays), cue and chat box, and `screen=keynote` | a run, at home too | `director_keynote_describe`, `keynote_news.c` |
 | `mom fridge busy at 72 -62` or `mom fridge walks at 68 -30`: what [Lan's mother](../world/home/mom.md) is at or on her way to and where she is, `momasked N told T dined D` how often she was asked this visit and what the profile has of her, `momfive 1` once she has laid a fifth plate, `momheard N` what she has said of [what calls](../game/unknown.md#whats-said-in-between): 8 about copying, 16 about a call of Lan's, 32 about a letter, 64 a sixth plate, `dad home` or `out`, `tv keynote` or `opening` | Lan's house | `home_mom_describe`, `home_mom.c` |
 | `map open`, `hidden` (opened by a press, under a chat for now) or `closed`: the layer's map over the picture (issue #840) | a layer | `director_describe`, `director_describe.c` |
-| `leaving no`, `fade` (BN6's warp out has begun, the next layer not made yet), `home` (the same, by an exit that leads home) or `made` (it is, MegaMan on his way in), and `fade N%`, how much of the picture BN6's fade has taken, 100% its black or its white alone, and `padlight none`, `comes`, `there` or `drops`, [the light on the pad he left by](../game/base-camp.md#what-nobody-mentions) ([Leaving a layer](../engine/emulation/layer.md#leaving-a-layer)). The black lasts some twenty frames and an `until` looks every sixty: `('repeat', 'wait 2', 'leaving=made', 60)` | a run, at home too | `leave_describe`, `director_leave.c` |
+| `leaving no`, `fade` (BN6's warp out has begun, the next layer not made yet), `home` (the same, by an exit that leads home), `ride` (on ChargeMan's train) or `made` (it is, MegaMan on his way in), and `fade N%`, how much of the picture BN6's fade has taken, 100% its black or its white alone, and `padlight none`, `comes`, `there` or `drops`, [the light on the pad he left by](../game/base-camp.md#what-nobody-mentions) ([Leaving a layer](../engine/emulation/layer.md#leaving-a-layer)). The black lasts some twenty frames and an `until` looks every sixty: `('repeat', 'wait 2', 'leaving=made', 60)` | a run, at home too | `leave_describe`, `director_leave.c` |
 | `choice K/N` (the cursor on option K of the N a chat box asks) | while BN6's box shows a question | `talk_describe`, `talk.c` |
 | `pickat K/N` the cursor's row as a player counts it, `pickof hp`, `chip`, `program` or `skip` what that row is (with the pick's other lines, `pick`, `offers`, `pickrows`, `pickrow`, `pickready`, below) | a reward pick's screen | `director_pick_describe`, `reward_pick.c` |
 | `shoprows N`, and of the row under the cursor `price N` (as shown, zenny or BugFrags) and `stock N` | BN6's shop screen | `shop_describe`, `shop.c` |
@@ -597,7 +601,7 @@ its own part and called from `director_describe` (the summary's from
 | `version N`, `known yes` or `no`, `data hidden`, `fresh`, `waiting` or `taken` (the exit pad's line is the layer's, above); in his fight `guardianhp N`; `guardianform N` (MegaMan's form in his record, `rivals.h`: 0 none, a Cross 1-10 but TenguCross 32, a Soul 8, Beast Out 11 and up) | `boss_describe` (`boss.c`), beside `guardian NAME waiting` ... | the guardian's course: his version, whether MegaMan has battle data on him, his Guardian Data (`fresh` its first second, when no A takes it) and the exit pad |
 | `duel none`, `waiting`, `on` or `fought`; `rung N`; `duelhit yes` or `no` during the no-hit race; `duelswon N`, `duelslost N`, `clearance N`; `chaud new` or `known`; `verdict none`, `beat`, `slow`, `hit` or `lost` | `duel_describe` (`director_duel.c`) | the rival: the layer's duel and its rung, the record, what his respect has opened, whether Chaud has called before, the last verdict |
 | `pick gift`, `draft`, `vault`, `order`, `official`, `server`, `copy`, `workshop` or `friend`; on the workshop `workprice N` (the row's, in BugFrags), `workfits N` (the program the board has room for once it is compressed, 0 none waiting) and `working yes` or `no` (paid, the work on the screen); `offers hpmemory:2 chip:137 program:1 [bugfrags]` and `offerkinds hpmemory attacks program`, a chip there `attacks` or `helps` ([What a chip is worth](../game/progression/chip-worth.md)); `pickrows N`, `pickrow N`, `pickready yes` or `no` | `director_pick_describe` (`reward_pick.c`) | a reward pick while it is up: its rows, the cursor's, whether an A would take one yet |
-| `ways none` or `up`; up, `waypage on` or `back` and `waypages N`, `waykinds line undernet` (the page's rows' kinds: `line`, `undernet`, `glitch`, `dark`, `special`, `sealed`, `back`, `missed`), `wayrows N`, `wayrow N` the cursor's from 0, `wayto NAME` its row's name, `wayready yes` or `no` (an A would take it), `waygoing yes` or `no` (a way taken, shown before the screen closes), `wayfact TEXT` the line under its row's name, or `none` | the ROUTE screen at a pink pad that forks ([the ways on](../game/ways-on.md)) | `director_fork_describe` (`fork_panel.c`) |
+| `ways none` or `up`; up, `waypage on` or `back` and `waypages N`, `waykinds line undernet` (the page's rows' kinds: `line`, `undernet`, `glitch`, `dark`, `special`, `sealed`, `back`, `missed`, `train`), `wayrows N`, `wayrow N` the cursor's from 0, `wayto NAME` its row's name, `wayready yes` or `no` (an A would take it), `waygoing yes` or `no` (a way taken, shown before the screen closes), `wayfact TEXT` the line under its row's name, or `none` | the ROUTE screen at a pink pad that forks ([the ways on](../game/ways-on.md)) | `director_fork_describe` (`fork_panel.c`) |
 | `card none`, `title`, `area` or `grand`; `cardsays TOP / NAME / LINE / LINE / LINE` while one shows | `cinema_describe` (`cinema.c`) | the card that shows: a guardian's title, the act's ("Guardian: ???"), the week's dive's ("Weekly Dive") |
 | `page result` or `records`; `ended deleted` or `won`; `cause in RoboDog Comp`; `reached N`, `viruses N`, `navis N`; `learned NAME` or `none`; `newbest yes` or `no`; `opened the endless net, threat 1` or `nothing`; `nextgoal` the closest unlock's sentence, or `none` | `title_summary_describe` (`title_summary.c`) | the finished run's summary over the title, both its screens' facts while it shows |
 
@@ -625,7 +629,8 @@ clean panel that meets his at a `corner` alone (no way, `none` where there
 is none), the window's `command`, how the last battle ended (`lastfight won`, `oneturn`,
 `timeup`, `lost`) and the frames its fight ran on under its closing banners
 (`foughton 0`: paused under TIME UP! and LIBERATE FAILED!, issue #794),
-the `prize`'s tier and `boardexit`. A battle of its own
+the `prize`'s tier, `darkwin yes` where a dark power ran in the Darkloid's
+last battle, and `boardexit`. A battle of its own
 adds `foehp`, `soul` and `cross`. With BN5's look, `boardview open` while
 L holds BN5's view of the board up, and `cameraoff` how far the camera
 stands from the Navi in play, pixels across and down (`0 0`: on him).
@@ -712,6 +717,7 @@ there are:
 | --- | --- | --- |
 | `echo` (none, trace, near, together, stop, step, core or waits, at an act's last exit), `echosteps` (samples kept), `echosignal` (none, broken, heard, lost, front on an old checkpoint or ground), `echoescorts` (the two possible escorts), `echovoice` (none, recorded or live on the arrival pages), `echoface` (normal, copy, or voice where it isn't him, for the current speaker), `lastloss`, `lasthp` and `lastmax` (the lost battle's depth, last HP and maximum), `rescue` (none, offer, missed, taken, sent, saved, beyond, due, returned or freed), `loan` (HP still out), `ambush` (waiting, empty, rift, dark, host, clear or release) and `ambushbody` (the actual combatant) | [The last command](../game/progression/structure.md#the-last-command) on the main path | `director_echo.c` through `extras_describe.c` |
 | `areagame none`, `lookouts`, `kitchen`, `firestorm`, `blackout` or `spirits` ([an area plays its own game](../game/field-games.md)), `trick EraseCross` (the run's Cross that has one for it) or `none`; with lookouts `lookout N at X Y keeps D R turns D R` (his line's way and its panels, and the side he turns to), `looks D seen F` (where he looks now, MegaMan's frames in it) and `there` or `gone`, `lookouts N`, `lookoutsgone N`; in a battle one began `battle lookout` (he saw MegaMan) or `battle ambush`; with vegetables `vegetable N at X Y from D there` or `gone` (the side MegaMan cuts it from), `vegetables N` still standing, `grams N`, `cutnext KEY` or `none`, `cutclock N` the frames left to cut; with the firestorm `cube N at X Y lee D waits` or `been` (the side its fire flies to, and whether its storm has been), `storms N` still to come, `storm none`, `embers`, `fire` or `cools`, `stormway D` or `-`; with the blackout `walker N from X Y goes D n by m at X Y looks D` and `there` or `gone` (a HeelNavi's round, `by 0` a line there and back, and where he is now), `walkers N`, `walkersgone N`, `battery N at X Y there` or `taken`, `batteries N`, `batteriestaken N`, `switch at X Y`, `switched yes` (MegaMan stands on one) or `no`, `power on`, `out` or `back`, `light N` of 5; in a battle one of them began `battle patrol` (he ran into MegaMan) or `battle ambush`; with the spirits `spirit N at X Y looks D level L` (0 once it is gone), `spirits N` left, `haunted 1` while any is, `strikes K S A G` left of knife, sword, axe and gun, `strike N WEAPON from X Y to D` (the strikes the field was made from, in their order), `aim WEAPON` while MegaMan aims or `none`, `hauntsong on` or `off`, `encounters on` or `off` | a layer | `area_game_describe`, `src/director/area_game.c`; `battle_state.c` |
+| `train none`, `waits` (at this layer's exit) or `rides`, `traincourse N tiles tier T walls W` (from START to GOAL, how hard, 0 to 2, and the walls over all three tracks); on the ride `trainstep S P` (BN6's own step and part: `4 8` is MegaMan driving, `4 16` arrived, `4 12` given up), `traintile N`, `traintrack N` (0 the upper), `trainangry N` of 4, `traincharge N of M` (the frames A is held, and those it takes), `trainrams 1` while the engine runs red, `trainarrived 1` past the GOAL ([ChargeMan's train](../game/field-games.md#the-train)) | a layer, the ride | `train_describe`, `src/layer/train.c` |
 | `ncpboard none`, or the board's slots to the last in use, `ncpboard - 4:2,3:7`, each a program's variant (program x 4 + colour), its column and row in BN6's grid and its blocks there, `-` a slot BN6 left empty; `ncpoff N` (the variant MegaMan has that was never on the board, 0 none), `ncpcodes N` (the compression codes the profile knows); `ncpbugs none`, or each bug of the NaviCust's board and its level, `ncpbugs emotion:1 encounter:1` (`moving`, `emotion`, `panel`, `custom`, `encounter`, `reward`, `buster`, `hp`); in a battle `emotion calm`, `worried`, `angry`, `synchro` or `dark`; `lure fire`, `aqua`, `elec`, `wood` or `none` (the element a program on the board brings), `nextelements aqua ...` (the elements in the layer's next battle), `greenzenny N/M` (how many of the layer's M green Mystery Data left hold zenny), `lwords N` (Humor's or Poem's words said on the layer) ([The NaviCust](../game/navicust.md), 12) | a layer, a battle | `programs_describe`, `src/director/director_programs.c` |
 | `sidelayer none`, `undernet`, `secret`, `back` or `glitch`; `darkwarp here` or `none` (the Undernet's row at the layer's exit pad), `goldgate here` or `none` | a layer | `extras_describe.c`, which calls the four below |
 | `glitchwarp here` or `none` (the Glitch layer's row at the layer's exit pad) and there `glitchpad N`, which of its three currents the pad's spiral turns in (-1 where it cannot change); on a Glitch layer `glitchstage N` (0-4), `glitchsignal N` (the strength by stage and distance from the copy, 0-100, zero once settled), `glitchshare N` (its data taken, in hundredths), `glitchsaid N`, `glitchlooks N`, `glitchflips N`, `glitchfx none`, `tear`, `slip`, `turn` or `flip`, `glitchlook own` or the look's number, `glitchbattles own`, `mixed` or `deeper`, `glitched on` or `settled`, `copy waiting`, `fighting`, `deleted` (its pick waits) or `taken` | a layer | `glitch_describe`, `glitch.c` |
@@ -728,12 +734,16 @@ session's alone; BN6's flag says it now, `glitch_update`).
 
 ## The older nets in the state
 
-`packbn4` lists the BN4 registry IDs present in the Pack in increasing
-order, once each, outside the folder. Roll's V1 uses BN6's own record.
+`packbn4` and `packbn5` list the registry IDs of BN4's and BN5's chips
+present in the Pack in increasing order, once each, outside the folder.
+Roll's V1 uses BN6's own record.
 `battle-guardian-continue/data/gutsman-dark` and `gutsman-base` inspect
-the actual chip after Continue. `extras-tourney/dark-first` and
+the actual chip after Continue, `knightman-dark` and `knightman-base` the
+same for a guardian of BN5's. `extras-tourney/dark-first` and
 `dark-final` move the only DrkCanon fired between rounds and check
-the two BN4 chips out of the three the champion takes.
+the two BN4 chips out of the three the champion takes, `dark-bn5` a chip
+of a BN5 Navi's round. `liberation-team/cleared/with-dark-power` beats the
+Darkloid after a DrkCanon and takes his DS chip across a Continue.
 
 The `xrom_*.py` scenarios play with BN5's and BN4's ROMs beside BN6's
 (`NEEDS`) and read these, from `older_describe`

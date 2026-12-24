@@ -89,6 +89,7 @@ int ta_tourney_prize(TextArchive *t, int rank, const int *chip, const char *cons
 		if (chip[k] <= 0) continue;
 		ta_give_chip(t, chip[k], code[k], 1);
 		ta_got_chip(t, name[k], code[k], &first);
+		ta_got_dark(t, chip[k], name[k], &first);
 	}
 	ta_bytes(t, ta_full_hp, sizeof ta_full_hp);   /* (the champion patched up, unsaid) */
 	ta_pages(t, "@L We won the whole thing,MegaMan!!", FACE_LAN, &first);

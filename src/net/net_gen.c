@@ -23,6 +23,7 @@
 #include "net_services.h"
 #include "net_set_pieces.h"
 #include "net_signature.h"
+#include "net_station.h"
 #include "pacing.h"
 #include "run.h"
 #include "super_boss.h"
@@ -221,7 +222,7 @@ static bool gap_on_way(int x, int y) {
  * navi, who stays where he stands. */
 static bool talks(int t) {
 	return t == OBJ_SHOP || t == OBJ_HEAL || t == OBJ_TRADER || t == OBJ_BUGTRADER || t == OBJ_NPC ||
-		t == OBJ_CHALLENGE || t == OBJ_PROGRAMS || t == OBJ_GIFT || t == OBJ_BATTLER || t == OBJ_TOURNEY || t == OBJ_RELAY;
+		t == OBJ_CHALLENGE || t == OBJ_PROGRAMS || t == OBJ_GIFT || t == OBJ_BATTLER || t == OBJ_TOURNEY || t == OBJ_RELAY || t == OBJ_TRAIN;
 }
 
 /* Whether one MegaMan talks to stands within two panels of (x, y), three
@@ -726,10 +727,10 @@ static void place_duel_gate(int level, const int *order, int n, int *next) {
 
 int layer_npcs(void) {
 	int n = 0;
-	/* (a guardian two, himself and his data; Bass three, his stone too:
-	 * docs/game/bosses/super-bosses.md) */
+	/* (a guardian two, himself and his data, ChargeMan and his board too;
+	 * Bass three, his stone too: docs/game/bosses/super-bosses.md) */
 	for (int i = 0; i < layer.nobj; ++i)
-		n += layer.obj[i].type == OBJ_WARP_IN ? 0 : layer.obj[i].type != OBJ_BOSS ? 1 : layer.obj[i].param == SUPER_BASS ? 3 : 2;
+		n += layer.obj[i].type == OBJ_WARP_IN ? 0 : layer.obj[i].type == OBJ_TRAIN ? 2 : layer.obj[i].type != OBJ_BOSS ? 1 : layer.obj[i].param == SUPER_BASS ? 3 : 2;
 	return n;
 }
 
@@ -918,14 +919,16 @@ static void fill_layer(uint32_t seed, int depth, int biome, int kind, int size, 
 	npcs_held += layer.nblocks + (ng_pcode_cube() >= 0);   /* (the pockets' data, and a P-Code's teller, placed last) */
 	npcs_held += pieces & PIECE_HIDDEN ? 2 : 0;          /* (an invisible path's data and the navi who hints at it) */
 	npcs_held += layer_battler(depth, kind) != 0;        /* (the Virus Battler, after the blue data) */
-	npcs_held += 4 * layer_tourney(depth, kind) + (layer_relay(depth, kind) != 0);
+	npcs_held += 4 * layer_tourney(depth, kind) + (layer_relay(depth, kind) != 0) + ng_station_npcs(depth, kind);
 	place_data(depth, kind, biome, size, order, n, &next);
 	place_bystanders(order, n);
-	npcs_held = 0;
+	npcs_held = ng_station_npcs(depth, kind);
 	place_last(&gap, pieces, rise, kit, order, n);
 	if (kind == LAYER_GLITCH) ng_glitch_deep();
-	if (!run_extra(EXTRA_BATTLER)) drop_battler();
 	ng_place_game(seed, depth, biome, kind);
+	npcs_held = 0;
+	ng_place_station(depth, kind);
+	if (!run_extra(EXTRA_BATTLER)) drop_battler();
 }
 
 bool layer_make_dark;

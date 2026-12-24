@@ -34,7 +34,7 @@ This optional rematch finishes the story. Watch the ring at the stone when the l
 
 ### SolCross
 
-Register **Django**, **DjangoSP** and **DjangoDS** in the [[Library]]. You can leave them out of your folder if you plan to use GunDelSol for UNITE.
+Register **Django**, **DjangoSP** and **DjangoDS** in the [[Library]]. You can leave them out of your folder if you plan to use GunDelSol for UNITE. DjangoDS comes from BN5's flame of darkness, once the run holds a DarkChip ([[DarkChips#Dark_victories]]).
 
 ## Using Power
 

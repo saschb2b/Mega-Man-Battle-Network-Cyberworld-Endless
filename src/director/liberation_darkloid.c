@@ -4,8 +4,10 @@
 
 #include <stdio.h>
 
+#include "darkbn6.h"
 #include "debug.h"
 #include "devtools.h"
+#include "director_state.h"
 #include "encounter.h"
 #include "guardians.h"
 #include "loot.h"
@@ -31,7 +33,14 @@ Encounter lib_darkloid_battle(void) {
 	return e;
 }
 
+int lib_prize_script(void) {
+	/* (over par he pays zenny, dark win or not) */
+	int dark = LB.dark_win && LB.prize < 2 ? D.objs.lib_prize[LIB_PRIZE_DARK] : -1;
+	return dark >= 0 ? dark : D.objs.lib_prize[LB.prize];
+}
+
 void lib_darkloid_beaten(void) {
+	LB.dark_win = darkbn6_power_ran();
 	/* (his board is free with him, and two phases under par are its best prize) */
 	achievement_earn(AC_LIBERATE);
 	if (LB.phase <= LB.b.par - 2) achievement_earn(AC_PAR);

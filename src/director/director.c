@@ -36,7 +36,6 @@
 #include "encounter.h"
 #include "events.h"
 #include "gamecall.h"
-#include "guardians.h"
 #include "loot.h"
 #include "nets_words.h"
 #include "netmap.h"
@@ -45,6 +44,7 @@
 #include "story_words.h"
 #include "super_lines.h"
 #include "talk.h"
+#include "xguardian.h"
 
 static void gate_words(void);
 
@@ -211,12 +211,18 @@ static bool act_on_choices(void) {
  * MegaMan's step on it does. A dark layer in its place is that same warp,
  * the choice kept for the layer it builds (run.dark_taken). The Undernet's
  * or the Glitch layer in its place is a side layer at the second layer's
- * depth (leave_to_side). */
+ * depth (leave_to_side). The train goes past them all, the run saved on the
+ * pad: no quit can keep a ride. */
 static void exit_flag(bool entered);
 static bool act_on_fork(void) {
 	int side = ALT_NONE;
 	switch (fork_layer_frame(&side)) {
 	case FORK_SIDE:
+		if (side == ALT_TRAIN) {
+			ride_save();
+			leave_by_train();
+			return true;
+		}
 		if (side != ALT_DARK) {
 			leave_to_side(side);
 			return true;
@@ -537,7 +543,7 @@ static void after_forced(void) {
 	/* back from the guardian's battle */
 	if (boss_fighting() && !emu_battle_forcing()) {
 		bool won = emu_read8(BN6_BATTLE_RESULT) == 1;
-		if (won && guardian_bn4(boss_foe()) && !guardian_legend(boss_foe()) && darkbn6_power_ran()) flag_set(LAYER_BN4_DS_FLAG);
+		if (won && darkbn6_power_ran() && xguardian_ds_chip(boss_foe())) flag_set(LAYER_DS_FLAG);
 		guardian_result(won, emu_read16(BN6_NAVI_HP));
 	}
 	if (D.challenge && !emu_battle_forcing()) {

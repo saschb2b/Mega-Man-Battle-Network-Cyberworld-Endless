@@ -3,7 +3,7 @@ type: Design
 title: "BN4's chips in a run"
 description: "Phase 4 of BN4 Red Sun in a run, designed and scoped, its pairings (unit 0), its chips in the finds (unit 7), BN5's first batch and ten-bit chip ids (unit 1) built, an id past 511 whole to 602, every BN4 folder chip given a pack entry (ids 635-1023 in the cart's save RAM) and BN4 in the online registry (unit 8): the census of BN4's 388 chip records against BN6's and BN5's registry (191 new to a run, 6 on BN6's code, the rest in 66 units of BN4's code), chip ids past 511 by ten bits for BN4's chips and BN5's alike (BN5's ShadeMan and BlizzardMan chips at 505-510, 511 held), the design (BN4's own chips found on BN4's ground, by its own records), the online rule, the build plan in units with their proofs, and the owner's calls."
 tags: [multirom, bn4, chips, design]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T16:45:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T01:50:00Z }
 sources:
   - id: bn4-rom
     resource: "Mega Man Battle Network 4: Red Sun (USA), B4WE, SHA-1 a97e96a7da03abd70f7953328e511b9fa29179f1"
@@ -918,8 +918,8 @@ them by its worry, not its karma). One used by MegaMan in BN6's engine
 is seen where every DarkChip's use is (`BN6_DARK_AFTER`'s hook, by the
 row's id) and the battle costs 20 max HP once. The tool's guard is
 lifted: a dark chip may be listed in `MOVED` or `ON_BN6`. The other
-eight dark-aligned records have no row: Static, Muramasa, Anubis and
-BlakWing are BN6's own chips by name (BN6's code, no price), NumberMan's
+eight dark-aligned records have no row: Static, Muramasa and Anubis are
+BN6's own chips by name (BN6's code, no price), BlakWing BN5's, NumberMan's
 and ShadeMan's DS the registry's rows of BN5's, ProtoMan's DS and
 BugCharg none. **Not taken from BN4:** a dark MegaMan himself (his
 object's +0x94, his dark sprite, what else his karma changes); a dark
@@ -936,7 +936,7 @@ moved yet; why each waits:
 
 | Chips | What they are in BN4's code | Waits on |
 | --- | --- | --- |
-| Static, Muramasa, Anubis, BlakWing | dark-aligned records of names BN6 has | nothing: a run's are BN6's own chips, one chip a name, no row |
+| Static, Muramasa, Anubis, BlakWing | dark-aligned records of names BN6 has, BlakWing's BN5 | nothing: a run's are BN6's own chips and BN5's BlakWing, one chip a name, no row |
 | DrkStage (562), Hole (527), DrkLine (528) | one object, the panel changer (the fourth kind's 0x1F), by a kind of its table: Hole a Hole panel ahead, DrkLine a row of them, DrkStage Holes on MegaMan's whole side and poison on the other | **moved** (11 November 2026): one unit of support 0x0B and 0x3B, the changer once, its kinds' table in BN6's numbers, its blink BN6's, its four sounds at 0x280-0x282 and 0x29F; `bn4_chip_hole`, `bn4_chip_drkline` and `bn4_chip_drkstage` PASS by a dark MegaMan, five mutations caught |
 | BlakWeap (602) | support 0x4B, 156 bytes: a third-kind object spawned by one call with no twin | its unit (call 7: moved with Marking and the Plus chips, not cut); its record is Marking's kind (no Library number, the blank picture), and not dark |
 | DrkCanon (695), DarkBomb (696), DrkVulcn (601), DrkSpred (594) | subfamilies of BN4's cannons (0x0B/3), bombs (0x09/2), vulcans (0x1F/4) and spreads (0x1E/3); DrkCanon's power computed (1046) | DrkVulcn, DarkBomb and DrkSpred **moved** (12 November 2026, below); DrkCanon's power is BN4's 1046 (`0x080195AE`), a routine the powers' unit can take beside the SP's and DS's (`POWER4_ROUTINES`; 12 November 2026) |

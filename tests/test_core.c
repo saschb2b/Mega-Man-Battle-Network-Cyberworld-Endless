@@ -52,6 +52,7 @@
 #include "test_backup.h"
 #include "test_chip_power.h"
 #include "test_chip_worth.h"
+#include "test_dark_prizes.h"
 #include "test_discord.h"
 #include "test_frame_pace.h"
 #include "test_rom_file.h"
@@ -251,6 +252,7 @@ uint32_t mapslot_alloc(const void *bytes, int len) { (void)bytes; (void)len; ret
 /* (another game's songs: no core to copy them into) */
 void emu_write_audio(uint32_t addr, const void *data, const void *shared, size_t len) { (void)shared; emu_write(addr, data, len); }
 void emu_write(uint32_t addr, const void *data, size_t len) { (void)addr; (void)data; (void)len; }
+void emu_read_bytes(uint32_t addr, uint8_t *out, uint32_t len) { (void)addr; memset(out, 0, len); }
 /* (a made-up sprite list at FAKE_SPRITES for npc_sprite.c's reader, test_npc_sprite; nothing anywhere else) */
 #define FAKE_SPRITES 0x08F00000u
 static uint8_t fake_sprites[0x200];
@@ -645,7 +647,7 @@ static int gap_layers, gap_panels, teleport_layers, teleport_islands, block_laye
 static bool talker_near(int x, int y, int reach) {
 	for (int i = 0; i < layer.nobj; ++i) {
 		int t = layer.obj[i].type;
-		if (t == OBJ_WARP_IN || t == OBJ_EXIT || t == OBJ_MYSTERY || t == OBJ_RETURN) continue;
+		if (t == OBJ_WARP_IN || t == OBJ_EXIT || t == OBJ_MYSTERY || t == OBJ_RETURN || (t == OBJ_TRAIN && !layer.obj[i].solid)) continue;
 		if (abs((int)layer.obj[i].x - x) <= reach && abs((int)layer.obj[i].y - y) <= reach) return true;
 	}
 	return false;
@@ -7917,13 +7919,13 @@ static void test_darkchips(void) {
 	CHECK(!bad, "dark: %d of the twelve kinds off their chips (BN5's 187-198 by the registry)", bad);
 	CHECK(dark_chip_kind(0x47) < 0 && dark_chip_kind(0) < 0 && dark_chip_kind(213) < 0 && dark_chip_kind(221) < 0 && !dark_chip_id(DARK_TOTAL) && !dark_chip_id(-1),
 		"dark: other chips and kinds are none");
-	unsigned six = dark_kinds_offered(false, false), five = dark_kinds_offered(true, false);
+	unsigned six = dark_kinds_offered(false, false, false), five = dark_kinds_offered(true, false, false);
 	CHECK(six == (1u << 1 | 1u << 6 | 1u << 7 | 1u << 2), "dark: BN6's flame offers its four (%#x)", six);
-	CHECK(dark_kinds_offered(false, true) == six, "dark: BN6's flame never offers DarkPlus, BN5's code or not (the owner's call of 13 October 2026)");
+	CHECK(dark_kinds_offered(false, true, true) == six, "dark: BN6's flame never offers DarkPlus, BN5's code or not (the owner's call of 13 October 2026), nor BN5's late two");
 	CHECK(five == (0xFFFu & ~(1u << DARK_PLUS_KIND)), "dark: BN5's flame offers every kind but DarkPlus where BN5's code plays none (%#x)", five);
-	unsigned twelve = dark_kinds_offered(true, true);
+	unsigned twelve = dark_kinds_offered(true, true, false);
 	CHECK(twelve == 0xFFFu, "dark: BN5's flame offers all twelve where BN5's code plays DarkPlus (%#x)", twelve);
-	uint8_t held[DARK_KINDS] = { 0 };
+	unsigned held = 0;
 	int bn6_seen = 0, bn5_seen = 0;
 	bad = 0;
 	for (uint32_t seed = 1; seed < 400; ++seed)
@@ -7944,26 +7946,45 @@ static void test_darkchips(void) {
 	for (uint32_t seed = 1; seed <= 12; ++seed) small |= 1 << dark_flame_pick(seed, 2, true, held, six);
 	for (int k = 0; k < DARK_KINDS; ++k) kinds_small += small >> k & 1;
 	CHECK(kinds_small >= 3, "dark: seeds 1 to 12 on layer 2 offer %d of BN6's four kinds, three at least", kinds_small);
-	held[1] = held[6] = held[7] = 1;
+	held = 1u << 1 | 1u << 6 | 1u << 7;
 	bad = 0;
 	for (uint32_t seed = 1; seed < 200; ++seed) bad += dark_flame_pick(seed, 5, true, held, six) != 2;
 	CHECK(!bad, "dark: with three held, a BN6 flame offers the fourth, DarkInvs (%d seeds off)", bad);
-	held[2] = 1;
+	held |= 1u << 2;
 	CHECK(dark_flame_pick(7, 5, true, held, six) < 0, "dark: with the four held, no BN6 flame, BN5's kinds lacked or not");
-	CHECK(dark_flame_pick(7, 5, false, held, five) >= 0 && !held[dark_flame_pick(7, 5, false, held, five)], "dark: ... while BN5's offers a kind the run lacks");
+	CHECK(dark_flame_pick(7, 5, false, held, five) >= 0 && !(held >> dark_flame_pick(7, 5, false, held, five) & 1), "dark: ... while BN5's offers a kind the run lacks");
 	/* (all eleven held: BN5's flame none where DarkPlus is not offered,
 	 * DarkPlus where it is; BN5's pick as it was, DarkPlus in its place) */
-	for (int k = 0; k < DARK_KINDS; ++k) held[k] = k != DARK_PLUS_KIND;
+	held = 0xFFFu & ~(1u << DARK_PLUS_KIND);
 	CHECK(dark_flame_pick(7, 5, false, held, five) < 0, "dark: every kind but DarkPlus held, no BN5 flame (%d)", dark_flame_pick(7, 5, false, held, five));
 	CHECK(dark_flame_pick(7, 5, false, held, twelve) == DARK_PLUS_KIND, "dark: ... and DarkPlus where BN5's code plays it (%d)", dark_flame_pick(7, 5, false, held, twelve));
-	memset(held, 0, sizeof held);
 	bad = 0;
 	for (uint32_t seed = 1; seed < 400; ++seed) {
 		uint32_t h = seed ^ 5u * 2654435761u;
-		bad += dark_flame_pick(seed, 5, false, held, twelve) != (int)((h >> 8) % DARK_KINDS);
+		bad += dark_flame_pick(seed, 5, false, 0, twelve) != (int)((h >> 8) % DARK_KINDS);
 	}
 	CHECK(!bad, "dark: BN5's flame with DarkPlus offered picks as it was, DarkPlus where it fell (%d seeds off)", bad);
-	for (int k = 0; k < DARK_KINDS; ++k) held[k] = k != DARK_PLUS_KIND;
+	/* (BlakWing and DjangoDS, which do nothing before a dark power and no Navi leaves: BN5's flame's too once the run
+	 * holds a DarkChip or a dark chip of BN4's, each about as often as any other, in its own code) */
+	unsigned all = dark_kinds_offered(true, true, true);
+	CHECK(all == (0xFFFu | 1u << DARK_LATE_FIRST | 1u << (DARK_LATE_FIRST + 1)), "dark: BN5's flame offers the late two beside its twelve (%#x)", all);
+	CHECK(dark_chip_id(DARK_LATE_FIRST) == 293 && dark_chip_id(DARK_LATE_FIRST + 1) == 526, "dark: BlakWing and DjangoDS the late two (%d %d)",
+		dark_chip_id(DARK_LATE_FIRST), dark_chip_id(DARK_LATE_FIRST + 1));
+	CHECK(dark_flame_code(DARK_LATE_FIRST) == 'W' - 'A' && dark_flame_code(DARK_LATE_FIRST + 1) == 'D' - 'A' && dark_flame_code(0) == CHIP_CODE_STAR,
+		"dark: BlakWing in W, DjangoDS in D, a DarkChip in * (%d %d %d)", dark_flame_code(DARK_LATE_FIRST), dark_flame_code(DARK_LATE_FIRST + 1), dark_flame_code(0));
+	CHECK(dark_chip_kind(293) < 0 && !dark_chip_is(293) && !dark_chip_is(526) && !dark_ran_add(0, 293, 0xFF) && !dark_ran_add(0, 526, 0xFF),
+		"dark: neither a DarkChip nor a dark power's use, no price");
+	int seen[DARK_TOTAL] = { 0 };
+	for (uint32_t seed = 1; seed <= 7000; ++seed) ++seen[dark_flame_pick(seed * 7919u, 5, false, 0, all)];
+	CHECK(seen[DARK_LATE_FIRST] > 350 && seen[DARK_LATE_FIRST + 1] > 350 && seen[DARK_LATE_FIRST] + seen[DARK_LATE_FIRST + 1] < 1400,
+		"dark: the late two each about one flame in fourteen (%d %d of 7000)", seen[DARK_LATE_FIRST], seen[DARK_LATE_FIRST + 1]);
+	CHECK(dark_flame_pick(7, 5, false, 0xFFFu, all) >= DARK_LATE_FIRST && dark_flame_pick(7, 5, false, all, all) < 0, "dark: the late two last, then no flame");
+	dark_new_run(99);
+	CHECK(!dark_any(), "dark: a new run holds no dark power");
+	dark_give(DARK_LATE_FIRST);
+	CHECK(dark_count(DARK_LATE_FIRST) == 1 && !dark_any(), "dark: BlakWing alone is none");
+	dark_give(DARK_KINDS + 5);
+	CHECK(dark_any(), "dark: a dark chip of BN4's is one");
 	/* (the layer's flame kept: a CONTINUE on it after it was taken finds the
 	 * same, not the next kind lacked) */
 	dark_new_run(99);
@@ -8023,6 +8044,10 @@ static void test_darkchips(void) {
 	CHECK(!dark_bn4_is(558) && !dark_bn4_is(559) && !dark_bn4_is(533) && !dark_bn4_is(637) && !dark_bn4_is(602) && !dark_bn4_is(530) && !dark_bn4_is(220) &&
 		!dark_bn4_is(286) && !dark_bn4_is(0) && !dark_bn4_is(1023), "dark: Invis, PanlSht1, RollSP, ElemFlar, BlakWeap, the retired id and the other nets' DarkChips none of BN4's");
 	CHECK(!dark_chip_is(527) && dark_chip_kind(562) < 0 && dark_bn6_kind(601) < 0, "dark: a dark chip of BN4's no kind of the twelve");
+	/* (what opens BN5's dark gate, soulmood.c, is what the price counts) */
+	bad = 0;
+	for (int id = -1; id <= XREG_IDS; ++id) bad += xreg_dark_power(id) != (dark_chip_is(id) || dark_bn4_is(id));
+	CHECK(!bad, "dark: %d chips whose use the gate and the price see otherwise", bad);
 	CHECK(dark_ran_add(0, 527, 0xFF) == DARK_RAN_BN4 && dark_ran_add(0, 562, 0xFF) == DARK_RAN_BN4 && dark_ran_add(0, 562, 2) == DARK_RAN_BN4,
 		"dark: Hole and DrkStage run, a dark chip of BN4's whatever its DarkChipID (%#x)", dark_ran_add(0, 527, 0xFF));
 	CHECK(dark_ran_add(dark_ran_add(0, 527, 0xFF), 697, 0xFF) == DARK_RAN_BN4 && dark_ran_add(DARK_RAN_BN4, 0x47, 0xFF) == DARK_RAN_BN4 &&
@@ -8600,6 +8625,14 @@ static void test_launcher(void) {
 	CHECK(!xrom_edition("BRKE") && !xrom_edition("BRBE") && !xrom_edition("BRKJ"), "only a DS cartridge fills BN5");
 	CHECK(refuse_slot("BRKE") == SLOT_BN5 && strstr(refuse_why("BRKE", -1), "Double Team DS") &&
 		strstr(refuse_why("BRKJ", -1), "Twin Leaders DS"), "guide GBA players to their region's DS cartridge");
+	uint8_t head[0xB0] = { 0 };
+	for (int i = 0; i < 6; ++i) {
+		memcpy(head + 0xAC, i & 1 ? "BRK" : "BRB", 3);
+		head[0xAF] = (uint8_t)"EEJJPP"[i];
+		CHECK(rom_bn5_gba(head, ROM_SIZE) && !rom_bn5_gba(head, 2 * ROM_SIZE), "BN5's GBA versions told by their code and size (%d)", i);
+	}
+	memcpy(head + 0xAC, "BR6E", 4);
+	CHECK(!rom_bn5_gba(head, ROM_SIZE), "... and Falzar is none of them");
 	CHECK(!strcmp(refuse_why("XXXX", -1), "not BN6 Gregar, BN5 Double Team DS or BN4 Red Sun or Blue Moon"), "launcher: another game refused, BN4 shown");
 	CHECK(refuse_slot("B4BE") < 0 && strstr(refuse_why("B4BE", SLOT_BN4), "Blue Moon (USA)"), "launcher: damaged Blue Moon named");
 	CHECK(rom_edition("BR5E") && rom_edition("BR5J") && !rom_edition("BR5P"), "Gregar's two regions, not Europe's");
@@ -11020,6 +11053,7 @@ int main(int argc, char **argv) {
 	failures += test_chip_worth();
 	failures += test_cartridge();
 	failures += test_games(&kit, &test_weekly);
+	failures += test_train(&kit);
 	failures += test_ds_song();
 	failures += test_discord();
 	failures += test_keynote(check_talk);
@@ -11096,6 +11130,8 @@ int main(int argc, char **argv) {
 		chip_targets_name(0x1C3) == 0x1C3 && chip_targets_name(XV_IDS) == XV_IDS, "chip_targets: BN6's own ids, and one past the moved, as they are");
 	CHECK(CHIP_TARGETS_VIRUS <= 0xAE && CHIP_TARGETS_NAVI > 0xBA && CHIP_TARGETS_NAVI >= 0x100 && CHIP_TARGETS_NAVI <= 0x1C3,
 		"chip_targets: the stand-ins inside AquaNdl's and YoYo's ranges of their kind, outside the other's");
+	/* (last: it pairs BN5's chips with BN6's for the rest of the process, and test_xchips reads them unpaired) */
+	failures += test_dark_prizes();
 	if (failures) { printf("%d check(s) failed\n", failures); return 1; }
 	printf("all core checks passed\n");
 	return 0;

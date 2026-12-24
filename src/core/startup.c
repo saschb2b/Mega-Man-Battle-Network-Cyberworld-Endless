@@ -244,6 +244,7 @@ bool player_sound_flag(SoundArgs *sound, const char *flag, const char *val) {
 	else if (!strcmp(flag, "--output")) sound->output = (int)sound_output_read(val);
 	else if (!strcmp(flag, "--music")) sound->music = sound_heard_read(val);
 	else if (!strcmp(flag, "--effects")) sound->effects = sound_heard_read(val);
+	else if (!strcmp(flag, "--bn5-music")) sound->bn5_gba = !strcmp(val, "gba");
 	else return false;
 	return true;
 }

@@ -57,11 +57,14 @@ int guardian_weakness(int navi);
 /* His Navi chip for his Guardian Data, as BN6's guardians give theirs
  * (docs/game/bosses/): his game's V1 chip of him in the first three acts,
  * his SP from the fourth (where BN6's give EX or SP: BN5 and BN4 have no
- * EX). A dark win over a BN4 guardian pays his DS instead, selected by
- * the Guardian Data script. Its code into *code (the
+ * EX). Its code into *code (the
  * folder's where the chip has it, else its *, else its first); 0 none.
  * Both BN5 teams follow this rule (docs/game/team-protoman.md). */
 int xguardian_chip(int navi, int depth, int *code);
+/* ... his DS chip, which a win over him in a battle a dark power ran in
+ * pays in its place, whatever the act (docs/game/meta/darkchips.md, Dark
+ * victories); 0 for BN6's Navis and the legends, who have none */
+int xguardian_ds_chip(int navi);
 /* Whether BN6 chip `chip` is a Navi chip of either BN5 team or BN4's of
  * its proved (V1, SP, DS: a guardian's reward row holds his) */
 bool xguardian_navi_chip(int chip);

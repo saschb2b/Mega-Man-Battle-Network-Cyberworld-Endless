@@ -90,14 +90,14 @@ WALL = [
     ('expect', 'data=waiting'),
 ]
 
-def dark_prize(chip, base_hp, reward):
-    """Use one chip against GutsMan. Quit at the crystal and collect it after CONTINUE."""
-    options = f'--net-biome x15 --dev quiet,onehit,god,folder={chip}'
+def dark_prize(chip, base_hp, reward, area='--net-biome x15', name='GutsMan', pack='packbn4'):
+    """Use one chip against the area's guardian. Quit at the crystal and collect it after CONTINUE."""
+    options = f'{area} --dev quiet,onehit,god,folder={chip}'
     cont = [('repeat', 'press START; wait 40', 'title=menu'), ('repeat', 'press A; wait 40', 'scene=emu')]
     return dict(
         START=f'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 6 --run-depth 3 {options}',
         NEEDS=('bn4', 'bn5'),
-        GUARDS="Only a dark power used in the winning fight gives GutsMan's DS. Guardian Data keeps the grade through CONTINUE.",
+        GUARDS=f"Only a dark power used in the winning fight gives {name}'s DS. Guardian Data keeps the grade through CONTINUE.",
         STEPS=[
             ('until', 'battle=guardian', 6000),
             ('restart', f'--scene title {options}'),   # Take over at the door. The autopilot avoids DarkChips.
@@ -116,15 +116,20 @@ def dark_prize(chip, base_hp, reward):
             ('restart', f'CYBERWORLD_AUTOPILOT=1 --scene title {options}'),
             *cont,
             ('until', 'data=taken', 5000),
-            ('until', 'guardian=GutsMan done', 3000),
+            ('until', f'guardian={name} done', 3000),
             ('expect', 'chips=31'),
-            ('expect', f'packbn4~{reward}'),
+            ('expect', f'{pack}~{reward}'),
         ])
 
+
+# (BN5's, the seed's own guardian there: one --guardian names is no CONTINUE's)
+KNIGHTMAN = ('--net-biome x0', 'KnightMan', 'packbn5')
 
 MANY = {
     'data/gutsman-dark': dark_prize(695, 80, 537),    # DrkCanon
     'data/gutsman-base': dark_prize(286, 100, 535),   # DrkSword without a BugFrag ran as Sword
+    'data/knightman-dark': dark_prize(695, 80, 501, *KNIGHTMAN),
+    'data/knightman-base': dark_prize(286, 100, 499, *KNIGHTMAN),
     'wall': dict(START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --guardian 1 --dev onehit,quiet', STEPS=WALL),
     'opening': dict(START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --guardian 1 --dev onehit,quiet', STEPS=OPENING),
     'data/heatman': dict(START='CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 3 --guardian 1 --dev onehit,quiet',

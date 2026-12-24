@@ -134,6 +134,7 @@ static void reward_items(TextArchive *t, const ScriptsReward *r, bool *first, bo
 		ta_page(t, FACE_NONE, line, *first);
 		*first = false;
 	}
+	if (r->chip > 0) ta_got_dark(t, r->chip, r->chip_name, first);
 	if (r->last && r->chip > 0) ta_page(t, FACE_MEGAMAN, "It's in our Library\nfor good,Lan!", false);
 }
 
@@ -197,7 +198,7 @@ int ta_guardian_reward(TextArchive *t, const ScriptsReward *r) {
 		first = false;
 	}
 	if (r->power) ta_pages(t, r->power, FACE_NONE, &first);
-	if (dark >= 0) ta_if_flag(t, LAYER_BN4_DS_FLAG, dark);
+	if (dark >= 0) ta_if_flag(t, LAYER_DS_FLAG, dark);
 	if (capped >= 0) ta_if_flag(t, LAYER_HP_CAPPED_FLAG, capped);
 	reward_rest(t, r, first, false, menu, next);
 	return i;

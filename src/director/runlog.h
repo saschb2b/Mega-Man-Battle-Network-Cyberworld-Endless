@@ -31,6 +31,9 @@ void runlog_battle_end(bool won, int frames, int level);
  * on it, `guardian` his where one stood: a line a layer, so one without a
  * battle shows (the battle floor, docs/game/progression/measuring.md) */
 void runlog_layer_left(int battles, int guardian);
+/* ... or aboard ChargeMan's train: `faces` still green at its GOAL, 0
+ * thrown off (docs/game/field-games.md, The train) */
+void runlog_ride(int faces);
 /* The run is over, won, or MegaMan was deleted: the open battle and the
  * run end, its economy's counts (below) on its line and sent with the
  * statistics' run-end event. */

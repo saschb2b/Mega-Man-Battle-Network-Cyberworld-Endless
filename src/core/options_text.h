@@ -52,6 +52,7 @@ typedef enum {
 	OW_REACH, OW_BN6, OW_WIDE, OW_REACH_BN6_NOTE, OW_REACH_WIDE_NOTE,   /* ... its A's reach line (field_buttons.h) */
 	OW_OP_HUD, OW_DETAILED, OW_OP_HUD_DETAILED_NOTE, OW_OP_HUD_SIMPLE_NOTE,   /* ... its Real-Op HUD line (field_buttons.h) */
 	OW_SAVES, OW_SAVES_NOTE, OW_ROMS, OW_ROMS_NOTE,   /* ... its Saves and ROMs lines on the title */
+	OW_BN5_MUSIC, OW_BN5_DS_NOTE, OW_BN5_GBA_NOTE,   /* the Audio page's BN5 music (bn5_gba.h): OW_NDS or OW_GBA */
 	OW_COUNT
 } OptionsWord;
 const char *options_word(OptionsWord w);
@@ -69,6 +70,8 @@ const char *options_output_note(void);
 /* ... before the music's and the effects' */
 const char *options_music_note(void);
 const char *options_effects_note(void);
+/* ... before BN5's music's */
+const char *options_bn5_music_note(void);
 /* ... before the display's: screen, smooth_motion, fullscreen and the
  * GBA's screen's colour_correction, interframe_blending and lcd3x */
 const char *options_screen_note(void);

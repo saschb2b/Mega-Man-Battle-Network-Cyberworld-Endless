@@ -48,6 +48,12 @@ Lan's friends come along.
   Link Navi's Cross has a trick for his area: with EraseCross one press of A
   gets rid of a lookout. The ROUTE screen says what waits, and Area games
   under EXTRAS turns it all off.
+- **ChargeMan's train.** Once a cycle he waits at an exit pad, the real
+  one, with BN6's train. It skips the act's next layer and stops at the
+  guardian's, and you drive: three tracks, stranded Mr. Progs to pick up,
+  hold A and let go to ram what's in the way. They pay you by how happy
+  they are. Four angry ones and you walk. The course is another one on
+  every run.
 - **Japanese cartridges.** Rockman EXE 6 Gregar, EXE 5 DS Twin Leaders and
   EXE 4 Red Sun or Blue Moon work together or mixed with the USA ones. A
   seed gives the same run on every set. The games speak Japanese, while
@@ -115,6 +121,14 @@ Lan's friends come along.
   one of them attacks, one helps and the third can be either, and each is
   there for how useful it is, not for its number. Tab's rescue boxes go by
   the same rule.
+- **A prize for the dark.** Beat one of BN5's Navis in a fight where you
+  used a DarkChip's power and he leaves his DS chip, as BN4's Navis do. It
+  works in the tournament and against a dark layer's Darkloid, too. BN5's DS
+  chips and BlakWing do nothing until a DarkChip has run in the same battle,
+  so you won't find them in Mystery Data, shops or prizes anymore. And any of
+  the three games' DarkChips wakes them now. No Navi leaves BlakWing or
+  DjangoDS. Look for those two in BN5's flames of darkness once you carry a
+  DarkChip.
 - **Your viruses are yours to keep.** The Virus Den and everything you
   raise in it stay with you from run to run. They always have, but nothing
   told you. The Virus Battler says so now when he hands you the card, and
@@ -148,8 +162,10 @@ Lan's friends come along.
   the way a DS does, straight from your cartridge: in BN5's areas and
   battles, the Jukebox, the Virus Den and saved battle videos. BN5's
   attacks have their full sound back too. It had been much too quiet, and
-  another sound could swallow it. No extra ROM needed. Thanks to
-  xBluePoisonx for asking.
+  another sound could swallow it. No extra ROM needed. If you like the
+  GBA's versions of the songs better, drop your Team Colonel or Team
+  ProtoMan on the ROMs screen as well, and Options' Audio lets you switch.
+  Thanks to xBluePoisonx and Hominghead for asking.
 - **Your title marks, whole and in BN6's colours.** They stand in one row
   above the logo. Before, their colours were wrong, some had lost a corner
   and two ran into the name. Bass's emblem marks the endless net's Nest and
@@ -207,8 +223,7 @@ Lan's friends come along.
   the second screen now show what the PET's own Folder Edit does: `???` for
   NumbrBl, a Navi chip SP's power by your best time, and no number on a
   chip like AreaGrab. BN4's NumbrBl had a 0 in Folder Edit and gets its
-  `???` too. A Server and Tab pick their chips by the number on the card as
-  well. Thanks to unprimed_hunter and IronSour.
+  `???` too. Thanks to unprimed_hunter and IronSour.
 - **Chips for BN4's Souls.** Some 30 BN6 chips that BN4 has too now count
   for its Souls by their BN4 kind, as they were meant to.
 - **Oran Isle Mine.** The Jukebox called BN5's song for the island's mine

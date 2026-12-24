@@ -3,7 +3,7 @@ type: Code Map
 title: "Graphics, sound and the Jukebox"
 description: "What `src/gfx/` (sprites, ROM tiles, fonts, BN6's PET look, the QR code, BN5's tiles), `src/audio/` (the engine's MP2K, the DS's sound driver, the device, the sound filter) and `src/jukebox/` hold, file by file."
 tags: [code]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T07:14:05Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T05:05:00Z }
 ---
 
 # Graphics, sound and the Jukebox
@@ -15,6 +15,7 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T07:14:05Z }
 | `src/audio/ds_effects.c`, `ds_effects.h` | [Its sound effects](../multirom/music.md#the-sound-effects), the game's and a saved battle's: eleven at once, by the DS's rule for which gives way. |
 | `src/audio/ds_seq.c`, `ds_channel.c`, `ds_spu.c`, `ds_out.c`, `ds_state.h` | [The DS's sound driver](../rom/ds-sound.md) and hardware: the sequences, their notes' sixteen channels, the waves, pulses and noise those sound, and the mix brought from the DS's rate to the device's. |
 | `src/audio/music_ds.c`, `music_ds.h`, `ds_follow.c`, `ds_follow.h` | The game's music on that driver: BN6's music player read after each frame and [followed](../multirom/music.md#the-dss-own-sound). |
+| `src/audio/bn5_gba.c`, `bn5_gba.h` | [BN5's music from its GBA version](../multirom/music.md#bn5s-music-from-the-gba), where the player added that ROM: found, its songs laid out beside the DS's, turned on and off while one plays. |
 | `src/audio/effects_ds.c`, `effects_ds.h` | [The DS's effects where BN6 asks for them](../multirom/music.md#the-sound-effects): the hook on its sound engine's start, and the moment in the frame's sound they begin at. |
 | `src/audio/radio_music.c`, `radio_music.h` | [Crosstalk's](../game/crosstalk.md) three voices. The muted line drops out at the crossing. |
 | `src/audio/applause.c`, `applause.h` | A hall that claps, made as it is heard, for [SciLab's keynote](../game/keynote.md#its-hall). |

@@ -25,8 +25,10 @@ bool director_dev_by(const char *name);
 /* ... and the way he faces, BN6's eight (UP first, clockwise): the pad's
  * AHEAD in a test's input */
 int director_dev_facing(void);
-/* ... and the key the area's game asks for (area_game_asks): ASKED there */
-int director_dev_asked(void);
+/* ... and the keys the area's game asks for (area_game_asks), or
+ * ChargeMan's train of one who knows its course (train_asks), a bit each
+ * in kitchen_asks' order: ASKED there */
+unsigned director_dev_asked(void);
 /* ... on a dark layer's board, on the clean panel beside the nearest panel
  * of kind `what` the walk reaches, facing it (the "board" step,
  * liberation_describe.c: dark, pair, sneak, item, trap, bonus, darkhole,

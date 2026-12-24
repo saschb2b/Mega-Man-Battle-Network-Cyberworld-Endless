@@ -19,6 +19,7 @@
 #include "netmap.h"
 #include "scripts.h"
 #include "spirits.h"
+#include "train.h"
 
 /* The "by NAME" step's panel: the layer's first object of a --talk's kind
  * (a trader of either kind as --talk tells them), its exit or return pad,
@@ -202,7 +203,11 @@ static bool by_side(int x, int y, int k, int d, bool walked) {
 }
 
 int director_dev_facing(void) { return emu_read8(BN6_PLAYER_FACING) & 7; }
-int director_dev_asked(void) { return area_game_asks(); }
+
+unsigned director_dev_asked(void) {
+	int ask = area_game_asks();
+	return ask >= 0 ? 1u << ask : train_asks();
+}
 
 bool director_dev_by(const char *name) {
 	int x, y, wx, wy;

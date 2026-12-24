@@ -3,7 +3,7 @@ type: Design
 title: "MegaMan's forms"
 description: "MegaMan's form for a run (issue #774): CROSS, SOUL BN5 or SOUL BN4, one system a run, chosen on the setup's FORM row; every guardian pays in the run's form by his kind, else a power the run lacks; the Soul forms opened by their games' Navis; one power brought; SoulT+1 in place of BeastOut; a Soul form's Standard folder its game's own start; the week's form."
 tags: [game, meta]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:07:48Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T01:50:00Z }
 ---
 
 # MegaMan's forms (22 November 2026, issue #774)
@@ -125,6 +125,10 @@ the Souls under UNITE. It and setup name the sacrifice.
 | BassCross Gold | Beat [Bass SP at the golden gate](../bosses/super-bosses.md#bass-at-the-golden-gate) | Non-elemental attack | Shooting Buster |
 | BassCross Silver | Same victory | Non-elemental attack | Hell's Rolling |
 | SolCross | Register Django, DjangoSP and DjangoDS in the Library | GunDelS1, GunDelS2, GunDelS3, GunDelEX or any of the three Django chips | GunDelSol |
+
+DjangoDS comes from BN5's flame of darkness once the run holds a DarkChip
+([Dark victories](darkchips.md#dark-victories)). The other two are in the
+finds of BN5's areas.
 
 Both Bass forms read the real Bass's record, including earlier victories.
 The starting choice already travels in `run.soul_start`. Values 13 to 15

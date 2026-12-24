@@ -2,7 +2,7 @@
 """mp2k_verify.py [SONG...] [--frames N]: the engine's MP2K (src/audio/mp2k*.c)
 against BN6's own, song by song (docs/engine/emulation/engine-sound.md); and
 another game's song copied into BN6 (src/audio/xsong.c) against that game
-playing it (xN/SONG: x0 BN5, x1 BN4).
+playing it (xN/SONG: x0 BN5's GBA version, x1 BN4).
 
 For each song (hex; the title's 0x01, the credits' 0x1D, the net's 0x13 and
 the menus' sounds by default): the plain ROM in romlab (tools/romlab, mGBA
@@ -37,6 +37,7 @@ SONG_TABLE = 0x08159F48       # RomLayout.song_table (docs/rom/)
 START, C15, COUNTER = 294, 3, 7   # the title's song's first engine frame, and the phases the frame before
 DEFAULT = [0x01, 0x1D, 0x13, 0x66, 0x67, 0x68, 0x81]
 FREE_SONGS = 0x089A0000       # src/emu/free_space.h: where xsong's copies go
+BN5_GBA_ROWS = 0x1B0          # src/audio/bn5_gba.c: the GBA version's songs in BN5's table, song n at this row and n
 BN6_SI, BN6_PLAYERS = 0x030045C0, 0x08159DC8   # BN6_SOUND_INFO, the player table (docs/rom/sound.md)
 # The other games (XRomId order): game code, song table, player table,
 # SoundInfo, the title's song entry and its first engine frame (romlab from
@@ -92,8 +93,10 @@ def diff(game, mine, start, frames, *more):
 
 def pack(x, song, out):
     """xsong's copy of the song (--xsong-pack), its bytes in `out`: its header's address"""
-    r = subprocess.run([sys.executable, os.path.join(ROOT, 'build.py'), 'shot', '--xsong-pack', f'x{x}/{song:#x}:/src/{out}',
-                        '--data-dir', '/src/.build/mp2k/data'], capture_output=True, text=True)
+    # (BN5's own rows are the DS's songs: the GBA version's are beside them, taken from its ROM where asked for)
+    row, more = (BN5_GBA_ROWS + song, ['--bn5-music', 'gba']) if x == 0 else (song, [])
+    r = subprocess.run([sys.executable, os.path.join(ROOT, 'build.py'), 'shot', '--xsong-pack', f'x{x}/{row:#x}:/src/{out}',
+                        '--data-dir', '/src/.build/mp2k/data', *more], capture_output=True, text=True)
     for line in r.stdout.splitlines():
         if line.startswith('xsong-pack:') and ' header ' in line:
             return int(line.split(' header ')[1].split(',')[0], 16)

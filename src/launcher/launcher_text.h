@@ -22,6 +22,7 @@ typedef enum {
 	W_NO_MATCH, W_NO_FILES, W_RESCAN, W_CANCELLED, W_FAILED,
 	W_COPYING, W_COPY, W_CANCEL, W_SHARE, W_STOP_SHARING,
 	W_UNPACK, W_NO_MEMBER, W_BAD_ZIP, W_UNREADABLE, W_NOT_ROM,
+	W_GBA_ASK, W_GBA_HERE, W_GBA_ON, W_GBA_TOO, W_GBA_LOST, W_GBA_SILENT,   /* BN5's GBA version, for its music (bn5_gba.h) */
 	W_COUNT
 } LauncherWord;
 const char *launcher_word(LauncherWord w);
@@ -40,6 +41,8 @@ void note_slot_empty(int slot, unsigned kind, char *out, size_t n);
 void note_slot_ready(int slot, char *out, size_t n);
 void note_play(bool from_title, char *out, size_t n);
 void note_alt(unsigned kind, char *out, size_t n);
+/* Where BN5's GBA version goes on a system without a chooser */
+void note_gba_put(const char *folder, char *out, size_t n);
 void note_added(unsigned added, unsigned already, unsigned in, char *out, size_t n);
 void note_not_kept(unsigned lost, char *out, size_t n);
 void note_refused(const char *file, const char *why, char *out, size_t n);

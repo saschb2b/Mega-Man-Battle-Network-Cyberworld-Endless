@@ -121,7 +121,7 @@ typedef struct {
 	const char *power;       /* a power's words before the items (a Cross kept, a Soul, the Nest's call, a super boss's), ta_talk's boxes; NULL for none */
 	int chip, code;          /* his navi chip, 0 for none; its code A=0 .. *=26 */
 	const char *chip_name;
-	int ds_chip, ds_code;   /* a BN4 guardian's chip for a dark win instead, 0 where none */
+	int ds_chip, ds_code;   /* his DS chip, a dark win's instead (xguardian_ds_chip), 0 where he has none */
 	const char *ds_name;
 	bool last;               /* the run's last guardian: only what carries over */
 	bool heal_at_home;       /* after an act, the full heal waits for Lan's HP */
@@ -141,9 +141,12 @@ int ta_guardian_reward(TextArchive *t, const ScriptsReward *r);
 /* A flame of darkness holding a DarkChip BN5's rule plays (docs/game/meta/darkchips.md,
  * DarkChips): MegaMan names it, what it does (`does`, pages apart by '|',
  * "" or NULL none: DarkPlus's, DarkInvs's), when it comes (BN5's
- * worried rule) and its price (all of it the `first` time); then asks,
- * starting on Yes; Yes sets event flag `flag`, which it leaves by. */
-int ta_dark_flame(TextArchive *t, ScriptsChoice c, const char *chip, const char *does, bool first);
+ * worried rule) and its price, all of it where `says` is DARK_FLAME_FIRST;
+ * then asks, starting on No; Yes sets event flag `flag`, which it leaves
+ * by. DARK_FLAME_LATE is a chip with no price that waits for a DarkChip
+ * (BlakWing, DjangoDS), and he says that. */
+enum { DARK_FLAME_AGAIN, DARK_FLAME_FIRST, DARK_FLAME_LATE };
+int ta_dark_flame(TextArchive *t, ScriptsChoice c, const char *chip, const char *does, int says);
 /* A flame of darkness holding one BN6's own rule plays (docs/game/meta/bn6-darkchips.md): its
  * DarkChip, its base chip BN6 plays it as without a BugFrag, what its dark
  * power does in MegaMan's words, and whether he says all of its price (a

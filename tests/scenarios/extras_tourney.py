@@ -64,25 +64,29 @@ def prize_round(foe, first=False, dark=False):
     ]
 
 
-def dark_prize(first):
+def dark_prize(seed, foes, dark, pack):
+    """A tournament of rank 2 won, DrkCanon fired in the round against foes[dark] alone; `pack` the champion's chips."""
     return dict(
         NEEDS=('bn4', 'bn5'),
         GUARDS="Only the round won with dark power pays DS. Holding DrkCanon through another win keeps the usual prize.",
-        START='--scene emu --seed 8 --run-depth 7 --dev quiet,tourney,tourneyyes,tourneyrank=2,onehit,god,folder=695',
+        START=f'--scene emu --seed {seed} --run-depth 7 --dev quiet,tourney,tourneyyes,tourneyrank=2,onehit,god,folder=695',
         STEPS=[
-            *prize_round('SparkMan', first=True, dark=first),
-            *prize_round('ChargeMan'),
-            *prize_round('FireMan', dark=not first),
+            *(s for k, foe in enumerate(foes) for s in prize_round(foe, first=k == 0, dark=k == dark)),
             ('expect', 'basehp=80'),
             ('repeat', 'mash A 25; wait 15', 'bracket=won', 150),
             ('repeat', 'mash A 25; wait 10', 'chips=33', 120),
-            ('expect', 'packbn4=544 717' if first else 'packbn4=546 715'),
+            ('expect', pack),
         ])
 
 
+BN4_ROUNDS = 'SparkMan', 'ChargeMan', 'FireMan'
+BN5_ROUNDS = 'NumberMan', 'VideoMan', 'Colonel'
+
+
 MANY = {
-    'dark-first': dark_prize(True),
-    'dark-final': dark_prize(False),
+    'dark-first': dark_prize(8, BN4_ROUNDS, 0, 'packbn4=544 717'),
+    'dark-final': dark_prize(8, BN4_ROUNDS, 2, 'packbn4=546 715'),
+    'dark-bn5': dark_prize(6, BN5_ROUNDS, 0, 'packbn5~491'),
     'won': dict(
         NEEDS=BN4,
         GUARDS="A tournament won: BN4's screen, three rounds one after another with nothing paid on the way, then the "

@@ -36,5 +36,7 @@ void song_entry_empty(int slot, uint32_t out[2]);
 bool song_table_grow(void);
 /* Keep each local entry paired with its Arena version when the table moves. */
 void song_entry_write(int slot, const uint8_t *entry, const uint8_t *shared);
+/* ... its local header another, the Arena's entry as it was */
+void song_entry_local(int slot, uint32_t header);
 
 #endif

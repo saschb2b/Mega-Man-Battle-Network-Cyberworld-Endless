@@ -50,9 +50,12 @@ static void music_stop(void) {
 
 uint32_t mp2k_carry_track_at(int i) { return M.ready && i >= 0 && i < music_tracks() ? mp2k_track_addr(music()->first + i) : 0; }
 
+/* whether a track of `g`'s is on: its status has their bits from its first
+ * tick on, one begun since the game was held its first track's start alone */
+static bool tracks_on(const Mp2kGameMusic *g) { return (get32(g->player + 4) & 0xFFFF) || (g->track[0][0] & TRK_START); }
+
 bool mp2k_carry_plays(const Mp2kGameMusic *g) {
-	uint32_t status = get32(g->player + 4);
-	return get32(g->player) && !(status & (uint32_t)PLAYER_PAUSE) && (status & 0xFFFF);
+	return get32(g->player) && !(get32(g->player + 4) & (uint32_t)PLAYER_PAUSE) && tracks_on(g);
 }
 
 /* ---- the game's music taken ---- */
@@ -78,7 +81,8 @@ static void link_in(const Mp2kGameMusic *g, int ti, uint32_t at, const bool *tak
 	}
 }
 
-bool mp2k_carry_in(const Mp2kGameMusic *g) {
+/* the engine's player 31 and its tracks as `g`'s, without a note */
+static bool player_in(const Mp2kGameMusic *g) {
 	if (!M.ready) return false;
 	music_stop();
 	Mp2kPlayer *pl = music();
@@ -92,6 +96,14 @@ bool mp2k_carry_in(const Mp2kGameMusic *g) {
 	}
 	M.reverb = g->reverb;
 	M.c15 = g->c15;
+	/* (another song may lie where the wave loaded last did: loaded anew) */
+	M.chans[MP2K_DS_MAX + 2].cur = 0;
+	return true;
+}
+
+bool mp2k_carry_in(const Mp2kGameMusic *g) {
+	if (!player_in(g)) return false;
+	const Mp2kPlayer *pl = music();
 	/* (each of the song's notes, where no sound of the engine's sounds there) */
 	bool taken[MP2K_CHANS] = { false }, linked[MP2K_CHANS] = { false };
 	for (int s = 0; s < slots(); ++s) {
@@ -224,6 +236,21 @@ static void follow_stop(Mp2kPlayer *pl) {
 	for (int i = 0; i < pl->tracks; ++i) mp2k_track_stop(&M.tracks[pl->first + i]);
 }
 
+/* MPlayStart, on the game's ROM copy */
+static void follow_start(Mp2kPlayer *pl, uint32_t song) {
+	mp2k_read(MP2K_ROM_GAME);
+	mp2k_player_start(pl, MP2K_ROM_GAME, song);
+	mp2k_read(0);
+}
+
+bool mp2k_carry_begin(Mp2kGameMusic *g, uint32_t header) {
+	if (!tracks_on(g) || !player_in(g)) return false;
+	follow_start(music(), header);
+	if (paused(get32(g->player + PLAYER_STATUS))) follow_stop(music());
+	g->reverb = M.reverb;
+	return true;
+}
+
 void mp2k_carry_follow(const uint8_t *was, const uint8_t *now) {
 	if (!M.ready) return;
 	Mp2kPlayer *pl = music();
@@ -233,11 +260,7 @@ void mp2k_carry_follow(const uint8_t *was, const uint8_t *now) {
 	/* (MPlayStart: another header, or the clock from 0 again; a song begun
 	 * shows no pause, whether it has ticked or not) */
 	bool begun = song && !paused(status) && (song != get32(was) || get32(now + PLAYER_CLOCK) < get32(was + PLAYER_CLOCK));
-	if (begun) {
-		mp2k_read(MP2K_ROM_GAME);
-		mp2k_player_start(pl, MP2K_ROM_GAME, song);
-		mp2k_read(0);
-	}
+	if (begun) follow_start(pl, song);
 	if (pl->rom != MP2K_ROM_GAME || pl->song != song) return;
 	bool fading = pl->fade_oi != 0;
 	/* (m4aMPlayFadeOut, FadeOutTemporarily, FadeIn: begun as the game set it) */

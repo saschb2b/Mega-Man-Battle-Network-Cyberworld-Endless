@@ -170,8 +170,8 @@ static int bn5_chip_of(int navi, int v) {
 	return 0;
 }
 
-/* BN6's id of his Navi chip `v` (0 V1, 1 SP) where the registry has it and
- * it plays in BN6's battles here; 0 none */
+/* BN6's id of his Navi chip `v` (0 V1, 1 SP, 2 DS) where the registry has
+ * it and it plays in BN6's battles here; 0 none */
 static int navi_chip_of(int navi, int v) {
 	const XChipReg *r = bn5_chip_of(navi, v) ? xreg_of_bn5(bn5_chip_of(navi, v)) : NULL;
 	return r && !chips_sits_out(r->bn6) && chips_record(r->bn6) ? r->bn6 : 0;
@@ -184,6 +184,8 @@ static int chip_at(int navi, int depth) {
 	int id = late ? navi_chip_of(navi, 1) : 0;
 	return id ? id : navi_chip_of(navi, 0);
 }
+
+int xguardian_ds_chip(int navi) { return guardian_bn4(navi) ? xguardian_bn4_chip(navi, 0, true) : navi_chip_of(navi, 2); }
 
 int xguardian_chip(int navi, int depth, int *code) {
 	*code = 26;
