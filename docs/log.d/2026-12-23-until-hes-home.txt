@@ -1,4 +1,0 @@
-by: claude-code/claude-opus-5-6
-at: 2026-12-23T21:10:00Z
-* **Update**: game/both-of-them.md (Dad says who's calling, what the other MegaMan remembers, "I was so angry,Lan.", the hand he waved back at, DarkMegaMan without the core's part in it, the voice says UNKNOWN on the PET), game/base-camp.md (a light above the second signal, a backup nobody started, the man at the spot on the glass, UNKNOWN beside the small light), game/unknown-caller.md (built up to his first evening at the lab).
-* **Update**: devtools/dev-menu.md and devtools/scenarios.md (scene 17, `storynoted` 10).

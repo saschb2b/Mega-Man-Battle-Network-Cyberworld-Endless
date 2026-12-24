@@ -3,7 +3,7 @@ type: Feature
 title: "12. Lan's mother"
 description: "Lan's mother in his house (`src/world/mom.c`, `src/director/home_mom.c`): her chores at each hour of the run's day, how she and Lan keep out of each other's way, what she says asked and unasked, the night his father is home for dinner, with a fifth plate once two MegaMen are home, and her husband's keynote, which she was at."
 tags: [world, home, voice, town]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:36:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T22:00:00Z }
 sources:
   - id: owner
     resource: "The owner's words in the project's session of 23 December 2026: \"she should probably also develop a behavior. maybe in the house. doing mom stuff. feeling like a living character\", and \"at least that she isn't clueless\" on the keynote"

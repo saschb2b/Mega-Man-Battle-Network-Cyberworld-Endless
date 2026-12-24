@@ -1,4 +1,0 @@
-by: claude-code/claude-opus-5-6
-at: 2026-12-23T20:20:00Z
-* **Update**: game/base-camp.md (Lan at his window ends the evening, his side of MegaMan's first deletion, the number that stirs as the backup is tried, Lan's thanks for the Mr.Prog on layer 1, the light on the pad and the spot on the wall), game/unknown-caller.md (the first run is built, its rows are gone from what is still to build), game/keynote.md (the mail went to the old address), game/meta/archive.md (the Archiver sends nobody), world/home/mom.md (the letter and the plant).
-* **Update**: engine/emulation/layer.md (a light over the fade), devtools/dev-menu.md (`storynoted=`, scenes 15 and 16), devtools/scenarios.md (`storynoted`, `padlight`), code/director.md (the new files).
