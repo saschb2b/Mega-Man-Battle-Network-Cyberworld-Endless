@@ -124,6 +124,9 @@ bool camp_story_start(void) {
 	return scene && camp_begin(scene, CAMP_TO_ROOM, CAMP_AT_ONCE);
 }
 
+/* (what plays elsewhere leads elsewhere, and all of it is gone with the title: director_camp_shut) */
+bool camp_story_opened(void) { return camp.beat && camp.then == CAMP_TO_ROOM; }
+
 /* Whether whoever waits down there has come up again since the last dive:
  * not on the one that began with it standing there */
 static bool comes_closer(void) {

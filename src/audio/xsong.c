@@ -396,7 +396,8 @@ static int link_song(int song) {
 	}
 }
 
-XsongPart xsong_part(int xrom) {
+/* Extra ROM `xrom` whole: empty where it is not read */
+static XsongPart xsong_part(int xrom) {
 	if (xrom < 0 || xrom >= XROM_COUNT || !XR[xrom].data || !XR[xrom].layout->song_table) return (XsongPart){ .id = xrom };
 	return (XsongPart){ XR[xrom].data, BUS, ROM_SIZE, BUS + XR[xrom].layout->song_table, xrom };
 }

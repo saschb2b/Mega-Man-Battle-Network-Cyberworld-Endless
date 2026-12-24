@@ -90,8 +90,9 @@ Lan's friends come along.
   a small note up while it plays. Battles, guardians and Lan's home keep
   their own music. Stop gives you the layer's own back. Thanks to
   xBluePoisonx for the idea.
-- **SciLab's keynote.** Out on the Net you get a mail about the new PET,
-  in a fresh run and in the one you have going. Open it and Dad runs onto
+- **SciLab's keynote.** Once your first run is over you get a mail about
+  the new PET, out on the Net, in a fresh run and in the one you have
+  going. Open it and Dad runs onto
   a stage and shows a full hall what this game adds: fast forward, the
   map, MegaMan's colours, the Virus Den, the Jukebox, the Emblems, the Net
   Square and one more thing. It takes two and a half minutes and START

@@ -1,8 +1,8 @@
-"""SciLab's keynote (docs/game/keynote.md): its mail comes once MegaMan is
-out on the Net, on a new run and in one that goes on, the Data Capsule
-opens the show, and the game stands afterwards as it stood. It is told of
-till it has been seen, three starts at most, then lies in E-Mail for good:
-there it plays again as its letter is closed."""
+"""SciLab's keynote (docs/game/keynote.md): its mail comes once a first run
+is over and MegaMan is out on the Net, on a new run and in one that goes
+on, the Data Capsule opens the show, and the game stands afterwards as it
+stood. It is told of till it has been seen, three starts at most, then lies
+in E-Mail for good: there it plays again as its letter is closed."""
 import os
 import sys
 
@@ -13,7 +13,8 @@ from home_pet import CONTINUE, PET, entry, left_on  # noqa: E402
 
 ON = 'CYBERWORLD_KEYNOTE=on CYBERWORLD_STATE_POS=1 '
 TITLE = ON + '--scene title --dev quiet'
-LAYER = 'CYBERWORLD_STATE_POS=1 --scene emu --seed 3 --run-depth 2 --dev quiet'
+FIRST = 'CYBERWORLD_STATE_POS=1 --scene emu --seed 3 --run-depth 2 --dev quiet'
+LAYER = FIRST + ',runs=1'   # (a run behind them: the mail waits for the first one's end)
 HELD = 'pos hp zenny bugfrags folder chips subchips'
 HOME, NET = HELD + ' megaman place portals ahead', HELD + ' layer area'
 
@@ -45,10 +46,17 @@ def letter(row):
 
 
 MANY = {
+    'first-run': dict(
+        GUARDS="A profile's first run has no mail of the keynote, not on CONTINUE either: the night of the blackout is behind it. The run after "
+               "it, lost on its second act, has it.",
+        START=FIRST,
+        STEPS=OLD_SAVE + [('restart', TITLE), *CONTINUE, *NOTHING_SAID, ('expect', 'keynotemail=told 0 seen 0 quiet'), ('expect', 'mail=3 unread 3'),
+            ('restart', ON + 'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 4 --dev fragile'), ('until', 'title=summary', 14000),
+            ('restart', TITLE)] + NEW_GAME + JACK_IN[:2] + RINGS + [('until', 'keynotemail=told 1 seen 0 quiet', 900)]),
     'new-game': dict(
         GUARDS="NEW GAME, the jack-in and Lan's HP's greeting: the PET rings, MegaMan has mail, the capsule's button opens the "
                "keynote, and all of it watched leaves home, MegaMan's place and the run as they were.",
-        START=TITLE,
+        START=TITLE + ',runs=1',
         STEPS=NEW_GAME + JACK_IN[:2] + RINGS + [('keep', HOME)] + OPENS + WATCHED + [
             ('same', HOME), SEEN, ('expect', 'held=none'), ('expect', 'mail=1 unread 0'),
             ('do', 'hold UP+RIGHT 30; wait 5'), ('expect', "place=Lan's HP"),

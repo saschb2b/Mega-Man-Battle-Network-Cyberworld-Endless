@@ -100,7 +100,8 @@ STEPS = [
 [SciLab's mail](../game/keynote.md#its-mail) does not come in a scenario:
 its words would take the keys meant for the map. `CYBERWORLD_KEYNOTE=on`
 first in the START asks for it (`tests/scenarios/keynote.py`), and so it
-is `off` for the pictures `build.py` takes.
+is `off` for the pictures `build.py` takes. It waits until a run of the
+player's is over, which `--dev runs=1` stands for.
 
 Each game is given a folder of BN6's ROM and those its scenario needs, no
 other (links under `.build/`), so a scenario is the same game on every

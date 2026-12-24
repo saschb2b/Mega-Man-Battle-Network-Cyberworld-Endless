@@ -157,10 +157,11 @@ for Dad. He'll be home for dinner, MegaMan says at the front door. An old
 lady has never seen so many stars. She goes on about them all through the
 first run.
 
-A few minutes later MegaMan has [SciLab's mail](keynote.md) for him, with
-Dad in a good mood on a stage. It's from last week, he says, so the show
-was before all this. SciLab still had their old address. No news rings
-during a scene.
+[SciLab's mail](keynote.md), with Dad in a good mood on a stage, waits
+until the first run is over, and for a start that tells no scene. It's
+from last week, MegaMan says then, so the show was before all this. It
+came minutes after the blackout until the owner let it wait on 24
+December 2026.
 
 ## At the window
 
@@ -301,6 +302,10 @@ So a player who has won isn't told that a mode has been unlocked. They're
 left with somebody who has MegaMan's voice, asking for Lan, on a floor
 they were standing on a minute ago.
 
+The run itself doesn't go on down after him. The owner left it that way
+on 24 December 2026: the endless net starts afresh, from Lan's room, and
+with Dad's own call about it in place of the opening.
+
 ## Who sees it, and who sees it again
 
 | Profile | What it gets |
@@ -440,12 +445,5 @@ from its first frame to its last:
 - **The other MegaMan is seen early.** The short net's end shows him ten
   layers before anyone meets him. Told to the owner with the storyboard
   on 22 December 2026, no objection so far.
-- **On in the same run?** The floor opens under a run that's over. A run
-  that could follow him down would be a new rule, so it's the owner's
-  call.
-- **SciLab's show so soon?** Its mail comes minutes after the blackout.
-  Its owner wants everybody to know from the start what the game adds.
-  It could also wait until the first run is over, when Dad has had some
-  sleep.
 - **The scenes on demand.** Lan's bed could play them as dreams. An idea,
   not built.

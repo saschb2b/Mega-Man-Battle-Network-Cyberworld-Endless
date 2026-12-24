@@ -11,7 +11,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from home_jackin import ARRIVED, JACK_IN  # noqa: E402
 from home_mom import CALLED, JACK_OUT, STAIRS, asks  # noqa: E402
 from home_town import OUT, talk  # noqa: E402
-from keynote import RINGS  # noqa: E402
+from home_pet import CONTINUE  # noqa: E402
+from keynote import NOTHING_SAID, RINGS  # noqa: E402
 from netcafe import CLUB_INVITE, HOME as CAFE  # noqa: E402
 from new_game_reaches_the_net import STEPS as NEW_GAME  # noqa: E402
 
@@ -160,7 +161,7 @@ MANY = {
         ]),
     'opening-from-the-title': dict(
         GUARDS="NEW GAME on a fresh profile, its first setup jacked in: the lab, then Lan's room, as from any other start. SciLab's mail of its "
-               "keynote stays quiet till MegaMan has greeted Lan's HP.",
+               "keynote is not for a first run.",
         NEEDS=NEEDS, START='CYBERWORLD_KEYNOTE=on CYBERWORLD_STATE_POS=1 --scene title --dev story=99', STEPS=[
             ('repeat', 'press START; wait 40', 'title=menu'),
             ('expect', 'cursor=new'),
@@ -171,8 +172,19 @@ MANY = {
             ('expect', 'campback=no'),
             *TO_LAN,
             ('expect', 'storytold=2'),
-            ('expect', 'capsule!~mail'),
-            *JACK_IN[:2], *RINGS,
+            *JACK_IN[:2], ('repeat', 'mash A 60', 'held=none', 20), *NOTHING_SAID,
+        ]),
+    'no-mail-after-a-scene': dict(
+        GUARDS="A profile with runs behind it begins one with the opening, as every one from before the story does: SciLab's mail of its keynote "
+               "doesn't follow it, not on the first layer either, and comes as the run is gone on with.",
+        NEEDS=NEEDS, START='CYBERWORLD_KEYNOTE=on CYBERWORLD_AUTOPILOT=1 CYBERWORLD_STATE_POS=1 --scene title --dev quiet,runs=3,story=99', STEPS=[
+            *NEW_GAME[:-2],
+            ('until', f'camp={OPENING}', 600),
+            ('until', 'where=layer', 20000),
+            ('do', 'wait 200'),
+            ('expect', 'keynotemail=told 0 seen 0 quiet'),
+            ('restart', 'CYBERWORLD_KEYNOTE=on CYBERWORLD_STATE_POS=1 --scene title --dev quiet,story=99'),
+            *CONTINUE, *RINGS,
         ]),
     'opening-to-layer-one': dict(
         GUARDS="NEW GAME by the autopilot, the opening paged to its end: from his bed Lan goes straight to his PC, jacks in, and the first layer is "

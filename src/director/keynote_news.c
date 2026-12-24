@@ -1,12 +1,13 @@
-/* SciLab's keynote told of (docs/game/keynote.md, The mail): once MegaMan is
- * out on the Net after the title and nothing else goes on there, the PET
- * rings, he says whose mail it is, and the Data Capsule offers it. A player
- * who has not seen the show then hears of it from the capsule alone at the
- * next starts, OFFERS times in all. */
+/* SciLab's keynote told of (docs/game/keynote.md, Its mail): once a first
+ * run is over, MegaMan is out on the Net after the title and nothing else
+ * goes on there, the PET rings, he says whose mail it is, and the Data
+ * Capsule offers it. A player who has not seen the show then hears of it
+ * from the capsule alone at the next starts, OFFERS times in all. */
 #include <stdlib.h>
 #include <string.h>
 
 #include "boss.h"
+#include "camp.h"
 #include "cinema.h"
 #include "director.h"
 #include "director_echo.h"
@@ -61,13 +62,23 @@ static bool hushed(void) {
 	return how && !strcmp(how, "off");
 }
 
+/* The mail comes from here on, to whom it is for */
+static void mail_comes(void) {
+	N.due = !save_slot_weekly() && !keynote_seen() && keynote_offered() < OFFERS && !hushed();
+	N.said = false;
+	N.calm = 0;
+}
+
+/* Dad on a stage in good spirits: not in a profile's first run, which the
+ * night of the blackout begins, nor on any start that tells a scene (the
+ * owner's call, docs/game/base-camp.md) */
+static bool its_time(void) { return profile.runs > 0 && !camp_story_opened(); }
+
 void director_keynote_news(bool field) {
 	bool seen = keynote_seen(), mine = !save_slot_weekly();
 	if (emu_from_title) {
-		emu_from_title = false;
-		N.due = mine && !seen && keynote_offered() < OFFERS && !hushed();
-		N.said = false;
-		N.calm = 0;
+		emu_from_title = N.due = false;
+		if (its_time()) mail_comes();
 	}
 	if (mine && on_map() && (seen || N.said || keynote_offered())) pet_mail_film(seen);
 	if (!N.due || seen) { N.due = false; return; }
@@ -86,7 +97,7 @@ void director_keynote_describe(FILE *f) {
 }
 
 void director_dev_keynote(const char *at) {
-	/* (its mail, as after the title) */
-	if (!strcmp(at, "mail")) emu_from_title = true;
+	/* (its mail, as after the title of a later run) */
+	if (!strcmp(at, "mail")) mail_comes();
 	else keynote_open_at(at);
 }
