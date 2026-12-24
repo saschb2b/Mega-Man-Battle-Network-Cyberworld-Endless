@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "Games for a layer's floor"
-description: "Each area of a run plays the game BN6 plays on its maps, whenever a run comes through it (the owner's go of 23 December 2026): which area plays what, the rules all of them keep, the Undernet's lookouts, Green's kitchen, Robot Control's firestorm, Sky's patrols in the dark and the EvilSpirits above every Nest as built, the trick each Link Navi's Cross adds, the others as refined and what was cut."
+description: "Each area of a run plays the game BN6 plays on its maps, whenever a run comes through it (the owner's go of 23 December 2026): which area plays what, the rules all of them keep, the Undernet's lookouts, Green's kitchen, Robot Control's firestorm, Sky's patrols in the dark and the EvilSpirits above every Nest as built, the trick each Link Navi's Cross adds, ChargeMan's train past an act's second layer, the others as refined and what was cut."
 tags: [game, design, events, world, story]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T01:07:51Z }
 sources:
@@ -29,6 +29,9 @@ sources:
   - id: haunt
     resource: "build/host/cyberworld --headless --atlas games:games:120, 24 December 2026"
     title: "408 layers above a Nest built, their fields played by the strikes they were made from and by a player who always takes the biggest"
+  - id: train
+    resource: "tests/test_train.c, 400 courses of each of the three levels; a model of a player's hands on them and on BN6's three (scratch, not in git); build/host/cyberworld --headless --dev train=1 --atlas games:games:100, 24 December 2026"
+    title: "The train's courses driven, and its 600 stops counted"
 ---
 
 # Games for a layer's floor
@@ -101,6 +104,7 @@ What all of them keep to:
 
 None on [the week's dive](../online/shared-dive.md). A crew shares its
 battles there, and that goes through the random roll these games replace.
+Whether it could have some of them is issue #1419.
 
 ## The Undernet's lookouts
 
@@ -432,26 +436,29 @@ does ([the record](../rom/field-games.md)).
 
 ## The next ones
 
+Refined once and not built. Each has an issue of its own now.
+
 ### Bring one back (Aquarium)
 
 A Mr. Prog has lost his way among the canals. He follows once you've
 found him. Sharks go round in the water, and one that gets him takes him
 back where he was. At the exit he pays. BN6 has the follower, the sharks
 and their rounds. He is one of [Dad's lost ones](last-one-back.md) for a
-layer.
+layer. Nobody has met a shark in the lab yet (issue #1411).
 
 ### The storm's colours (Mr. Weather)
 
 BN6 gathers seven colours to draw a ring round a typhoon. Here they hang
 along the way and down its spurs, and all seven are a bonus at the exit.
-Its code has been read in part.
+Which is gathering, and I cut everything else that was. It needs another
+idea, maybe its cloud as a ride, or it goes (issue #1413).
 
 ### Court is in session (Judge Tree)
 
 Floor you've stepped off turns to grass, and a step on grass is a crime.
 BN6 calls that law "a means to prevent backtracking", which is the thing
 our layers are worst at. It needs floors made of loops where ours end in
-spurs. The funniest one here and the last I'd start.
+spurs. The funniest one here and the last I'd start (issue #1414).
 
 ## His Cross is his class
 
@@ -466,9 +473,10 @@ play every game. Having the Cross adds a trick.
 | Vegetables | SlashCross | TomahawkCross | Half as long again on the clock |
 | Firestorm | HeatCross | SpoutCross | Walks through the fire |
 | The dark | ElecCross | TenguCross | The light is whole from the start and stays so |
-| The train | ChargeCross | | The engine glows in half the time. With the train |
+| [The train](#the-train) | ChargeCross | | The engine glows in half the time |
 
 The spirits have none. BN6 puts the SoulWeapons in MegaMan's own hands.
+And nobody but ChargeMan drives a train.
 
 Now the guardian you picked at a fork changes what you can do on the
 next floors. No path needs one. A Soul run gets the floors without the
@@ -494,17 +502,78 @@ way goes in BN6's own bursts.
 
 ## The train
 
-A sign on an act's first layer. Board, and you skip the second one, its
-battles, its data, its dealer and its heal. **You drive.**
+**Once a cycle ChargeMan's train stops at an act's exit.** You see it
+from across the room. BN6's departure board stands past the edge and he
+stands in front of it, the man himself for once and not one of the Nest's
+copies. "Mr.Progs are stranded all down this line! Step on the pad! You
+drive,I'll pull!"
 
-BN6's ride is all there: three tracks, Mr. Progs to pick up, boulders to
-go round or through. START to GOAL takes 38 seconds. Four angry
-passengers and the ride is over, and you step out on the layer you meant
-to skip, everything on it as it would have been. The price of bad
-driving is a walk.
+The pad asks as it always does, with a third row: "Rescue train". It
+passes the act's second layer, its battles, its data, its dealer and its
+heal, and lets you off at the guardian's. **And you drive.** Three
+tracks, UP and DOWN, hold A and let go to ram what's in the way.
 
-It is [a way on](ways-on.md) beside the Undernet's, not an area's game.
-The question over it hasn't changed: a good folder might always ride.
+- **Leave a Mr. Prog behind or hit a rock** and one of four faces turns
+  red. The fourth ends the ride and you walk, on the layer you meant to
+  skip, everything on it as it would have been.
+- **They pay by the faces still green**, all four as much as a blue
+  Mystery Data's zenny there. That's less than the layer you gave up has
+  lying around.
+- **Every course ends on a wall over all three tracks**, the second
+  cycle's have another on the way. So nobody gets to the GOAL without
+  having rammed once.
+- **It stops once a cycle.** The seed picks the act, from the second to
+  the sixth, and leaves out the ones whose pad already has the Glitch
+  layer or a stray signal. In the short net it's layer 4 or 7.
+- **Three levels.** The second and third act's course is rows you see
+  coming. Then come the Mettaurs, who hop from track to track. From the
+  second cycle on it's faster and the rocks lie two deep.
+- **He says the keys in the first cycle** and never again.
+- **The sky over it is the layer's own**, the one its battles have.
+- **A quit on the way** has you back on the pad. Nothing is kept until
+  you get off.
+
+It is [a way on](ways-on.md#as-built) and not an area's game, but it
+goes off with the same switch, and the week's dive has none.
+
+### Courses you haven't learned
+
+BN6 has three, written by hand. Somebody who rides every cycle knows them
+by the third. So a run lays its own from phrases in the way of BN6's, a
+dozen tiles each with one thing to do, drawn, mirrored and ordered by the
+seed. A phrase ends on three clear tiles, so any two fit. Whatever comes,
+there is a way through it that leaves nobody behind, and the unit test
+drives all 1,200 of its courses that way.
+
+BN6's own are hard. I gave a model tired hands, a quarter of a second
+late and wrong once in twelve, and put it on both. BN6's three lines
+threw it off in 55, 22 and 81 rides of 100, ours in 2, 23 and 46. Fresh
+hands are thrown off by ours in one ride of 300, on the last level.
+
+### Who might always ride
+
+One question stayed over this from the first draft: a good folder might
+always take it. Now it can't be a habit, it's one layer of nineteen. And
+that layer has the act's NaviCust vendor, its dealer, its heal and most
+of its data. Whoever rides wants the guardian now and is good for it.
+The run log says who rode, so there will be a number.
+
+### The rules under it
+
+`src/core/run_train.c` says where it stops and `src/net/net_train.c` lays
+the course from the run's seed. `src/net/net_station.c` finds the board
+and ChargeMan their place once everything else on the layer has one.
+Over 600 exits all had room for the board and 554 for him too. The other
+46 are small platforms with a way in on both back edges, and he'd stand
+in one.
+
+The ride is BN6's, down to the smoke (`src/layer/train.c`). It is a mode
+of its own beside the map, so it runs in the black between two of them:
+the pad's warp takes the screen, the train comes and goes, and in its last
+black the next layer is made (`src/director/director_leave.c`). Two things
+had to change in it. Its end enters a map of BN6's, and now it doesn't.
+And it unpacks its sky after its bar, which goes wrong with BN5's and
+BN4's bigger skies ([the record](../rom/field-games.md)).
 
 ## The beast went by here
 
@@ -517,7 +586,7 @@ next layer on top of a Mystery Data, in the colour they had. The
 cyberspring before the Nest, where you wash them off.
 
 A player who cleared the floor and one who ran through it would get
-different layers after it, and both know why.
+different layers after it, and both know why. Not built (issue #1412).
 
 ## The mirror
 
@@ -527,8 +596,9 @@ Yes is [DarkMegaMan](../multirom/navis.md). No is "That too is one way to
 live!", and it keeps what it saw. Weeks later another dive finds it, and
 the MegaMan in it still has that night's form and folder.
 
-It comes back and it remembers, so it isn't a one-time thing. After the
-areas.
+It comes back and it remembers, so it isn't a one-time thing. But a run
+has DarkMegaMan already and tells the other MegaMan's story, and this one
+has to belong to one of them or stay out of both (issue #1415).
 
 ## What I cut
 
@@ -556,7 +626,8 @@ areas.
 - **Everybody sneaks, or nobody does.** Either is a number: the beat, how
   many panels he sees, how many stand there. `build.py atlas`'s [games
   report](../devtools/atlas.md) says what they cover, the run log says
-  how many fights a layer had.
+  how many fights a layer had. The anonymous statistics count none of it
+  yet (issue #1418).
 - **More rules than decisions.** One game a layer, and only in its area.
 - **The spirits are only a wall of rules.** The first field is six red
   ones that fall to whatever you try. If the second turns people away,
@@ -565,6 +636,9 @@ areas.
   light begins at three of five and why two batteries end it. If it still
   drags, how wide it begins is one number (`BLACKOUT_FIRST`).
 - **A way that lies.** The row names the game. Never what's behind it.
+- **Everybody rides, or nobody does.** The run log has a line for each
+  ride. What it pays is one number (`fares`), how hard it is three
+  (`plans` and `speeds` in `net_train.c`).
 
 ## The calls
 
@@ -578,11 +652,12 @@ ended on:
    crossed without one. **Built.**
 2. The haunted net and the other areas' games. Yes, by area, and the
    haunted net above every Nest. **Built.**
-3. The train. A way on, after the areas.
+3. The train. A way on, after the areas. **Built.**
 4. A Cross as its Navi's class. Yes, a trick and never a key. **Built**
-   for the four areas that have their game.
-5. What follows you, for the rest of a cycle. After the haunted net.
-6. The mirror. After the areas. What its fight pays is still open.
+   for the four areas that have their game and for the train.
+5. What follows you, for the rest of a cycle. Not yet (issue #1412).
+6. The mirror. Not yet, and what its fight pays is still open (issue
+   #1415).
 7. The two babies. Cut by the owner's own measure, above.
 
 Mine, to be told no to: SneakRun hides MegaMan from the lookouts. The
@@ -596,5 +671,7 @@ four, a light that begins at three, two batteries for the power, and what
 shines. The EvilSpirits above a Nest and not in the second cycle's
 Central, battles until they're gone and none after, a BugFrag for each of
 them and each strike left, and an A before one of them being the
-strike's. And for all of them, that nobody comes while MegaMan stands and
-reads the map.
+strike's. The train once a cycle and never a pad with more to say, a third
+row for it, its pay, its phrases and how hard they get, and no Cross of
+Falzar's beside ChargeMan's. And for all of them, that nobody comes while
+MegaMan stands and reads the map.

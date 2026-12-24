@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "A layer's ways on, chosen at the pad"
-description: "Issue #922: every choice of where the run goes next made on one ROUTE screen at the portal (`fork_panel.c`, `director_fork.c`, `home_fork.c`): an act's area and guardian and the ways back in Lan's HP, and inside every act from the second its second layer as it is or a risked layer in its place (the Undernet's, a dark layer, the Glitch layer, Crosstalk); the second pads on a layer and Lan's HP's links gone; the statistics before it, other run-based games compared, the iterations, three rounds of review by players of those games, and the owner's calls."
+description: "Issue #922: every choice of where the run goes next made on one ROUTE screen at the portal (`fork_panel.c`, `director_fork.c`, `home_fork.c`): an act's area and guardian and the ways back in Lan's HP, and inside every act from the second its second layer as it is or a risked layer in its place (the Undernet's, a dark layer, the Glitch layer, Crosstalk) and, once a cycle, ChargeMan's train past it; the second pads on a layer and Lan's HP's links gone; the statistics before it, other run-based games compared, the iterations, three rounds of review by players of those games, and the owner's calls."
 tags: [game, design, ui, progression]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:55:31Z }
 sources:
@@ -528,6 +528,13 @@ act's map, for a fork two ways wide and one layer deep.
   their talks; the act's risked layer is `run_glitch_at`, then
   `lib_dark_offered` (`run_dark_act`), else the Undernet's. What a seed
   makes changed (`LAYER_MAKE` 179).
+- **A third row**, once a cycle (24 December 2026): "Rescue train",
+  [ChargeMan's](field-games.md#the-train), past the second layer to the
+  guardian's. Its side says "No shop" or "No shop/heal" as a risked layer's
+  does, since it gives up the same. Three rows leave no room for a second
+  line each, so the cursor's row opens and the others close. The train is
+  never beside the Glitch layer or a stray signal, whose rows have enough
+  to say (`run_train_at`, `src/core/run_train.c`).
 - **Lan's HP** (`home_fork.c`): where `run_ways` gives more than one way
   or a way back waits, the Net link's own warp is off (`home_lit`) and
   it opens the screen; the Net link's warp plays, and the layer it leads
@@ -550,7 +557,8 @@ act's map, for a fork two ways wide and one layer deep.
   so each risked layer's take can be read against what was offered
   (`run.tally`'s "CTL6").
 - **The autopilot** takes the first row; with `CYBERWORLD_AUTOPILOT_ALT`
-  the risked layer, with `CYBERWORLD_AUTOPILOT_ROUTE` the special
+  the risked layer, with it at 2 the train where it stops and drives it,
+  with `CYBERWORLD_AUTOPILOT_ROUTE` the special
   route's row in Lan's HP, with `CYBERWORLD_AUTOPILOT_BACK` a way back
   from its page.
 - **Tested**: `tests/scenarios/layer_way.py` (the pad asks, B, asked
@@ -559,7 +567,8 @@ act's map, for a fork two ways wide and one layer deep.
   `home_hp.py` (the Net link's screen, both ways on, the ways back's
   page and a trip, no link a way), `extras_undernet.py`,
   `extras_glitch.py` and `extras_off.py` (each risked layer by its row,
-  a quit and CONTINUE, the Undernet's where the others are off).
+  a quit and CONTINUE, the Undernet's where the others are off),
+  `layer_train.py` (the third row and the ride).
 
 Not built: a tap on a row (the screen takes the touch controls' keys,
 as the reward pick does); a shared dive's crew still follows whoever

@@ -30,6 +30,7 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T00:50:00Z }
 | `src/core/rom_ds_music.c`, `rom_ds_music.h` | Converts the two DS music banks and the effects bank to [MP2K music and sound effects](../multirom/music.md). |
 | `src/core/rom_ds_songs.c`, `rom_ds_songs.h` | Keeps Double Team DS's songs and sound effects, their instrument banks and waves as the cartridge has them, for [the DS's sound driver](../rom/ds-sound.md). |
 | `src/core/run_crosstalk.c`, `platform_radio.h`, `platform_radio.c` | [Crosstalk](../game/crosstalk.md) fork selection and the local Wi-Fi signal reading. |
+| `src/core/run_train.c` | The one exit a cycle [ChargeMan's train](../game/field-games.md#the-train) stops at, and how hard a course it runs from there. |
 | `src/core/partner.c`, `partner.h`, `xchips_partner.h` | [Virus partners](../game/virus-partner.md), the card's families, care, gifts, battle feats and learned forms across dives, with a chip id for each form. |
 | `src/core/frame_pace.c`, `frame_pace.h` | When the loop plays a frame, presents one again or waits: [a frame to a refresh](../engine/frame-pacing.md). Knows neither SDL nor the time. |
 | `src/core/save_work.c`, `save_work.h` | One work at a time on the saves beside the frame, the save queue's writes held till it has read them: [the automatic copy](../engine/saves.md#the-automatic-copy) and the cloud's pack. |
