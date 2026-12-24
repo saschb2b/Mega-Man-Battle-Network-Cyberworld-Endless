@@ -3,7 +3,7 @@ type: ROM Map
 title: "The games BN6 plays on the map"
 description: "Addresses of BN6's games on the overworld (`src/emu/bn6_field_games.h`): the EvilSpirits and SoulWeapons, the Judge Tree's law, ChargeMan's train, ElecMan's dark with its patrols, batteries and switches, EraseMan's lookouts, SlashMan's vegetables, HeatMan's Kettles, Robot Control's firestorm with its cubes and embers, the other comps' storm and escort, how the map tells what overlaps what, and its object handlers."
 tags: [rom]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T23:11:33Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T01:07:51Z }
 sources:
   - id: rom
     resource: "Mega Man Battle Network 6: Cybeast Gregar (USA), SHA-1 89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6, disassembled and played in tools/romlab"
