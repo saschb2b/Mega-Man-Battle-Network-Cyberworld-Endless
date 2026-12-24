@@ -46,6 +46,12 @@ and the BN5 slot](../rom/bn5-ds.md)). A line per NPC:
 | BigBrute, TinHawk and Bladia on the board (`liberation_look.c`) | standing each way, striking | standing drawn, strikes there |
 | BN5's map objects (cube, wall of dark flames, dark hole, flame) and BN6's flame copied | the animations `blockers.c` and `director_dark.c` give them | there |
 
+BN6's own sprites are left out, and a compressed one cannot be read by
+`npc_sprite.c` at all. The people of [the lab](../game/base-camp.md) are told
+their poses frame by frame, so `src/world/camp_room.c` checks each against its
+sprite as it is told, the stand's compressed one too: the state's `campposes`
+says `stray` once one was not there, and the first is played in its place.
+
 A talker turns to MegaMan when spoken to as BN6 turns one, to 1, 3, 5 or
 7 (bn6f `npc_inChatbox_curAction_init_809EB20`), only where its sprite
 draws all four (`npc_sprite_turns`); so that needs no line of its own.

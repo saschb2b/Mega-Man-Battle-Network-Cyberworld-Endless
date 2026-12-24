@@ -84,9 +84,10 @@ enum { OF_ALL = 4096, STARS = 96, IN_THE_BAND = 260, BAND_V = -98, BAND_WIDE = 1
 static int star_out(int u, int v) {
 	unsigned h = ((unsigned)u * 0x9E3779B1u ^ (unsigned)v * 0x85EBCA6Bu) * 0x2C1B3C6Du;
 	h ^= h >> 15;
-	int off = abs(v - BAND_V - (u - 166) * 2 / 5 - (camp_breath(u) - 128) / 40), most = STARS + (off < BAND_WIDE ? IN_THE_BAND * (BAND_WIDE - off) / BAND_WIDE : 0);
 	int n = (int)(h & (OF_ALL - 1)), since = camp.city.now - n * 200 / (STARS + IN_THE_BAND);
-	if (n >= most || since <= 0) return 0;
+	if (n >= STARS + IN_THE_BAND || since <= 0) return 0;   /* (most of the sky: asked of each of its pixels) */
+	int off = abs(v - BAND_V - (u - 166) * 2 / 5 - (camp_breath(u) - 128) / 40), most = STARS + (off < BAND_WIDE ? IN_THE_BAND * (BAND_WIDE - off) / BAND_WIDE : 0);
+	if (n >= most) return 0;
 	int bright = n < STARS ? 150 + (int)(h >> 12 & 105) : 50 + (int)(h >> 12 & 63);
 	bright = bright * (since < FADES ? since : FADES) / FADES;
 	return bright * (176 + camp_breath(camp.time / 2 + (int)(h >> 20)) * 80 / 256) / 256;

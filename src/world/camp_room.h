@@ -28,8 +28,11 @@ bool camp_room_install(int hour, bool drawn, const CampActor *cast, int n);
 bool camp_room_here(void);
 /* Each frame there: no trigger on its floor leads anywhere. */
 void camp_room_frame(void);
-/* Actor `who` of the cast installed last: animation `anim`, at world
- * (x, y), `z` above the floor. */
+/* Actor `who` of the cast installed last: animation `anim`, its first
+ * where it has no such one, at world (x, y), `z` above the floor. */
 void camp_actor_set(int who, int x, int y, int z, int anim);
+/* Whether nobody in the room was told an animation he hasn't (a headless
+ * run's state). */
+bool camp_room_poses(void);
 
 #endif

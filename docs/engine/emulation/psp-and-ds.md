@@ -4,6 +4,10 @@ title: "The PSP and the DS, measured"
 description: "How gpSP runs the game on PSP, what changed to fit three ROMs and all 39 areas, and why a Nintendo DS has too little memory."
 tags: [engine, emulation, platforms]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T22:15:00Z }
+sources:
+  - id: gbatek
+    resource: "https://problemkaputt.de/gbatek-gba-unpredictable-things.htm"
+    title: "GBATEK, GBA Unpredictable Things, Reading from Unused Memory: which two opcodes THUMB code in the 32K-WRAM reads there, and on which half of the bus"
 ---
 
 # The PSP and the DS, measured
@@ -149,6 +153,20 @@ with mGBA's copy still in it). The rest came with gpSP as the PSP's core
   hooked BN6's `main_awaitFrame` once a frame on both: every frame of
   1500 the picture the plain run drew, as when the hook sent the CPU
   back to its own instruction every other time.
+- **A read past the memory** finds what a GBA's bus still holds. For THUMB
+  code in the IWRAM, which is 32 bits wide, that is the opcode fetched last
+  on its own half and the one before it on the other (GBATEK). gpSP gave the
+  last one on both. BN6 needs the other: its look at a sprite's pieces (bn6f
+  `sub_30061E8`, the loop at `0x03006258`) ends at a piece that begins with
+  0xFF. Told an animation the sprite lacks, it reads far past the memory, and
+  a GBA gets out within four pieces, at the 0xFF of the loop's own `cmp`. A
+  PSP never did. The other MegaMan's stand has two animations, its lamp on
+  and off, and was told a person's fourth, so from his first evening at
+  [the lab](../../game/base-camp.md) on BN6 stood still there: nobody in the
+  room, no word, and no run after it. It was found on 24 December 2026,
+  before any release had it. The stand now begins with its own animation, and
+  the patch's `open_thumb` answers as a GBA does: seven reads from each of two
+  instructions there, asked of gpSP and of mGBA in a debugger, are the same.
 - **States** are gpSP's own with the cart's save RAM after them, so a
   checkpoint saved on another system does not load on a PSP; one core
   alone, so no NetBattles, no Arena and no second core for Options'

@@ -159,7 +159,7 @@ index 0000000..26751fe
 +
 +#endif
 diff --git a/gba_memory.c b/gba_memory.c
-index 1e304ee..d9ca890 100644
+index 1e304ee..3e3a40e 100644
 --- a/gba_memory.c
 +++ b/gba_memory.c
 @@ -18,6 +18,7 @@
@@ -170,7 +170,49 @@ index 1e304ee..d9ca890 100644
  #include "streams/file_stream.h"
  
  /* Sound */
-@@ -2850,6 +2851,17 @@ static s32 load_gamepak_raw(const char *name)
+@@ -637,13 +638,21 @@ void function_cc write_eeprom(u32 unused_address, u32 value)
+   ((((a) >> 24) > 0x0F) || (((a) >> 24) == 0x01) ||                           \
+    ((((a) >> 24) == 0x00) && ((a) >= 0x4000)))
+ 
++/* (Cyberworld Endless: the IWRAM is 32 bits wide, the THUMB opcode fetched
++ * last on its own half of the bus and the one before it still on the other.
++ * BN6's look at a sprite's pieces ends there where it has run into stray
++ * bytes, at the 0xFF of its own cmp: on a PSP it never did) */
++#define open_thumb(half)                                                      \
++  (reg[REG_PC] + ((reg[REG_PC] >> 24) == 0x03 &&                              \
++                  ((reg[REG_PC] ^ (half)) & 0x02) ? 2 : 4))
++
+ #define read_open8()                                                          \
+   {                                                                           \
+     u32 fetch_addr;                                                           \
+     if(!(reg[REG_CPSR] & 0x20))                                               \
+       fetch_addr = reg[REG_PC] + 8 + (address & 0x03);                        \
+     else                                                                      \
+-      fetch_addr = reg[REG_PC] + 4 + (address & 0x01);                        \
++      fetch_addr = open_thumb(address) + (address & 0x01);                    \
+     if(fetch_is_open_bus(fetch_addr))                                         \
+       value = (u8)(reg[REG_BUS_VALUE] >> ((address & 0x03) << 3));            \
+     else                                                                      \
+@@ -656,7 +665,7 @@ void function_cc write_eeprom(u32 unused_address, u32 value)
+     if(!(reg[REG_CPSR] & 0x20))                                               \
+       fetch_addr = reg[REG_PC] + 8 + (address & 0x02);                        \
+     else                                                                      \
+-      fetch_addr = reg[REG_PC] + 4;                                           \
++      fetch_addr = open_thumb(address);                                       \
+     if(fetch_is_open_bus(fetch_addr))                                         \
+       value = (u16)(reg[REG_BUS_VALUE] >> ((address & 0x02) << 3));           \
+     else                                                                      \
+@@ -681,6 +690,9 @@ void function_cc write_eeprom(u32 unused_address, u32 value)
+     else                                                                      \
+       current_instruction = read_memory16(fetch_addr);                        \
+     value = current_instruction | (current_instruction << 16);                \
++    if((reg[REG_PC] >> 24) == 0x03)                                           \
++      value = read_memory16(open_thumb(0)) |                                  \
++        (read_memory16(open_thumb(2)) << 16);                                 \
+   }                                                                           \
+ 
+ static inline bool io_read_open_bus16(u32 offset)
+@@ -2850,6 +2862,17 @@ static s32 load_gamepak_raw(const char *name)
    unsigned i, j;
    u32 raw_size;
    int64_t fsize;
@@ -188,7 +230,7 @@ index 1e304ee..d9ca890 100644
    gamepak_file_large = filestream_open(name, RETRO_VFS_FILE_ACCESS_READ,
                                         RETRO_VFS_FILE_ACCESS_HINT_NONE);
    if(gamepak_file_large)
-@@ -3184,7 +3196,9 @@ u32 load_gamepak(const struct retro_game_info* info, const char *name,
+@@ -3184,7 +3207,9 @@ u32 load_gamepak(const struct retro_game_info* info, const char *name,
  
     load_game_config_over(game_code);
  

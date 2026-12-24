@@ -8,7 +8,9 @@ PortMaster serves), the Linux desktop release in `cyberworld-linux`
 (bookworm), whose older glibc runs on more distributions.
 
   python3 build.py              host and device binaries
-  python3 build.py host         host binary only
+  python3 build.py host         host binary only; with CYBERWORLD_CORE=gpsp
+                                in the environment on the PSP's GBA core,
+                                build/host-gpsp (docs/devtools/psp-play.md)
   python3 build.py device       aarch64 binary only
   python3 build.py linux        Linux desktop binary (build/linux) and its
                                 release files in build/release: a tar.gz,
@@ -339,12 +341,30 @@ def dev_menu():
     return f'DEV_MENU={int(on)}'
 
 
+def gpsp_host():
+    """gpSP, the PSP's GBA core, for this computer: docker/gpsp.sh's host build of the patch as it is now, kept in
+    .build under a name of the two's own. Its folder as the build's container has it."""
+    import hashlib
+    made = hashlib.sha256()
+    for name in ('gpsp.sh', 'gpsp-cyberworld.patch'):
+        with open(os.path.join(ROOT, 'docker', name), 'rb') as f:
+            made.update(f.read())
+    out = f'.build/gpsp-host-{made.hexdigest()[:12]}'
+    if not os.path.exists(os.path.join(ROOT, out, 'LICENSE')):   # (the last it writes)
+        if docker('sh', 'docker/gpsp.sh', 'host', f'/src/{out}', '/src/docker/gpsp-cyberworld.patch') != 0:
+            sys.exit('gpSP was not built')
+    return f'/src/{out}'
+
+
 def build(target):
     image = {'linux': LINUX_IMAGE, 'web': WEB_IMAGE, 'windows': WINDOWS_IMAGE, '3ds': N3DS_IMAGE, 'switch': SWITCH_IMAGE, 'vita': VITA_IMAGE, 'psp': PSP_IMAGE, 'ps4': PS4_IMAGE, 'ps5': PS5_IMAGE,
              'aarch64': PORTMASTER_IMAGE}.get(target, IMAGE)
     ensure_image(image)
     werror = ['WERROR=1'] if os.environ.get('CI') else []
     extra = [f'FILE_VERSION={file_version()}'] if target == 'windows' else []
+    if target == 'host' and os.environ.get('CYBERWORLD_CORE') == 'gpsp':
+        # (the game on the PSP's core, build/host-gpsp/cyberworld: docs/devtools/psp-play.md)
+        extra = ['CORE=gpsp', f'GPSP={gpsp_host()}']
     if docker('make', f'TARGET={target}', f'VERSION={version()}', dev_menu(), f'-j{os.cpu_count() or 4}', *werror, *extra, image=image) != 0:
         sys.exit(f'{target} build failed')
     if target == 'windows':
