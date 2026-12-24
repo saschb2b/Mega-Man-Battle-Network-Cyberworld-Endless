@@ -24,8 +24,9 @@ void runlog_guardian_start(int navi, const Encounter *e, int hp);
  * bit n Soul n, bit 16 + n its Chaos Unison): noted before its end */
 void runlog_battle_souls(uint32_t used);
 /* ... and ends, won or left (a deletion ends it as runlog_run_end), at
- * MegaMan's HP after, the battle's frames (BN6's DeleteTime) */
-void runlog_battle_end(bool won, int frames);
+ * MegaMan's HP after, the battle's frames (BN6's DeleteTime) and its
+ * Busting Level (director_state.h's battle clock) */
+void runlog_battle_end(bool won, int frames, int level);
 /* MegaMan left the layer by its exit, `battles` the random battles fought
  * on it, `guardian` his where one stood: a line a layer, so one without a
  * battle shows (the battle floor, docs/game/progression/measuring.md) */

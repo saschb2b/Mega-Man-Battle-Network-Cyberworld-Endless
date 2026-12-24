@@ -127,6 +127,7 @@ static bool keep(void) {
 	L.rng = rng_state();
 	L.fought = L.held = L.wide_set = false;
 	L.in_battle = 0;
+	battle_clock_start();
 	L.result = (LabResult){ .before = emu_debug_on() ? ram_hash() : 0 };
 	D.lab = true;
 	return true;
@@ -198,8 +199,8 @@ static void over(bool deleted) {
 	bool won = !deleted && emu_read8(BN6_BATTLE_RESULT) == 1;
 	int hp = deleted ? 0 : emu_read16(BN6_NAVI_HP);
 	L.result.end = emu_battle_unwatch() || deleted ? LAB_DELETED : won ? LAB_WON : LAB_LEFT;
-	L.result.frames = (int)emu_read32(BN6_BATTLE_TIMER);
-	L.result.bust = won ? emu_read8(BN6_BATTLE_BUSTING) : 0;
+	L.result.frames = battle_clock_time();
+	L.result.bust = won ? battle_clock_level() : 0;
 	L.result.hp_lost = hp < L.hp ? L.hp - hp : 0;
 	bool run_same, field_back, back = put_back(&run_same, &field_back);
 	if (emu_debug_on()) L.result.after = ram_hash();
@@ -332,6 +333,7 @@ bool lab_battle_frame(void) {
 		++L.in_battle;
 		wide_write();
 		emu_battle_release();
+		if (sub == BN6_SUB_BATTLE) battle_clock_frame();
 		if (!L.show && sub == BN6_SUB_BATTLE) {
 			op_battle_update();
 			if (op_battle_lab_leave()) { over(false); return L.post; }

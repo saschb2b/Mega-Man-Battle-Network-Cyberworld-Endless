@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-6
+at: 2026-12-24T00:33:02Z
+* **Update**: game/glitch-layer.md (EraseMan's ghosts end with him at the swap), rom/navis.md (their caller, the fourth kind's 0x88), rom/battle.md (the Graveyard's map data lies over the battle's time and Busting Level), devtools/scenarios.md (lastlevel, lasttime), code/director.md (battle_clock.c).
