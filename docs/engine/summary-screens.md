@@ -3,7 +3,7 @@ type: Research
 title: "Run summary screens elsewhere: reworking RESULT and RECORDS"
 description: "How roguelikes and handheld dungeon crawlers showcase the cause of defeat, balance forensic clarity with emotional closure, and respect the player's time (Hades, The Binding of Isaac, Slay the Spire, Enter the Gungeon, Noita, Balatro, Pokemon Mystery Dungeon, Shiren the Wanderer), applied to a 240x160 PET screen with RESULT and RECORDS tabs, a visual culprit slot and a forensic HP readout."
 tags: [engine, ui, summary, research]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:09:14Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T02:37:00Z }
 sources:
   - id: game-design-interface
     resource: ".claude/skills/game-design/references/interface/menus-and-screens.md"

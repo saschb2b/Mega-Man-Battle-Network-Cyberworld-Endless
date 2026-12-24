@@ -1,6 +1,9 @@
 # The knowledge base's log
 
 ## 2026-12-24
+* **Update**: game/glitch-layer.md (what is said of the thing on it and when, its note, and that it isn't a guardian's copy gone wrong), game/unknown-caller.md (the rest of the story as built, what people think it is in the game's own words).
+* **Update**: game/unknown.md (the dark after the last evening), game/base-camp.md (the glass clean for one scene, the spot in the Nest, what the count counts), game/both-of-them.md (where he comes from), voice/rules.md, game/meta/what-megaman-knows.md and game/bosses/super-bosses.md (the Cybeast is the page MegaMan keeps at the bottom), engine/summary-screens.md (`???` on the run's card).
+* **Update**: code/director.md (layer_story.c), code/gfx-and-audio.md (low_note.c), code/tests.md (not_that_one.py), devtools/dev-menu.md and devtools/scenarios.md (`storynoted` 400000 to 4000000, `lownotes`, `campclean`).
 * **Update**: GUIDE.md (BN4's fifteen virus families by name, its comps, homepages and Black Earth in the areas' places, and a tournament's prize as the final's own Navi chip; the wiki's BN4 pages say the same as of 0.29.0, in both languages).
 * **Update**: game/unknown.md (the breakfast he owed them, tomorrow's Net and a goodbye at an act's last pad, the last evening and its question, what Chaud, Mayl, Yai and Lan's parents say of it).
 * **Update**: game/unknown-caller.md (built up to its last scene), game/base-camp.md (two more scenes, the stars behind the city's windows), world/home/mom.md (the morning he is home, a sixth plate).

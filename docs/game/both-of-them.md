@@ -3,7 +3,7 @@ type: Design
 title: "Both of them"
 description: "The other MegaMan comes home: he waits where the last endless run was lost, HP or no HP decides how he's met, he lands behind MegaMan at Lan's HP, lives at Dad's lab and rings now and then, and from that day whoever calls down there isn't him."
 tags: [game, design, story, friends, home]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T00:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T02:37:00Z }
 sources:
   - id: brief
     resource: "Owner's question of 23 December 2026 on the night crew's last line: with both coming home there are two MegaMen at the end, so what comes of it? Good as a hook, but the story can't end there and it mustn't go to waste"
