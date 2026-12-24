@@ -133,9 +133,20 @@ opening's frames later that day.
 The opening from the lab to layer 1 took 281 seconds, at 34.9 frames a
 second, and its sound ran dry for 46.7 of them. It takes 140 now, at 59.5
 frames a second, with 0.4 seconds of silence in 49 short gaps. The first
-way home plays at 59.0 instead of 53.3, the short net's end at 60 as before.
-What is left there is the making of a layer: nearly all of the first way
-home's 4.3 silent seconds (13.1 before).
+way home plays at 59.0 instead of 53.3. What is left there is the making of a
+layer: nearly all of the first way home's 4.3 silent seconds (13.1 before).
+
+The scenes built after that were slower again in places. At the short net's end
+the other MegaMan's aim and the fall after it went down to 18 frames a second.
+Since 24 December 2026 they are [the same pictures for less](psp-and-ds.md#a-frame-in-the-psps-own-pixels).
+Seconds that showed fewer than 55 frames:
+
+| | Before | Since |
+| --- | --- | --- |
+| The story's opening, 199 seconds | 8 | 0 |
+| The short net's end, 72 | 10 | 2 |
+| [The door](../../game/unknown.md#the-door), 38 | 3 | 0 |
+| [The breakfast](../../game/unknown.md#is-it-breakfast), 48 | 12 | 0 |
 
 ## What a new feature is held to
 

@@ -39,7 +39,7 @@ void net_picture_at(const NetPicture *p, int x, int y, int *u, int *v);
 typedef struct { const NetPicture *map; int u, v, size, dark, past; } NetFloor;
 /* `n` floors, the nearest first, about (x, y) of a 240 x 160 picture (red
  * in the low byte, as the core's): what no floor covers is left as it is.
- * Only the first of them may be going past. */
+ * Only the first of them may be going past, at its whole size or larger. */
 void net_picture_draw(uint32_t *px, const NetFloor *floor, int n, int x, int y);
 
 #endif

@@ -34,8 +34,9 @@ static PictureInk *table_of(uint32_t by) {
 	return memset(T->in[n], 0, sizeof T->in[n]);
 }
 
-/* What colour `c` comes to, met the first time in light `by` this frame */
-static PictureInk met(PictureInk c, PictureInk *in, uint32_t by, int x, int y, CampLook *look) {
+/* What colour `c` comes to, met the first time in light `by` this frame.
+ * (Apart from the loop that asks: it is seldom, and took its registers.) */
+static __attribute__((noinline)) PictureInk met(PictureInk c, PictureInk *in, uint32_t by, int x, int y, CampLook *look) {
 	bool here = false;
 	PictureInk out = picture_ink(look(picture_colour(c), by, x, y, &here));
 	if (here) return out;
@@ -61,19 +62,21 @@ static bool by_tables(PictureInk *px, const PictureInk *v, CampLightRow *row_of,
 		/* (the chat box's own blocks are not looked at) */
 		int l, r, first = BLOCKS, on = BLOCKS;
 		if (chat_box_span(y, &l, &r)) first = (l + CAMP_LIT_W - 1) / CAMP_LIT_W + 1, on = r / CAMP_LIT_W - 1;
-		PictureInk *in = NULL;
-		uint32_t by = 0;
 		row_of(row, y + CAMP_LIT_H / 2);
-		for (int b = 0; b < BLOCKS; ++b) {
+		for (int b = 0, end; b < BLOCKS; b = end) {
 			if (b == first) b = on;
-			if (!in || row[b] != by) in = table_of(by = row[b]);
-			const PictureInk *from = v + b * CAMP_LIT_W;
-			PictureInk *to = px + b * CAMP_LIT_W;
-			for (int j = 0; j < CAMP_LIT_H; ++j, from += EMU_W, to += EMU_W)
-				for (int i = 0; i < CAMP_LIT_W; ++i) {
-					PictureInk c = from[i], out = in[number[picture_rgb555(c)]];
-					to[i] = out ? out : met(c, in, by, b * CAMP_LIT_W + i, y + j, look);
+			/* (blocks side by side in one light are gone over as one) */
+			const uint32_t by = row[b];
+			for (end = b + 1; end < BLOCKS && end != first && row[end] == by;) ++end;
+			PictureInk *in = table_of(by);
+			for (int j = 0; j < CAMP_LIT_H; ++j) {
+				const PictureInk *from = v + j * EMU_W;
+				PictureInk *to = px + j * EMU_W;
+				for (int x = b * CAMP_LIT_W; x < end * CAMP_LIT_W; ++x) {
+					PictureInk c = from[x], out = in[number[picture_rgb555(c)]];
+					to[x] = out ? out : met(c, in, by, x, y + j, look);
 				}
+			}
 		}
 		for (int j = 0; j < CAMP_LIT_H; ++j) chat_box_keep(px + j * EMU_W, v + j * EMU_W, y + j);
 	}

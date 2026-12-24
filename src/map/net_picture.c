@@ -15,6 +15,12 @@
 
 enum { VRAM = 0x10000, SIZES = 5, HALF = 1, QUARTER = 2, EIGHTH = 3, SMALLEST = 4, ROWS_A_STEP = 6, SOLID = 0x8000 };
 
+/* A tile of a map with what lies on it, `of` its two entries, at half its
+ * size and at a quarter. The last one met of each KNOWN is kept while the
+ * map is taken in, which has the same few over and over. */
+typedef struct { uint32_t of; uint16_t half[16], quarter[4]; } Small;
+enum { KNOWN_BITS = 9, KNOWN = 1 << KNOWN_BITS };
+
 struct NetPicture {
 	int tw, th, layers;     /* its size in tiles */
 	bool wide;              /* 256-colour tiles */
@@ -23,6 +29,7 @@ struct NetPicture {
 	uint16_t colour[256];   /* BGR555 and SOLID, 0 the dark at the bottom of a hole */
 	uint16_t *at[SIZES];    /* the picture 1 / 2^k its size, [0] none (the tiles), [HALF] none where memory is short */
 	int rows;               /* of tiles, taken into it */
+	Small *known;           /* KNOWN of them, none once it is whole */
 	bool whole;
 	int gap_u, gap_v;
 };
@@ -130,6 +137,7 @@ NetPicture *net_picture_begin(const NetPictureOf *of) {
 		ok = p->at[k] || k == HALF;
 	}
 	if (the_hole(of)) { p->gap_u = HOLE_U; p->gap_v = HOLE_V; }
+	if (ok) p->known = calloc(KNOWN, sizeof *p->known);
 	if (ok) return p;
 	net_picture_free(p);
 	return NULL;
@@ -139,6 +147,7 @@ void net_picture_free(NetPicture *p) {
 	if (!p) return;
 	for (int l = 0; l < 2; ++l) free(p->cell[l]);
 	for (int k = 0; k < SIZES; ++k) free(p->at[k]);
+	free(p->known);
 	free(p->tiles);
 	free(p);
 }
@@ -206,36 +215,48 @@ static void halve(const uint16_t *from, int w, int h, uint16_t *to, int w2) {
 		}
 }
 
-/* Row y of the tile that entry `e` of the map has, over what the layers
- * behind it have put there, as pixel() has them one by one */
-static inline void put_row(const NetPicture *p, unsigned e, unsigned y, uint16_t to[8]) {
-	const unsigned over = e & 0x400 ? 7 : 0, at = e & 0x800 ? 7 - y : y;
-	if (p->wide) {
-		const uint8_t *row = p->tiles + (e & 0x3FF) * 64 + at * 8;
-		for (unsigned x = 0; x < 8; ++x) if (row[x]) to[x ^ over] = p->colour[row[x]];
-		return;
+/* Row y of the tile in the map's `cell` as numbers of its palette, 0 where it
+ * has none, the second layer over the first: as pixel() has them one by one.
+ * False: there is no tile. */
+static inline bool tile_row(const NetPicture *p, const uint16_t entry[2], unsigned y, uint8_t to[8]) {
+	bool any = false;
+	for (int l = 0; l < p->layers; ++l) {
+		const unsigned e = entry[l], over = e & 0x400 ? 7 : 0, at = e & 0x800 ? 7 - y : y;
+		if (!(e & 0x3FF)) continue;
+		if (!any) memset(to, 0, 8);
+		any = true;
+		if (p->wide) {
+			const uint8_t *row = p->tiles + (e & 0x3FF) * 64 + at * 8;
+			for (unsigned x = 0; x < 8; ++x) if (row[x]) to[x ^ over] = row[x];
+			continue;
+		}
+		const uint8_t *row = p->tiles + (e & 0x3FF) * 32 + at * 4;
+		const unsigned bank = e >> 12 << 4;
+		uint32_t eight = (uint32_t)row[0] | (uint32_t)row[1] << 8 | (uint32_t)row[2] << 16 | (uint32_t)row[3] << 24;
+		for (unsigned x = over; eight; eight >>= 4, x = over ? x - 1 : x + 1) if (eight & 15) to[x] = (uint8_t)(bank | (eight & 15));
 	}
-	const uint8_t *row = p->tiles + (e & 0x3FF) * 32 + at * 4;
-	const uint16_t *bank = p->colour + (e >> 12) * 16;
-	uint32_t eight = (uint32_t)row[0] | (uint32_t)row[1] << 8 | (uint32_t)row[2] << 16 | (uint32_t)row[3] << 24;
-	for (unsigned x = over; eight; eight >>= 4, x = over ? x - 1 : x + 1) if (eight & 15) to[x] = bank[eight & 15];
+	return any;
+}
+
+static void make_small(const NetPicture *p, uint32_t of, Small *s) {
+	const uint16_t entry[2] = { (uint16_t)of, (uint16_t)(of >> 16) };
+	uint16_t full[64] = { 0 };
+	uint8_t eight[8] = { 0 };
+	for (unsigned y = 0; y < 8 && tile_row(p, entry, y, eight); ++y) for (unsigned x = 0; x < 8; ++x) full[y * 8 + x] = eight[x] ? p->colour[eight[x]] : 0;
+	s->of = of;
+	halve(full, 8, 8, s->half, 4);
+	halve(s->half, 4, 4, s->quarter, 2);
 }
 
 /* A tile of the map taken into its half and its quarter */
 static void take_cell(NetPicture *p, int tx, int ty) {
-	size_t cell = (size_t)ty * (size_t)p->tw + (size_t)tx;
-	bool any = false;
-	uint16_t full[64] = { 0 }, half[16] = { 0 };
-	for (int l = 0; l < p->layers; ++l) {
-		const unsigned e = p->cell[l][cell];
-		if (!(e & 0x3FF)) continue;
-		any = true;
-		for (unsigned y = 0; y < 8; ++y) put_row(p, e, y, full + y * 8);
-	}
-	if (!any) return;
-	halve(full, 8, 8, half, 4);
-	for (int y = 0; p->at[HALF] && y < 4; ++y) memcpy(p->at[HALF] + (size_t)(ty * 4 + y) * (size_t)(p->tw * 4) + tx * 4, half + y * 4, 4 * sizeof *half);
-	halve(half, 4, 4, p->at[QUARTER] + (size_t)(ty * 2) * (size_t)(p->tw * 2) + tx * 2, p->tw * 2);
+	const size_t cell = (size_t)ty * (size_t)p->tw + (size_t)tx, w = (size_t)p->tw;
+	const uint32_t of = p->cell[0][cell] | (p->layers > 1 ? (uint32_t)p->cell[1][cell] << 16 : 0);
+	Small one, *s = p->known ? &p->known[of * 0x9E3779B1u >> (32 - KNOWN_BITS)] : &one;
+	if (!(of & 0x3FF03FF)) return;   /* (neither entry has a tile) */
+	if (s == &one || s->of != of) make_small(p, of, s);
+	for (size_t y = 0; p->at[HALF] && y < 4; ++y) memcpy(p->at[HALF] + ((size_t)ty * 4 + y) * w * 4 + tx * 4, s->half + y * 4, 4 * sizeof *s->half);
+	for (size_t y = 0; y < 2; ++y) memcpy(p->at[QUARTER] + ((size_t)ty * 2 + y) * w * 2 + tx * 2, s->quarter + y * 2, 2 * sizeof *s->quarter);
 }
 
 /* Whether nothing stands on the ring `r` tiles round tile (x, y) */
@@ -302,6 +323,8 @@ bool net_picture_step(NetPicture *p) {
 	halve(p->at[QUARTER], p->tw * 2, p->th * 2, p->at[EIGHTH], p->tw);
 	halve(p->at[EIGHTH], p->tw, p->th, p->at[SMALLEST], (int)across(p, SMALLEST));
 	if (!p->gap_u) find_gap(p);
+	free(p->known);
+	p->known = NULL;
 	return p->whole = true;
 }
 
@@ -312,78 +335,50 @@ void net_picture_at(const NetPicture *p, int x, int y, int *u, int *v) { *u = ar
 
 /* A floor as this picture has it: which of its sizes, its place in 65536ths
  * of its pixel at the picture's corner and a pixel on, the columns it can
- * reach, and its colours as far as the dark has them */
+ * reach, and its colours as far as the dark has them: at its whole size those
+ * of its palette, SEEN and 0 where nothing is, else a table for each channel.
+ * (Within the map its place holds in 32 bits, in which a handheld counts.) */
+enum { SEEN = 1 << 24 };
 typedef struct {
 	const NetPicture *map;
 	int size, step, left, right;
 	int64_t u, v;
-	uint32_t red[32], green[32], blue[32];
+	union { uint32_t ink[256]; struct { uint32_t red[32], green[32], blue[32]; } of; } in;
 	int past;
 } View;
 
-static View view_of(const NetFloor *f, int x, int y) {
+static void colours_of(View *w, const NetFloor *f) {
 	static const int deep[3] = { 8, 12, 46 };
-	View w = { .map = f->map, .step = (int)(((int64_t)1 << 32) / f->size), .past = f->past };
-	/* (the size nearest the one asked for: from three quarters of its own to half as large again) */
-	for (int size = f->size; size < 49152 && w.size < SMALLEST; size *= 2) ++w.size;
-	if (w.size == HALF && !f->map->at[HALF]) w.size = 0;
-	w.u = ((int64_t)f->u << 16) - (int64_t)w.step * x + w.step / 2;
-	w.v = ((int64_t)f->v << 16) - (int64_t)w.step * y + w.step / 2;
-	int64_t wide = (int64_t)(f->map->tw * 8) << 16, from = w.u < 0 ? (-w.u + w.step - 1) / w.step : 0;
-	int64_t to = w.u < wide ? (wide - w.u + w.step - 1) / w.step : 0;
-	w.left = from < CORE_W ? (int)from : CORE_W;
-	w.right = to < CORE_W ? (int)to : CORE_W;
-	for (int i = 0; i < 32; ++i) {
+	uint32_t in[3][32];
+	for (int i = 0; i < 32; ++i) for (int k = 0; k < 3; ++k) {
 		int c = i << 3 | i >> 2;
-		w.red[i] = (uint32_t)(c + (deep[0] - c) * f->dark / 256);
-		w.green[i] = (uint32_t)(c + (deep[1] - c) * f->dark / 256) << 8;
-		w.blue[i] = (uint32_t)(c + (deep[2] - c) * f->dark / 256) << 16;
+		in[k][i] = (uint32_t)(c + (deep[k] - c) * f->dark / 256) << (8 * k);
 	}
-	return w;
-}
-
-/* A row of a floor from column `left` on: its colour there, 0 none, and how
- * it is shown. (Within the map its place holds in 32 bits, in which a
- * handheld counts.) */
-typedef struct { const View *of; const uint16_t *line; int size; uint32_t u, step, was, shown; unsigned c; } Along;
-
-/* ... of a map whole, which is read a tile's row at a time */
-typedef struct { int v, tile; uint16_t eight[8]; } TileRow;
-
-static inline uint32_t shown(const View *w, unsigned c) { return w->red[c & 31] | w->green[c >> 5 & 31] | w->blue[c >> 10 & 31]; }
-
-static inline bool along(const View *w, int row, Along *a, TileRow *t) {
-	int64_t v = (w->v + (int64_t)w->step * row) >> 16;
-	if (v < 0 || v >= w->map->th * 8) return false;
-	*a = (Along){ .of = w, .size = 16 + w->size, .u = (uint32_t)(w->u + (int64_t)w->step * w->left), .step = (uint32_t)w->step, .was = UINT32_MAX };
-	if (w->size) a->line = w->map->at[w->size] + (size_t)(v >> w->size) * across(w->map, w->size);
-	t->v = (int)v;
-	t->tile = -1;
-	return true;
-}
-
-static unsigned of_tile(const NetPicture *p, TileRow *t, uint32_t u) {
-	if ((int)(u >> 3) != t->tile) {
-		t->tile = (int)(u >> 3);
-		memset(t->eight, 0, sizeof t->eight);
-		for (int l = 0; l < p->layers; ++l) {
-			const unsigned e = p->cell[l][(size_t)(t->v >> 3) * (size_t)p->tw + (u >> 3)];
-			if (e & 0x3FF) put_row(p, e, (unsigned)t->v & 7, t->eight);
-		}
+	if (w->size) { memcpy(&w->in.of, in, sizeof in); return; }
+	for (unsigned i = 0; i < 256; ++i) {
+		const unsigned c = i ? f->map->colour[i] : 0;
+		w->in.ink[i] = c ? SEEN | in[0][c & 31] | in[1][c >> 5 & 31] | in[2][c >> 10 & 31] : 0;
 	}
-	return t->eight[u & 7];
 }
 
-/* The next of its pixels. (A map near the eye has several of the picture's
- * to one of its own.) */
-static inline unsigned seen(Along *a, TileRow *t) {
-	const uint32_t u = a->u >> a->size;
-	a->u += a->step;
-	if (u == a->was) return a->c;
-	a->was = u;
-	a->c = a->line ? a->line[u] : of_tile(a->of->map, t, u);
-	if (a->c) a->shown = shown(a->of, a->c);
-	return a->c;
+static void view_of(View *w, const NetFloor *f, int x, int y) {
+	*w = (View){ .map = f->map, .step = (int)(((int64_t)1 << 32) / f->size), .past = f->past };
+	/* (the size nearest the one asked for: from three quarters of its own to half as large again) */
+	for (int size = f->size; size < 49152 && w->size < SMALLEST; size *= 2) ++w->size;
+	if (w->size == HALF && !f->map->at[HALF]) w->size = 0;
+	w->u = ((int64_t)f->u << 16) - (int64_t)w->step * x + w->step / 2;
+	w->v = ((int64_t)f->v << 16) - (int64_t)w->step * y + w->step / 2;
+	int64_t wide = (int64_t)(f->map->tw * 8) << 16, from = w->u < 0 ? (-w->u + w->step - 1) / w->step : 0;
+	int64_t to = w->u < wide ? (wide - w->u + w->step - 1) / w->step : 0;
+	w->left = from < CORE_W ? (int)from : CORE_W;
+	w->right = to < CORE_W ? (int)to : CORE_W;
+	colours_of(w, f);
+}
+
+/* Its row of the map at the picture's `row`, -1 none */
+static int row_at(const View *w, int row) {
+	const int64_t v = (w->v + (int64_t)w->step * row) >> 16;
+	return v < 0 || v >= w->map->th * 8 ? -1 : (int)v;
 }
 
 /* What is nearer goes over what is under it as it goes past */
@@ -402,23 +397,54 @@ static inline void leave(Open *o, int from, int to) {
 	o->at[o->n++].to = (uint8_t)to;
 }
 
+/* A floor's whole tiles along row `v` of it, from column `i` to before `to`:
+ * into what is open, noting what is left so from `from` on, which is
+ * returned; or, `left` none, over what is there as it goes past. (Near the
+ * eye half of a floor is the gap in it, passed a tile at a time.) */
+static int lay_tiles(const View *w, int v, uint32_t *px, int i, int to, int from, Open *left) {
+	const NetPicture *p = w->map;
+	const uint32_t step = (uint32_t)w->step;
+	const size_t cells = (size_t)(v >> 3) * (size_t)p->tw;
+	uint8_t eight[8] = { 0 };
+	for (uint32_t u = (uint32_t)w->u + step * (uint32_t)i; i < to;) {
+		const uint32_t tile = u >> 19;
+		const uint16_t entry[2] = { p->cell[0][cells + tile], p->layers > 1 ? p->cell[1][cells + tile] : 0 };
+		const bool any = tile_row(p, entry, (unsigned)v & 7, eight);
+		for (; i < to && u >> 19 == tile; ++i, u += step) {
+			const uint32_t c = any ? w->in.ink[eight[u >> 16 & 7]] : 0;
+			if (!c) continue;
+			px[i] = left ? c & (SEEN - 1) : over(px[i], c, w->past);
+			if (left) leave(left, from, i);
+			from = i + 1;
+		}
+	}
+	return from;
+}
+
+/* ... a floor's smaller picture's */
+static int lay_line(const View *w, int v, uint32_t *px, int i, int to, int from, Open *left) {
+	const uint16_t *line = w->map->at[w->size] + (size_t)(v >> w->size) * across(w->map, w->size);
+	const uint32_t step = (uint32_t)w->step;
+	const int by = 16 + w->size;
+	for (uint32_t u = (uint32_t)w->u + step * (uint32_t)i; i < to; ++i, u += step) {
+		const unsigned c = line[u >> by];
+		if (!c) continue;
+		px[i] = w->in.of.red[c & 31] | w->in.of.green[c >> 5 & 31] | w->in.of.blue[c >> 10 & 31];
+		leave(left, from, i);
+		from = i + 1;
+	}
+	return from;
+}
+
 /* A row of a floor into what is `open` of it, and what it leaves open then.
  * False: the floor has no such row. */
 static bool lay_row(const View *w, int row, uint32_t *px, const Open *open, Open *left) {
-	TileRow t;
-	Along a;
-	if (!along(w, row, &a, &t)) return false;
-	const uint32_t start = a.u - a.step * (uint32_t)w->left;
+	const int v = row_at(w, row);
+	if (v < 0) return false;
 	left->n = 0;
 	for (int k = 0; k < open->n; ++k) {
-		int from = open->at[k].from, end = open->at[k].to, i = from > w->left ? from : w->left, to = end < w->right ? end : w->right;
-		for (a.u = start + a.step * (uint32_t)i; i < to; ++i) {
-			if (!seen(&a, &t)) continue;
-			px[i] = a.shown;
-			leave(left, from, i);
-			from = i + 1;
-		}
-		leave(left, from, end);
+		const int from = open->at[k].from, end = open->at[k].to, i = from > w->left ? from : w->left, to = end < w->right ? end : w->right;
+		leave(left, (w->size ? lay_line : lay_tiles)(w, v, px, i, to, from, left), end);
 	}
 	return true;
 }
@@ -428,18 +454,16 @@ void net_picture_draw(uint32_t *px, const NetFloor *floor, int n, int x, int y) 
 	View view[MOST];
 	if (n < 1) return;
 	if (n > MOST) n = MOST;
-	for (int k = 0; k < n; ++k) view[k] = view_of(&floor[k], x, y);
-	int first = view[0].past > 0;
+	for (int k = 0; k < n; ++k) view_of(&view[k], &floor[k], x, y);
+	const View *w = &view[0];
+	const int first = w->past > 0 && !w->size;
 	for (int row = 0; row < CORE_H; row += ROWS, px += ROWS * CORE_W) {
 		Open open[2];   /* (before a floor and after it, by turns) */
-		TileRow t;
-		Along a;
 		open[0].n = 0;
 		leave(&open[0], 0, CORE_W);
 		for (int k = first, now = 0; k < n && open[now].n; ++k) if (lay_row(&view[k], row, px, &open[now], &open[!now])) now = !now;
-		const View *w = &view[0];
-		if (first && w->past < 256 && along(w, row, &a, &t)) for (int i = w->left; i < w->right; ++i)
-			if (seen(&a, &t)) px[i] = over(px[i], a.shown, w->past);
+		const int v = first && w->past < 256 ? row_at(w, row) : -1;
+		if (v >= 0) lay_tiles(w, v, px, w->left, w->right, 0, NULL);
 		if (ROWS > 1) memcpy(px + CORE_W, px, CORE_W * sizeof *px);
 	}
 }

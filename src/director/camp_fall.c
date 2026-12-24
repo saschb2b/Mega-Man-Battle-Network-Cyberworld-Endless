@@ -251,35 +251,86 @@ static uint32_t gold(int kind, int v) {
 	return k < 128 ? mix(colour(255, 250, 190), colour(255, 216, 56), k * 2) : mix(colour(255, 216, 56), colour(255, 122, 24), (k - 128) * 2);
 }
 
-/* A pixel of the screen is `one` of its own, read at four places; its light
- * `white` of 256 on its way there */
+/* Which of `n` pixels of its own the `k`th of a screen's pixel's two places
+ * along or down is in, `at` it, the name's middle at `middle`. (Beside the
+ * name: the first of them, which is its margin and as empty.) */
+static int read_at(int at, int k, float middle, float one, int n) {
+	float u = ((float)at + (k ? .75f : .25f) - middle) * one + (float)n / 2;
+	return u >= 0 && (int)u < n ? (int)u : 0;
+}
+
+/* `n` of its colours in one, red and blue summed in `rb` and green in `g` */
+static uint32_t mean(uint32_t rb, uint32_t g, int n) {
+	if (n == 3) return colour((int)(rb & 0xFFFF) / 3, (int)(g >> 8) / 3, (int)(rb >> 16) / 3);
+	return (rb >> n / 2 & 0xFF00FF) | (g >> n / 2 & 0xFF00);
+}
+
+/* What one row of the screen has of it: the two rows of its own that are
+ * read, their colours, and those of a pixel that is one thing all over, as
+ * most of a letter's are */
+typedef struct { const uint8_t *of[2]; uint32_t ink[2][NAME_RIM + 1], all[NAME_RIM + 1]; } NameRow;
+
+/* The colour of a pixel at an edge of it, `n` of whose four places are its */
+static uint32_t name_edge(const NameRow *r, const unsigned kinds[4], int *n) {
+	uint32_t rb = 0, g = 0;
+	*n = 0;
+	for (int k = 0; k < 4; ++k) if (kinds[k]) {
+		uint32_t c = r->ink[k >> 1][kinds[k]];
+		rb += c & 0xFF00FF;
+		g += c & 0xFF00;
+		++*n;
+	}
+	return mean(rb, g, *n);
+}
+
+static NameRow name_row(int j, float y, float one, int white) {
+	NameRow r;
+	for (int k = 0; k < 2; ++k) {
+		int v = read_at(j, k, y, one, F->h);
+		r.of[k] = F->name + v * F->w;
+		for (int kind = NAME_LETTER; kind <= NAME_RIM; ++kind) r.ink[k][kind] = gold(kind, v);
+	}
+	for (int kind = NAME_LETTER; kind <= NAME_RIM; ++kind) {
+		uint32_t a = r.ink[0][kind], b = r.ink[1][kind];
+		r.all[kind] = mix(mean(2 * ((a & 0xFF00FF) + (b & 0xFF00FF)), 2 * ((a & 0xFF00) + (b & 0xFF00)), 4), 0xFFFFFF, white);
+	}
+	return r;
+}
+
+/* A pixel of the screen is `one` of its own, read at four places, two of a
+ * row of its; its light `white` of 256 on its way there */
 static void name_draw(uint32_t *px, float x, float y, float size, int strength, int white) {
 	float one = 1 / size, wide = (float)F->w * size / 2, tall = (float)F->h * size / 2;
 	int left = (int)fmaxf(x - wide, 0), right = (int)fminf(x + wide + 1, EMU_W), top = (int)fmaxf(y - tall, 0), foot = (int)fminf(y + tall + 1, EMU_H);
-	for (int j = top; j < foot; ++j) for (int i = left; i < right; ++i) {
-		unsigned r = 0, g = 0, b = 0;
-		int n = 0;
-		for (int k = 0; k < 4; ++k) {
-			float u = ((float)i + (k & 1 ? .75f : .25f) - x) * one + (float)F->w / 2, v = ((float)j + (k & 2 ? .75f : .25f) - y) * one + (float)F->h / 2;
-			int kind = u >= 0 && v >= 0 && (int)u < F->w && (int)v < F->h ? F->name[(int)v * F->w + (int)u] : NAME_NONE;
-			if (!kind) continue;
-			uint32_t c = gold(kind, (int)v);
-			r += c & 0xFF; g += c >> 8 & 0xFF; b += c >> 16 & 0xFF;
-			++n;
+	int16_t column[EMU_W][2];
+	for (int i = left; i < right; ++i) for (int k = 0; k < 2; ++k) column[i][k] = (int16_t)read_at(i, k, x, one, F->w);
+	for (int j = top; j < foot; ++j) {
+		const NameRow r = name_row(j, y, one, white);
+		uint32_t *to = px + j * EMU_W;
+		for (int i = left; i < right; ++i) {
+			const int a = column[i][0], b = column[i][1];
+			const unsigned p = r.of[0][a], q = r.of[0][b], s = r.of[1][a], t = r.of[1][b];
+			if (p == q && p == s && p == t) {
+				if (p) to[i] = strength < 256 ? mix(to[i], r.all[p], strength) : r.all[p];
+				continue;
+			}
+			int n;
+			uint32_t c = name_edge(&r, (const unsigned[4]){ p, q, s, t }, &n);
+			to[i] = mix(to[i], mix(c, 0xFFFFFF, white), strength * n / 4);
 		}
-		if (!n) continue;
-		uint32_t c = mix(colour((int)r / n, (int)g / n, (int)b / n), 0xFFFFFF, white);
-		px[j * EMU_W + i] = mix(px[j * EMU_W + i], c, strength * n / 4);
 	}
 }
 
 /* The dark it can be read on, an ember in it, the floors still there at the
  * picture's edge */
 static void ground(uint32_t *px, float strength) {
-	const uint32_t ember = colour(34, 8, 22);
-	for (int j = 0; j < EMU_H; ++j) for (int i = 0; i < EMU_W; ++i) {
-		int far = (i - X) * (i - X) + 5 * (j - Y) * (j - Y), k = far < 25000 ? 84 + 122 * (25000 - far) / 25000 : 84;
-		px[j * EMU_W + i] = mix(px[j * EMU_W + i], ember, (int)((float)k * strength));
+	enum { REACH = 25000, EDGE = 84, MORE = 122 };
+	Wash by[MORE + 1];
+	for (int k = 0; k <= MORE; ++k) by[k] = wash_of(colour(34, 8, 22), (int)((float)(EDGE + k) * strength));
+	for (int j = 0; j < EMU_H; j += GRAIN) for (int i = 0; i < EMU_W; i += GRAIN) {
+		int left = REACH - (i - X) * (i - X) - 5 * (j - Y) * (j - Y);
+		const Wash w = by[left > 0 ? MORE * left / REACH : 0];
+		for (int v = j; v < j + GRAIN; ++v) for (int u = i; u < i + GRAIN; ++u) px[v * EMU_W + u] = washed(px[v * EMU_W + u], w);
 	}
 }
 
@@ -302,5 +353,6 @@ void camp_fall_picture(uint32_t *px, int t, int len) {
 		float size = NAME_HELD * expf(-4.6f * left * left * left + .0007f * (time - NAME_HERE)) * (goes > 0 ? expf(goes * goes * .0024f) : 1);
 		name_draw(px, X, Y, size, (int)(256 * smooth(time, NAME_FROM, NAME_FROM + 40)), (int)(256 * smooth(goes, 6, 30)));
 	}
-	for (int i = 0; white && i < EMU_W * EMU_H; ++i) px[i] = mix(px[i], 0xFFFFFF, white);
+	const Wash w = wash_of(0xFFFFFF, white);
+	for (int i = 0; white && i < EMU_W * EMU_H; ++i) px[i] = washed(px[i], w);
 }
