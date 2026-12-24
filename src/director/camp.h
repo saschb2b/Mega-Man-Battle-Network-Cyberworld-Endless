@@ -32,6 +32,9 @@ bool camp_frame(void);
 /* The keys that reach the game in one: START ends its part, the last one
  * the scene. */
 uint32_t camp_keys(uint32_t keys);
+/* ... and after its end: the START that ended it is not the game's either,
+ * until it is let go, nor any START or R before the picture is back. */
+uint32_t camp_keys_after(uint32_t keys);
 /* The hour the opening leaves Lan's house and the town at, until the run's
  * first way home: director.h's TOWN_DAWN, 0 where it is over. */
 int camp_morning(void);

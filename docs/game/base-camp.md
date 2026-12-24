@@ -318,6 +318,11 @@ it goes to the run's card, and the first time on to what comes after the
 card. Looked back on, the card is followed by the title at once. A fifth
 win costs a few presses.
 
+The START that ends a scene is kept from BN6 until it's let go, and START
+and R wait for the picture to come back. The black after a scene lifts on
+the map alone, so a PET opened under it stayed black till somebody
+pressed B.
+
 Quit in the middle and it's told from its start next time. An ending cut
 off that way opens the next run without the card, whose run is over.
 
