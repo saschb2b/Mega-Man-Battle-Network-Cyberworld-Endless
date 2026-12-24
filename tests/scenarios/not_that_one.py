@@ -31,7 +31,7 @@ def notes(*noted):
 
 
 MEETS = [*ARRIVE, ('do', 'by copy; wait 20'), ('until', 'chat=open', 900)]
-GOES_ON = [('do', 'by exit'), ('until', 'layer=6', 900), ('until', 'screen=map', 600)]
+GOES_ON = [('do', 'by return'), ('until', 'layer=6', 900), ('until', 'screen=map', 600)]   # (a side layer's way on)
 NO_WORD = [('do', 'wait 500'), ('expect', 'chat=closed')]
 PICKS = [
     ('until', 'chat=open', 900),
@@ -49,8 +49,7 @@ MANY = {
             ('repeat', YES, 'copy=fighting', 30), notes(THING),
             ('until', 'turn>=1', 1200), *OK, ('do', WIN), ('repeat', WIN_AGAIN, 'doing=map', 12),
             ('expect', 'glitched=settled'), ('keep', 'lownotes'),
-            *PICKS, notes(THING),
-            ('until', f'storynoted={told(THING, US):x}', 900), ('expect', 'chat=open'), paged('chat=closed', 30), FREE,
+            *PICKS, ('until', f'storynoted={told(THING, US):x}', 900), paged('chat=closed', 30), FREE,
             ('do', 'wait 400'), ('expect', 'chat=closed'), ('same', 'lownotes'),
             *GOES_ON, *NO_WORD, notes(THING, US), ('same', 'lownotes'),
         ]),

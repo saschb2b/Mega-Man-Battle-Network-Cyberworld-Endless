@@ -401,11 +401,11 @@ All but its own words come once a profile, and only in runs that tell
 | The lab, a friend's scene | "us" has been asked about, and the man has tried his sleeve once | The spot on the glass is gone for that scene | `1000000` |
 | A bystander of the middle layers, in the place of his tip about HPMemory | It has been met | He thinks the pad's a door | |
 
-In the first run of all nobody rings. Chaud's idea falls over the Navis
-that are back the next day, and nobody has seen that yet
-(`src/director/layer_story.c` has the four on the way, its words are in
-`call_words.c`). `tests/test_core.c` holds each of its five pieces against
-what the guardians say, `tests/scenarios/not_that_one.py` plays the rest.
+In the first run of all Chaud doesn't ring. His idea falls over the Navis
+that are back the next day, and nobody has seen that yet. The three on the
+way are `src/director/layer_story.c`'s, their words `call_words.c`'s.
+`tests/test_core.c` holds each of its five pieces against what the
+guardians say, and `tests/scenarios/not_that_one.py` plays the rest.
 
 ## As built (4 November 2026)
 

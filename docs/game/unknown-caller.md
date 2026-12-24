@@ -864,10 +864,10 @@ this section, and there's no code to crack.
 - gets a name. People say "that". The wall prints a word beside every light it has,
   MEGAMAN.EXE or UNKNOWN, and beside this one it prints nothing.
 
-**Its words are real** (built). The first time there's only "...us..." to make out. Met
-again it says a piece of something a guardian says in this game: the one with that word in
-it until they've asked about it, and after that whichever of the five the dive picks. An
-attentive player can find out whose they were. What they say now nobody can tell.
+**Its words are real** (built). The first time it's "...d-de...lete... ...us...". Met again
+it says a piece of something a guardian says in this game: the one with "us" in it until
+they've asked about that, and then whichever of the five the dive picks. An attentive
+player can find out whose they were. What they say now nobody can tell.
 
 | It says | Out of |
 | --- | --- |

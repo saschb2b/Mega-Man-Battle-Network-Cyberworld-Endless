@@ -45,6 +45,8 @@ enum { AT_IT_X = 24, AT_IT_Y = 12, KEYS_X = -20, KEYS_Y = 14, HIS_KEYS_X = 5, HI
 #define SHE_GOES_TO_HIM(frames) { CB_WALK, WOMAN, BY_X, BY_Y }, { CB_FOLLOW, WOMAN }, { CB_WAIT, (frames) }, { CB_SETTLE, CORNER_X, CORNER_Y }, \
 	{ CB_THERE }, { CB_TURN, WOMAN, LEFT }, { CB_WAIT, 24 }
 #define THE_LAB_AT_NIGHT { CB_PAN, CORNER_X, CORNER_Y, 0 }, { CB_SONG, CAMP_HUSH }, { CB_WALL, WALL_NIGHT }, { CB_CUT, LIGHTS_OUT }
+/* What growls is heard in the ground: so long, and by so much */
+#define IT_GROWLS(frames, by) { CB_SHAKE, (frames), (by) }, { CB_SOUND, BN6_SOUND_RUMBLE }
 /* How a scene ends: so long after its last word, and so slowly */
 #define IT_ENDS(after, dark) { CB_WAIT, (after) }, { CB_DARK, (dark) }, { CB_END }
 
