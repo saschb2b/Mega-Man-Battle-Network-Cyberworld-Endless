@@ -390,13 +390,15 @@ static const char *first_sight(int navi, const char *name) {
  * copies learn from every fight, and these are what they kept. */
 static const char *last_fight(int navi, const Rival *r) {
 	static char s[48];
-	const char *cross = r->form >= 1 && r->form <= 5 ? powers_cross_name(r->form) : NULL;
+	/* (a Soul, on form 8, is none) */
+	int worn = r->form == RIVAL_FORM_TENGU ? BN6_FORM_PROXY : r->form == BN6_FORM_PROXY ? 0 : r->form;
+	const char *cross = powers_cross_name(worn);
 	bool lost = r->last == RIVAL_NAVI_WON;
 	/* (the winner's HP left, an eighth or less: his, where he won) */
 	if (r->left && r->left <= RIVAL_LEFT_FULL / 8) return lost ? "You came close,though. Too close." : "You barely made it,though!";
-	/* (HeatMan's copy to a HeatCross: Crosses 1-5 are navis 1-5's) */
-	if (cross && r->form == navi) return lost ? "You wore my power,and still fell!" : "You beat me with my own power...";
-	if (r->form >= BN6_FORM_BEAST) return lost ? "Even your beast fell to me!" : "That beast won't scare me twice!";
+	/* (HeatMan's copy to a HeatCross: a Cross's form is its navi) */
+	if (cross && worn == navi) return lost ? "You wore my power,and still fell!" : "You beat me with my own power...";
+	if (worn >= BN6_FORM_BEAST) return lost ? "Even your beast fell to me!" : "That beast won't scare me twice!";
 	if (cross && lost) snprintf(s, sizeof s, "Not even %s saved you!", cross);
 	else if (cross) snprintf(s, sizeof s, "Your %s won't work twice!", cross);
 	else if (r->run && profile.runs + 1 - r->run >= 3) return "It's been a long time,MegaMan.";

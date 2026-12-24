@@ -15,8 +15,8 @@ const char *forms_word(FormsWord w) {
 
 void forms_count_words(char *out, size_t n, int five) { snprintf(out, n, "%d/5", five); }
 
-void forms_cross_words(char *out, size_t n, const char *name, const char *weak, const char *strong) {
-	snprintf(out, n, "%s. Weak to %s.%s%s", name, weak ? weak : "nothing", strong ? "|" : "", strong ? strong : "");
+void forms_cross_words(char *out, size_t n, const char *weak, const char *strong, bool runs_on) {
+	snprintf(out, n, "%s%sWeak to %s", strong ? strong : "", !strong ? "" : runs_on ? ". " : "|", weak ? weak : "nothing");
 }
 
 void forms_taken_words(char *out, size_t n, const char *taken, const char *there) { snprintf(out, n, "Swap %s|for %s?", taken, there); }

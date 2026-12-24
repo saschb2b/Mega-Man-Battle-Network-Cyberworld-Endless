@@ -1872,6 +1872,25 @@ static void test_pacing(void) {
 		g = pacing_guardian_pick(sky_hp, others, (int)sizeof others, 0, 0, false, fake_navi_hp);
 		CHECK(fake_navi_hp(g, 0) <= 600, "a first-act guardian of 600 HP at most, got %d", g);
 	}
+	/* act 2's six: three V1s of 800 held to its band's top, 700, there on
+	 * the first cycle alone; EraseMan not among them */
+	static const int held[] = { 3, 8, 15 };
+	for (int i = 0; i < 3; ++i) {
+		int n = held[i];
+		CHECK(pacing_guardian_hp(n, 1, 0, 0, 800) == 700 && pacing_guardian_miss(n, 1, 0, false, fake_navi_hp) == 0, "guardian %d is fought at 700 in act 2", n);
+		CHECK(pacing_guardian_hp(n, 1, 0, 1, 1200) == 1200 && pacing_guardian_hp(n, 1, 1, 2, 1500) == 1500 && pacing_guardian_hp(n, 2, 0, 0, 800) == 800 &&
+			pacing_guardian_hp(n, 1, 0, 0, -1) == -1, "guardian %d at his own HP at EX, on a later cycle, in act 3 and where it is not known", n);
+	}
+	CHECK(pacing_guardian_hp(4, 1, 0, 0, 800) == 800 && pacing_guardian_hp(6, 1, 0, 0, 600) == 600, "EraseMan and SpoutMan at their own HP");
+	unsigned second = 0;
+	static const uint8_t undernet[4] = { 3, 3, 4, 13 }, sky[4] = { 8, 8, 2, 15 };
+	for (uint32_t seed = 1; seed <= 200; ++seed) {
+		rng_seed(seed);
+		second |= 1u << pacing_guardian_pick(heavy, others, (int)sizeof others, 1, 0, false, fake_navi_hp);
+		second |= 1u << pacing_guardian_pick(undernet, others, (int)sizeof others, 1, 0, false, fake_navi_hp);
+		second |= 1u << pacing_guardian_pick(sky, others, (int)sizeof others, 1, 0, false, fake_navi_hp);
+	}
+	CHECK(second == (1u << 1 | 1u << 3 | 1u << 6 | 1u << 8 | 1u << 14 | 1u << 15), "act 2 meets HeatMan, SlashMan, SpoutMan, TenguMan, CircusMan and JudgeMan, got %x", second);
 	CHECK(pacing_guardian_version(18, 3, 0, false, fake_navi_hp) == 0, "Colonel V1 in the fourth act");
 	CHECK(pacing_guardian_version(3, 3, 0, false, fake_navi_hp) == 1, "SlashMan EX in the fourth act");
 	CHECK(pacing_guardian_version(3, 0, 1, false, fake_navi_hp) == 2, "SP on the second cycle");
@@ -2340,6 +2359,7 @@ static void test_talk(void) {
 		/* and what the last battle left him to say: a close call, a
 		 * Cross (his own among them), a beast, a long while away */
 		static const RivalEnd ends[] = { { 0, 3, 400 }, { 1, 300, 400 }, { 2, 300, 400 }, { 3, 300, 400 }, { 4, 300, 400 }, { 5, 300, 400 },
+			{ 6, 300, 400 }, { 7, 300, 400 }, { RIVAL_FORM_TENGU, 300, 400 }, { 9, 300, 400 }, { 10, 300, 400 },
 			{ BN6_FORM_BEAST, 300, 400 }, { BN6_FORM_CROSS_BEAST + 2, 300, 400 }, { 0, 300, 400 } };
 		profile.runs = 9;
 		for (unsigned e = 0; e < sizeof ends / sizeof *ends; ++e)
@@ -2352,11 +2372,16 @@ static void test_talk(void) {
 				if (!guardian_rumor(navi)) continue;   /* (his own lines: the guardians a run meets) */
 				static const char *const kept[][2] = { { "Too close", "barely made it" }, { "HeatCross saved", "HeatCross won't" },
 					{ "ElecCross saved", "ElecCross won't" }, { "SlashCross saved", "SlashCross won't" }, { "EraseCross saved", "EraseCross won't" },
-					{ "ChargeCross saved", "ChargeCross won't" }, { "your beast fell", "beast won't" }, { "your beast fell", "beast won't" },
-					{ "long time", "long time" } };
-				const char *want = e >= 1 && e <= 5 && (int)e == navi ? (won ? "my own power" : "wore my power") : kept[e][won];
+					{ "ChargeCross saved", "ChargeCross won't" }, { "SpoutCross saved", "SpoutCross won't" }, { "TomahawkCross saved", "TomahawkCross won't" },
+					{ "TenguCross saved", "TenguCross won't" }, { "GroundCross saved", "GroundCross won't" }, { "DustCross saved", "DustCross won't" },
+					{ "your beast fell", "beast won't" }, { "your beast fell", "beast won't" }, { "long time", "long time" } };
+				const char *want = e >= 1 && e <= 10 && (int)e == navi ? (won ? "my own power" : "wore my power") : kept[e][won];
 				CHECK(strstr(said, want) != NULL, "%s: \"%s\" not said", what, want);
 			}
+		/* (a Soul on TenguCross's form is no Cross: he names none) */
+		rival_met(navi);
+		rival_result(navi, RIVAL_MEGAMAN_WON, &(RivalEnd){ BN6_FORM_PROXY, 300, 400 }, 10);
+		CHECK(!strstr(guardian_intro(navi, 0, BIOME_CENTRAL), "TenguCross"), "guardian %d takes a Soul for TenguCross", navi);
 		profile.runs = 0;
 		snprintf(what, sizeof what, "guardian_defeat(%d)", navi);
 		check_talk(what, guardian_defeat(navi));

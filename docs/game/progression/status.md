@@ -26,10 +26,14 @@ Built as described above, with these differences from the first proposal:
   of virus in act 1's band), and a new run avoids the last one's act 1
   area: with two opening areas a playtester began in the RoboDog Comp
   four runs running.
-- Act 2's guardian band is 600-700: HeatMan, SpoutMan or CircusMan. At
-  600-800 it held the 800s (SlashMan, EraseMan, TenguMan, JudgeMan), and a
-  playtester with 240 HP and 40-150 damage chips dented EraseMan by 1 of
-  800 after a 400-HP BlastMan; they wait for act 3.
+- Act 2's guardian band is 600-700. At 600-800 it held the 800s (SlashMan,
+  EraseMan, TenguMan, JudgeMan), and a playtester with 240 HP and 40-150
+  damage chips dented EraseMan by 1 of 800 after a 400-HP BlastMan. That
+  left HeatMan, SpoutMan and CircusMan, 93 of 100 act 2 fights of BN6's
+  Navis that players had. SlashMan, TenguMan and JudgeMan are back at 700
+  HP, held to the band's top as BN5's and BN4's guardians are
+  (`pacing_guardian_hp`): six Navis, each in 14 to 20 of 100 runs.
+  EraseMan waits for act 3.
 - The guardian bands of acts 5 and 6 are 1100-1500 and 1200-2000, so the
   Undernet's and the Graveyard's own Navis (SlashMan, HeatMan, EraseMan,
   DustMan at EX) can hold them.

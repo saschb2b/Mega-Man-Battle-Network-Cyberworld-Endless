@@ -73,7 +73,7 @@ int ambush_hp(int scheduled) {
 	if (!A.active) return scheduled;
 	if (A.dark) {
 		const GuardianStage *g = &D.objs.guardian;
-		int hp = guardian_moved(g->navi) ? xguardian_hp_fought(g->navi, g->version, run.depth) : navi_hp(g->navi, g->version);
+		int hp = guardian_moved(g->navi) ? xguardian_hp_fought(g->navi, g->version, run.depth) : navi_hp_fought(g->navi, g->version, run.depth);
 		scheduled = pacing_clock_hp(hp, run.clock);
 	}
 	int base = profile_loss().max > scheduled ? profile_loss().max : scheduled;
