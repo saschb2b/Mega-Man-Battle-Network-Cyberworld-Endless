@@ -3,7 +3,7 @@ type: Feature
 title: "Lan's HP after an act, the warp zone"
 description: "Lan's HP at jack-in and after each act, with a boardwalk between the pads, the courier, archive and Online Gate below and a garden shared by the two practice rooms above."
 tags: [world, home]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:36:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T22:34:00Z }
 ---
 
 # Lan's HP after an act, the warp zone

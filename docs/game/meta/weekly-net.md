@@ -3,7 +3,7 @@ type: Design
 title: "The week's net and the meta layer"
 description: "The week's net dive (issue #127) kept apart from the meta layer both ways: a standard profile and setup, nothing it earns opened or counted (`meta_run_quiet`), its end posted to the Board."
 tags: [game, meta]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:09:14Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T22:34:00Z }
 ---
 
 # The week's net and the meta layer (19 October 2026, issue #127)
