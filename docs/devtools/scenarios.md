@@ -552,6 +552,11 @@ never seen red guards nothing either.
   and the game waited on, one quit in some hundreds with the machine
   busy. A harness's race, not a player's: `quit_game` sends the signal
   again each second.
+- **On a PSP a CONTINUE could end the game.** Played with 0.29.2 on
+  [the PSP's core](psp-play.md#its-core-on-a-computer), `--fuzz 71 --games 60
+  --quits 1` lost six runs of 60 ("the game has stopped"). That core saved a
+  run [in the middle of BN6's work](../engine/emulation/psp-and-ds.md#the-psp-build).
+  `battle-duel/won-then-continue` failed there too and keeps the play.
 
 A bug shown and not fixed yet goes in `KNOWN` of
 `tools/scenarios_fuzz.py`: the situation and the lines of the kept state

@@ -331,6 +331,43 @@ index ed2a7d2..ec1bda5 100644
     {
        error_msg("Not enough memory to allocate the ROM buffer.");
        return false;
+diff --git a/main.c b/main.c
+index 09df6dd..75edeea 100644
+--- a/main.c
++++ b/main.c
+@@ -215,6 +215,18 @@ u32 function_cc update_gba(int remaining_cycles)
+             if(dma[i].start_type == DMA_START_VBLANK)
+               dma_transfer(i, &dma_cycles);
+           }
++
++          // (Cyberworld Endless: a frame ends here, its picture whole, and
++          // not with the blank after it, 68 lines on. A game waits for this
++          // line and does its next frame's work from it: what is written
++          // between two frames was written into the middle of that work, and
++          // a state taken there held its half-done calls.)
++          // Force audio generation. Need to flush samples for this frame.
++          render_gbc_sound();
++
++          // We completed a frame, tell the dynarec to exit to the main thread
++          frame_complete = 0x80000000;
++          frame_counter++;
+         }
+         else if (vcount == 228)
+         {
+@@ -235,13 +247,6 @@ u32 function_cc update_gba(int remaining_cycles)
+           gbc_update_count = 0;
+           oam_update_count = 0;
+           flush_ram_count = 0;
+-
+-          // Force audio generation. Need to flush samples for this frame.
+-          render_gbc_sound();
+-
+-          // We completed a frame, tell the dynarec to exit to the main thread
+-          frame_complete = 0x80000000;
+-          frame_counter++;
+         }
+ 
+         // Vcount trigger (flag) and IRQ if enabled
 diff --git a/mips/mips_emit.h b/mips/mips_emit.h
 index 61e02da..043bf29 100644
 --- a/mips/mips_emit.h

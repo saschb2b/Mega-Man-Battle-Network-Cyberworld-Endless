@@ -26,6 +26,7 @@
 #include <mgba/core/blip_buf.h>
 #include <mgba/core/log.h>
 
+#include "bn6.h"
 #include "claims.h"
 #include "compat.h"
 #include "emu_keep.h"
@@ -43,7 +44,7 @@
 #include "xinstall_log.h"
 
 /* ---- gpSP's own memory, read and written in place (its gba_memory.h) ---- */
-extern uint32_t reg[64];
+extern uint32_t reg[64], reg_mode[7][7];   /* the CPU's own, and each mode's stack and return address while another runs */
 extern uint8_t ewram[1024 * 256 * 2];   /* the work RAM, then its code's marks */
 extern uint8_t iwram[1024 * 32 * 2];    /* the internal RAM's code marks, then the RAM */
 extern uint8_t vram[1024 * 96];
@@ -629,6 +630,27 @@ static void loaded(void) {
 	save_mask_loaded();
 }
 
+/* A state from before 24 December 2026: the core ended a frame 68 lines after
+ * the picture (gpsp-cyberworld.patch, main.c), in the middle of what BN6 did
+ * for its next one, so the state holds that work half done. A CONTINUE took
+ * it up again with the map's name still unwritten in the ROM's copy, read a
+ * text of nothing but 0xFF and ended the game, each time anew. Its rest is
+ * let go, a call of the BIOS with it: the game waits at its main loop's top,
+ * as every state does now. (Not out of an interrupt being answered: that one
+ * runs to its end.) */
+static void let_half_a_frame_go(void) {
+	enum { SP = 13, PC = 15, CPSR = 16, MODE = 17, SYSTEM = 0x10, SUPERVISOR = 0x13, OF_IRQ = 1, OF_SWI = 3, VCOUNT = 3 };
+	uint32_t top[3];   /* (the interrupts' stack's, the BIOS's calls', the loop's own) */
+	for (unsigned i = 0; i < 3; ++i) top[i] = emu_read32(BN6_STACK_TOPS + 4 * i);
+	if (io_registers[VCOUNT] == EMU_H || (reg[MODE] != SYSTEM && reg[MODE] != SUPERVISOR) || reg_mode[OF_IRQ][SP - 8] != top[0]) return;
+	reg_mode[OF_SWI][SP - 8] = top[1];
+	reg[10] = BN6_TOOLKIT;
+	reg[SP] = top[2];
+	reg[PC] = BN6_MAIN_LOOP;
+	reg[MODE] = SYSTEM;
+	reg[CPSR] = (reg[CPSR] & 0xF0000000u) | 0x3F;   /* (Thumb, the system's mode, interrupts on) */
+}
+
 static bool state_from(const uint8_t *b, size_t size) {
 	StateHead head;
 	if (size < sizeof head) return false;
@@ -638,6 +660,7 @@ static bool state_from(const uint8_t *b, size_t size) {
 	if (head.magic != state_magic() || head.state != retro_serialize_size() || head.save != s ||
 		size < sizeof head + head.state + head.save) return false;
 	if (!retro_unserialize(b + sizeof head, head.state)) return false;
+	let_half_a_frame_go();
 	uint8_t *save = retro_get_memory_data(RETRO_MEMORY_SAVE_RAM);
 	if (s && save) memcpy(save, b + sizeof head + head.state, s);
 	loaded();

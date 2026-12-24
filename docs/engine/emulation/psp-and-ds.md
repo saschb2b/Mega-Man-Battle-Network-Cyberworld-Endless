@@ -153,6 +153,26 @@ with mGBA's copy still in it). The rest came with gpSP as the PSP's core
   hooked BN6's `main_awaitFrame` once a frame on both: every frame of
   1500 the picture the plain run drew, as when the hook sent the CPU
   back to its own instruction every other time.
+- **A frame ends with its picture**, as on mGBA. gpSP ended it with the
+  blank after it, 68 lines on. BN6 does its next frame's work from that
+  blank's start, so on a PSP all that the engine writes between two frames
+  fell into the middle of that work, and so did every state it saved. Two
+  faults came of it. DarkMegaMan kept his record's 800 HP, not the run's, as
+  BN6 was still setting him up when they were written. And a CONTINUE could
+  end the game. BN6 was taken up again in the middle of its work, most often
+  in `RenderMapName`, before the engine had written the map's name into the
+  new start's copy of the ROM, and the 0xFF it read there is a command, which
+  jumps through a table. The state stays what it is, so that run was lost. Of
+  60 runs that 0.29.2 saved at frames a dice names, six were: five in the
+  map's name, one in an NPC's work. On 24 December 2026 the patch moved the
+  frame's end (`main.c`). A button is answered in the third picture after it
+  now, as on mGBA, and was in the fourth, and BN6's sounds are heard 11.7 ms
+  sooner.
+- **A state from before that day** is told by the video's line, 160 in every
+  one since. Its half-done work is let go and BN6 waits at the top of its
+  main loop instead (`let_half_a_frame_go`, `src/emu/emu_gpsp.c`). All 60 of
+  those runs go on. (A state inside an interrupt is left as it is: BN6's
+  sound engine works in one, and would stay locked. None of the 60 was.)
 - **A read past the memory** finds what a GBA's bus still holds. For THUMB
   code in the IWRAM, which is 32 bits wide, that is the opcode fetched last
   on its own half and the one before it on the other (GBATEK). gpSP gave the
@@ -236,7 +256,7 @@ cores. It builds for size and reuses a single frame buffer for uploads.
 at 333 MHz, 1.8 to 2.4 ms of a frame (23 December 2026). Its
 [effects](../../multirom/music.md#the-sound-effects) take 0.2 MB, and 1.0
 to 1.1 ms of a frame while any sounds. On gpSP such an effect is heard
-15.6 ms before one of BN6's own asked for in the same frame, on mGBA
+6 to 7 ms before one of BN6's own asked for in the same frame, on mGBA
 within 0.3 ms of it. The PSP has left both out since, and BN6's own sound
 engine plays them ([Small handhelds](small-handhelds.md#what-is-left-out)).
 The music player needs mGBA's PSG, sync, timing and blip buffer only.

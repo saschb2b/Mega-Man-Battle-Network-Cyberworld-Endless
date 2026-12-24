@@ -202,6 +202,11 @@ Lan's friends come along.
   full speed. That's measured in PPSSPP, so a real PSP may take a bit
   longer. And the words we add to the map and the menus were never drawn
   on a PSP. You can read them now.
+- **CONTINUE on a PSP.** About one saved run in ten closed the game there,
+  every time you tried, and was lost. That's fixed, and a run that's still
+  stuck goes on again. The DarkMegaMan who takes a guardian's place always
+  had 800 HP on a PSP and has the right HP now. The game also sees your
+  buttons a frame sooner.
 - **No more little hitches while you explore.** The next layer was built
   the moment you stepped on the exit pad, so the picture and the music
   stood still before MegaMan even jacked out. He jacks out first now, the

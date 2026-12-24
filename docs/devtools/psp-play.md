@@ -1,7 +1,7 @@
 ---
 type: Tool
 title: "The PSP's build played in PPSSPP"
-description: "`tools/psp_play.py` plays the PSP's EBOOT in PPSSPP held to a PSP's 51 MB: ten scripted sessions, each judged by its frames, its heap and what SDL refused, with a sheet of pictures and a profile by function."
+description: "`tools/psp_play.py` plays the PSP's EBOOT in PPSSPP held to a PSP's 51 MB: eleven scripted sessions, each judged by its frames, its heap and what SDL refused, with a sheet of pictures and a profile by function."
 tags: [devtools, platforms, performance]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T22:15:00Z }
 ---
@@ -36,6 +36,7 @@ a PSP gives, where PPSSPP's own 56 hid that the game no longer fitted.
 | `story` | 215 | The [story's opening](../game/base-camp.md) in the lab and in Lan's room, the way into the Net, the first layer |
 | `lab` | 90 | [A night at the lab](../game/unknown.md) with everybody in it, and the great display over the whole picture |
 | `pet` | 60 | The PET's pages |
+| `again` | 60 | A second start on one memory stick, after 30 seconds on a layer: CONTINUE from the title |
 
 A session starts on a memory stick of its own, with its words in
 `args.txt` as the command line. Its pictures, their sheet (`NAME.png`),
@@ -44,7 +45,11 @@ hold no space inside an argument, since `args.txt` is split at them.
 
 ## What fails one
 
-- The game never drew a frame of its own, or PPSSPP ended with an error.
+- The game never drew a frame of its own or ended before its seconds were up,
+  or PPSSPP ended with an error. It reports a crash as a success: a run that
+  [ended the game at CONTINUE](../engine/emulation/psp-and-ds.md#the-psp-build)
+  passed here until 24 December 2026.
+- The run it was asked to go on with did not load (`resume:` in `log.txt`).
 - SDL refused a texture. Nothing on a PSP is wider or higher than 512
   pixels, and what is refused is not drawn at all: the engine's own words
   were missing there until this check read SDL's lines
@@ -91,6 +96,16 @@ MegaMan was home ([A read past the memory](../engine/emulation/psp-and-ds.md#the
 and a scene without its words looks like a slow one in the frame log: each
 sound asked of a game that stands still waits two seconds of its frames for an
 answer.
+
+[The fuzz of quits](scenarios.md#a-quit-at-any-frame) is worth its minutes
+here whenever the core or a save changes:
+
+```sh
+CYBERWORLD_CW_BIN=$PWD/build/host-gpsp/cyberworld python3 build.py scenarios --fuzz 71 --games 60 --quits 1
+```
+
+Played with 0.29.2 on this core, that is where
+[six runs of 60 were lost](../engine/emulation/psp-and-ds.md#the-psp-build).
 
 gpSP is built once into `.build/gpsp-host-HASH`, named after `docker/gpsp.sh`
 and its patch, and again when one of them changes. There is one core in it, so
