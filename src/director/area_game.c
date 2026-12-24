@@ -19,6 +19,7 @@
 #include "lookouts.h"
 #include "map_bodies.h"
 #include "net.h"
+#include "spirits.h"
 
 #define GRACE 120   /* frames nothing of a game's is on MegaMan as he comes onto the map, from a battle or a CONTINUE, wherever he stands */
 
@@ -30,7 +31,7 @@ bool area_game_install(int group, int number) {
 	/* (a cube is a wall: nothing meets it) */
 	bool met = layer.game.kind == GAME_LOOKOUTS || layer.game.kind == GAME_KITCHEN;
 	map_bodies_near_only(met ? group : -1, number);
-	return lookouts_install(group, number) && kitchen_install(group, number) && firestorm_install(group, number) && blackout_install(group, number);
+	return lookouts_install(group, number) && kitchen_install(group, number) && firestorm_install(group, number) && blackout_install(group, number) && spirits_install(group, number);
 }
 
 void area_game_begin(void) {
@@ -41,6 +42,7 @@ void area_game_begin(void) {
 	area_storm_begin();
 	blackout_begin();
 	area_dark_begin();
+	area_spirits_begin();
 }
 
 const char *area_game_arrival(bool act) {
@@ -70,6 +72,7 @@ void area_game_update(void) {
 	if (layer.game.kind == GAME_KITCHEN) kitchen_update();
 	if (layer.game.kind == GAME_FIRESTORM) area_storm_update();
 	if (layer.game.kind == GAME_BLACKOUT) area_blackout_update();
+	if (layer.game.kind == GAME_SPIRITS) area_spirits_update();
 }
 
 void area_game_battle_over(void) {
@@ -81,7 +84,11 @@ const char *area_game_battle(void) { return fight; }
 
 int area_game_talk(int i, int *x, int *y) { return layer.game.kind == GAME_KITCHEN ? kitchen_talk(i, x, y) : 0; }
 
-bool area_game_scene(void) { return layer.game.kind == GAME_KITCHEN && emu_read32(BN6_CUTSCENE_POS) != 0; }
+int area_game_ahead(void) { return layer.game.kind == GAME_SPIRITS ? spirits_ahead() : 0; }
+
+bool area_game_scene(void) {
+	return (layer.game.kind == GAME_KITCHEN || layer.game.kind == GAME_SPIRITS) && emu_read32(BN6_CUTSCENE_POS) != 0;
+}
 
 int area_game_asks(void) { return layer.game.kind == GAME_KITCHEN ? kitchen_asks() : -1; }
 
@@ -92,6 +99,7 @@ void area_game_describe(FILE *f) {
 	if (layer.game.kind == GAME_KITCHEN) kitchen_describe(f);
 	if (layer.game.kind == GAME_FIRESTORM) firestorm_describe(f);
 	if (layer.game.kind == GAME_BLACKOUT) blackout_describe(f);
+	if (layer.game.kind == GAME_SPIRITS) area_spirits_describe(f);
 }
 
 void director_area_picture(uint32_t *px, const uint32_t *tags, uint8_t *hud) {

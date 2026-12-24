@@ -18,6 +18,9 @@
 #define BN6_MS_SET_FLAG       0x1F        /* map script: 0xFF, an event flag (u16) set */
 #define BN6_MS_CLEAR_FLAG     0x20        /* map script: 0xFF, an event flag (u16) cleared */
 #define BN6_MS_UNLESS_FLAG    0x05        /* map script: 0xFF, an event flag (u16) that is clear: on from there (u32) */
+#define BN6_MS_GOTO           0x01        /* map script: on from there (u32) */
+#define BN6_MS_COUNTER        0x3B        /* map script: a counter over the map (u8: 0 the SoulWeapons', 1 Mr. Weather's rainbow), its state (BN6_SPIRITS_STATE) empty; kept from map to map and over a battle */
+#define BN6_MS_COUNTER_OFF    0x3C        /* map script: ... and away, its state empty */
 /* ... and a cutscene's, for a scene of ours in one's place (bn6f cutscene_script.inc) */
 #define BN6_CS_END            0x00        /* cutscene: over */
 #define BN6_CS_PAUSE          0x02        /* cutscene: 0xFF, frames (u8) */
@@ -56,6 +59,20 @@
 #define BN6_FLAG_SPIRIT_GONE  0x0750      /* + 20 a floor + the spirit's place in its list */
 #define BN6_FLAG_SPIRITS_NEW  0x0740      /* set before a floor is entered: its list is read afresh */
 #define BN6_FLAG_SPIRITS_UP   0x07F0      /* + the floor: its spirits are out; clear, BN6_SPIRITS_ENTER leaves the map alone */
+#define BN6_FLAG_SPIRITS_ARMED 0x0686     /* + the floor: MegaMan has the SoulWeapons there, read with a fresh list, and their HUD */
+#define BN6_FLAG_SPIRITS_ASKED 0x0742     /* A was pressed at nothing, 0x0743 a frame later: BN6_SPIRITS_CHECK opens the aim in the next one */
+#define BN6_SPIRITS_OFFSETS   0x08143D80u /* two signed bytes a floor, x and y: added to a place in the world before it is counted in tiles */
+#define BN6_SPIRITS_TALK      0x08143B38u /* a byte a floor: the talk L gives while they are out (GameState +0x15) */
+#define BN6_SPIRITS_SCENE_AT  0x08143BE0u /* a strike's scene, 0x0808A6F0, as BN6_SPIRITS_CHECK names it: its texts, BN6_SPIRITS_AIM and, his HP gone, MegaMan back at the floor's start */
+#define BN6_SPIRITS_AIM       0x0808A745u /* the scene's call (BN6_CS_CALL) from the aim to the last word: lines 0, 2 to 5, 7, 8, 0xC to 0xE and 0x11 of its texts */
+#define BN6_SPIRITS_AIMS      0x0C        /* ... its step (BN6_CUTSCENE +0) while the aim is MegaMan's */
+#define BN6_SPIRITS_LINES     0x12        /* the scripts it may ask for: 0 no strikes left, 2 + the weapon its question, 7 one is beaten, 8 a bite, 0xC all are gone, 0xD out of strikes, 0x11 the BugFrags the rest turned into */
+#define BN6_SPIRITS_PANS      0x0808ABDCu /* a camera script a floor, played once all are gone: a look at the way they held */
+#define BN6_SPIRITS_PAN_BACK  0x0808A626u /* ... the one that brings the camera back on MegaMan */
+#define BN6_SPIRITS_LEAST_HP  0x0814417Eu /* movs r4, #0 in a bite (0x0814416E): MegaMan's HP where it takes more than he has */
+#define BN6_SPIRITS_PAY       (BN6_CUTSCENE + 0x80) /* u32: the BugFrags line 0x11 gives, the strikes left; in the scene's own state from BN6_FLAG_SPIRITS_UP's clearing on, none said where it is 0 */
+#define BN6_SPIRITS_SONG      0x21        /* the song BN6_SPIRITS_ENTER has the map play while they are out */
+#define BN6_SPIRITS_WALLS     0x90        /* a wall's value + the spirit's place: off while event 0x1650 + the place is set, which BN6_SPIRITS_ENTER sets and clears for those that stand */
 
 /* The Judge Tree's law: a floor tile stepped off turns to grass, a step on grass is a crime */
 #define BN6_LAW_ENTER         0x0808E011u /* BN6_MS_CALL in a room's enter script: its rules begun afresh */

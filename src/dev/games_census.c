@@ -14,11 +14,12 @@
 #include "net_blackout.h"
 #include "net_gen.h"
 #include "net_games.h"
+#include "net_spirits.h"
 #include "netmap.h"
 #include "rom.h"
 #include "run.h"
 
-#define DRAWN 6   /* layers drawn for each game */
+#define DRAWN 12   /* layers drawn for each game */
 
 /* A game's layers: how many, by the pieces placed, the panels of the way
  * and those under a piece's eyes, the least panels between two pieces;
@@ -63,6 +64,57 @@ static void draw(FILE *out, char m[MAP_H][MAP_W]) {
 	for (int y = y0; y <= y1; ++y) fprintf(out, "  %.*s\n", x1 - x0 + 1, &m[y][x0]);
 }
 
+/* a piece's letter: a spirit's by its level and the way it looks (red ones
+ * rrrr, strong ones ESWN), Sky's by what it is, any other's its number */
+static char letter(const LayerGame *g, int i) {
+	const GameSpot *p = &g->spot[i];
+	if (g->kind == GAME_SPIRITS) return p->what < 2 ? 'r' : "ESWN"[p->dir & 3];
+	return g->kind != GAME_BLACKOUT || p->what == SKY_ROUND ? (char)('1' + i) : p->what == SKY_BATTERY ? 'B' : 'L';
+}
+
+/* The spirits' fields as two players leave them: one who always takes the
+ * strike that takes the most off, and one who goes the way they were made,
+ * on the floor the map's build left of it */
+static struct { int fields, cleared, bites, way, walked; } played[2];
+
+/* Whether MegaMan gets from the arrival to (x, y) past the spirits of `level` */
+static bool gets_to(int x, int y, const uint8_t level[GAME_SPOTS]) {
+	static uint8_t shut[MAP_H][MAP_W];
+	static int queue[MAP_W * MAP_H];
+	for (int v = 0; v < MAP_H; ++v)
+		for (int u = 0; u < MAP_W; ++u) shut[v][u] = !ng_floor_cell(u, v);
+	for (int i = 0; i < layer.game.n; ++i) if (level[i]) shut[layer.game.spot[i].y][layer.game.spot[i].x] = 1;
+	int n = 0;
+	queue[n++] = (int)layer.obj[0].y * MAP_W + (int)layer.obj[0].x;
+	for (int i = 0; i < n; ++i)
+		for (int d = 0; d < 4; ++d) {
+			int u = queue[i] % MAP_W + dir_dx[d], v = queue[i] / MAP_W + dir_dy[d];
+			if (u < 0 || v < 0 || u >= MAP_W || v >= MAP_H || shut[v][u]) continue;
+			if (u == x && v == y) return true;
+			shut[v][u] = 1;
+			queue[n++] = v * MAP_W + u;
+		}
+	return false;
+}
+
+static void play_field(int full) {
+	uint8_t level[GAME_SPOTS];
+	const SoulStrike *way;
+	int n = layer_soul_way(&way), bites = 0, left = 0;
+	for (int i = 0; i < layer.game.n; ++i) level[i] = layer.game.spot[i].what;
+	bool walked = true;
+	for (int i = 0; i < n; ++i) {
+		walked = walked && gets_to(way[i].x, way[i].y, level);
+		bites += layer_soul_strike(&way[i], level);
+	}
+	played[full].walked += walked;
+	for (int i = 0; i < layer.game.n; ++i) left += level[i];
+	played[full].way += !bites && !left;
+	played[full].cleared += !layer_soul_rash(&bites);
+	played[full].bites += bites;
+	++played[full].fields;
+}
+
 static void count(FILE *out, uint32_t seed, int depth, int side) {
 	static char m[MAP_H][MAP_W];
 	const LayerGame *g = &layer.game;
@@ -70,9 +122,10 @@ static void count(FILE *out, uint32_t seed, int depth, int side) {
 	Tally *t = &tallies[g->kind][side != LAYER_NORMAL];
 	++t->layers;
 	++t->by_pieces[g->n];
-	int has[SKY_SWITCH + 1] = { 0 };
-	for (int i = 0; i < g->n; ++i) ++has[g->spot[i].what];
+	int has[4] = { 0 };
+	for (int i = 0; i < g->n; ++i) ++has[g->spot[i].what & 3];
 	if (g->kind == GAME_BLACKOUT && g->level) ++power[has[SKY_BATTERY]][has[SKY_SWITCH]];
+	if (g->kind == GAME_SPIRITS) play_field(g->level > 0);
 	for (int y = 0; y < MAP_H; ++y)
 		for (int x = 0; x < MAP_W; ++x) {
 			bool way = ng_floor_cell(x, y) && ng_way_band[y][x] == 2;
@@ -93,7 +146,14 @@ static void count(FILE *out, uint32_t seed, int depth, int side) {
 		int k = layer.obj[i].type;
 		m[(int)layer.obj[i].y][(int)layer.obj[i].x] = k == OBJ_MYSTERY ? 'm' : k == OBJ_EXIT ? 'E' : i == 0 ? 'S' : 'o';
 	}
-	for (int i = 0; i < g->n; ++i) m[g->spot[i].y][g->spot[i].x] = g->spot[i].what == SKY_BATTERY ? 'B' : g->spot[i].what == SKY_SWITCH ? 'L' : (char)('1' + i);
+	for (int i = 0; i < g->n; ++i) m[g->spot[i].y][g->spot[i].x] = letter(g, i);
+	const SoulStrike *way;
+	int strikes = layer_soul_way(&way);
+	for (int i = 0; i < strikes; ++i) {
+		static const char *const weapon[] = { "knife", "sword", "axe", "gun" };
+		if (m[way[i].y][way[i].x] == '.' || m[way[i].y][way[i].x] == '+') m[way[i].y][way[i].x] = (char)('1' + i);
+		fprintf(out, "%s%s %c", i ? ", " : "\n", weapon[way[i].weapon], "ESWN"[way[i].dir]);
+	}
 	fprintf(out, "\n%s, seed %08x depth %d%s: %d pieces\n", layer_game_name(g->kind), (unsigned)seed, depth, side ? " risked" : "", g->n);
 	draw(out, m);
 }
@@ -115,8 +175,9 @@ static void left(const LayerGame *made, int side) {
 	}
 }
 
-static void one_layer(FILE *out, uint32_t seed, int depth, int side) {
+static void one_layer(FILE *out, uint32_t seed, int depth, int side, int net) {
 	run_new(seed);
+	run.mode = (uint8_t)net;
 	int biome = side == LAYER_UNDERNET ? BIOME_UNDERNET : director_debug_biome >= 0 ? director_debug_biome : biome_for_depth(depth), game = layer_game(depth, biome, side);
 	if (!game) return;
 	run.depth = depth;
@@ -140,13 +201,21 @@ int games_census_run(const char *dir, int runs) {
 	FILE *out = fopen(path, "w");
 	if (!out) { fprintf(stderr, "games: cannot write %s\n", path); return 1; }
 	if (runs < 1) runs = 1;
-	bool alone = director_debug_biome >= 0;   /* (--net-biome N: act 2's layers of that area and no others) */
+	/* (--net-biome N: act 2's layers of that area and no others) */
+	bool alone = director_debug_biome >= 0;
 	int first = alone ? 4 : 1, last = alone ? 5 : CYCLE_LAYERS;
-	for (int s = 1; s <= runs; ++s)
+	for (int s = 1; s <= runs; ++s) {
+		uint32_t seed = (uint32_t)s * 2654435761u;
 		for (int depth = first; depth <= last; ++depth) {
-			one_layer(out, (uint32_t)s * 2654435761u, depth, LAYER_NORMAL);
-			if (layer_in_act(depth) == 1 && !alone) one_layer(out, (uint32_t)s * 2654435761u, depth, LAYER_UNDERNET);
+			one_layer(out, seed, depth, LAYER_NORMAL, RUN_ENDLESS);
+			if (layer_in_act(depth) == 1 && !alone) one_layer(out, seed, depth, LAYER_UNDERNET, RUN_ENDLESS);
 		}
+		/* (what comes up above a Nest, in the short net and in the endless one) */
+		for (int k = 0; k < 2; ++k) {
+			one_layer(out, seed, SHORT_LAYERS - 3 + k, LAYER_NORMAL, RUN_SHORT);
+			if (alone) one_layer(out, seed, CYCLE_LAYERS - 3 + k, LAYER_NORMAL, RUN_ENDLESS);
+		}
+	}
 	fprintf(out, "\nthe areas' games over %d runs, depths %d-%d\n", runs, first, last);
 	int off = 0;
 	for (int k = 1; k < GAME_KINDS; ++k)
@@ -163,6 +232,9 @@ int games_census_run(const char *dir, int runs) {
 	for (int b = 0; b < 3; ++b)
 		for (int s = 0; s < 3; ++s)
 			if (power[b][s]) fprintf(out, "in the dark, %d batteries and %d switches: %d layers\n", b, s, power[b][s]);
+	for (int i = 0; i < 2; ++i)
+		if (played[i].fields) fprintf(out, "%s fields: %d, the way they were made clears %d and has its floor on %d, the biggest strike each time %d, bitten for %.1f levels\n", i ? "full" : "gentle",
+				played[i].fields, played[i].way, played[i].walked, played[i].cleared, (double)played[i].bites / played[i].fields);
 	fclose(out);
 	printf("the areas' games in %s%s\n", path, off ? ", a piece stands off the floor" : "");
 	return off > 0;

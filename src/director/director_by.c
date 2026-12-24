@@ -15,8 +15,10 @@
 #include "patrol.h"
 #include "emu.h"
 #include "net_shapes.h"
+#include "net_spirits.h"
 #include "netmap.h"
 #include "scripts.h"
+#include "spirits.h"
 
 /* The "by NAME" step's panel: the layer's first object of a --talk's kind
  * (a trader of either kind as --talk tells them), its exit or return pad,
@@ -92,6 +94,19 @@ static bool by_piece(const char *name, int *x, int *y) {
 	return false;
 }
 
+/* ... a haunted net's (net_spirits.h): one of its spirits, or the panel the
+ * nth of the strikes its field was made from is struck from, facing it */
+static bool by_spirits(const char *name, int nth, int *x, int *y) {
+	const SoulStrike *way;
+	if (!strcmp(name, "strike") && nth <= layer_soul_way(&way)) {
+		*x = way[nth - 1].x;
+		*y = way[nth - 1].y;
+		by_along = way[nth - 1].dir;
+		return true;
+	}
+	return !strcmp(name, "spirit") && nth <= layer.game.n && spirits_stands(nth - 1, x, y);
+}
+
 /* ... one of its area's game's (net_games.h): a lookout, from behind him,
  * or the second panel of the line he keeps (watched); a vegetable, from
  * the side it is cut from; a steel cube, from where its fire comes, or the
@@ -104,6 +119,7 @@ static bool by_game(const char *name, int nth, int *x, int *y) {
 		{ "walker", GAME_BLACKOUT, 2, SKY_ROUND }, { "watched", GAME_BLACKOUT, 2, SKY_ROUND },
 		{ "battery", GAME_BLACKOUT, 0, SKY_BATTERY }, { "switch", GAME_BLACKOUT, 0, SKY_SWITCH },
 	};
+	if (layer.game.kind == GAME_SPIRITS) return by_spirits(name, nth, x, y);
 	size_t k = 0;
 	while (k < sizeof pieces / sizeof *pieces && (strcmp(name, pieces[k].name) != 0 || layer.game.kind != pieces[k].game)) ++k;
 	if (k == sizeof pieces / sizeof *pieces) return false;
@@ -138,9 +154,16 @@ static bool by_panel(const char *word, int *x, int *y) {
 	return by_object(name, nth, x, y) || by_find(name, x, y) || by_piece(name, x, y) || by_game(name, nth, x, y);
 }
 
+/* whether one of the layer's spirits hovers over panel (x, y) */
+static bool by_haunted(int x, int y) {
+	for (int i = 0, sx, sy; i < layer.game.n; ++i)
+		if (spirits_stands(i, &sx, &sy) && sx == x && sy == y) return true;
+	return false;
+}
+
 /* whether panel (x, y) is floor no object stands on */
 static bool by_free(int x, int y) {
-	if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H || layer.cell[y][x] != C_PATH) return false;
+	if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H || layer.cell[y][x] != C_PATH || by_haunted(x, y)) return false;
 	for (int i = 0; i < layer.nobj; ++i)
 		if ((int)layer.obj[i].x == x && (int)layer.obj[i].y == y) return false;
 	return true;
@@ -161,7 +184,7 @@ static void by_walk(void) {
 	for (int i = 0; i < n; ++i)
 		for (int k = 0; k < 4; ++k) {
 			int x = queue[i] % MAP_W + dir_dx[k], y = queue[i] / MAP_W + dir_dy[k];
-			if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H || layer.cell[y][x] != C_PATH || by_reach[y][x]) continue;
+			if (x < 0 || y < 0 || x >= MAP_W || y >= MAP_H || layer.cell[y][x] != C_PATH || by_reach[y][x] || by_haunted(x, y)) continue;
 			by_reach[y][x] = 1;
 			queue[n++] = (int16_t)(y * MAP_W + x);
 		}
@@ -187,7 +210,7 @@ bool director_dev_by(const char *name) {
 	/* (a pad is stepped on: MegaMan on it; the rest are talked to from the
 	 * nearest floor beside them he walks to, else any: a prize's island) */
 	static const char *const pads[] = { "exit", "return", "teleport", "gap", "lane", "path", "arena" };
-	bool pad = !strncmp(name, "watched", 7) || !strncmp(name, "lee", 3);
+	bool pad = !strncmp(name, "watched", 7) || !strncmp(name, "lee", 3) || !strncmp(name, "strike", 6);
 	for (unsigned i = 0; i < sizeof pads / sizeof *pads; ++i) pad |= !strcmp(name, pads[i]);
 	/* ("exitside": two panels off the pad, clear of its zone, not on it) */
 	char of[16];

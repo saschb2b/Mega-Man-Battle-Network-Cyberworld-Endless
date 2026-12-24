@@ -17,10 +17,11 @@ enum {
 	GAME_KITCHEN,    /* Green's: vegetables to cut in place of the Recovery Mr. Prog's patch */
 	GAME_FIRESTORM,  /* Robot Control's: fire over the floor and steel cubes to get behind */
 	GAME_BLACKOUT,   /* Sky's: Navis on their rounds in place of random battles, and then the power out */
+	GAME_SPIRITS,    /* the act's above a Nest: EvilSpirits, cleared with a handful of strikes */
 	GAME_KINDS
 };
 
-#define GAME_SPOTS 8
+#define GAME_SPOTS 10
 #define GAME_BLIND 0xFF   /* a way a lookout never turns */
 
 /* A piece of the game, on panel (x, y). A lookout's: the way he keeps
@@ -29,11 +30,13 @@ enum {
  * cuts it from. A cube's: the side behind it as its fire flies. A round's
  * (net_blackout.h): the way he sets out from there, the panels he goes and,
  * round a box, those of its other side and the way of it (0 panels: there
- * and back). */
+ * and back). A spirit's (net_spirits.h): the way it looks, `what` its level. */
 typedef struct { uint8_t x, y, dir, reach[4], what; } GameSpot;
 /* `what` one of Sky's is: a Navi on his round, a cyberbattery, a floor switch */
 enum { SKY_ROUND, SKY_BATTERY, SKY_SWITCH };
-typedef struct { int kind, n, level; GameSpot spot[GAME_SPOTS]; } LayerGame;   /* (level: how far it goes, layer_game_level) */
+/* `level`: how far it goes (layer_game_level); `strikes`: what MegaMan has
+ * for the spirits, by weapon */
+typedef struct { int kind, n, level; GameSpot spot[GAME_SPOTS]; uint8_t strikes[4]; } LayerGame;
 
 /* The game of a layer of kind `kind` (LAYER_*) in area `biome`, GAME_NONE
  * most often: nothing on an act's guardian's layer. */
