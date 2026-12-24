@@ -195,3 +195,4 @@ The owner's five in `SKILL.md`, and these:
 | The list: `Shot`, when each begins, where a take's frame lands | `tools/trailers/cinema_shots.py` |
 | The picture: the frame in its own light, the push, thin words, the line of light, out of white | `tools/trailers/cinema.py` |
 | The orchestra: FluidR3 GM at 48 kHz in a hall, our own sounds, the limiter | `tools/trailer_orchestra.py`, `docker/Dockerfile.cinema` |
+| The first one | `tools/trailers/v0_30_0*.py`, its band and tune in `dawn_lib.py`, its sketches `sketch_dawn_a.py` to `c` |

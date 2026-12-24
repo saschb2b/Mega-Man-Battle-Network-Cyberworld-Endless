@@ -931,3 +931,48 @@ save that fight on RESULT, then cut to the exported movie itself.
 Keep only the picture and let Follow Me play through the replay. The
 question over it is for the friend receiving it. Dad signs off at
 1:20 and the credit card still holds for three bars before the split.
+
+## 0.30.0 — Lifeline (first cut 2026-12-24, the owner's word on it open), `tools/trailers/v0_30_0.py`
+
+The first cinematic one (`cinematic.md` has the owner's brief and what the
+reference taught). 69.6 seconds, 41 shots, 43.5 bars at 150, 60 frames a
+second. Its order of weight is the owner's: the story for half of it, the
+friends for 14 seconds, everything else in nine pictures and 8 seconds.
+
+Seven shots at SciLab at 4:12 A.M., one sound at a time, until the city
+goes dark. Then Lan's room, the plug, the Net, and Lan at his window. A
+line that asks and a picture that answers for each friend. The title
+stands alone after a white fall, and Lan has the last word with the line
+Dad had first. A thread of light runs through it: in the opening black,
+the wall's picture as it dies, the plug's cords, Roll's ribbon, under the
+labels and under the title.
+
+The music grows from BN5's "Hope" (song 0x0E): its tempo, its bar of short
+notes over a held chord, its bass that repeats a note and leaps an octave.
+Three sketches in `sketch_dawn_a.py` (warm: a piano, a cello and a flute),
+`b` (deep: a drone and a choir) and `c` (running: hammered bass and drums).
+The cut stands on A, with B in its night and C in its run. Its tune is the
+words "five more minutes", four notes that fall under Dad's line and rise
+under Lan's.
+
+What went wrong on the way:
+
+- Reading the reference by eye gave "dark and slow". Its numbers said 28
+  shots in 45 seconds and six beginnings of a sound a second. Measure
+  first.
+- The first cut's labels stood on the HP's corner, faded in, and were gone
+  after 0.6 seconds. Nobody would have read one (`cinematic.md`, Words).
+- Three boxes were caught empty or on the next speaker in a shot's last
+  frame, through two cuts looked at every twelfth frame. Only the pairs of
+  frames at each cut showed them.
+- With the HUD away the layer's name was left as a hole in the light, and
+  the areas' gauges stood in the world with shadows. The second was the
+  game's own fault and is mended there.
+- The hall was 8 dB too loud until it was measured apart from the parts,
+  and the hit drove the limiter to 11 dB. At 7 dB it is as loud and
+  leaves the strings alone.
+- A take drops one cartridge, not three: the game finds the other two
+  beside it, and the second and third drop only said "already here".
+
+Devices now used up: the thread of light, one line said twice, the small
+light in the black, the white fall into a title.

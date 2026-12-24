@@ -103,8 +103,8 @@ time waits, it is not cut short. Each came from a cut the owner refused.
 | Its YouTube thumbnails, an SVG each drawn by Chrome | `tools/trailer_thumbnail.py`; the youtube-publish skill's `thumbnail.md` |
 | Helpers for this skill | `scripts/song_habits.py`, `scripts/music_check.py`, `scripts/sheets.py`, `scripts/arc_check.py` (a cinematic cut's loudness and shots) |
 | **Cinematic** | |
-| Takes at 60 frames a second, the list of shots, the picture | `tools/trailers/cinema_takes.py`, `cinema_shots.py`, `cinema.py`; a cut's list in `vX_Y_Z_shots.py` |
-| The orchestra: FluidR3 GM at 48 kHz in a hall, our own sounds, the limiter | `tools/trailer_orchestra.py`, `docker/Dockerfile.cinema` |
+| Takes at 60 frames a second, the list of shots, the picture | `tools/trailers/cinema_takes.py`, `cinema_shots.py`, `cinema.py`; the first cut is `v0_30_0.py` with its `_shots.py`, `_footage.py`, `_music.py` |
+| The orchestra: FluidR3 GM at 48 kHz in a hall, our own sounds, the limiter | `tools/trailer_orchestra.py`, `docker/Dockerfile.cinema`; the first band and tune `dawn_lib.py` |
 | **On the blueprint** | |
 | Its fixed half: the house look (the frame, the slots' pictures, `Trailer`, `Segment`, `Shot`, `Tile`, `Narration`) and the house band (`form`, `arrangement`, `sketch`) | `tools/trailers/pet.py`, `tools/trailers/house.py`, `tools/trailers/house_music.py` |
 | Its footage's runs: `SCENES`, and `MARKS`, what each sample shows | `tools/trailers/vX_Y_Z_footage.py` |
