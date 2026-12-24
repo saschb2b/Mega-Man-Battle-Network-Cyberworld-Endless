@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "Games for a layer's floor"
-description: "Each area of a run plays the game BN6 plays on its maps, whenever a run comes through it (the owner's go of 23 December 2026): which area plays what, the rules all of them keep, the Undernet's lookouts, Green's kitchen, Robot Control's firestorm and Sky's patrols in the dark as built, the trick each Link Navi's Cross adds, the others as refined and what was cut."
+description: "Each area of a run plays the game BN6 plays on its maps, whenever a run comes through it (the owner's go of 23 December 2026): which area plays what, the rules all of them keep, the Undernet's lookouts, Green's kitchen, Robot Control's firestorm, Sky's patrols in the dark and the EvilSpirits above every Nest as built, the trick each Link Navi's Cross adds, the others as refined and what was cut."
 tags: [game, design, events, world, story]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T21:14:54Z }
 sources:
@@ -26,6 +26,9 @@ sources:
   - id: dark
     resource: "build/host/cyberworld --headless --net-biome 2 --atlas games:games:200, and the autopilot through the same 40 layers with the game and without, 24 December 2026"
     title: "400 layers of Sky built, their rounds, batteries and switches counted, and the battles there"
+  - id: haunt
+    resource: "build/host/cyberworld --headless --atlas games:games:120, 24 December 2026"
+    title: "408 layers above a Nest built, their fields played by the strikes they were made from and by a player who always takes the biggest"
 ---
 
 # Games for a layer's floor
@@ -56,15 +59,18 @@ who picks Sky over Green at the fork picks the dark over the vegetables.
 | Green and its homepage | Cut a vegetable against the clock, six keys, and eat it | SlashMan's class | **Built** |
 | Robot Control | Read the embers, get behind a steel cube before the fire comes | Robot Control Comp | **Built** |
 | Sky | Dodge Navis on their rounds, in the light and then without it | ElecMan's class | **Built** |
+| The act above a Nest, in any other area | Clear a knot of EvilSpirits with a handful of strikes | The last chapter, Central and Seaside | **Built** |
 | Aquarium | Bring a lost Mr. Prog past the sharks | Aquarium Comp | Refined |
 | Mr. Weather | Rain, and seven colours to collect on the way | Mr. Weather Comp | Refined |
-| Central and Seaside from the second cycle on | Clear the spirits the beast left, with five strikes | The last chapter | Refined |
 | Judge Tree | Never step back | Judge Tree Comp | Refined, last |
-| The first cycle's Central and Seaside | Nothing. Theirs [didn't hold](#what-i-cut) | HeatMan's class | |
-| CopyBot, the other homepages, the Graveyard | Nothing. BN6 plays none there | | |
+| Central and Seaside elsewhere | Nothing. Theirs [didn't hold](#what-i-cut) | HeatMan's class | |
+| CopyBot and the other homepages elsewhere | Nothing. BN6 plays none there | | |
 
 An act dressed as an older net's area keeps the game of the BN6 area it
 stands in for. BN5's Undernet has its lookouts, in BN5's own HeelNavis.
+**One game belongs to a place in the run** and not to an area. A Nest has
+a beast in it, and [what came up with the beast](#five-strikes) is in the
+way there.
 
 What all of them keep to:
 
@@ -84,9 +90,10 @@ What all of them keep to:
   theirs, so MegaMan has it on his nose or under his feet:
   "Sniff,sniff... Fresh veggies!?", "Ouch! This pad's hot,Lan!" Sky's he
   hears or doesn't see: "Footsteps... There's a patrol!", "It's
-  pitch-black in there,Lan!" At home, where a way is a whole act, the
-  line under its name is the game: "Lookouts", "Fresh veggies",
-  "Firestorm", "HeelNavi patrols".
+  pitch-black in there,Lan!" Above a Nest it's "Brr... I feel something
+  evil,Lan!" At home, where a way is a whole act, the line under its name
+  is the game: "Lookouts", "Fresh veggies", "Firestorm", "HeelNavi
+  patrols", "EvilSpirits".
 - **Nobody comes while you read the map.** Stand still with it open and
   every lookout, storm and patrol waits. Walk on under it and they don't.
   It isn't a cloak.
@@ -331,6 +338,98 @@ battle, and it works over [depth lighting](../engine/voxel.md) and the
 3DS's two eyes. An act dressed as one of BN4's or BN5's areas has its
 rounds and its dark too, wherever Sky stands in for it.
 
+## Five strikes
+
+**The two layers above every Nest are haunted.** The floor pulses red,
+BN6's song for it is on, and off the way a knot of EvilSpirits hovers.
+They hold their panels and don't move. MegaMan has the SoulWeapons: a
+knife for the panel ahead, a sword for two, an axe for three across, a gun
+for the third one ahead. One of each or two, and that's all he gets.
+
+- **A strike takes a level off everyone it covers.** A red one goes in
+  one, a yellow one in two, a blue one in three. **From behind any of
+  them goes at once.**
+- **Whoever is left beside MegaMan bites**, a twentieth of max HP a level
+  and never his last one.
+- **Six red ones and three strikes** on an act's first layer. Nine and
+  five on its second, some of them strong. One knife more than it takes,
+  every time.
+- **Battles go on until the last one is gone.** Then the floor and the
+  song are the area's own again and nothing attacks there any more.
+- **They break up into BugFrags**, one each and one for every strike
+  left: seven on a full first layer, ten on a second. The act's NaviCust
+  vendor stands on that second layer and takes nothing else.
+- **Out of strikes?** Whoever is left stays, and so do the battles. The
+  exit is where it was.
+
+They're never on the way itself and no floor lies behind them, nor any
+Mystery Data. Someone in a hurry walks past a red floor and hears the
+song. Someone who stops for them has a puzzle for a minute, a layer
+without battles after it, and something to spend.
+
+### Why above a Nest
+
+BN6 lets them out when the beasts wake: "along with the Cybeast,Evil
+Spirits and ghosts came up and are blocking the road!" There it is
+Central and Seaside, and that was my plan too, from the second cycle on.
+It was a bad one. Most runs never see a second cycle, so most players
+would never have met them.
+
+**A run has its beast at the bottom of every cycle.** What comes up with
+it belongs on the floors right above. That's layers 7 and 8 of the short
+net, 16 and 17 of the endless one and of each cycle after, whatever area
+the run has there. An area that has a game of its own keeps it. The
+Graveyard had none and now has the best reason of all of them to be
+creepy.
+
+And it's the first thing on the way down that says a beast is there.
+
+### Nobody asks, nobody cheers
+
+BN6 asks "Attack with this?" before every strike, and after a good one
+MegaMan and Lan have a word about it. Five strikes are five decisions and
+the aim shows each of them, panel by panel, before it happens. So a
+strike is A, A. It takes three seconds from the aim to walking on. One
+word when he first comes near, one when they're gone.
+
+An A means a strike when MegaMan looks at one he could hit. Turned to a
+Net Dealer beside them it's the dealer's, as ever.
+
+### How hard
+
+A field is made backwards. The last strike comes first and its panels
+are filled, then the one before it, from a panel MegaMan can still walk
+on from with nobody beside him. So **there's always a way that costs
+nothing**, and a knife to spare on top of it.
+
+Over 120 runs, 408 layers above a Nest, one had no room for any. Always
+taking the strike that hits the most clears 202 of the 203 first fields.
+It clears 98 of the 204 second ones, and whoever plays that way is bitten
+for two levels on the way. **The puzzle is the other half.** Before
+building it I had two simple players at 400 fields a setting:
+
+| Nine spirits, five strikes, 5 by 5 panels | Takes the biggest hit every time | Wastes no panel |
+| --- | ---: | ---: |
+| All of them red | clears 79%, bitten for 14 HP | 89%, 6 HP |
+| A third of them strong, to be hit from behind | 47%, 26 HP | 62%, 15 HP |
+
+### The rules under it
+
+`src/net/net_spirits.c` makes the fields from the layer's seed. From
+there it's BN6's last chapter: its spirits, its aim, its bites, its red
+floor and the four counters in the corner, fed with our places and our
+strikes (`src/layer/spirits.c`). The scene round a strike is ours, with
+our words. A ring of walls round each spirit holds MegaMan off it, the
+way BN6's own maps do, and goes when the spirit goes
+(`nm_spirits_place`). An act dressed as an older net's area turns red the
+same.
+
+Who is gone, the strikes left and whether the field is done stand in
+BN6's flags and memory, so a battle and a CONTINUE find them as they
+were. The strikes' counter has to be begun before the spirits are. Begun
+after them it empties what they were given, and left out the next battle
+does ([the record](../rom/field-games.md)).
+
 ## The next ones
 
 ### Bring one back (Aquarium)
@@ -340,27 +439,6 @@ found him. Sharks go round in the water, and one that gets him takes him
 back where he was. At the exit he pays. BN6 has the follower, the sharks
 and their rounds. He is one of [Dad's lost ones](last-one-back.md) for a
 layer.
-
-### Five strikes (the haunted net)
-
-Clear a floor of spirits with a handful of strikes: a knife, a sword, an
-axe, a gun, each its own tiles. A hit takes one level off a spirit, one
-from behind takes them all, and whatever is left beside MegaMan bites.
-
-I made fields backwards from five strikes and let two simple players at
-them.
-
-| Nine spirits, five strikes, 5 by 5 tiles | Takes the biggest hit every time | Wastes no tile |
-| --- | ---: | ---: |
-| All of them red | clears 79%, bitten for 14 HP | 89%, 6 HP |
-| A third of them strong, to be hit from behind | 47%, 26 HP | 62%, 15 HP |
-
-A search found a way through 59 of 60 fields of the second kind, 37 of
-them without a bite. **The puzzle is in the gap between 47 and 98.**
-
-BN6 lets them loose on Central and Seaside after the beasts wake. A run
-wakes one at the bottom of every cycle. So the second cycle's first
-areas are haunted, by what got out when Gregar fell.
 
 ### The storm's colours (Mr. Weather)
 
@@ -389,6 +467,8 @@ play every game. Having the Cross adds a trick.
 | Firestorm | HeatCross | SpoutCross | Walks through the fire |
 | The dark | ElecCross | TenguCross | The light is whole from the start and stays so |
 | The train | ChargeCross | | The engine glows in half the time. With the train |
+
+The spirits have none. BN6 puts the SoulWeapons in MegaMan's own hands.
 
 Now the guardian you picked at a fork changes what you can do on the
 next floors. No path needs one. A Soul run gets the floors without the
@@ -430,13 +510,14 @@ The question over it hasn't changed: a good folder might always ride.
 
 Half the props in the audit belong to one story BN6 tells once. In the
 endless net [the Cybeast](bosses/super-bosses.md) waits at the bottom of
-every cycle and nothing on the way down says so. With the haunted net it
-gets its three signs. A statue of Gregar in a hall. The spirits you left
-standing, back on a later layer on top of a Mystery Data, in the colour
-they had. The cyberspring before the Nest, where you wash them off.
+every cycle, and nothing on the way down said so before
+[the red floors](#five-strikes). There are more signs to give it. A
+statue of Gregar in a hall. The spirits you left standing, back on the
+next layer on top of a Mystery Data, in the colour they had. The
+cyberspring before the Nest, where you wash them off.
 
-A player who cleared the floor and one who ran through it get different
-layers for the rest of the cycle, and both know why.
+A player who cleared the floor and one who ran through it would get
+different layers after it, and both know why.
 
 ## The mirror
 
@@ -477,6 +558,9 @@ areas.
   report](../devtools/atlas.md) says what they cover, the run log says
   how many fights a layer had.
 - **More rules than decisions.** One game a layer, and only in its area.
+- **The spirits are only a wall of rules.** The first field is six red
+  ones that fall to whatever you try. If the second turns people away,
+  how many of them are strong is one number in `make_field`.
 - **The dark is only slow.** That's why so much of it shines, why the
   light begins at three of five and why two batteries end it. If it still
   drags, how wide it begins is one number (`BLACKOUT_FIRST`).
@@ -492,11 +576,12 @@ ended on:
 
 1. Lookouts in place of random battles, and the Undernet's layer may be
    crossed without one. **Built.**
-2. The haunted net and the other areas' games. Yes, by area.
+2. The haunted net and the other areas' games. Yes, by area, and the
+   haunted net above every Nest. **Built.**
 3. The train. A way on, after the areas.
 4. A Cross as its Navi's class. Yes, a trick and never a key. **Built**
    for the four areas that have their game.
-5. What follows you, for the rest of a cycle. With the haunted net.
+5. What follows you, for the rest of a cycle. After the haunted net.
 6. The mirror. After the areas. What its fight pays is still open.
 7. The two babies. Cut by the owner's own measure, above.
 
@@ -508,6 +593,8 @@ and a cube that is always the answer. Home's ROUTE rows name each area's
 game, and leave out what every way there has. Falzar's Crosses share
 the tricks of Gregar's. In Sky no random battles, three rounds and then
 four, a light that begins at three, two batteries for the power, and what
-shines. And
-for all of them, that nobody comes while MegaMan stands and reads the
-map.
+shines. The EvilSpirits above a Nest and not in the second cycle's
+Central, battles until they're gone and none after, a BugFrag for each of
+them and each strike left, and an A before one of them being the
+strike's. And for all of them, that nobody comes while MegaMan stands and
+reads the map.

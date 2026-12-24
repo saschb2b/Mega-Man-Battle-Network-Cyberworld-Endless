@@ -141,7 +141,9 @@ battle:
   or where BN6's random battles are off: the Undernet's and Sky's, whose
   HeelNavis start the battles there ([the lookouts](../field-games.md#the-undernets-lookouts),
   [the patrols](../field-games.md#lights-out), 23 December 2026). Those
-  layers can be crossed without one.
+  layers can be crossed without one. A layer haunted by
+  [EvilSpirits](../field-games.md#five-strikes) owes its battle until
+  they're all gone, and has none after that.
 
 The battles are the roll's as ever, so the first act keeps its gentler
 openings (the run's first two battles and the first layer after each

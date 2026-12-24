@@ -1,0 +1,8 @@
+{
+  "feature": "The games BN6 plays on its maps",
+  "date": "2026-12-24",
+  "name": "The walls round a spirit",
+  "result": "With a ring of wall cells of value 0x90 + its place round a spirit's panel, MegaMan pushed at it from four sides at 15 places each stops 20 to 21 units from its middle. He goes by at 28, and over the panel once the spirit is gone.",
+  "meaning": "The value's event, 0x1650 + the place, takes the ring away with the spirit. The enter call sets and clears it.",
+  "link": "../rom/field-games.md"
+}

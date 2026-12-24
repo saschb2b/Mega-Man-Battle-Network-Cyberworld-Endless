@@ -115,6 +115,19 @@ static void play_field(int full) {
 	++played[full].fields;
 }
 
+/* The strikes a field was made from, in words, and the panels they come
+ * from in their numbers on the map */
+static void draw_strikes(FILE *out, char m[MAP_H][MAP_W]) {
+	static const char *const weapon[] = { "knife", "sword", "axe", "gun" };
+	const SoulStrike *way;
+	int n = layer_soul_way(&way);
+	for (int i = 0; i < n; ++i) {
+		char *at = &m[way[i].y][way[i].x];
+		if (*at == '.' || *at == '+') *at = (char)('1' + i);
+		fprintf(out, "%s%s %c", i ? ", " : "\n", weapon[way[i].weapon], "ESWN"[way[i].dir]);
+	}
+}
+
 static void count(FILE *out, uint32_t seed, int depth, int side) {
 	static char m[MAP_H][MAP_W];
 	const LayerGame *g = &layer.game;
@@ -147,13 +160,7 @@ static void count(FILE *out, uint32_t seed, int depth, int side) {
 		m[(int)layer.obj[i].y][(int)layer.obj[i].x] = k == OBJ_MYSTERY ? 'm' : k == OBJ_EXIT ? 'E' : i == 0 ? 'S' : 'o';
 	}
 	for (int i = 0; i < g->n; ++i) m[g->spot[i].y][g->spot[i].x] = letter(g, i);
-	const SoulStrike *way;
-	int strikes = layer_soul_way(&way);
-	for (int i = 0; i < strikes; ++i) {
-		static const char *const weapon[] = { "knife", "sword", "axe", "gun" };
-		if (m[way[i].y][way[i].x] == '.' || m[way[i].y][way[i].x] == '+') m[way[i].y][way[i].x] = (char)('1' + i);
-		fprintf(out, "%s%s %c", i ? ", " : "\n", weapon[way[i].weapon], "ESWN"[way[i].dir]);
-	}
+	draw_strikes(out, m);
 	fprintf(out, "\n%s, seed %08x depth %d%s: %d pieces\n", layer_game_name(g->kind), (unsigned)seed, depth, side ? " risked" : "", g->n);
 	draw(out, m);
 }
@@ -195,6 +202,16 @@ static void one_layer(FILE *out, uint32_t seed, int depth, int side, int net) {
 	count(out, seed, depth, side);
 }
 
+/* What the areas' own games counted: Sky's dark layers, the spirits' fields */
+static void report_own(FILE *out) {
+	for (int b = 0; b < 3; ++b)
+		for (int s = 0; s < 3; ++s)
+			if (power[b][s]) fprintf(out, "in the dark, %d batteries and %d switches: %d layers\n", b, s, power[b][s]);
+	for (int i = 0; i < 2; ++i)
+		if (played[i].fields) fprintf(out, "%s fields: %d, the way they were made clears %d and has its floor on %d, the biggest strike each time %d, bitten for %.1f levels\n", i ? "full" : "gentle",
+				played[i].fields, played[i].way, played[i].walked, played[i].cleared, (double)played[i].bites / played[i].fields);
+}
+
 int games_census_run(const char *dir, int runs) {
 	char path[600];
 	snprintf(path, sizeof path, "%s/games.txt", dir);
@@ -229,12 +246,7 @@ int games_census_run(const char *dir, int runs) {
 			fprintf(out, "; %d pieces, %d off the floor, %d looks cut\n", t->pieces, t->off, t->cut);
 			off += t->off;
 		}
-	for (int b = 0; b < 3; ++b)
-		for (int s = 0; s < 3; ++s)
-			if (power[b][s]) fprintf(out, "in the dark, %d batteries and %d switches: %d layers\n", b, s, power[b][s]);
-	for (int i = 0; i < 2; ++i)
-		if (played[i].fields) fprintf(out, "%s fields: %d, the way they were made clears %d and has its floor on %d, the biggest strike each time %d, bitten for %.1f levels\n", i ? "full" : "gentle",
-				played[i].fields, played[i].way, played[i].walked, played[i].cleared, (double)played[i].bites / played[i].fields);
+	report_own(out);
 	fclose(out);
 	printf("the areas' games in %s%s\n", path, off ? ", a piece stands off the floor" : "");
 	return off > 0;

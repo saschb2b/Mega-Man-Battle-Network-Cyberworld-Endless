@@ -139,11 +139,8 @@ bool spirits_stands(int i, int *x, int *y) {
 	return true;
 }
 
-int spirits_strikes(void) {
-	int n = 0;
-	for (uint32_t w = 0; w < 4; ++w) n += emu_read8(BN6_SPIRITS_USES_LEFT + w);
-	return n;
-}
+/* The strikes left with weapon `w` */
+static int uses(int w) { return emu_read8(BN6_SPIRITS_USES_LEFT + (uint32_t)w); }
 
 int spirits_aims(void) {
 	if (layer.game.kind != GAME_SPIRITS || !emu_read32(BN6_CUTSCENE_POS) || emu_read8(BN6_CUTSCENE) != BN6_SPIRITS_AIMS) return -1;
@@ -163,7 +160,7 @@ static int off(int i) {
 static int ahead(int x, int y, int dir) {
 	int best = 0, sx, sy;
 	for (int k = 0; k < 4; ++k) {
-		int at[SOUL_REACH][2], n = emu_read8(BN6_SPIRITS_USES_LEFT + (uint32_t)k) ? layer_soul_reach(k, x, y, dir, at) : 0;
+		int at[SOUL_REACH][2], n = uses(k) ? layer_soul_reach(k, x, y, dir, at) : 0;
 		for (int i = 0; n && i < layer.game.n; ++i) {
 			bool hit = false;
 			for (int j = 0; spirits_stands(i, &sx, &sy) && j < n; ++j) hit |= sx == at[j][0] && sy == at[j][1];
@@ -213,7 +210,7 @@ void spirits_update(bool free) {
 		return;
 	}
 	bites();
-	bool near = free && near_one() && spirits_strikes() > 0;
+	bool near = free && near_one() && uses(SOUL_KNIFE) + uses(SOUL_SWORD) + uses(SOUL_AXE) + uses(SOUL_GUN) > 0;
 	if (emu_read32(BN6_CUTSCENE_POS)) return;
 	if (near) { flag_set(SPIRITS_NEAR_FLAG); return; }
 	flag_clear(SPIRITS_NEAR_FLAG);
@@ -237,8 +234,7 @@ void spirits_describe(FILE *f) {
 	}
 	int aims = spirits_aims();
 	fprintf(f, "aim %s\n", aims < 0 ? "none" : weapons[aims]);
-	fprintf(f, "spirits %d\nhaunted %d\nstrikes %d %d %d %d\n", left, spirits_out(), emu_read8(BN6_SPIRITS_USES_LEFT), emu_read8(BN6_SPIRITS_USES_LEFT + 1),
-		emu_read8(BN6_SPIRITS_USES_LEFT + 2), emu_read8(BN6_SPIRITS_USES_LEFT + 3));
+	fprintf(f, "spirits %d\nhaunted %d\nstrikes %d %d %d %d\n", left, spirits_out(), uses(SOUL_KNIFE), uses(SOUL_SWORD), uses(SOUL_AXE), uses(SOUL_GUN));
 	for (int i = 0, n = layer_soul_way(&way); i < n; ++i)
 		fprintf(f, "strike %d %s from %d %d to %c\n", i + 1, weapons[way[i].weapon & 3], way[i].x, way[i].y, ways[way[i].dir & 3]);
 }

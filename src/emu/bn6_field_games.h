@@ -62,7 +62,6 @@
 #define BN6_FLAG_SPIRITS_ARMED 0x0686     /* + the floor: MegaMan has the SoulWeapons there, read with a fresh list, and their HUD */
 #define BN6_FLAG_SPIRITS_ASKED 0x0742     /* A was pressed at nothing, 0x0743 a frame later: BN6_SPIRITS_CHECK opens the aim in the next one */
 #define BN6_SPIRITS_OFFSETS   0x08143D80u /* two signed bytes a floor, x and y: added to a place in the world before it is counted in tiles */
-#define BN6_SPIRITS_TALK      0x08143B38u /* a byte a floor: the talk L gives while they are out (GameState +0x15) */
 #define BN6_SPIRITS_SCENE_AT  0x08143BE0u /* a strike's scene, 0x0808A6F0, as BN6_SPIRITS_CHECK names it: its texts, BN6_SPIRITS_AIM and, his HP gone, MegaMan back at the floor's start */
 #define BN6_SPIRITS_AIM       0x0808A745u /* the scene's call (BN6_CS_CALL) from the aim to the last word: lines 0, 2 to 5, 7, 8, 0xC to 0xE and 0x11 of its texts */
 #define BN6_SPIRITS_AIMS      0x0C        /* ... its step (BN6_CUTSCENE +0) while the aim is MegaMan's */

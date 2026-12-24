@@ -30,8 +30,6 @@ bool spirits_out(void);
 bool spirits_met(void);
 /* Whether the i-th hovers there still, and where: its panel */
 bool spirits_stands(int i, int *x, int *y);
-/* The strikes left, of all the weapons */
-int spirits_strikes(void);
 /* How far from MegaMan the nearest of them is that a strike of his could
  * take from where he stands and the way he faces, in the world's units
  * squared; 0 none */

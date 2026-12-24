@@ -1,0 +1,8 @@
+{
+  "feature": "The games BN6 plays on its maps",
+  "date": "2026-12-24",
+  "name": "The strikes' counter before and after the spirits",
+  "result": "Without map script command 0x3B no counter showed and a battle emptied the strikes. Begun after the enter call it emptied them at once. Begun before it, and only with a new field, it shows and keeps them over a battle and a CONTINUE.",
+  "meaning": "The counter and the spirits share their state, and beginning the counter clears it.",
+  "link": "../rom/field-games.md"
+}

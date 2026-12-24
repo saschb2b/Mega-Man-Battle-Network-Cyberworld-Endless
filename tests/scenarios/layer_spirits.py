@@ -112,6 +112,27 @@ MANY = {
             ('do', 'by shop; press A; wait 60'), ('expect', 'chat=open'), ('expect', 'aim=none'),
             ('repeat', 'press B; wait 30', 'held=none', 30), ('do', 'wait 60'), ('expect', 'aim=none'), ('expect', 'held=none'),
         ]),
+    'walls-until-they-go': dict(
+        GUARDS='The spirits stand in MegaMan\'s way until they are struck, and then he walks over where they hovered.',
+        START=haunt(),
+        STEPS=[
+            *ARRIVE, *SEEN,
+            ('do', 'by strike1; wait 10; hold AHEAD 40; wait 10'), ('expect', 'panel~41 39 '), ('expect', 'spirits=6'),
+            *strike(1, AXE), FREE, ('expect', 'spirits=3'),
+            ('do', 'by strike1; wait 10; hold AHEAD 32; wait 10'), ('expect', 'panel~41 38 '),
+        ]),
+    'left-before-a-strike': dict(
+        GUARDS='A CONTINUE before the first strike has all of them, all the strikes and their counter, the floor red and the song on.',
+        START=haunt(),
+        STEPS=[*ARRIVE, *CONTINUE, *HAUNTED, ('expect', 'spirits=6'), ('expect', 'strikes=2 1 1 0')]),
+    'on-an-older-net': dict(
+        GUARDS='An act dressed as BN5\'s Nebula Area: the same field on its own floor, and quiet once they are gone.',
+        START=haunt(), NEEDS=('bn5', 'bn4'),
+        STEPS=[
+            *ARRIVE, *HAUNTED, ('expect', 'spirits=6'), *SEEN,
+            *strike(1, SWORD), FREE, *strike(2, AXE), FREE, *strike(3, KNIFE), *OVER, *QUIET,
+            ('expect', 'hp=100/100'), ('expect', 'bugfrags=7'),
+        ]),
     'left-again': dict(
         GUARDS='B puts the aim away without a strike, and MegaMan walks on.',
         START=haunt(),

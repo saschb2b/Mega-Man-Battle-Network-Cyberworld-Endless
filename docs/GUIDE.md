@@ -1153,6 +1153,15 @@ second one brings the power back. Stand on a floor switch and you see
 everything until you step off. With ElecCross or TenguCross your light
 stays full.
 
+The two layers above a Nest are haunted, unless their area plays a game
+of its own. EvilSpirits hover in a knot off the way, and MegaMan has a
+few SoulWeapons for them, counted in the corner. Look at one from close
+by and press A: up and down pick the weapon, A strikes, B walks away. A
+red spirit goes in one hit, a yellow one takes two and a blue one three,
+but a hit from behind finishes any of them. Whoever is left right beside
+MegaMan bites. Clear them all and the layer has no more battles, and the
+spirits and your unused strikes turn into BugFrags.
+
 On Wi-Fi the endless net can sometimes offer **Crosstalk** in the
 Undernet's place. Three signals have got mixed up. Walk from pad to
 pad on the first island and watch the two lights in the corner.
@@ -1442,9 +1451,9 @@ begun in December has snow falling on Central Town, frozen battlefields
 in the Net, Dad's holiday mail and gift, the town's people in a
 holiday mood, and with BN4's ROM ColdMan among the deep acts' guardians),
 and Area games (the Undernet's lookouts, Green's vegetables, Robot
-Control's fire and Sky's patrols; off, the first and the last have random
-battles, the second a Recovery Mr. Prog's patch and the third a quiet
-floor, like any other area). A run keeps what it was started with, counts for
+Control's fire, Sky's patrols and the EvilSpirits above a Nest; off, the
+Undernet and Sky have random battles, Green a Recovery Mr. Prog's patch
+and the others a quiet floor, like any other area). A run keeps what it was started with, counts for
 everything, and its summary names what was off.
 
 **What does the Chip Archive take?** Mr.Prog introduces himself on

@@ -216,6 +216,21 @@ static int strike_before(int cx, int cy, int weapon, int made, SoulStrike *out) 
 	return best;
 }
 
+/* Whether a Mystery Data lies behind them, a spirit on every panel MegaMan
+ * comes to it from: one may lie among them, his to open whatever he strikes */
+static bool shuts_in(void) {
+	for (int i = 1; i < layer.nobj; ++i) {
+		int x = (int)layer.obj[i].x, y = (int)layer.obj[i].y, held = 0, open = 0;
+		for (int d = 0; d < 4; ++d) {
+			int nx = x + dir_dx[d], ny = y + dir_dy[d];
+			if (!inside(nx, ny) || ng_walk[ny][nx] < 0 || ng_walk[ny][nx] >= ng_walk[y][x]) continue;
+			++*(stands[ny][nx] ? &held : &open);
+		}
+		if (held && !open) return true;
+	}
+	return false;
+}
+
 /* A field round (cx, cy) from the weapons in `bag`, last strike first, its
  * spirits into layer.game and its strikes into way_out's tail: its worth, 0
  * where there is no room. A big one is worth more where a rash player is
@@ -248,7 +263,7 @@ static int make_field(int cx, int cy, const uint8_t *bag, int n, bool strong) {
 			if (abs(ys[k] - ys[i]) > h) h = abs(ys[k] - ys[i]);
 		}
 	}
-	if (ng_cuts(g->n, xs, ys)) return 0;
+	if (shuts_in() || ng_cuts(g->n, xs, ys)) return 0;
 	worth += 6 * (w < h ? w : h);   /* (a knot, and no row) */
 	return strong && layer_soul_rash(&bites) ? worth + HARD : worth;
 }
