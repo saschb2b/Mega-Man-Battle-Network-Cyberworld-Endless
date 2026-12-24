@@ -74,6 +74,8 @@ def ambush(dark, again=False):
         ('repeat', 'press A; wait 30', 'phase=custom', 60),
         ('expect', 'enemynames=' + body), ('expect', f'guardianhp={hp}'), ('expect', f'enemyhp={hp}'), *retry,
         ('repeat', 'press START; wait 10; press A; wait 60', 'phase=fight'), *WIN,
+        # The act's zenny in either body. BN5 has no reward row for DarkMegaMan, and what lies past its rows held 9216.
+        ('repeat', 'wait 5', 'reward!=none', 24), ('expect', 'reward=zenny 588'),
         ('repeat', 'press A; wait 12', 'ambush=clear', 120),
         ('repeat', 'press A; wait 12', 'ambush=release', 60),
         ('until', 'rescue=freed', 300), ('until', 'data=waiting', 400),

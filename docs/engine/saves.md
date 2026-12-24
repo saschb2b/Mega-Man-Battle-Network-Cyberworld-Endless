@@ -3,7 +3,7 @@ type: Feature
 title: "Portable saves"
 description: "Portable saves (issue #114): the SAVES screen's views (`src/saves/`), the `.cwsave` carrier and manifest (`src/core/backup*.c`), what travels, import checks, UNDO IMPORT and recovery, the automatic copy (`mirror.c`), and saves sent by a code and kept in step with a cloud slot over the Net Square's server (`saves_code.c`, `saves_cloud.c`, `transfer.c`, `cloud.c`)."
 tags: [engine, saves]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:09:14Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T22:34:00Z }
 ---
 
 # Portable saves
@@ -286,8 +286,9 @@ week and seed, unfinished or not, whether its crew has pulled it
 back, [the shared dive](../online/shared-dive.md), and how it began,
 [the week's net](../online/weekly-net.md), The start's fingerprint), a dive's end waiting
 to be posted, the deepest layer of the week's dives (the summary's
-"This week") and whether the portal has said what a dive is (byte 35,
-`told`, spare until 23 December 2026). It grows at its end: a file of an older build (28 or 36
+"This week") and what the portal has said a dive is (byte 35, `told`,
+spare until 23 December 2026: 1 that the player's own net waits, 2 their
+Virus Den as well). It grows at its end: a file of an older build (28 or 36
 bytes) reads with the new bytes zero, its dive's start none read.
 The normal slot's files are not written while a dive is played: a
 playtest hashed all twelve before a dive began and after it ended, the

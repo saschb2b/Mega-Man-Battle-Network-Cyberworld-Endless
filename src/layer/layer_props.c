@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "blackout.h"
 #include "blockers.h"
 #include "bytes.h"
 #include "debug.h"
@@ -69,6 +70,7 @@ uint32_t layer_props_objects(NpcList *npcs) {
 	lookouts_sprites(npcs);
 	kitchen_sprites(npcs);
 	firestorm_sprites(npcs);
+	blackout_sprites(npcs);
 	for (int i = 0; i < layer.nprops; ++i) {
 		const NetProp *p = &layer.props[i];
 		if (p->kind != PROP_SPRITE) continue;

@@ -3,7 +3,7 @@ type: Tool
 title: "Run log"
 description: "`runlog.txt` in the data folder (`src/director/runlog.c`) records every battle (seed, depth, area, kind, HP before and after, foes, busting level, reward), each layer left with its random battles, and each run's end with its economy's counts, on the handheld too."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:12:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T23:11:33Z }
 ---
 
 # Run log
@@ -40,9 +40,10 @@ for a dark layer's board) and the random battles fought on it, `guardian`
 and his number where one stood (`seed 00000004 depth 6 area 1 act 2 layer
 left battles 0 guardian g12`): a layer without a battle shows, which
 `build.py pacing` counts ([Pacing report](pacing-report.md)). One that plays its area's game ends
-in that game's name (`left battles 2 lookouts`,
+in that game's name (`left battles 2 lookouts`, `blackout` in Sky,
 [an area plays its own game](../game/field-games.md)), its battles
-`lookout` where one saw MegaMan and `ambush` where MegaMan got to him.
+`lookout` where one saw MegaMan, `patrol` where one ran into him on his
+round and `ambush` where MegaMan got to him.
 A last
 line gives where the run ended (`run over`, or `run won`) and its
 economy's counts: the chips found and the good among them, the Mystery

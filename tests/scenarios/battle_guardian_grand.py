@@ -14,7 +14,9 @@ INTRO = [
 ]
 
 AFTER = [
-    ('until', 'battle=guardian', 2400),
+    ('until', 'phase=custom|phase=fight', 2400),
+    ('expect', 'battle=guardian'),
+    ('expect', 'bustingby=boss'),
     ('until', 'guardian~beaten', 10000),
     ('repeat', 'wait 8', 'staging=logout', 200),
     ('expect', 'camera=arena'),

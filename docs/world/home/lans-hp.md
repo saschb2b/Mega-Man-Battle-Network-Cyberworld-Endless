@@ -3,7 +3,7 @@ type: Feature
 title: "Lan's HP after an act, the warp zone"
 description: "Lan's HP at jack-in and after each act, with a boardwalk between the pads, the courier, archive and Online Gate below and a garden shared by the two practice rooms above."
 tags: [world, home]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:36:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T22:34:00Z }
 ---
 
 # Lan's HP after an act, the warp zone
@@ -51,6 +51,8 @@ panels square to three. From the boardwalk, walk straight through the
 blue ring to visit the den. Mettaur now waits to one side of the ring.
 Talking to it still takes MegaMan in. The two entrances share the same
 ring, shown against green on the landing and grass in the clearing.
+On a weekly dive both stay lookouts, since [the den stays
+home](../../game/virus-partner.md#closed-on-a-weekly-dive).
 The bridge, stairs and turns stay put whichever opens first. A flower
 opens along the walk for each act won this cycle. The planters beside
 the archive show the size of the pack the profile has earned, refreshed

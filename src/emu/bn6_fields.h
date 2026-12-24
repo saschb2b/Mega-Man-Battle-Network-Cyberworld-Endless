@@ -6,6 +6,7 @@
 
 #include "bn6.h"
 #include "bn6_map.h"
+#include "bn6_pet.h"
 #include "emu.h"
 
 /* An object's first byte, its flags: whether the game draws it (BN6_PLAYER's:
@@ -21,6 +22,9 @@ static inline int bn6_player_z(void) { return (int)emu_read32(BN6_PLAYER_Z) >> 1
  * after one (eScreenFade's first byte): a jack-in's flash, a warp's, a
  * jack-out's, and the fade back in after each */
 static inline bool bn6_screen_faded(void) { return emu_read8(BN6_SCREEN_FADE) == 1; }
+
+/* Whether a SneakRun's walk isn't used up yet */
+static inline bool bn6_sneaking(void) { return emu_read32(emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_STEPS) + BN6_STEPS_SNEAK) != 0; }
 
 /* Central Town's storm only. Other effects can own the same slot. */
 static inline bool bn6_snowing(void) {

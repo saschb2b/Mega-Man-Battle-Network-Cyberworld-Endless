@@ -25,7 +25,7 @@ So is the start: the short net, the Standard [[Starting_folders|folder]], threat
 
 ## A net of its own
 
-A dive is not a new run of yours. Your run waits in its own save, untouched, and whatever you find on a dive stays there: chips, zenny, songs and the viruses that join your BtlrCard. The portal says so before your first dive ("YOUR OWN NET WAITS. ALL FINDS STAY DOWN THERE!"), and the names tell the two apart all the way.
+A dive is not a new run of yours. Your run waits in its own save, untouched, and whatever you find on a dive stays there: chips, zenny, songs and the viruses that join the BtlrCard there. The portal says so before your first dive ("YOUR OWN NET WAITS. ALL FINDS STAY DOWN THERE!"), and the names tell the two apart all the way.
 
 | | Your own run | The week's dive |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ A dive is not a new run of yours. Your run waits in its own save, untouched, and
 | CONTINUE and [[Saves|RUNS]] | 01 L4 | Weekly L4 |
 | The end | RESULT | WEEKLY DIVE |
 
-The viruses of your [[Virus_Den]] come along, each in the form you raised it to. What they learn on the dive ends with it.
+Your [[Virus_Den]] stays home, and so do your partners. The [[Virus_Battler]] lends you a card of his own for his battles, with Mettaur and Gunner on it.
 
 ## Diving
 
@@ -103,7 +103,7 @@ Only dives begun with the week’s standard setup and a fresh MegaMan qualify. D
 
 ## What it pays
 
-Nothing, by design. A dive opens nothing in the [[Unlocks|unlocks]], counts in no record of the normal runs, and whatever it earns stays in the dive's own profile and is let go at the next dive. Everyone starts from the same standard profile. Only the viruses of the Den differ from player to player.
+Nothing, by design. A dive opens nothing in the [[Unlocks|unlocks]], counts in no record of the normal runs, and whatever it earns stays in the dive's own profile and is let go at the next dive. Everyone starts from the same standard profile.
 
 Divers do not [[Trade_Central|trade]]: every dive plays the same chips, so the clerk turns a diver away. Others change a dive's odds, never its prize.
 

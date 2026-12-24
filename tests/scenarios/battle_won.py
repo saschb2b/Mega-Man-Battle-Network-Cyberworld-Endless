@@ -16,6 +16,7 @@ def won(seed, foes, reward, paid):
             ('expect', 'rules=plain'),
             ('until', 'phase=results', 3000),
             ('expect', 'result=won'),
+            ('expect', 'bustingby=virus'),
             ('expect', f'foes={foes}'),
             ('expect', f'down={foes}'),
             ('expect', f'reward~{reward}'),

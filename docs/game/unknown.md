@@ -3,7 +3,7 @@ type: Design
 title: "Unknown"
 description: "What's built of the caller nobody knows, once the other MegaMan is home: what Dad told a new helper the night it began, a wall of everywhere MegaMan has ever been, a light that climbs from layer 34 to 12 and stops, who waits at an act's end then, how Dad ends his sentence, and what it draws."
 tags: [game, design, story]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T21:55:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T23:45:00Z }
 sources:
   - resource: docs/game/unknown-caller.md
     title: "The whole story, which every scene here is checked against"

@@ -3,7 +3,7 @@ type: Feature
 title: "The Virus Battler"
 description: "BN6's Virus Battler in a run: his Mr.Prog on a side path, the BtlrCard on the profile, battle mode 6's VIRUS LIST and timed fight, the five Battlers' series, the stake and the pot, by BN6's own code."
 tags: [world, level-design]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:09:14Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T22:34:00Z }
 ---
 
 # The Virus Battler
@@ -58,7 +58,12 @@ The first Battler gives the card, Mettaur and Gunner before asking
 for the stake. Declining still leaves both starters on the card.
 How long it lasts comes first, YOURS FOR GOOD! on a run of one's own and
 ONLY FOR THIS DIVE! on the week's ([Kept across
-runs](../../game/virus-partner.md#kept-across-runs)).
+runs](../../game/virus-partner.md#kept-across-runs)). On a dive the card
+is lent (`BTLR_CARD_LENT`): it is good for the Battlers' series and the
+Rares deleted there, and opens [no den and no
+partner](../../game/virus-partner.md#closed-on-a-weekly-dive). A player
+whose own card is at home (`BTLR_CARD_HOME` on the dive's profile) knows
+the rules, so the Battler skips them, asks for the card and lends his.
 On each layer the game receives the stored flags and the key item.
 After each battle the director reads back any new Virus Data registered
 by BN6's results screen and saves it to the profile.
@@ -108,8 +113,8 @@ from farming him.
 
 **Practice at home** (issue #921, the owner's call of 29 November 2026:
 another NPC in Lan's HP for training, with a screen of his own). A player asked on Discord to try a
-team before zenny rides on it. Once the profile holds the BtlrCard, a
-HeelNavi stands on the two-colour court in [Lan's HP](../home/lans-hp.md),
+team before zenny rides on it. Once the profile holds a BtlrCard of the
+player's own, a HeelNavi stands on the two-colour court in [Lan's HP](../home/lans-hp.md),
 up the second stair or across the bridge from the Battle Lab (`src/map/lanhp.c`,
 his course `src/director/spar.c`, his lines `spar_words.c`): BN6's own
 BtlrCard seller is a HeelNavi on Class 1-2's blackboard

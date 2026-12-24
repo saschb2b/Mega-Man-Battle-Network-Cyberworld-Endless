@@ -3,7 +3,7 @@ type: Design
 title: "The Virus Den and MegaMan's partner"
 description: "The Virus Den, the BtlrCard families you can bring on a run, how a call chip works and grows, what the den remembers, and the design choices behind it."
 tags: [game, design, viruses, meta]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:09:14Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T22:34:00Z }
 sources:
   - id: discord
     resource: "https://discord.com/channels/1572977737558265896/1572978639568511006 (the ideas forum: Virus \"Pet\" System, Gotcha Force Style Virus Mode, Greg's idea, Operation Battle Mode) and #general, read through the owner's signed-in browser"
@@ -78,16 +78,37 @@ each:
   from your card". Somebody who has brought one on two runs already has
   found the row and is told neither.
 
-The viruses this player missed were on the week's dive, which has
-[a den of its own](../online/weekly-net.md#telling-a-dive-from-a-run). A
-dive begins with the card as it is at home, so a Mettaur raised to V2
-comes along as a V2. What joins, grows or is learned down there ends with
-the dive, and the same places say so: ONLY FOR THIS DIVE!, THIS DIVE
-ONLY, and no row in RECORDS.
+### Closed on a weekly dive
+
+The viruses this player missed were on [the week's
+dive](../online/weekly-net.md#telling-a-dive-from-a-run), which had a
+copy of the den. A player could spend visits and chips on a virus there
+and lose it with the dive a few layers later. A partner raised at home
+came along, so a V2 owner started ahead of everyone else on the Board.
+The owner's call the same day closes both: **the den stays home on a
+weekly dive, and so does every partner.**
+
+A dive's profile starts with no card (`standard_profile`,
+`src/core/weekly.c`). Lan's HP then has no ring to the clearing and no
+HeelNavi to practise with, and the folder has no VP chip. The
+[Virus Battler](../world/level-design/virus-battler.md) lends a card of
+his own for his series. It has Mettaur and Gunner on it and takes the
+Rares deleted on that dive. `partner_card` (`src/core/partner.c`) tells
+it from the player's: `BTLR_CARD_LENT` opens no den and no partner.
+
+A dive must not look like a lost den again, so a player who has one hears
+where it is. The portal says YOUR NET AND DEN WAIT before the first dive
+with it. The Battler asks for the card, MegaMan answers "It's at home
+with our viruses!" and the Battler lends his.
+
+A dive begun before this change keeps its card, den and partner until it
+ends. Only there does Grow still read THIS DIVE ONLY.
 
 `virus-partner/kept-across-runs` wins the card and a Rare in one run,
 cares for one at home, is deleted and finds all of it in the next run.
-`weekly-dive/viruses-stay-down-there` holds the other half.
+`weekly-dive/den-stays-home` picks a partner, dives without it and has it
+back in the next run. `weekly-dive/viruses-stay-down-there` wins a virus
+on the lent card and loses it with the dive.
 
 ## The clearing
 
@@ -320,8 +341,8 @@ The owner's exception to the [meta rule](core-loop.md) is one lasting
 bond. A chosen form joins the next dive at full strength in that same
 Mega slot. Older diaries start with the best recorded form. In the
 [Square](../online/arena/overview.md) the highest tier comes at full HP,
-the current one winning a tie. A shared dive uses each caller's run HP
-and form.
+the current one winning a tie. A weekly dive has [no
+partner](#closed-on-a-weekly-dive).
 
 The tension is attachment across runs against mastery on a fresh dive.
 Care makes the return home matter. A feat asks the player to time the
@@ -695,4 +716,5 @@ except the last.
    it until BN5's engine is looked into). Nine runs in ten carry BN5
    ([the core loop](core-loop.md), What the statistics say).
 8. **In NetBattles and online from the start** (chosen over leaving it out
-   at first).
+   at first). The week's dive went the other way on 23 December 2026:
+   [no partner there](#closed-on-a-weekly-dive).

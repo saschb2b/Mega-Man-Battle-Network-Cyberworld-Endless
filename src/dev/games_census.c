@@ -11,6 +11,7 @@
 
 #include "director_steps.h"
 #include "net.h"
+#include "net_blackout.h"
 #include "net_gen.h"
 #include "net_games.h"
 #include "netmap.h"
@@ -25,15 +26,26 @@
 typedef struct { int layers, by_pieces[GAME_SPOTS + 1], way, held, apart[32], pieces, off, cut, without; } Tally;
 static Tally tallies[GAME_KINDS][2];   /* (on the way, on a risked layer) */
 static int drawn[GAME_KINDS];
+static int power[3][3];   /* Sky's dark layers by the batteries and the switches they have */
 
-/* the panels a piece sees, marked `mark` over the map's letters */
-static int held(char m[MAP_H][MAP_W], const GameSpot *p) {
+/* a panel of a piece's over the map's letters: whether the way is on it */
+static int mark(char m[MAP_H][MAP_W], int x, int y) {
+	bool way = ng_way_band[y][x] == 2;
+	m[y][x] = way ? 'X' : 'x';
+	return way;
+}
+
+/* the panels a piece sees, or walks over, marked so */
+static int held(char m[MAP_H][MAP_W], const GameSpot *p, int kind) {
 	static const int step[4][2] = { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 } };
 	int n = 0;
+	if (kind == GAME_BLACKOUT) {
+		uint8_t at[ROUND_PANELS][2];
+		for (int k = p->what == SKY_ROUND ? layer_round_panels(p, at) : 0; k-- > 0;) n += mark(m, at[k][0], at[k][1]);
+		return n;
+	}
 	for (int k = 1; k <= p->reach[p->dir & 3] && p->reach[p->dir & 3] != GAME_BLIND; ++k) {
-		int x = p->x + step[p->dir & 3][0] * k, y = p->y + step[p->dir & 3][1] * k;
-		n += ng_way_band[y][x] == 2;
-		m[y][x] = ng_way_band[y][x] == 2 ? 'X' : 'x';
+		n += mark(m, p->x + step[p->dir & 3][0] * k, p->y + step[p->dir & 3][1] * k);
 	}
 	return n;
 }
@@ -58,6 +70,9 @@ static void count(FILE *out, uint32_t seed, int depth, int side) {
 	Tally *t = &tallies[g->kind][side != LAYER_NORMAL];
 	++t->layers;
 	++t->by_pieces[g->n];
+	int has[SKY_SWITCH + 1] = { 0 };
+	for (int i = 0; i < g->n; ++i) ++has[g->spot[i].what];
+	if (g->kind == GAME_BLACKOUT && g->level) ++power[has[SKY_BATTERY]][has[SKY_SWITCH]];
 	for (int y = 0; y < MAP_H; ++y)
 		for (int x = 0; x < MAP_W; ++x) {
 			bool way = ng_floor_cell(x, y) && ng_way_band[y][x] == 2;
@@ -66,7 +81,7 @@ static void count(FILE *out, uint32_t seed, int depth, int side) {
 		}
 	int least = 31;
 	for (int i = 0; i < g->n; ++i) {
-		t->held += held(m, &g->spot[i]);
+		t->held += held(m, &g->spot[i], g->kind);
 		for (int k = 0; k < i; ++k) {
 			int d = abs(g->spot[i].x - g->spot[k].x) + abs(g->spot[i].y - g->spot[k].y);
 			if (d < least) least = d;
@@ -78,7 +93,7 @@ static void count(FILE *out, uint32_t seed, int depth, int side) {
 		int k = layer.obj[i].type;
 		m[(int)layer.obj[i].y][(int)layer.obj[i].x] = k == OBJ_MYSTERY ? 'm' : k == OBJ_EXIT ? 'E' : i == 0 ? 'S' : 'o';
 	}
-	for (int i = 0; i < g->n; ++i) m[g->spot[i].y][g->spot[i].x] = (char)('1' + i);
+	for (int i = 0; i < g->n; ++i) m[g->spot[i].y][g->spot[i].x] = g->spot[i].what == SKY_BATTERY ? 'B' : g->spot[i].what == SKY_SWITCH ? 'L' : (char)('1' + i);
 	fprintf(out, "\n%s, seed %08x depth %d%s: %d pieces\n", layer_game_name(g->kind), (unsigned)seed, depth, side ? " risked" : "", g->n);
 	draw(out, m);
 }
@@ -92,7 +107,10 @@ static void left(const LayerGame *made, int side) {
 		++t->pieces;
 		/* (a cube is no floor itself: the panel behind it is) */
 		bool cube = made->kind == GAME_FIRESTORM;
-		t->off += cube ? layer.cell[is->y][is->x] != C_SOLID || !ng_floor_cell(is->x + dir_dx[is->dir & 3], is->y + dir_dy[is->dir & 3]) : !ng_floor_cell(is->x, is->y);
+		uint8_t at[ROUND_PANELS][2];
+		bool off = cube ? layer.cell[is->y][is->x] != C_SOLID || !ng_floor_cell(is->x + dir_dx[is->dir & 3], is->y + dir_dy[is->dir & 3]) : !ng_floor_cell(is->x, is->y);
+		for (int k = made->kind == GAME_BLACKOUT && is->what == SKY_ROUND ? layer_round_panels(is, at) : 0; k-- > 0;) off |= !ng_floor_cell(at[k][0], at[k][1]);
+		t->off += off;
 		t->cut += memcmp(was->reach, is->reach, sizeof was->reach) != 0;
 	}
 }
@@ -142,6 +160,9 @@ int games_census_run(const char *dir, int runs) {
 			fprintf(out, "; %d pieces, %d off the floor, %d looks cut\n", t->pieces, t->off, t->cut);
 			off += t->off;
 		}
+	for (int b = 0; b < 3; ++b)
+		for (int s = 0; s < 3; ++s)
+			if (power[b][s]) fprintf(out, "in the dark, %d batteries and %d switches: %d layers\n", b, s, power[b][s]);
 	fclose(out);
 	printf("the areas' games in %s%s\n", path, off ? ", a piece stands off the floor" : "");
 	return off > 0;
