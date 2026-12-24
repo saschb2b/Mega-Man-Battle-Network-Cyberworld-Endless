@@ -102,7 +102,7 @@ static const char *const calls[] = {
 static const char mirror_line[] = "@O Your father practiced a speech all week.|@O In front of the bathroom mirror.|@L Was it any good?|@O The mirror liked it.";
 static const char front_row[] = "@O Did you watch your father's video?|@L Um... Almost!|@O I'm in the front row,Lan.";
 
-/* Dream Land, for whoever has not tried his bed yet */
+/* Dream Land: once, whether he has tried his bed yet or not */
 const char mom_nap[] = "@O You were up at six,Lan. Take a nap.|@L MOM! I'm in SIXTH GRADE!|@O You still talk in your sleep.|@L What did I say!?|@O \"Five more minutes.\"";
 
 /* Small things she wonders about (docs/game/unknown-caller.md, For whoever talks to people) */
