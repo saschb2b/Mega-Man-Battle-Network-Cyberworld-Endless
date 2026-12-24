@@ -52,6 +52,8 @@ bool camp_story_told(int scene);
  * first dive (an older profile looks back on that night), or an ending
  * quit halfway. False where none is due. */
 bool camp_story_start(void);
+/* Whether it did, from that scene's end until the title. */
+bool camp_story_opened(void);
 /* What Dad's call as the run begins is about (town.h's TOWN_CALL_*; asked
  * once a run: where it is that somebody has come closer, they have from
  * here on), and that it was said. And whether a run that begins with a

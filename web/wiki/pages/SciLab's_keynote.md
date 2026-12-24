@@ -16,16 +16,18 @@ infobox:
 
 ## Its mail
 
-MegaMan is out on the net, he has said what he had to say there, and the PET rings: a mail from SciLab, *The new PET*. The [[Data_Capsule]] offers it for ten seconds, and its button starts the show.
+The show waits until a player's first run is over. On the next one MegaMan is out on the net, he has said what he had to say there, and the PET rings: a mail from SciLab, *The new PET*. The [[Data_Capsule]] offers it for ten seconds, and its button starts the show.
 
 | | |
 | --- | --- |
-| A new run | In [[Lan's_HP]], at the first jack-in |
+| The first run | Nothing yet |
+| A new run after it | In [[Lan's_HP]], at the first jack-in |
 | A run that goes on | Where MegaMan stands as it is taken up again |
+| A start with a scene of the [[Story]] | At the next start |
 | Not watched | The capsule offers it at two more starts |
 | Watched or skipped once | Never told of again, in any run of the profile |
 
-The letter stays in E-Mail in every run, and closing it plays the show again. In the [[Net_Square]] it does not play, since the others there go on meanwhile, and a dive of the week's [[DeepNet]] has no mail of it.
+The letter then stays in E-Mail in every run, and closing it plays the show again. In the [[Net_Square]] it does not play, since the others there go on meanwhile, and a dive of the week's [[DeepNet]] has no mail of it.
 
 ## What it shows
 

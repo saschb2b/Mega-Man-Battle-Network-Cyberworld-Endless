@@ -43,6 +43,7 @@ typedef struct {
 	bool missed;    /* a dark layer's special route left unfound on the act before's board (at home): the ROUTE panel's faded row (docs/game/ways-on.md, The teases) */
 	bool route;     /* a special route found on the act before's dark layer (at home; on a layer, this act's): the next fork's third way (docs/game/liberation/) */
 	bool veteran;   /* a profile that has met seven guardians, found two Spins and beaten the rival (captures: the PET's mail) */
+	int runs;       /* runs=N: at least N runs behind the profile (what waits for the first one's end: SciLab's mail, docs/game/keynote.md); 0 left alone */
 	bool folders;   /* every starting folder open in the profile (captures: the setup's Folder row, each folder's first hand) */
 	int duels;      /* duels=N: the rival's wins made N, for a capture of a rung or an official gate (docs/game/rival.md); -1 left alone */
 	int looks;      /* looks=MASK: MegaMan's palettes owned and said (a bit each, 1 << LookPalette; docs/game/looks-earning.md), for a route's scenario; 0 left alone */

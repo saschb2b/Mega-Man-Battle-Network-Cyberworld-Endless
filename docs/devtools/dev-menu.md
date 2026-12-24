@@ -170,7 +170,9 @@ exit was reached at), `missed` (with `--scene home`, a special route left unfoun
 so the next fork offers its third way, [Special routes](../game/liberation/special-routes.md), Special
 routes), `veteran` (a profile that has met seven
 guardians, found two Spins and won three of the rival's duels, where it
-has none: the PET's mails for `build.py screenshots pet`), `discord` (Discord's presence on a developer's start, a headless one
+has none: the PET's mails for `build.py screenshots pet`), `runs=N` (a
+profile with at least N runs behind it, and nothing else of them:
+[SciLab's mail](../game/keynote.md#its-mail) waits for the first), `discord` (Discord's presence on a developer's start, a headless one
 included, so an autopilot run shows on the friend list and a capture of
 Options' Game page has its Discord line:
 [Discord's presence](../engine/discord.md)), `folders`

@@ -788,15 +788,16 @@ none of them.
 
 ### SciLab's keynote
 
-The first time you are out on the Net the PET rings: SciLab has sent a
-mail about the new PET. [The Data Capsule](#the-data-capsule) offers it
-right there and its button starts the show. Dad stands on a stage and
+Once your first run is over, the PET rings the next time you are out on
+the Net: SciLab has sent a mail about the new PET. [The Data
+Capsule](#the-data-capsule) offers it right there and its button starts
+the show. Dad stands on a stage and
 shows a full hall what this game adds to BN6's PET, and the screen behind
 him says where you find it. It takes about two and a half minutes. A
 turns the page, holding B hurries, Start skips the whole thing.
 
-A run you already have going gets the mail too, where MegaMan stands. You
-are told of it once. After that it lies in E-Mail in every run, and
+A later run you already have going gets the mail too, where MegaMan
+stands. You are told of it once. After that it lies in E-Mail in every run, and
 closing the letter plays it again. Your run waits meanwhile and goes on
 exactly as it was.
 

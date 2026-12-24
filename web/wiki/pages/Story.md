@@ -61,7 +61,7 @@ The opening has two parts, the lab and Lan's room, and so has the first of the l
 
 What was said at SciLab goes around. Lan's mother asks about it when he talks to her, the people of [[Central_Town]] talk about the night before his first dive, and on the night before the Nest Dr. Hikari is home for dinner.
 
-A few minutes after the first dive has begun a mail offers [[SciLab's_keynote]]. That show is from last week.
+Once the first run is over a mail offers [[SciLab's_keynote]]. That show is from the week before the first dive.
 
 ## Notes
 

@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "SciLab's keynote"
-description: "The show that introduces what the game adds to BN6's PET (`src/director/keynote_show.c`): a mail from SciLab once MegaMan is out on the Net, a hall of our own played by BN6's own characters, who gets it and how often, its scenes, and how the run is kept meanwhile."
+description: "The show that introduces what the game adds to BN6's PET (`src/director/keynote_show.c`): a mail from SciLab once a player's first run is over, a hall of our own played by BN6's own characters, who gets it and how often, its scenes, and how the run is kept meanwhile."
 tags: [game, pet, home, onboarding]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:20:00Z }
 sources:
@@ -34,13 +34,21 @@ the title, whatever he had to say there is said, and for 40 frames nothing
 else goes on. Then the PET rings in BN6's own box ("\*beep beep!\*", its
 effect and its sound), MegaMan says who wrote, and the capsule offers it:
 NEW MAIL, The new PET, WATCH on its button. The mail is a week old, he
-adds, and SciLab still had their old address. A new player has just seen Dad up all night with
-[a copied Net](base-camp.md), so the show has to be from before it.
+adds, and SciLab still had their old address, so the show is from before
+[the Net was copied](base-camp.md).
+
+It waits until a player's first run is over. That run begins with Dad up
+all night, and minutes later he stood on a stage in good spirits. The
+owner let it wait on 24 December 2026. For the same reason no mail comes
+at a start that tells a scene. Whoever played before there was a story
+sees that night first, and hears of the show one start later.
 
 | | |
 | --- | --- |
-| A new run | in Lan's HP, after MegaMan's greeting there |
+| A player's first run | nothing yet, and no letter in E-Mail |
+| A new run after it | in Lan's HP, after MegaMan's greeting there |
 | A run that goes on (CONTINUE, SAVES) | where he stands, on a layer or in Lan's HP |
+| A start that tells a scene | the next one |
 | Seen once, in any run | never told of again |
 | Left unwatched | the next two starts the capsule alone offers it, then nothing does |
 | From then on | in every run's E-Mail, from SciLab, with NEW while it is unseen |

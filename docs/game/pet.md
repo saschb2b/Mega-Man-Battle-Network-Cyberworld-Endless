@@ -132,7 +132,7 @@ again on each layer, read and never marked NEW:
   each new code ([The meta layer](meta/overview.md)).
 - **Endless Net** (from NetBBS): netizens' threads about the net, more as
   the profile goes deeper, NEW with each new post ([Rumors](meta/rumors.md)).
-- **The new PET** (from SciLab), from the start: [their keynote](keynote.md),
+- **The new PET** (from SciLab), once a first run is over: [their keynote](keynote.md),
   which shows what this game adds to the PET. It plays as the letter is
   closed, any number of times, and is NEW until it has been seen.
 - **Colors**, from the first palette past Classic, NEW once: where MegaMan
