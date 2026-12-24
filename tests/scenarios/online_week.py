@@ -446,14 +446,16 @@ MANY['drawn-over-nothing'] = dict(CAST, START=LOUD, GAMES={'beta': LOUD}, STEPS=
 ))
 
 # A crewmate's plate with his layer (issue #781): Alpha a layer down by the dev menu, still in the crew for
-# crew_away_ms, Beta's plate reads "Alpha L2 100/100", its layer apart from its HP.
+# crew_away_ms, Beta's plate reads "Alpha L2 100/100", its layer apart from its HP. Looked for from his going, his game
+# running on unstepped: Chaud's call opens on every act's second layer, and the plate reads "Alpha BUSY" while it is up
+# (looked for after Alpha's own steps, the call was often open first).
 NEXT_LAYER = 'hold SELECT 2; hold SELECT+R 4; wait 10; ' + 'press DOWN; wait 4; ' * 7 + 'press A; wait 30'
 MANY['plate-another-layer'] = dict(CAST, GAMES={'beta': online.HOME}, STEPS=online.course(
     MANY['dive-together']['STEPS'],
     ('do', NEXT_LAYER),
-    ('until', 'layer=2', 1200),
-    soon('mate0~layer 2', 'beta', 900),
+    online.paced('mate0~layer 2', 'beta', 9),
     ('@beta', 'do', 'shot'),
+    ('expect', 'layer=2'),
 ))
 
 # Five divers on one spot: four in a crew, the first there, and the fifth outside it; one of the four walks off and
