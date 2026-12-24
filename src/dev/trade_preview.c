@@ -5,6 +5,7 @@
 
 #include "devtools.h"
 #include "online_board.h"
+#include "power_check.h"
 #include "trade_central.h"
 #include "trade_screen.h"
 
@@ -25,10 +26,16 @@ void trade_preview(const char *spec) {
 		trade_screen_deal((TradeChip){ (uint16_t)a, (uint8_t)b }, (TradeChip){ (uint16_t)c, (uint8_t)d }, PARTNER);
 		on = true;
 	} else if (!strcmp(spec, "swap")) trade_screen_swap();
+	else if (!strcmp(spec, "powers")) power_check();
 	else fprintf(stderr, "trade preview: what is \"%s\"?\n", spec);
 }
 
 bool trade_preview_on(void) { return on; }
+
+void trade_preview_describe(FILE *f) {
+	if (on) trade_screen_describe(f);
+	power_check_describe(f);
+}
 
 uint32_t trade_preview_keys(uint32_t keys) {
 	if (!on) return keys;

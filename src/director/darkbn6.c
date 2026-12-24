@@ -6,6 +6,7 @@
 
 #include "bn6.h"
 #include "bytes.h"
+#include "chip_power.h"
 #include "chips.h"
 #include "darkchips.h"
 #include "data.h"
@@ -62,6 +63,7 @@ static void power(bool own) {
 		int id = DARK_BN6_FIRST + i, from = own ? id : darkbn6_base(id);
 		if (!from || !record(from) || darkbn6_bn5_code(id)) continue;
 		emu_write(record_bus(id) + BN6_CHIP_ATTACK_POWER, record(from) + BN6_CHIP_ATTACK_POWER, 2);
+		chip_power_written(id, get16(record(from) + BN6_CHIP_ATTACK_POWER));
 	}
 	powered = own;
 	if (emu_debug_on()) fprintf(stderr, "dark: BN6's DarkChips show %s power\n", own ? "their own" : "their base chips'");

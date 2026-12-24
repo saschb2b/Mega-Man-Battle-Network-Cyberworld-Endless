@@ -1,0 +1,75 @@
+Cyberworld Endless's changes to PPSSPP's headless runner (psp_bench.py's
+setup_ppsspp), GPL-2.0 or later as PPSSPP. Neither does anything unasked:
+
+CW_USER_MB: what a program with MEMSIZE=1 is given. PPSSPP hands out all 56
+MB, a PSP-2000 or later 51 (docs/engine/emulation/small-handhelds.md).
+
+CW_PROF: a file for a profile, "second pc ra hits" a line, the program
+counter and the return address every CW_PROF_US (100) emulated microseconds.
+
+diff --git a/Core/HLE/sceKernelMemory.cpp b/Core/HLE/sceKernelMemory.cpp
+--- a/Core/HLE/sceKernelMemory.cpp
++++ b/Core/HLE/sceKernelMemory.cpp
+@@ -15,6 +15,7 @@
+ // Official git repository and contact information can be found at
+ // https://github.com/hrydgard/ppsspp and http://www.ppsspp.org/.
+ 
++#include <cstdlib>
+ #include <algorithm>
+ #include <string>
+ #include <vector>
+@@ -322,11 +323,45 @@ void __KernelVplEndCallback(SceUID threadID, SceUID prevCallbackId);
+ void __KernelFplBeginCallback(SceUID threadID, SceUID prevCallbackId);
+ void __KernelFplEndCallback(SceUID threadID, SceUID prevCallbackId);
+ 
++// (Cyberworld Endless: CW_PROF's samples)
++static int cwProfEvent = -1;
++static std::map<std::pair<u32, std::pair<u32, u32>>, u32> cwProfHits;
++
++static int CwProfUs() {
++	const char *us = getenv("CW_PROF_US");
++	return us ? atoi(us) : 100;
++}
++
++static void CwProfHit(u64 userdata, int cyclesLate) {
++	const u32 second = (u32)(CoreTiming::GetGlobalTimeUs() / 1000000);
++	cwProfHits[{second, {currentMIPS->pc, currentMIPS->r[31]}}]++;
++	CoreTiming::ScheduleEvent(usToCycles(CwProfUs()) - cyclesLate, cwProfEvent, 0);
++}
++
++static void CwProfWrite() {
++	const char *name = getenv("CW_PROF");
++	if (!name || cwProfHits.empty()) return;
++	if (FILE *f = fopen(name, "w")) {
++		for (auto &h : cwProfHits) fprintf(f, "%u %08x %08x %u\n", h.first.first, h.first.second.first, h.first.second.second, h.second);
++		fclose(f);
++	}
++	cwProfHits.clear();
++}
++
+ void __KernelMemoryInit()
+ {
++	if (getenv("CW_PROF")) {
++		cwProfEvent = CoreTiming::RegisterEvent("CWProfile", &CwProfHit);
++		CoreTiming::ScheduleEvent(usToCycles(CwProfUs()), cwProfEvent, 0);
++	}
+ 	MemBlockInfoInit();
+ 	kernelMemory.Init(PSP_GetKernelMemoryBase(), PSP_GetKernelMemoryEnd() - PSP_GetKernelMemoryBase(), false);
+-	userMemory.Init(PSP_GetUserMemoryBase(), PSP_GetUserPartitionEnd() - PSP_GetUserMemoryBase(), false);
++	u32 userPartition = PSP_GetUserPartitionEnd() - PSP_GetUserMemoryBase();
++	if (const char *mb = getenv("CW_USER_MB")) {
++		const u32 most = (u32)atoi(mb) << 20;
++		if (most && most < userPartition) userPartition = most;
++	}
++	userMemory.Init(PSP_GetUserMemoryBase(), userPartition, false);
+ 	volatileMemory.Init(PSP_GetVolatileMemoryStart(), PSP_GetVolatileMemoryEnd() - PSP_GetVolatileMemoryStart(), false);
+ 
+ 	Memory::Memset(PSP_GetKernelMemoryBase(), 0, PSP_GetKernelMemoryEnd() - PSP_GetKernelMemoryBase());
+@@ -391,6 +426,7 @@ void __KernelMemoryDoState(PointerWrap &p)
+ 
+ void __KernelMemoryShutdown()
+ {
++	CwProfWrite();
+ #ifdef _DEBUG
+ 	DEBUG_LOG(Log::sceKernel, "Shutting down volatile memory pool");
+ 	volatileMemory.ListBlocks(LogLevel::LDEBUG);

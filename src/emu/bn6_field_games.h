@@ -203,9 +203,9 @@
 #define BN6_STORM_TOUCH       0x080A6C24u /* a flame's test of MegaMan, r5 its object: any flame has him, off the floor trigger 0xC0 + the storm's way */
 #define BN6_STORM_FLAME       5           /* the map-object handler of a flame: +5 it is on the screen, +0xC and +0x10 x and y (16.16), 16 less and 16 more than its middle */
 #define BN6_STORM_CUBE_SPRITE 0x0C        /* list 7's, compressed as the flame's is */
-#define BN6_STORM_FIRE_SPRITE 0x0B
+#define BN6_STORM_FIRE_SPRITE 0x0B        /* ... and the flame's */
 #define BN6_STORM_STATE       0x02013960u /* its state, kept over a battle at 0x02000AC0: +0 its part, 1 the embers, 2 and 3 the fire, 4 and 5 the end; */
-#define BN6_STORM_STATE_BYTES 0x20
+#define BN6_STORM_STATE_BYTES 0x20        /* ... its size */
 #define BN6_STORM_WAY         0x02013965u /* ... the way it flies (0 world +x, 1 +y, 2 -x, 3 -y), */
 #define BN6_STORM_WARNS       0x0201396Bu /* ... the frames of embers before the fire, */
 #define BN6_STORM_COOLING     0x02013972u /* ... those left of the end, */

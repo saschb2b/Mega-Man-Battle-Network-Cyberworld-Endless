@@ -3,7 +3,7 @@ type: Code Map
 title: "The tests"
 description: "What the ROM-free unit tests cover (`tests/test_core.c`, `test_backup.c`, `test_saves.c`, the transfer, discovery and map-slot tests, the Android saves and Steam scripts, the voice catalog) and the lint baselines."
 tags: [code]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:55:42Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T21:14:54Z }
 ---
 
 # The tests
@@ -15,6 +15,7 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:55:42Z }
 | `tests/xdiff/{spidy,boomer,dharma,weather,moloko,gaia}_*.json`, `legit/bn4/hold_flash.json` | [BN4 families](../multirom/families.md) across all six grades, three opening damage checks and the shared hit flash. |
 | `tests/xdiff/chip_team_*.json` | Compare the sixteen [Team ProtoMan chip attacks](../rom/bn5-ds.md#chips-and-battle-code) with their original routines for 300 fight frames each, including the DS variants in dark mode. |
 | `tests/scenarios/party_chip_power.py` | Check the base power in [each hand on a shared field](../online/arena/two-a-side/hands.md#chip-power) with different HP for the lead and partners. |
+| `tests/scenarios/trade_chip_power.py`, `tests/test_chip_power.c`, `test_chip_power.h` | [A chip's power on its card](../multirom/chips-code.md#a-chips-power-on-a-card): NumbrBl N and four other pairs in the chip trade, the spares list, and every chip against BN6's own routine. In test_core, the flags, the ten time limits, a power the engine wrote and the other games' rows on made-up ROMs. |
 | `tests/scenarios/arena_bn4.py` | Choose BugChain and both DarkNeo recipes in [linked play](../online/arena/overview.md), reading both cores. |
 | `tests/scenarios/lab_operator.py` | Exercise [Real-Op](../game/real-op.md) orders in the Lab’s folder editor and in battle, including the initial power of a directly dealt SP chip. |
 | `tests/scenarios/real_op.py` | Let MegaMan dodge the first Armadill charge on his own in the Relay, against Swordy and Armadill with BN6 alone and two Armadills with all three games. |

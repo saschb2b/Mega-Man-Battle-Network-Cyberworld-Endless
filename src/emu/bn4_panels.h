@@ -19,6 +19,7 @@
                                        * record's power less BN4_DS_POWER_FIRST its row of BN4_DS_POWERS, 10 less the Holes its column */
 #define BN4_DS_POWERS     0x08018B48u /* ... 20 rows of 11 u16, RollDS (1023) to VideMnDS (1042): the first column ten Holes' power, the last
                                        * none's (RollDS 80 to 30, GutsMnDS 200 to 100, MetlMnDS 300 to 200), a step a Hole */
+#define BN4_DS_POWER_ROWS 20          /* ... its rows, the SP chips' too (BN4_SP_POWER) */
 #define BN4_DS_POWER_FIRST 1023       /* ... the first DS chip's computed power's number (a record's +0x1A) */
 #define BN4_PANEL_STEP    0x08009740u /* a panel's own step each frame (r0 column, r1 row), by its type: a hole (1) closes when its +0xC has
                                        * counted 600 down, a cracked one (3) by what stands on it, its type 8 turns plain when its +0xE

@@ -259,12 +259,13 @@ endif
 # the PSP (docker/Dockerfile.psp, psp/): pspdev's GCC for its 333 MHz
 # Allegrex, its SDL2 (the GU renderer) and mGBA linked in, made a PRX and
 # packed into an EBOOT.PBP with its title and icon (-Wno-format: uint32_t is
-# an unsigned long there, as on the 3DS); MEMSIZE=1 asks for the
+# an unsigned long there, as on the 3DS; -fno-math-errno: a square root is
+# its FPU's one instruction, not a call); MEMSIZE=1 asks for the
 # PSP-2000's and later's 51 MB (a PSP-1000 has 24, too few: psp/README.md);
 # the three allocators go by start_psp.c, which logs what found no room
 ifeq ($(TARGET),psp)
 PSPSDK := /usr/local/pspdev/psp/sdk
-CFLAGS := $(filter-out -g -O2,$(CFLAGS)) -Os -G0 -ffunction-sections -fdata-sections -D_PSP_FW_VERSION=600 -isystem $(PSPSDK)/include -Wno-format
+CFLAGS := $(filter-out -g -O2,$(CFLAGS)) -Os -G0 -fno-math-errno -ffunction-sections -fdata-sections -D_PSP_FW_VERSION=600 -isystem $(PSPSDK)/include -Wno-format
 LDLIBS := $(PSPSDK)/lib/prxexports.o $(MGBA)/lib/libmgba.a $(shell $(PKGCONF) --libs sdl2) -lpspdebug -lpspdisplay -lpspge \
           -lpspctrl -lpsppower -lpsprtc -lpspnet -lpspnet_apctl -lm -L$(PSPSDK)/lib -specs=$(PSPSDK)/lib/prxspecs \
           -Wl,-q,-T$(PSPSDK)/lib/linkfile.prx -Wl,-zmax-page-size=128 -Wl,--gc-sections \
@@ -445,6 +446,16 @@ $(OUT)/obj/%.o: src/%.c | $(GEN)/version.h
 # Not `private`: a Mac's make is 3.81, which takes the word for a file)
 $(OUT)/obj/core/platform_paint.o: CFLAGS += -O3
 
+# (the PSP's program is made small, but for what a layer is made with, what
+# every frame's sound runs, BN5's sounds, taken over at every start, and what
+# paints every pixel of Dr. Hikari's scenes and of the way into the Net:
+# docs/engine/emulation/psp-and-ds.md)
+ifeq ($(TARGET),psp)
+$(addprefix $(OUT)/obj/,$(addsuffix .o,map/area_src map/decor map/legal map/panels map/panels_lay map/panels_seek map/seams map/tilemap map/tiles map/tiles_art map/tiles_best \
+	map/tiles_learn map/tiles_look map/tiles_pick map/voids audio/gba_sound audio/mp2k_mix core/rom_ds_music \
+	emu/emu_picture director/camp_light director/camp_screen director/camp_bed director/camp_wall director/jack_in director/jack_in_art director/jack_in_diver director/net_fall map/net_picture)): CFLAGS += -O2
+endif
+
 # PS5 lacks __assert. On Vita the weak __assert_func in mGBA pulls in
 # its entire standalone frontend. Build just the encoder without asserts.
 ifneq ($(filter vita ps5,$(TARGET)),)
@@ -504,10 +515,11 @@ TEST_SRCS := tests/test_core.c tests/test_backup.c tests/test_rom_file.c tests/t
 	src/core/data.c src/core/xchips.c src/core/chips.c src/core/xchips_registry.c src/core/xchips_registry_bn4.c src/core/xchips_record.c src/core/xchips_moved.c src/core/xchips_pas.c src/core/xchips_pas_bn4.c src/core/xchips_text.c src/core/xchips_cells.c src/core/xchips_folder.c src/emu/claims.c src/emu/free_space_watch.c src/emu/soulkinds.c src/director/souls.c src/director/darkchips.c src/director/liberation_board.c src/director/liberation_rules.c src/director/liberation_plan.c src/gfx/qr.c src/director/home_words.c src/director/camp_words.c src/layer/cross_tricks.c src/layer/fork_words.c src/director/fork_read.c src/layer/glitch_words.c src/core/jobs.c src/core/achievements.c src/core/achievement_list.c \
 	src/core/economy.c src/core/backup.c src/core/backup_info.c src/core/backup_manifest.c src/core/backup_restore.c src/core/compat.c src/launcher/launcher_text.c src/launcher/launcher_label.c src/core/meta.c src/core/meta_text.c src/core/looks.c src/core/looks_text.c src/core/looks_profile.c src/core/looks_routes.c src/core/battle_data.c src/core/partner.c src/director/lab_text.c src/world/town_lines.c \
 	src/core/super_boss.c src/layer/super_lines.c src/core/visitors.c src/core/groups.c src/core/group_arc.c src/core/group_endless.c src/core/group_tags.c src/core/extras.c src/core/extras_text.c src/core/season.c src/map/pad_art.c src/core/meta_shelf.c \
-	src/analytics/analytics.c src/analytics/analytics_text.c src/analytics/analytics_online.c src/emu/audio_pace.c src/audio/sound_filter.c src/audio/crossfeed.c src/audio/sound_heard.c src/core/settings_line.c src/gfx/letters.c src/gfx/lcd_frame.c tests/test_paint.c src/core/platform_paint.c tests/test_voxel.c src/director/glitch_field.c src/gfx/gba_layers.c src/gfx/gba_world.c src/gfx/voxel_lift.c src/gfx/voxel_light.c src/gfx/voxel_draw.c tests/test_stereo.c src/gfx/stereo.c src/gfx/stereo_battle.c \
+	src/analytics/analytics.c src/analytics/analytics_text.c src/analytics/analytics_online.c src/emu/audio_pace.c src/audio/sound_filter.c src/audio/crossfeed.c src/audio/sound_heard.c src/core/settings_line.c src/gfx/letters.c src/gfx/lcd_frame.c tests/test_paint.c src/core/platform_paint.c tests/test_voxel.c src/director/glitch_field.c src/director/glitch_sparse.c src/gfx/gba_layers.c src/gfx/gba_world.c src/gfx/voxel_lift.c src/gfx/voxel_light.c src/gfx/voxel_draw.c tests/test_stereo.c src/gfx/stereo.c src/gfx/stereo_battle.c \
 	src/jukebox/jukebox_text.c src/jukebox/album.c src/core/library_pages.c src/core/library_pages_data.c src/core/archive.c src/core/fast_forward.c src/core/feel.c src/map/area_src.c src/map/area_jp.c src/map/lz.c \
 	tests/test_den.c src/map/den_habitat.c src/map/hp_garden.c \
 	tests/test_programs.c tests/test_duty_tab.c src/director/duty_tab_rules.c \
+	tests/test_chip_power.c src/core/chip_power.c \
 	tests/test_games.c \
 	tests/test_ds_song.c src/audio/ds_song.c src/audio/ds_seq.c src/audio/ds_channel.c src/audio/ds_spu.c src/audio/ds_out.c src/audio/ds_effects.c src/audio/ds_follow.c \
 	tests/test_discord.c src/discord/discord_activity.c src/discord/discord_text.c \
@@ -582,7 +594,7 @@ build/host/test_tiles_order: tests/test_tiles_order.c src/map/tiles.c src/map/ti
 		-ffunction-sections -fdata-sections $(addprefix -I,$(SRC_DIRS)) -Wl,--gc-sections \
 		-o $@ tests/test_tiles_order.c src/map/tiles.c -lm
 
-TEST_LAYER_ART := tests/test_layer_art.c tests/test_plateau.c $(addprefix src/map/,decor.c legal.c stairs.c tilemap.c tiles.c tiles_art.c tiles_learn.c tiles_pick.c seams.c panels.c panels_lay.c)
+TEST_LAYER_ART := tests/test_layer_art.c tests/test_plateau.c $(addprefix src/map/,decor.c legal.c stairs.c tilemap.c tiles.c tiles_art.c tiles_best.c tiles_learn.c tiles_look.c tiles_pick.c seams.c panels.c panels_lay.c panels_seek.c)
 TEST_LAYER_ART += src/map/aquarium.c
 TEST_LAYER_ART += src/map/judge_tree.c
 TEST_LAYER_ART += src/map/rim_runs.c src/map/circuit.c src/map/bn4_net.c
@@ -593,12 +605,12 @@ build/host/test_layer_art: $(TEST_LAYER_ART) src/map/*.h
 		-ffunction-sections -fdata-sections $(addprefix -I,$(SRC_DIRS)) -Wl,--gc-sections \
 		-o $@ $(TEST_LAYER_ART) -lm
 
-# The floor's holes mended (src/map/voids.c): its tiles' checks from tiles.c, the tile set the test's own.
-build/host/test_voids: tests/test_voids.c src/map/voids.c src/map/voids.h src/map/tiles.c src/map/tiles_parts.h src/map/tiles.h
+# The floor's holes mended (src/map/voids.c): its tiles' checks from tiles.c and tiles_look.c, the tile set the test's own.
+build/host/test_voids: tests/test_voids.c src/map/voids.c src/map/voids.h src/map/tiles.c src/map/tiles_look.c src/map/tiles_parts.h src/map/tiles.h
 	@mkdir -p build/host
 	$(CC_host) -std=c11 -O1 -g $(TEST_SAN) $(WARN) $(WARN_GCC) $(if $(WERROR),-Werror) \
 		-ffunction-sections -fdata-sections $(addprefix -I,$(SRC_DIRS)) -Wl,--gc-sections \
-		-o $@ tests/test_voids.c src/map/voids.c src/map/tiles.c -lm
+		-o $@ tests/test_voids.c src/map/voids.c src/map/tiles.c src/map/tiles_look.c -lm
 
 NETWORK_TEST_SRCS := tests/test_network.c src/online/network_prefs.c src/online/network_address.c src/online/network_identity.c \
 	src/online/network_server_identity.c src/core/text_input.c src/core/compat.c src/core/rom.c src/core/rom_blue.c src/core/rom_jp.c src/core/rom_text.c src/core/rom_ds.c src/core/rom_ds_music.c src/core/rom_ds_songs.c src/emu/thumb_reloc.c src/core/rom_file.c src/core/inflate.c

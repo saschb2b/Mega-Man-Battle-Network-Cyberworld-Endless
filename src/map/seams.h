@@ -16,6 +16,7 @@
 typedef struct {
 	uint64_t *slot;   /* hashes of (direction, left or top, right or bottom); 0 free */
 	unsigned cap, n;
+	bool bare[2];     /* nothing beside nothing (and with `vertical`), what most of a map's tiles ask: told without the table */
 } TileSeams;
 
 /* Adds the pairs of neighbours map `a` shows (its first layer where the map

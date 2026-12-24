@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-6
-at: 2026-12-23T21:14:54Z
-* **Update**: game/field-games.md (His Cross is his class as built, Falzar's Crosses among them), rom/field-games.md (what ends a lookout's bursts), world/level-design/fork-read.md (his read with the Cross for a floor), GUIDE.md (the six tricks), devtools/scenarios.md (`trick`, `cutclock`), code/layer.md, code/tests.md (the new files)

@@ -46,13 +46,14 @@ static uint32_t mix(uint32_t under, uint32_t over, int strength) {
 	return out;
 }
 
-void area_embers_draw(uint32_t *px, const uint32_t *tags, uint8_t *hud) {
+void area_embers_draw(uint8_t *hud) {
 	if (!air.e.strength || air.frame != D.frame) return;
+	PictureInk *px = emu_picture_inks();
 	const uint8_t *look = R.data + rom_off(get32(R.data + rom_off(BN6_EMBERS_LOOKS) + 4 * (uint32_t)(air.e.flown / LOOK_FRAMES % LOOKS)));
 	const uint8_t *tiles = R.data + rom_off(BN6_EMBERS_TILES);
 	uint32_t colour[16];
 	for (int i = 0; i < 16; ++i) colour[i] = gba_shown(get16(R.data + rom_off(BN6_EMBERS_COLOURS) + 2 * i));
-	area_world_find(tags, false, false);
+	area_world_find(false, false);
 	/* (a wind that rises: BN6 speeds them up as they go) */
 	int gone = air.e.flown + air.e.flown * air.e.flown / 80, u = air.e.right * gone - air.u, v = air.e.down * gone / 2 - air.v;
 	for (int k = 0; k < SPARKS * SPARKS; ++k) {
@@ -62,11 +63,11 @@ void area_embers_draw(uint32_t *px, const uint32_t *tags, uint8_t *hud) {
 		int from = left < 0 ? 0 : left, to = left + TILE > EMU_W ? EMU_W : left + TILE;
 		for (int y = top < 0 ? 0 : top; from < to && y < top + TILE && y < EMU_H; ++y) {
 			uint8_t over[TILE];
-			area_world_row(tags, y, from, to, over);
+			area_world_row(y, from, to, over);
 			for (int x = from; x < to; ++x) {
 				int i = (y - top) * TILE + x - left, c = tiles[tile * TILE_BYTES + i / 2] >> (i & 1) * 4 & 15, at = y * EMU_W + x;
 				if (!c || over[x - from]) continue;
-				px[at] = mix(px[at], colour[c], air.e.strength);
+				px[at] = picture_ink(mix(picture_colour(px[at]), colour[c], air.e.strength));
 				if (hud) hud[at] = 1;
 			}
 		}

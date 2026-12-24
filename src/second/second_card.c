@@ -5,8 +5,7 @@
 
 #include "chip_entry.h"
 
-#include <stdio.h>
-
+#include "chip_power.h"
 #include "data.h"
 #include "second_art.h"
 #include "second_frame.h"
@@ -26,11 +25,9 @@ static void card(int chip, const ChipInfo *ci, const char *codes, int x, int y, 
 	text_draw_scaled(tx, y + 18, codes, PET_GOLD, TEXT_LEFT, 2);
 	/* (one code's element where it always stood, several codes' after them) */
 	second_element_icon(second_chip_element(chip), tx + (codes[0] && codes[1] ? 2 * text_width(codes) + 8 : 24), y + 22);
-	if (ci->power > 0) {
-		char s[16];
-		snprintf(s, sizeof s, "%d", ci->power);
-		text_draw_scaled(x + w - 4, y + 18, s, PET_WHITE, TEXT_RIGHT, 2);
-	}
+	char power[16];
+	chip_power_words(chip, power, sizeof power);
+	text_draw_scaled(x + w - 4, y + 18, power, PET_WHITE, TEXT_RIGHT, 2);
 	char desc[160];
 	chip_desc(chip, desc, sizeof desc);
 	second_wrapped(desc, tx, y + 52, x + w - tx - 4, 3, PET_WHITE);

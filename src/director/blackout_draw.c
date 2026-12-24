@@ -114,9 +114,10 @@ static void shine(uint8_t *row, int at, int x, int y, int reach) {
 	}
 }
 
-void area_dark_draw(uint32_t *px, const uint32_t *tags, uint8_t *hud) {
+void area_dark_draw(uint8_t *hud) {
 	if (!dark.on) return;
-	area_world_find(tags, dark.chat, dark.fades);
+	PictureInk *px = emu_picture_inks();
+	area_world_find(dark.chat, dark.fades);
 	/* (a picture that fades to white has a dark as white as the rest) */
 	const uint32_t veil = 0x010101u * (uint32_t)(255 * dark.white / 256), half = 0x010101u * (uint32_t)(127 * dark.white / 256);
 	for (int y = 0; y < EMU_H; ++y) {
@@ -129,10 +130,10 @@ void area_dark_draw(uint32_t *px, const uint32_t *tags, uint8_t *hud) {
 			shine(row, of, EMU_W / 2 + l->x + l->y - dark.u + l->aside, EMU_H / 2 + (l->y - l->x) / 2 - l->z - dark.v - l->up, l->reach);
 		}
 		for (int x = 0; dark.block > 1 && x < EMU_W; ++x) row[x] = row[x - x % dark.block];
-		area_world_row(tags, y, 0, EMU_W, over);
+		area_world_row(y, 0, EMU_W, over);
 		for (int x = 0, at = y * EMU_W; x < EMU_W; ++x, ++at) {
 			if (row[x] == LIT || over[x]) continue;
-			px[at] = (px[at] & 0xFF000000u) | (row[x] == EDGE ? (px[at] >> 1 & 0x7F7F7Fu) + half : veil);
+			px[at] = picture_ink((px[at] & 0xFF000000u) | (row[x] == EDGE ? (picture_colour(px[at]) >> 1 & 0x7F7F7Fu) + half : veil));
 			/* (voxel mode's world has no half: every other pixel of the edge) */
 			if (hud && (row[x] == DARK || ((x ^ y) & 1))) hud[at] = 1;
 		}

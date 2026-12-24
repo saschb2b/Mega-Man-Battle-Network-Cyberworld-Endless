@@ -46,6 +46,7 @@ static struct { int group, number, x, y, z, face; uint32_t lan[LANS_PLACE]; bool
 
 void director_camp_shut(void) {
 	shots_shut();
+	camp_light_drop();
 	memset(&camp, 0, sizeof camp);
 	from.away = false;
 	jack_in_shut();

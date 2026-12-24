@@ -94,9 +94,9 @@ void area_game_describe(FILE *f) {
 	if (layer.game.kind == GAME_BLACKOUT) blackout_describe(f);
 }
 
-void director_area_picture(uint32_t *px, const uint32_t *tags, uint8_t *hud) {
-	if (layer.game.kind == GAME_FIRESTORM) area_embers_draw(px, tags, hud);
-	if (layer.game.kind == GAME_BLACKOUT) area_dark_draw(px, tags, hud);
+void director_area_picture(uint8_t *hud) {
+	if (layer.game.kind == GAME_FIRESTORM) area_embers_draw(hud);
+	if (layer.game.kind == GAME_BLACKOUT) area_dark_draw(hud);
 }
 
 int area_game_sight(void) { return blackout_dark() ? blackout_reach() : 0; }

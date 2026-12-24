@@ -38,7 +38,7 @@
 
 static struct {
 	NetmapLook look[LOOKS];
-	uint32_t colours[256 * LOOKS];
+	PictureInk colours[256 * LOOKS];
 	int n;
 	int shown;            /* the look on screen, -1 the layer's own */
 	int step;             /* 0 none; 1 the tiles written, the map next */
@@ -113,7 +113,7 @@ void glitch_looks_make(GlitchField *field, int own, const int *first, int nfirst
 			const AreaVram *g = &L.look[L.n].gfx;
 			for (unsigned j = 0; j < g->npal / 2 && j < 256; ++j) {
 				unsigned c = (unsigned)g->pal[2 * j] | (unsigned)g->pal[2 * j + 1] << 8;
-				L.colours[256 * L.n + j] = gba_shown(c);
+				L.colours[256 * L.n + j] = picture_ink(gba_shown(c));
 			}
 			got[L.n++] = areas[i];
 		}

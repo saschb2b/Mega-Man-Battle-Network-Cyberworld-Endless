@@ -5,6 +5,7 @@
 
 #include "bn6_chips.h"
 #include "bn6_pet.h"
+#include "chip_power.h"
 #include "chips.h"
 #include "emu.h"
 #include "hook.h"
@@ -24,6 +25,12 @@ static HookAct shown(HookRegs *r, void *user) {
 	r->r[1] = 0;
 	r->r[12] = BN6_CHIP_POWER_OF | 1u;
 	return HOOK_JUMP;
+}
+
+void xchips_shown_see(void) {
+	uint8_t times[2 * BN6_NAVI_POWER_ROWS];
+	emu_read_bytes(BN6_NAVI_TIMES, times, sizeof times);
+	chip_power_times(times);
 }
 
 static int card_chip = -1, card_power;   /* (what the card last drew: written on the core's thread, read between frames) */

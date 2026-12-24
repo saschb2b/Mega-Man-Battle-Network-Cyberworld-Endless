@@ -189,6 +189,11 @@ int group_fillings(const GroupFam *pool, int n, const GroupLimits *l, int t, voi
  * order: only they are fitted, so an act's arc costs a fraction of the
  * whole walk (group_arc.h) */
 int group_fillings_with(const GroupFam *pool, int n, const GroupLimits *l, int t, int with, void (*each)(const GroupFill *g, void *ctx), void *ctx);
+/* Of the pool's families marked `open`, those that no filling of a template
+ * of two holds are left so. One found in a pair is asked after no more:
+ * which families can pair at all is known long before every pair is fitted
+ * (three seconds of a layer on a PSP, group_arc.c's signature). */
+void group_unpaired(const GroupFam *pool, int n, const GroupLimits *l, bool open[GROUP_POOL_MAX]);
 /* One of them, each as likely as any, by `roll` (any 32 bits: a layer's
  * seed and the battle's index mixed, so a checkpoint rolls the same):
  * false where the pool fills the template in no way */

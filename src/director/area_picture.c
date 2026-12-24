@@ -13,7 +13,7 @@
 #include "emu.h"
 
 /* MegaMan's HP in the corner: its place, its frame's colour and its
- * panel's (picture_five_bits) */
+ * panel's (picture_rgb555) */
 enum { HP_X = 2, HP_W = 44, HP_H = 16, HP_FRAME = 0x7FDE, HP_PANEL = 0x3547 };
 /* The layer's name in the one across from it: its tiles, TALL to a column,
  * and what BN6 wrote on them, a bit a pixel */
@@ -30,7 +30,7 @@ static const uint8_t cells[GAUGE_ROWS][2] = {
 
 static bool hp, gauge;   /* whether the picture has either: they go while a scene is on */
 
-static bool is(const uint32_t *v, int x, int y, int colour) { return picture_five_bits(v[y * EMU_W + x]) == colour; }
+static bool is(int x, int y, int colour) { return picture_rgb555(emu_video_inks()[y * EMU_W + x]) == colour; }
 
 void area_world_see(void) {
 	memset(name, 0, sizeof name);
@@ -44,10 +44,10 @@ void area_world_see(void) {
 	}
 }
 
-void area_world_find(const uint32_t *tags, bool chat, bool fades) {
-	chat_box_find(tags, chat);
-	hp = fades || (is(tags, HP_X, 0, HP_FRAME) && is(tags, HP_X + HP_W - 1, HP_H - 1, HP_FRAME) && is(tags, HP_X + 2, 1, HP_PANEL));
-	gauge = fades || (is(tags, 182, 2, GAUGE_INK) && is(tags, 210, 10, GAUGE_INK) && is(tags, 237, 16, GAUGE_INK) && is(tags, 210, 23, GAUGE_INK));
+void area_world_find(bool chat, bool fades) {
+	chat_box_find(emu_video_inks(), chat);
+	hp = fades || (is(HP_X, 0, HP_FRAME) && is(HP_X + HP_W - 1, HP_H - 1, HP_FRAME) && is(HP_X + 2, 1, HP_PANEL));
+	gauge = fades || (is(182, 2, GAUGE_INK) && is(210, 10, GAUGE_INK) && is(237, 16, GAUGE_INK) && is(210, 23, GAUGE_INK));
 }
 
 /* `over` 1 where [first, last] and [from, to) meet */
@@ -57,8 +57,8 @@ static void cover(uint8_t *over, int from, int to, int first, int last) {
 	if (last >= first) memset(over + first - from, 1, (size_t)(last - first + 1));
 }
 
-void area_world_row(const uint32_t *tags, int y, int from, int to, uint8_t *over) {
-	const uint32_t *row = tags + y * EMU_W;
+void area_world_row(int y, int from, int to, uint8_t *over) {
+	const PictureInk *row = emu_video_inks() + y * EMU_W;
 	bool named = y >= NAME_Y, boxed = chat_box_row(y);
 	for (int x = from; x < to; ++x) {
 		unsigned of = row[x] >> 24;

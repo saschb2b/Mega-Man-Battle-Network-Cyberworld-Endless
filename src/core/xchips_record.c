@@ -144,6 +144,9 @@ void xrec_from_bn4(const XRecordFrom4 *in, uint8_t out[XREC_SIZE]) {
 		int to = live && power - 1000 < XREG4_POWERS ? 1000 + XREG4_POWER_FIRST + (power - 1000) : 0;
 		put16(out + BN6_CHIP_ATTACK_POWER, (uint16_t)to);
 		if (!to) fx &= (uint8_t)~(BN6_CHIP_COMPUTED_POWER | BN6_CHIP_SHOWS_POWER);
+		/* (by MegaMan's HP in the battle, DrkCanon's and NumbrBl's: no number outside it, where the PET's card asked their
+		 * routines and read 0; BN4's card has "???" for every computed one, BN6's for its own of this kind, by this flag) */
+		else if (power == BN4_DRKCANON_POWER_NO || power == BN4_NUMBRBL_POWER_NO) fx |= BN6_SORT_ODD_FLAG;
 	}
 	out[BN6_CHIP_EFFECT_FLAGS] = fx;
 	if (in->twin) {

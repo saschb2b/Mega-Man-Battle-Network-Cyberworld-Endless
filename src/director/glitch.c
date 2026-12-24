@@ -25,7 +25,7 @@
 #include "gba_tiles.h"
 #include "glitch_field.h"
 #include "glitch_words.h"
-#include "mapslot.h"
+#include "lean.h"
 #include "net_shapes.h"
 #include "npc_sprite.h"
 #include "platform.h"
@@ -119,9 +119,6 @@ void glitch_layer_begin(void) {
 	bass_field_begin(&G.wx, &G.wy, &G.wz);
 	arm_ends();
 	G.field.seed = run.layer_seed;
-#if defined(CW_GPSP) || defined(__3DS__)
-	G.field.sparse = true;
-#endif
 	G.next = roll(gap_lo[0], gap_hi[0]);
 	G.look = 1;
 	if (G.on) glitch_looks_make(&G.field, D.layer_tiles, dev.glitch_look, dev.glitch_looks);
@@ -157,8 +154,8 @@ static void warp_look_next(int frames) {
 	int list = D.objs.look_list[G.look_k], sprite = D.objs.look_sprite[G.look_k];
 	uint8_t was[4] = { (uint8_t)sprite, (uint8_t)(list * 4), 0x16, (uint8_t)npc_sprite_stand(list, sprite, D.objs.look_anim[G.look_k]) },
 		m[2] = { LOOK_MOSAIC, LOOK_MOSAIC };
-	emu_write(w->look + 1, was, sizeof was);
-	emu_write(w->look + 6, m, 2);
+	emu_write_data(w->look + 1, was, sizeof was);
+	emu_write_data(w->look + 6, m, 2);
 	if (G.on && emu_debug_on()) fprintf(stderr, "glitch: the copy's body now look %d, list %d sprite %#x\n", G.look_k, list, sprite);
 	G.look_set = LOOK_SET;
 	/* Leave the new form legible during a long floor flip. */
@@ -167,7 +164,8 @@ static void warp_look_next(int frames) {
 }
 
 /* Each frame: the warp's loop pointed at its new look's snippet, then at
- * its mosaic clearing, then back at itself */
+ * its mosaic clearing, then back at itself. Written as data: a frame of the
+ * mosaic each, gpSP would start its translations over in every one. */
 static void warp_look_step(void) {
 	const NpcLooks *w = &D.objs.glitch_warp;
 	if (!w->jump_at) return;
@@ -179,10 +177,11 @@ static void warp_look_step(void) {
 		--G.blur;
 		int size = G.blur > 2 ? LOOK_MOSAIC * (G.blur - 2) / G.blur_len : 0;
 		uint8_t m[2] = { (uint8_t)size, (uint8_t)size };
-		emu_write(w->blur + 1, m, 2);
+		emu_write_data(w->blur + 1, m, 2);
 		target = w->blur;
 	}
-	if (emu_read32(w->jump_at) != target) emu_write32(w->jump_at, target);
+	const uint8_t to[4] = { (uint8_t)target, (uint8_t)(target >> 8), (uint8_t)(target >> 16), (uint8_t)(target >> 24) };
+	if (emu_read32(w->jump_at) != target) emu_write_data(w->jump_at, to, sizeof to);
 }
 
 /* Between the warp's glitches, now and then a frame or two of a few rows
@@ -344,7 +343,7 @@ void glitch_update(void) {
 	++G.field.tick;
 	/* A catch-up frame on the PSP still runs the game and the schedule.
 	 * Only a picture that will be shown or blended needs its mask. */
-	if (G.field.sparse && P.skip_present && !P.blend) return;
+	if (LEAN_SPARSE_GLITCH && P.skip_present && !P.blend) return;
 	G.box = emu_read8(BN6_CHATBOX) != 0;
 	see_field();
 }
@@ -400,26 +399,25 @@ static inline bool megaman_x(int x, bool mm_y, bool hp_y) {
 	return (mm_y && abs(x - G.mx) <= 12) || (hp_y && x < HP_W);
 }
 
-static inline uint32_t turned(uint32_t c, int way) {
-	uint32_t r = c & 0xFF, g = c >> 8 & 0xFF, b = c >> 16 & 0xFF, a = c & 0xFF000000u;
-	if (way == 1) return a | g | b << 8 | r << 16;
-	if (way == 2) return a | b | r << 8 | g << 16;
-	return a | (255 - r) | (255 - g) << 8 | (255 - b) << 16;
+static inline PictureInk turned(PictureInk k, int way) {
+	uint32_t p = picture_colour(k), r = p & 0xFF, g = p >> 8 & 0xFF, b = p >> 16 & 0xFF, a = p & 0xFF000000u;
+	if (way == 1) return picture_ink(a | g | b << 8 | r << 16);
+	if (way == 2) return picture_ink(a | b | r << 8 | g << 16);
+	return picture_ink(a | (255 - r) | (255 - g) << 8 | (255 - b) << 16);
 }
 
 /* (a steady row of the box: in-place sprite recolour, no scanline copy) */
-static void warp_row_still(uint32_t *dst, const uint8_t *mask, int x0, int x1, bool mm_y, bool hp_y) {
+static void warp_row_still(PictureInk *dst, const uint8_t *mask, int x0, int x1, bool mm_y, bool hp_y) {
 	for (int x = x0; x < x1; ++x) {
 		if (!mask[x] || megaman_x(x, mm_y, hp_y)) continue;
-		uint32_t c = dst[x];
-		if (mask[x] == GBA_LAYER_OBJ) dst[x] = turned(c, G.look);
+		if (mask[x] == GBA_LAYER_OBJ) dst[x] = turned(dst[x], G.look);
 	}
 }
 
 /* (a row of the box shifted `dx` round within [x0, x1), its sprite's
  * colours turned, MegaMan's box left) */
-static void warp_row_shift(uint32_t *dst, const uint8_t *mask, int x0, int x1, int dx, bool mm_y, bool hp_y) {
-	uint32_t row[EMU_W];
+static void warp_row_shift(PictureInk *dst, const uint8_t *mask, int x0, int x1, int dx, bool mm_y, bool hp_y) {
+	PictureInk row[EMU_W];
 	int w = x1 - x0;
 	memcpy(row, dst + x0, (size_t)w * sizeof *row);
 	for (int x = x0; x < x1; ++x) {
@@ -430,30 +428,31 @@ static void warp_row_shift(uint32_t *dst, const uint8_t *mask, int x0, int x1, i
 		if (fx < x0) fx = x0;
 		else if (fx >= x1) fx = x1 - 1;
 		if (!mask[fx] || megaman_x(fx, mm_y, hp_y)) continue;
-		uint32_t c = row[fx - x0];
+		PictureInk c = row[fx - x0];
 		dst[x] = mask[fx] == GBA_LAYER_OBJ ? turned(c, G.look) : c;
 	}
 }
 
 /* (a row of the box split by colour and sprite-turned in one pass) */
-static void warp_row_split(uint32_t *dst, const uint8_t *mask, int x0, int x1, int d, bool mm_y, bool hp_y) {
-	uint32_t row[EMU_W];
+static void warp_row_split(PictureInk *dst, const uint8_t *mask, int x0, int x1, int d, bool mm_y, bool hp_y) {
+	PictureInk row[EMU_W];
 	int w = x1 - x0;
 	memcpy(row, dst + x0, (size_t)w * sizeof *row);
 	for (int x = x0; x < x1; ++x) {
 		if (!mask[x] || megaman_x(x, mm_y, hp_y)) continue;
 		int i = x - x0;
-		uint32_t l = row[i - d < 0 ? 0 : i - d], r = row[i + d >= w ? w - 1 : i + d], c = row[i];
-		uint32_t s = (c & 0xFF00FF00u) | (l & 0xFFu) | (r & 0xFF0000u);
+		uint32_t l = picture_colour(row[i - d < 0 ? 0 : i - d]), r = picture_colour(row[i + d >= w ? w - 1 : i + d]), c = picture_colour(row[i]);
+		PictureInk s = picture_ink((c & 0xFF00FF00u) | (l & 0xFFu) | (r & 0xFF0000u));
 		dst[x] = mask[x] == GBA_LAYER_OBJ ? turned(s, G.look) : s;
 	}
 }
 
-static void warp_frame(uint32_t *px) {
+static void warp_frame(void) {
 	int x0 = G.field.sx - G.box_w < 0 ? 0 : G.field.sx - G.box_w, x1 = G.field.sx + G.box_w > EMU_W ? EMU_W : G.field.sx + G.box_w;
 	int y0 = G.field.sy - G.box_up < 0 ? 0 : G.field.sy - G.box_up, y1 = G.field.sy + G.box_down, bottom = G.box ? BOX_TOP : EMU_H;
 	if (y1 > bottom) y1 = bottom;
 	if (x0 >= x1 || y0 >= y1) return;
+	PictureInk *px = emu_picture_inks();
 	bool glitch = G.fx == FX_TEAR || G.fx == FX_SLIP, split = glitch && (G.field.tick & 1);
 	if (!glitch && !G.jitter) {
 		for (int y = y0; y < y1; ++y)
@@ -461,7 +460,7 @@ static void warp_frame(uint32_t *px) {
 		return;
 	}
 	for (int y = y0; y < y1; ++y) {
-		uint32_t *dst = px + y * EMU_W;
+		PictureInk *dst = px + y * EMU_W;
 		bool mm_y = y >= G.my - 34 && y <= G.my + 4, hp_y = y < HP_H;
 		uint32_t h = hash(glitch ? G.fx_seed : G.jitter_seed, (uint32_t)y >> 2);
 		if (split) warp_row_split(dst, G.mask + y * EMU_W, x0, x1, 2 + (int)(h >> 12 & 1), mm_y, hp_y);
@@ -481,19 +480,21 @@ static bool field_visible(void) {
 	return cover == COVER_NONE || cover == COVER_CHAT;
 }
 
-void director_glitch_frame(uint32_t *px) {
-	if (!field_visible()) return;
-	GbaWindow w = { 0, 0, EMU_W, G.box && !G.bass ? BOX_TOP : EMU_H, EMU_W, px, NULL };
-	if (G.bass) bass_field_draw(&G.field, &w, G.mask, NULL);
-	else if (G.on) glitch_field_draw(&G.field, &w, G.mask, NULL);
-	if (G.warp) warp_frame(px);
+void director_glitch_frame(void) {
+	if (!field_visible() || !(G.bass || G.on || G.warp)) return;
+	int rows = G.box && !G.bass ? BOX_TOP : EMU_H;
+	if (LEAN_SPARSE_GLITCH && G.on && !G.bass)
+		glitch_sparse_draw(&G.field, &(GlitchPicture){ 0, 0, EMU_W, rows, EMU_W, emu_picture_inks(), G.mask });
+	else if (G.on || G.bass) {
+		GbaWindow w = { 0, 0, EMU_W, rows, EMU_W, emu_picture_pixels(), NULL };
+		if (G.bass) bass_field_draw(&G.field, &w, G.mask, NULL);
+		else if (!LEAN_SPARSE_GLITCH) glitch_field_draw(&G.field, &w, G.mask, NULL);
+	}
+	if (G.warp) warp_frame();
 }
 
 void glitch_world(const GbaWindow *win, const uint32_t *lut) {
 	if (!field_visible()) return;
 	if (G.bass) bass_field_draw(&G.field, win, NULL, lut);
-	if (!G.on) return;
-	GlitchField field = G.field;
-	field.sparse = false;  /* the world has its own sky, no core mask */
-	glitch_field_draw(&field, win, NULL, lut);
+	if (G.on) glitch_field_draw(&G.field, win, NULL, lut);
 }

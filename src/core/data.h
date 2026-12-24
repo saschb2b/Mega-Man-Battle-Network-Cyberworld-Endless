@@ -58,7 +58,9 @@ typedef struct {
 
 typedef struct {
 	char name[ROM_NAME];
-	int power;
+	int power;        /* what the engine's rolls and bots weigh it by, never what a card shows (chip_power.h): its record's damage,
+	                   * a Navi chip SP's as his card has it before MegaMan ever deleted him, a recovery chip's HP; for one
+	                   * BN6 works out in the battle ("???") still its record's 1000 and up */
 	int element;
 	int chip_element; /* ROM icon element (bn6f CHIP_ELEM_*): its colours, and its second-wheel element */
 	char codes[5];    /* letters, '*' wildcard */

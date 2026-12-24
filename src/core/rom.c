@@ -129,18 +129,21 @@ static uint32_t rol(uint32_t v, int n) { return (v << n) | (v >> (32 - n)); }
 #define SHA1_R4(v, x, y, z, u, i) (u += (x ^ y ^ z) + SHA1_W(i) + 0xCA62C1D6u + rol(v, 5), x = rol(x, 30))
 #define SHA1_5(R, i) (R(a, b, c, d, e, i), R(e, a, b, c, d, (i) + 1), R(d, e, a, b, c, (i) + 2), R(c, d, e, a, b, (i) + 3), R(b, c, d, e, a, (i) + 4))
 
+/* (written out, not looped: the schedule's places are then known as it is
+ * compiled, a third of a PSP's instructions) */
+#define SHA1_20(R, i) (SHA1_5(R, i), SHA1_5(R, (i) + 5), SHA1_5(R, (i) + 10), SHA1_5(R, (i) + 15))
+
 static void sha1_block(Sha1 *s, const uint8_t *p) {
 	uint32_t w[16];
 	for (int i = 0; i < 16; ++i) w[i] = (uint32_t)p[i * 4] << 24 | (uint32_t)p[i * 4 + 1] << 16 | (uint32_t)p[i * 4 + 2] << 8 | p[i * 4 + 3];
 	uint32_t a = s->h[0], b = s->h[1], c = s->h[2], d = s->h[3], e = s->h[4];
-	for (int i = 0; i < 15; i += 5) SHA1_5(SHA1_R0, i);
+	SHA1_5(SHA1_R0, 0), SHA1_5(SHA1_R0, 5), SHA1_5(SHA1_R0, 10);
 	SHA1_R0(a, b, c, d, e, 15), SHA1_R1(e, a, b, c, d, 16), SHA1_R1(d, e, a, b, c, 17), SHA1_R1(c, d, e, a, b, 18), SHA1_R1(b, c, d, e, a, 19);
-	for (int i = 20; i < 40; i += 5) SHA1_5(SHA1_R2, i);
-	for (int i = 40; i < 60; i += 5) SHA1_5(SHA1_R3, i);
-	for (int i = 60; i < 80; i += 5) SHA1_5(SHA1_R4, i);
+	SHA1_20(SHA1_R2, 20), SHA1_20(SHA1_R3, 40), SHA1_20(SHA1_R4, 60);
 	s->h[0] += a; s->h[1] += b; s->h[2] += c; s->h[3] += d; s->h[4] += e;
 }
 
+#undef SHA1_20
 #undef SHA1_5
 #undef SHA1_R4
 #undef SHA1_R3
@@ -219,7 +222,9 @@ uint8_t *lz77_decompress(const uint8_t *src, size_t avail, size_t *out_len) {
 /* ---- ROM SHA-1 cache ----
  * Hashing an 8 MB ROM takes ~240M instructions per file (~3-5 s for all three
  * on a New 3DS). Caching verified hashes by (path, size, mtime, 4 KB spot
- * hash) skips full SHA-1 on unchanged ROMs after the first launch. */
+ * hash) skips full SHA-1 on unchanged ROMs after the first launch. The DS
+ * cartridge's spot is the sums of what is read of it and made of that
+ * (ds_view). */
 #define ROM_CACHE_MAX 8
 typedef struct {
 	char hex[41];
@@ -270,12 +275,15 @@ static void rom_cache_load(void) {
 	fclose(f);
 }
 
-static bool rom_cache_get(const char *path, long long mtime, unsigned long long spot, char out[41]) {
+/* What is kept of the file as it was written at `mtime`: its SHA-1 and the
+ * spot it was kept with. False where nothing is. */
+static bool rom_cache_get(const char *path, long long mtime, unsigned long long *spot, char hex[41]) {
 	if (!rom_cache_file[0]) return false;
 	if (!rom_cache_loaded) rom_cache_load();
 	for (int i = 0; i < rom_cache_n; ++i)
-		if (rom_cache[i].mtime == mtime && rom_cache[i].spot == spot && !strcmp(rom_cache[i].path, path)) {
-			memcpy(out, rom_cache[i].hex, 41);
+		if (rom_cache[i].mtime == mtime && !strcmp(rom_cache[i].path, path)) {
+			*spot = rom_cache[i].spot;
+			memcpy(hex, rom_cache[i].hex, 41);
 			return true;
 		}
 	return false;
@@ -299,14 +307,23 @@ static void rom_cache_put(const char *path, long long mtime, unsigned long long 
 	fclose(f);
 }
 
-static bool rom_hash_get(const char *path, const uint8_t *data, size_t len, char hex[41], bool *from_cache, long long *mtime, unsigned long long *spot) {
+/* When the file was written, false where nothing is kept of it: no place to
+ * keep it, or a loose file that is not `len` bytes long (a zip's is known
+ * once unpacked). */
+static bool rom_time(const char *path, size_t len, long long *mtime) {
 	struct stat st;
-	bool has_st = rom_cache_file[0] && stat(path, &st) == 0 && (size_t)st.st_size == len;
-	*mtime = has_st ? (long long)st.st_mtime : 0;
+	*mtime = 0;
+	if (!rom_cache_file[0] || stat(path, &st) != 0 || (!rom_file_zipped(path) && (size_t)st.st_size != len)) return false;
+	*mtime = (long long)st.st_mtime;
+	return true;
+}
+
+static bool rom_hash_get(const char *path, const uint8_t *data, size_t len, char hex[41], bool *from_cache, long long *mtime, unsigned long long *spot) {
+	bool has_st = rom_time(path, len, mtime);
 	*spot = has_st ? rom_spot_hash(data, len) : 0;
-	if (has_st && rom_cache_get(path, *mtime, *spot, hex)) { *from_cache = true; return has_st; }
-	sha1_hex(data, len, hex);
-	*from_cache = false;
+	unsigned long long kept = 0;
+	*from_cache = has_st && rom_cache_get(path, *mtime, &kept, hex) && kept == *spot;
+	if (!*from_cache) sha1_hex(data, len, hex);
 	return has_st;
 }
 
@@ -668,34 +685,85 @@ EMSCRIPTEN_KEEPALIVE int cw_rom_unpack(void) {
 }
 #endif
 
+/* A sum of words and a sum of those sums, which tells their order too. The
+ * bytes start on a word and end on one. */
+typedef struct { uint32_t sum, order; } Sums;
+
+static void sums_add(Sums *s, const uint8_t *data, size_t n) {
+	const uint8_t *p = __builtin_assume_aligned(data, 4);
+	uint32_t sum = s->sum, order = s->order;
+	for (size_t i = 0; i < n; i += 4) {
+		uint32_t w;
+		memcpy(&w, p + i, 4);
+		order += sum += w;
+	}
+	*s = (Sums){ sum, order };
+}
+
+static uint32_t sums_of(Sums s) { return s.sum ^ rol(s.order, 16); }
+
 /* Hash and gather the DS cartridge in one pass, including inside a ZIP.
  * Both the file and each chunk are multiples of a SHA-1 block. */
-typedef struct { Sha1 hash; DsSource *src; uint8_t *view; uint32_t off; } DsRead;
+typedef struct {
+	Sha1 hash;
+	Sums sums;               /* of the chunks wanted */
+	const uint8_t *wanted;   /* the chunks that hold something of the view's */
+	DsSource *src;
+	uint8_t *view;
+	uint32_t off;
+	bool whole;              /* every chunk read, for its SHA-1 */
+} DsRead;
 
 static void ds_chunk(void *ctx, const uint8_t *data, size_t n) {
 	DsRead *r = ctx;
-	for (size_t i = 0; i < n; i += 64) sha1_block(&r->hash, data + i);
-	rom_ds_feed(r->src, r->view, data, r->off, (uint32_t)n);
+	if (r->whole) for (size_t i = 0; i < n; i += 64) sha1_block(&r->hash, data + i);
+	if (r->wanted[r->off / ROM_FILE_CHUNK]) {
+		sums_add(&r->sums, data, n);
+		rom_ds_feed(r->src, r->view, data, r->off, (uint32_t)n);
+	}
 	r->off += (uint32_t)n;
 }
 
-static bool ds_read(const char *path, uint8_t *view, DsSource *src, const char *sha1) {
+/* The view made from the cartridge. `kept` 0 checks the SHA-1 of the whole
+ * file and of the view, and gives the sums of both to keep. A start that
+ * has them reads the two fifths of the file it wants and checks their sums
+ * (5 of a PSP's 6 seconds, docs/rom/bn5-ds.md). Either way nothing looks
+ * into the bytes before their own check has passed. */
+static bool ds_view(const char *path, uint8_t *view, const XRomLayout *layout, unsigned long long *kept) {
+	uint8_t wanted[BN5_DS_SIZE / ROM_FILE_CHUNK];
 	char hex[41];
-	DsRead r = { sha1_initial, src, view, 0 };
-	if (!rom_file_chunks(path, BN5_DS_SIZE, ds_chunk, &r)) return false;
-	sha1_end(r.hash, NULL, r.off, 0, hex);
-	return !strcmp(hex, sha1);
+	DsSource *src = rom_ds_source(layout->ds);
+	if (!src) return false;
+	for (uint32_t i = 0; i < sizeof wanted; ++i) wanted[i] = rom_ds_feed(src, view, NULL, i * ROM_FILE_CHUNK, ROM_FILE_CHUNK);
+	DsRead r = { .hash = sha1_initial, .wanted = wanted, .src = src, .view = view, .whole = !*kept };
+	bool ok = rom_file_chunks(path, BN5_DS_SIZE, r.whole ? NULL : wanted, ds_chunk, &r);
+	uint32_t read = sums_of(r.sums);
+	if (r.whole) sha1_end(r.hash, NULL, r.off, 0, hex);
+	ok = ok && (r.whole ? !strcmp(hex, layout->sha1) : read == (uint32_t)(*kept >> 32)) && rom_ds_prepare(view, src);
+	free(src);
+	if (!ok) return false;
+	Sums made = { 0, 0 };
+	sums_add(&made, view, ROM_SIZE);
+	if (!r.whole) return sums_of(made) == (uint32_t)*kept;
+	/* Pin the complete result, including the code, art and audio. */
+	sha1_hex(view, ROM_SIZE, hex);
+	*kept = (unsigned long long)read << 32 | sums_of(made);
+	return !strcmp(hex, layout->ds->view);
 }
 
 static bool ds_load(const char *path, uint8_t *view, const XRomLayout *layout) {
+	long long mtime;
+	bool keeps = rom_time(path, BN5_DS_SIZE, &mtime);
+	unsigned long long kept = 0;
 	char hex[41];
-	DsSource *src = rom_ds_source(layout->ds);
-	bool ok = src && ds_read(path, view, src, layout->sha1) && rom_ds_prepare(view, src);
-	free(src);
-	if (!ok) return false;
-	/* Pin the complete result, including the code, art and audio. */
-	sha1_hex(view, ROM_SIZE, hex);
-	return !strcmp(hex, layout->ds->view);
+	const bool known = keeps && rom_cache_get(path, mtime, &kept, hex) && !strcmp(hex, layout->sha1);
+	if (known && ds_view(path, view, layout, &kept)) return true;
+	/* (another file, or a build that makes the view another way) */
+	if (known) memset(view, 0, ROM_SIZE);
+	kept = 0;
+	if (!ds_view(path, view, layout, &kept)) return false;
+	if (keeps) rom_cache_put(path, mtime, kept, layout->sha1);
+	return true;
 }
 
 bool xrom_load(const char *path) {

@@ -250,30 +250,29 @@ static bool transfer(void) { return F.call == CALL_SEND || F.call == CALL_RETURN
 /* The face in the chat box, inked. The frame opens from the middle. Wait
  * for the one-pixel margin above and below the face, so no colour lands
  * on the map. */
-void echo_face_ink(uint32_t *pixels, bool dark, bool torn) {
+void echo_face_ink(PictureInk *pixels, bool dark, bool torn) {
 	enum { X = 5, Y = 104, W = 40, H = 48 };
-	uint32_t *face = pixels + Y * EMU_W + X;
-	uint32_t paper = face[-EMU_W];
+	PictureInk *face = pixels + Y * EMU_W + X, paper = face[-EMU_W];
 	if (paper != face[H * EMU_W] || paper != face[-1] || paper == face[-2 * EMU_W]) return;
 	for (int y = 0; y < H; ++y) {
-		uint32_t *row = face + y * EMU_W;
+		PictureInk *row = face + y * EMU_W;
 		for (int x = 0; x < W; ++x) {
 			if (row[x] == paper) continue;
-			row[x] = signal_ink(row[x], y % 4 == 3, dark);
+			uint32_t c = signal_ink(picture_colour(row[x]), y % 4 == 3, dark);
 			/* The same torn gold diagonal as the stone, out of his eyes. */
-			if (torn && x + y == 56 && (y & 7) != 0)
-				row[x] = (row[x] & 0xFF000000u) | 0x52C4FFu;
+			if (torn && x + y == 56 && (y & 7) != 0) c = (c & 0xFF000000u) | 0x52C4FFu;
+			row[x] = picture_ink(c);
 		}
 	}
 }
 
-void director_echo_frame(uint32_t *pixels) {
+void director_echo_frame(void) {
 	/* (off the layers nothing tells director_cover of a chat: home_other.c does) */
 	if (D.town) {
-		if (home_other_face()) echo_face_ink(pixels, false, false);
+		if (home_other_face()) echo_face_ink(emu_picture_inks(), false, false);
 		return;
 	}
-	ambush_picture(pixels);
+	ambush_picture();
 	if (D.warping || D.area_card || director_cover() != COVER_CHAT) return;
 	bool stolen = bass_voice(), copy = stolen || echo_copied_face();
 	if (!F.ready && !copy) return;
@@ -281,9 +280,9 @@ void director_echo_frame(uint32_t *pixels) {
 		int strength = F.age < 12 ? F.age * 20 : 256;
 		if (F.voice == ECHO_LIVE || transfer()) strength = 256;
 		if (severed()) strength = remaining();
-		echo_rift(pixels, F.px, F.x, F.pulse, strength, transfer(), 96);
+		echo_rift(emu_picture_pixels(), F.px, F.x, F.pulse, strength, transfer(), 96);
 	}
-	if (copy) echo_face_ink(pixels, stolen || echo_strange_face(), stolen);
+	if (copy) echo_face_ink(emu_picture_inks(), stolen || echo_strange_face(), stolen);
 }
 
 /* Broken cyan and violet edges distinguish the projection from a real
