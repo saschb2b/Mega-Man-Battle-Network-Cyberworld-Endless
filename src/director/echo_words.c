@@ -19,8 +19,8 @@ static const char both[] = "@E ...Both of us?|@L Both of you!!";
 
 /* Whether they know by now who that is (docs/game/unknown-caller.md), and
  * what they call it since */
-static bool known(void) { return camp_story_told(CAMP_DOOR); }
-static bool named(void) { return camp_story_noted(NOTE_NAMED); }
+static bool known(void) { return story_told(CAMP_DOOR); }
+static bool named(void) { return story_noted(NOTE_NAMED); }
 
 /* His words, out of the other mouth where it has them */
 static const char *said_by(bool stranger, const char *words) {

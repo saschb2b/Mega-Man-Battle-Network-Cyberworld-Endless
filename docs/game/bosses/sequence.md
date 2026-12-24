@@ -163,3 +163,23 @@ The strips that fell through the split now rise into light. The crystal
 comes up on the same panel and the run remembers that he is free.
 CONTINUE at the door repeats the ambush. CONTINUE at the crystal keeps
 the victory and leaves only the pick and the usual opening.
+
+## A light in the arena
+
+One dive of a profile has [somebody else in the guardian's body](../unknown.md#the-last-fight),
+at the end of the act the story says. The battle, the HP and the prize are the
+guardian's, and the states above run as they do for him. What's different is on
+the screen (`src/director/boss_caller.c`).
+
+| State | Here |
+| --- | --- |
+| Wait and enter | A small light over the panel he'd stand on. His beam comes down around it, and it glows on in his chest |
+| Title | "Layer 9", UNKNOWN and "Who's in there?" in the first meeting's 154 frames |
+| Talk | Four boxes of the story's, or three for whoever it has deleted before |
+| After and last word | None of his |
+| Log out | His own, then the light alone. The field goes darker over 70 frames, but for 45 pixels around it. It goes round MegaMan in 160 frames, has its say in three parts, and leaves for the pad as the field comes back. The camera leans half of the way to him while it's there |
+| Crystal and reward | The guardian's. The light stands on the pad |
+| Open | It drops in ten frames after the barrier is up |
+
+CONTINUE at the door has it all again, CONTINUE at the crystal has the light on
+the pad.

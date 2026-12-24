@@ -103,12 +103,9 @@ static const CampBeat dust[] = {
 	{ CB_WAIT, A_BLINK / 2 },
 	{ CB_GROWS },
 	{ CB_WAIT, A_BLINK },
-	{ CB_TURN, MAN, WALL },
-	{ CB_WAIT, 70 },
-	{ CB_SAY, SAY_BIGGER },
-	{ CB_WAIT, 130 },
-	{ CB_DARK, 60 },
-	{ CB_END },
+	{ CB_TURN, MAN, WALL }, { CB_WAIT, 70 },
+	{ CB_SAY, SAY_BIGGER }, { CB_WAIT, 130 },
+	{ CB_DARK, 60 }, { CB_END },
 };
 
 /* MegaMan deleted in the endless net: his backup, as on any night, and

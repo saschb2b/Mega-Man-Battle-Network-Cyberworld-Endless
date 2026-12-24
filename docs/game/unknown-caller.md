@@ -30,8 +30,8 @@ sources:
 The whole story of the game. Everything built for it is checked against this
 page, so that no scene contradicts another. Three parts are built: [the night
 crew](base-camp.md) up to the short net's end, [the second MegaMan's way
-home](both-of-them.md), and [what comes up after him](unknown.md) as far as
-"It's coming up". The last section but one says what's still to do.
+home](both-of-them.md), and [what comes up after him](unknown.md) until it has a
+name. The last section but one says what's still to do.
 
 > This page gives everything away, but for the one thing nobody knows.
 
@@ -450,7 +450,7 @@ cold, a second MegaMan, and a question to ask a friend. Who sent the Mr.Prog?
 | 1 | | | the coffee (built), an act later **A** | |
 | 2 | | call 3, "It's your dad!" | **B** | |
 | 3 | call 4, "That's what scares me." | call 5, the cold dinner | **C** | |
-| 4 | call 6, "Who'd I share him with?", and call 7, "It stopped on 9." | **the last fight**, then call 8, its name | **D**, right after the fight | **E** |
+| 4 | calls 6 and 7 in one scene, at five in the morning (built) | **the last fight** (built), then call 8, its name (built) | **D** (built), right after the fight | **E** |
 | 5 | call 9, "It was WAVING." | call 10, "It was CATCHING me." | | |
 | 6 | **F**, breakfast | | | |
 | 7 | call 11, "Then we're going,too!" | | | |
@@ -546,19 +546,27 @@ the grey spot. At the last box it's on 12.
 Navi on the Net has said since the first run. *Plants:* the last box, for call
 11.
 
-- **Call 6**, as dive 4 begins, before anybody is up. @E MegaMan? Is Lan up yet?
-  / @M Lan? Never. ...What's wrong? / @E If it wants me... let it. / @M No way.
-  Who'd I share him with?
-- **Call 7**, right after it. @D? Something's coming up,Lan. It stopped on 9. /
-  @L What's it doing? / @D? ...Standing there. Like it's waiting. / @C Say the
-  word,Doctor. I'll cut the line. / @D! Not yet! (In the short net it says 6.)
+- **Calls 6 and 7** (built), one scene as dive 4 begins: Lan's room at five in the
+  morning, and the PET lights up without a sound. @E MegaMan? Is Lan up yet? / @M
+  Lan? Never. ...What's wrong? / @E If it wants me... let it. / @M No way. Who'd I
+  share him with? Then it rings, and he sits up. @D? Something came up last
+  night,Lan. / @D? It's on layer 9. / @L What's it doing? / @D? ...Standing there.
+  Like it's waiting. / @C One word,Dr.Hikari. And the line's cut. / @D! Not yet! /
+  @L Then let's go ask it! / @M ...At FIVE in the morning!? / @L It's up,too! (In
+  the short net it says 6.) *Pays:* he says it at once this time. *Plants:* the line
+  that must not be cut, for D.
+- **Whoever hasn't got past it** hears the rest as the next dive begins (built). @D?
+  Lan? It's come up to layer 6. It's waiting again. / @L Good! Less running! / @M
+  ...I do the running,Lan.
 
-**The last fight.** The guardian's place at the end of act 3, on layer 9. In the
-short net at the end of act 2, on 6, so that D doesn't fall on the night Dad is
-home for dinner. The body is the Navi this player has beaten most often, with
-his usual HP and his usual prize: it comes as the one MegaMan knows best. His
-card has his picture, and where his name should be it says UNKNOWN, with "Who's
-in there?" under it. Whoever loses, or doesn't get that far, finds it an act
+**The last fight** (built). The guardian's place at the end of act 3, on layer 9. In
+the short net at the end of act 2, on 6, so that D doesn't fall on the night Dad is
+home for dinner. Nobody stands there but the light, and the body that comes down
+around it is the guardian's the dive had for this place, with his usual HP and his
+usual prize. (It was to be the Navi this player has beaten most often. That
+would have changed what a seed gives, so it isn't.) On his
+card it says UNKNOWN where his name should be, with "Who's in there?" under it.
+Whoever loses, or doesn't get that far, finds it an act
 higher on the next dive, down to 3. It's coming up. On 3 it's no harder than any
 first guardian, and 91 of 95 battles there are won.
 ```
@@ -567,15 +575,16 @@ first guardian, and 91 of 95 battles there are won.
 @L ...Yeah. We hear you.
 @M It's raising its hand! Look out!!
    [An ordinary battle. After the last hit the body goes out row by row. A small yellow light
-    is left. MegaMan lowers his arm. It goes round him once, slowly. No music. One soft key.]
+    is left, and the layer's day goes down until it's the only lamp there. It goes round him
+    once, slowly, behind his back first, and he turns with it. No music. One soft key.]
 @V Go home,Doctor! You promised your boys breakfast.
 @V ...Five more minutes.
 @F ...That's US,Doctor. BEFORE it came.
 @L It TOLD us,Dad! On layer ONE! "DR.HIKARI SENT ME!"
-@D~ ...I did.   [The light stands still and looks up.]
+@D~ ...I did.   [The light goes up a little and stands still.]
 @L ...It's waiting for you,Dad.
 @D? ...How do you know?
-@L ...I do that,too.   [The light goes ahead of him through the exit pad.]
+@L ...I do that,too.   [The day comes back. The light goes ahead to the exit pad, and in as soon as the way is open.]
 ```
 *Believes:* nobody took it. It's Dad's, and it was already there when he said
 "...Five more minutes." *Pays:* the first two boxes of the game, layer 1, call 1,
@@ -585,13 +594,14 @@ MegaMan says "...It sounds glad,Lan."
 *Rules.* B waits until call 1 has been told, and this waits until call 2 has, for
 whoever is long past the first run. Nothing else of the story happens on its
 layer, neither the voice nor DarkMegaMan. If something bigger already stands at
-that act's end (a special route, a legend), it waits for the next dive. Its mark
-is set with the last hit: whoever quits before D sees D the next time they're
-home.
+that act's end (a legend, a super boss, a dark layer), it waits for the next dive. Its
+mark is set once its words are read: a quit before that goes on at the arena's door,
+and whoever quits after it sees D the next time they're home.
 
-**D. The door.** As MegaMan comes home from that fight. The rumble of the first
-night, then the quake. On the wall the yellow light stands at the top edge, and
-under it hang all the areas, further down than the glass shows.
+**D. The door** (built). As MegaMan comes home from that fight. At Lan's: @M ...It's
+not here,Lan. / @L Then where'd it go? The rumble of the first night, then the
+quake. On the wall the yellow light stands at the top edge, and
+under it hang all the areas on threads, further down than the glass shows.
 ```
 @S It's at the door!! With ALL of it!
 @F The lights,Doctor! Just like that night!
@@ -601,9 +611,9 @@ under it hang all the areas, further down than the glass shows.
 @V ...Can you hear me?
 @D+ I hear you. ...He's home. He's safe.   [His page again, its frame empty and the mark still blinking after "When he's home,". He writes: "come home."]
 @V ......Good.
-   [From the top down the areas are let go, one by one, and sink softly back below the picture's edge. The lab's lights
-    flicker twice and stay on. The light comes up the empty glass alone, a wide way round the grey spot. The lamp on
-    his desk goes on, and on his page the light is back in its frame.]
+   [The areas are let go one by one, the lowest first, and sink softly back below the picture's edge. The last one is Central
+    Area, and the light carries it down itself. The lab's lights flicker twice and stay on. The light comes up the empty glass
+    alone, a wide way round the grey spot, onto his page and into its frame. The lamp on his desk goes on.]
 @F Doctor... Who left your lamp on?
 @E ...Nobody. I looked.
 ```
@@ -613,8 +623,8 @@ own "......Good." from the first deletion. The last box is word for word what he
 said on his first evening, and now it's a joke. Whoever stops playing here has
 an ending.
 
-Back at Lan's, the same visit. The one place where somebody says the word, and
-why the dive goes on:
+Back at Lan's, the same visit (built). The one place where somebody says the word,
+and why the dive goes on:
 ```
 @M Dad got me a BABYSITTER!?
 @L We're in SIXTH GRADE!!
@@ -624,7 +634,7 @@ why the dive goes on:
 The line is open now, so the light can be at both ends of it, at the lab and
 down there.
 
-- **Call 8, its name**, on the way after D. @L So what do we call it? / @E Dad
+- **Call 8, its name** (built), on the last layer of an act after D. @L So what do we call it? / @E Dad
   never got that far. / @L What's it say on the screen? / @E ...UNKNOWN. / @L
   Then that's it! Hi,Unknown! / @M Lan,that's not a NAME! / @L It is now! From
   here on a call from it begins with "@M Lan! It says UNKNOWN!" "@L Pick up,pick
@@ -704,19 +714,24 @@ to the spot.
 @S ...Which one?
 ```
 
-**What stays different.** The wall prints UNKNOWN.EXE beside the light. The Mr.Prog who
-patches you up says "UNKNOWN SENT ME!"
-The yellow light is on the pad before MegaMan lands, not after he's gone. At an
-act's last pad he says "See you tomorrow!" now and then. The Navi on the Net who
-said "Nobody's found a way back up yet!" has news: "SOMEBODY found a way up! My PET
-says UNKNOWN!" In the lab the crooked drawing hangs beside the perfect map. At home
-there's a sixth plate. "Who's the sixth plate for?" "For Unknown,of course."
+**What stays different** after D (built). The Navi on the Net who said "Nobody's found a
+way back up yet!" has news: "SOMEBODY found a way up! My PET says UNKNOWN!" The yellow
+light is beside MegaMan before he goes down a pad, not after he's gone. Its box on a
+layer has the small light, not his face, and
+[they answer it](unknown.md#what-everybody-says-then). Once it has its name, the Mr.Prog
+who patches you up says "UNKNOWN SENT ME!"
+
+Still to come: the wall prints UNKNOWN.EXE beside the light, as it has MEGAMAN.EXE
+beside the other two. At an act's last pad it says "See you tomorrow!" now and then. In
+the lab the crooked drawing hangs beside the perfect map. At home there's a sixth plate.
+"Who's the sixth plate for?" "For Unknown,of course."
 
 ### For whoever talks to people
 
 Nobody needs these. They're for the second look. The two people the player only
-hears of again on the Net: a lost Navi, once D is told, says "A little light showed
-me the way up!", and Chaud, the next time he's on the line after F: @C He came home
+hears of again on the Net: a lost Navi, once D is told, as GutsMan has it from him
+(built): "Some little light showed him the way!" And Chaud, the next time he's on the
+line after F: @C He came home
 for breakfast? / @L Yeah! He burned the eggs! / @C ...Lucky you.
 - **The Archiver, once, before he opens his file, after call 1.** I FILE CHIPS FOR
   DIVE GIFTS! / BUT NOBODY COMES FOR THEM! / @L Then where'd MINE come from? / NOT
@@ -944,10 +959,8 @@ it's also the kindest one in the story. A child sees a small light that wants it
 
 | File | Now | New |
 | --- | --- | --- |
-| `src/layer/service_words.c` | "DR.HIKARI SENT ME!", one of his three greetings | After call 8: "UNKNOWN SENT ME!" |
+| `src/director/camp_terminal.c`, the wall | UNKNOWN beside the light | After call 8: UNKNOWN.EXE. A name with .EXE is somebody |
 | `src/director/home_words.c` | "NOT ONE'S MISSING!", the Archiver's, once after call 1 | After E, once: "SOMEBODY CAME FOR THEM!" "MY LIST SAYS UNKNOWN!" "HE SAID THANKS!" |
-| `src/world/town_lines.c`, after a won short net | "But something below it is still awake..." | After D: "@D+ It's made you a new one,Lan." |
-| `src/director/echo_words.c`, after D | "...That wasn't me,Lan." "It's still copying me." "...Don't answer it,Lan." "That's my voice,Lan." "What'd it see,Lan?" "It says UNKNOWN again..." "The core's pulling it in!" "@L Who ARE you!?" "But he's home..." "...Who are you?" "Stay away from Lan!" | "It wants to come,too." "It's playing me again." "@L Any time!" "It never forgets,Lan." "...Unknown saw something,Lan." "@M I'm not THAT dramatic!" "@M It's going back down." "@L You did it,Unknown!" "Just saying hello" "@L Loud and clear!" "@M It's waving again,Lan!" In its box the small light, not MegaMan's face |
 | `src/layer/glitch_words.c` | "It's quiet here now,Lan." | The first time instead: "@M ...It said "us",Lan." "@L Us WHO?" "@M ...I don't know." |
 | the same, `src/layer/layer_objs.c`, `src/scenes/title_summary_text.c` | "It's that copy again!" "...y-you... a-again...", never shown, and "GLITCH COPY" on the run's card | "It's that THING again!" with words out of the table above, shown, and "???" |
 | `src/layer/glitch_words.c`, at the pad | "@M Huh? I lost the signal!" | Once he's home, the first time: his three boxes |

@@ -258,8 +258,8 @@ int caller_lean(int apart) {
 
 void caller_describe(FILE *f) {
 	static const char *const part[PARTS] = { "left", "round", "stays", "looks-up", "goes" };
-	if (!C.here && !C.ahead) return;
-	fprintf(f, "caller %s\ncallerlight %d\n", C.ahead ? !C.lit ? "gone" : C.phase == ARENA_OPEN && C.t > SEAL_OPEN + 10 ? "drops" : "ahead"
+	if (!C.here && !C.ahead) { fprintf(f, "caller none\n"); return; }
+	fprintf(f, "caller %s\ncallerlight %d\n", C.ahead ? !C.lit && flag_get(LAYER_EXIT_OPEN_FLAG) ? "gone" : C.phase == ARENA_OPEN && C.t > SEAL_OPEN + 10 ? "drops" : "ahead"
 		: C.phase == ARENA_FALL ? part[C.part < PARTS ? C.part : GOES_AHEAD] : C.body ? "body" : "waits", C.lit);
 }
 

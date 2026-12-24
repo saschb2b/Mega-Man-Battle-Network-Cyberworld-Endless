@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "Unknown"
-description: "What's built of the caller nobody knows, once the other MegaMan is home: what Dad told a new helper the night it began, a wall of everywhere MegaMan has ever been, a light that climbs from layer 34 to 12, and what it says on the way down."
+description: "What's built of the caller nobody knows, once the other MegaMan is home: what Dad told a new helper the night it began, a wall of everywhere MegaMan has ever been, a light that climbs from layer 34 to 12 and stops, who waits at an act's end then, and how Dad ends his sentence."
 tags: [game, design, story]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T21:55:00Z }
 sources:
@@ -13,8 +13,8 @@ sources:
     author: human:saschb2b
   - resource: "Owner's call of 23 December 2026 on the same page: numbered lines and a .BAT name are only a script, and it has to read as somebody telling an AI what to do"
     author: human:saschb2b
-  - resource: "src/director/camp_unknown.c, camp_album.c, layer_story.c, call_words.c, src/core/story.c and tests/scenarios/unknown_caller.py"
-    title: "The scenes, the picture book, the calls, how far a profile is and what is checked"
+  - resource: "src/director/camp_unknown.c, camp_album.c, camp_door.c, boss_caller.c, layer_story.c, call_words.c, src/core/story.c, tests/scenarios/unknown_caller.py and tests/scenarios/at_the_door.py"
+    title: "The scenes, the picture book, the last fight, the calls, how far a profile is and what is checked"
 ---
 
 # Unknown
@@ -30,7 +30,8 @@ still want to be surprised.
 
 There are three evenings at the lab. A dive has one of them at most, on a way
 home, or after the run for whoever is deleted before the first act is won.
-They start once the other MegaMan has rung for the first time.
+They start once the other MegaMan has rung for the first time. What follows the
+third is told [as the next dive begins](#it-stands-there).
 
 | Evening | Waits for | What is seen | What they make of it |
 | --- | --- | --- | --- |
@@ -126,6 +127,179 @@ phone the night the short net was won.
 
 It only ever says what somebody has said before. A test holds it to that.
 
+## It stands there
+
+The dive after the third evening begins in the dark. It's five in the morning,
+an hour before Dad's very first call, and Lan is asleep. The PET lights up
+without a sound, because this one isn't for him.
+
+> **MegaMan, the other** · MegaMan? Is Lan up yet?
+>
+> **MegaMan** · Lan? Never. ...What's wrong?
+>
+> **MegaMan, the other** · If it wants me... let it.
+>
+> **MegaMan** · No way. Who'd I share him with?
+
+Then it rings. Something came up in the night, Dad says, and says so at once
+this time. It's on layer 9, in the short net on 6, and it stands there as if it
+were waiting. Chaud needs one word from him to cut the line. Lan would rather
+go and ask it. "At FIVE in the morning!?" "It's up,too!"
+
+Whoever doesn't get that far, or not past it, hears about it as the next dive
+begins: "It's come up to layer 6. It's waiting again." It comes an act higher
+every dive and stays on 3. The guardian there is a run's first one, so nobody
+misses the rest of the story over a battle that's too hard for them
+(`story_stands_on`, `src/core/story.c`).
+
+## The last fight
+
+Nobody stands in that act's arena. A small yellow light hangs over the floor,
+and as MegaMan walks up the guardian's body comes down around it.
+
+> **MegaMan** · HeatMan!? ...No. That's somebody else.
+>
+> **The voice** · ...Lan? Can you hear me?
+>
+> **Lan** · ...Yeah. We hear you.
+>
+> **MegaMan** · It's raising its hand! Look out!!
+
+The card says UNKNOWN where the name goes, and under it "Who's in there?" The
+battle is the one the dive had for this place anyway: that guardian, with his
+HP, his chips and his prize.
+
+After the last hit the body logs out and the light is left. The layer's day goes
+down until it's the only lamp there. There's one soft key and no music. It goes
+round MegaMan once, behind his back first, and he turns with it.
+
+> **The voice** · Go home,Doctor! You promised your boys breakfast.
+>
+> **The voice** · ...Five more minutes.
+>
+> **Woman** · ...That's US,Doctor. BEFORE it came.
+>
+> **Lan** · It TOLD us,Dad! On layer ONE! "DR.HIKARI SENT ME!"
+>
+> **Dr. Hikari** · ...I did.
+
+It goes up a little and hangs still.
+
+> **Lan** · ...It's waiting for you,Dad.
+>
+> **Dr. Hikari** · ...How do you know?
+>
+> **Lan** · ...I do that,too.
+
+The day comes back, and it goes ahead to the exit pad. The Guardian Data lies
+where it always does. When the way opens it drops in before MegaMan does.
+
+### What it keeps to
+
+- **Whoever is bigger comes first.** A [legend](bosses/legends.md), a
+  [super boss](bosses/super-bosses.md), a dark layer or the Nest at that act's
+  end, and it waits for the next dive.
+- **Nobody else speaks on its layer,** neither the voice from the last loss nor
+  DarkMegaMan nor a call. MegaMan looks around as they arrive: "...Is it there?"
+  "...I can't see anyone." On L he says that somebody's at the end, and it's
+  nobody he knows.
+- **It counts once its words are read.** A quit before that goes on at the
+  arena's door, and it stands there again.
+- **Whoever it deletes** is met with "Don't scare me like that!" next time.
+  "...It sounds glad,Lan."
+- **Nobody is deleted there,** and that's what the run's card says.
+
+`boss_caller.c` draws it into BN6's own picture, before the screen's filter. It
+knows MegaMan by the colours of the look he wears, so it goes behind him where
+its way does.
+
+## The door
+
+It isn't at Lan's HP. "...It's not here,Lan." "Then where'd it go?"
+
+The lab's evening comes next, and it begins as the first night did. The ground
+shakes, the room goes red, the lights go down. At the top edge of the wall
+stands the light, and under it on threads hangs every page of the picture book.
+
+> **Man in the white coat** · It's at the door!! With ALL of it!
+>
+> **Woman** · The lights,Doctor! Just like that night!
+>
+> **Man in the white coat** · I'm cutting the line!!
+>
+> **Dr. Hikari** · NO!! ...Leave it open.
+
+That night it was Dad who shouted to cut the line. Now nobody touches a key. He
+goes up to the wall alone.
+
+> **Dr. Hikari** · ...Sorry I'm late.
+>
+> **The voice** · ...Can you hear me?
+>
+> **Dr. Hikari** · I hear you. ...He's home. He's safe.
+
+[His page](#what-he-told-it) is as he left it, the mark still blinking behind the
+comma. He writes the rest.
+
+> Please watch over MegaMan.\
+> If he's lost,bring him home.\
+> When he's home,come home.
+
+"......Good." It lets the pages go, the lowest first, and carries the last one
+down itself: Central Area, which it had taken first. The lights flicker twice and
+stay on. Then it comes back up with nothing to carry, the long way round the grey
+spot, and gets into its frame. On his desk the lamp goes on.
+
+> **Woman** · Doctor... Who left your lamp on?
+>
+> **MegaMan, the other** · ...Nobody. I looked.
+
+That's word for word what he said on [his first evening](both-of-them.md#a-body),
+when he had looked and found nobody down there.
+
+Whoever is deleted on the way home sees the evening after that run.
+
+### A babysitter
+
+Back at Lan's the word is said, once.
+
+> **MegaMan** · Dad got me a BABYSITTER!?
+>
+> **Lan** · We're in SIXTH GRADE!!
+>
+> **Dr. Hikari** · ...It was just for one night.
+>
+> **MegaMan, the other** · It's leaving the Net up. For you.
+
+The last box is why the dives go on.
+
+### Its name
+
+On a later act's last layer Lan asks what to call it. Dad never got that far, and
+the screen says what it always says. "Then that's it! Hi,Unknown!" "Lan,that's
+not a NAME!" "It is now!" The word was the worst one to see on a PET at night.
+From here on MegaMan shouts it. "Lan! It says UNKNOWN!" "Pick up,pick up!"
+
+## What everybody says then
+
+Nothing on a layer has changed but how they take it. The same calls come where
+they came before, in MegaMan's own words.
+
+| Who | Before | Once it has been at the door |
+| --- | --- | --- |
+| A Navi on the first layers | "Nobody's found a way back up yet!" | "SOMEBODY found a way up!" "My PET says UNKNOWN!" |
+| The Mr.Prog who patches MegaMan up | "DR.HIKARI SENT ME!" | "UNKNOWN SENT ME!", once it has its name |
+| Dad, on some days after a won Nest | "But something below it is still awake..." | "It's made you a new one!" |
+| The other MegaMan, as it answers out of the Nest's core | "...That wasn't me,Lan." | "It wants to come,too." |
+| ... as it asks on 22 whether it can go home, too | "...Don't answer it,Lan." | Lan answers. "Any time!" |
+| MegaMan, as it calls from where he fell | "...It just says UNKNOWN." | "I'm not THAT dramatic!" |
+| DarkMegaMan's card | "But he's home..." | "Just saying hello" |
+| A Navi that [GutsMan](last-one-back.md) went looking for | nothing | "Some little light showed him the way!" |
+
+[The light on the pad](base-camp.md#what-nobody-mentions) used to come a moment
+after MegaMan had gone. Now it's there before he goes, and waits beside him. Its
+face on the PET is the small light, on the layers as in the lab.
+
 ## What's said in between
 
 | Who | When | What |
@@ -139,33 +313,44 @@ It only ever says what somebody has said before. A test holds it to that.
 
 ## What it leaves alone
 
-No price, reward, rule or seed. The week's net and a typed seed have none of
+No price, reward, rule or seed. The last fight is the battle its act had anyway,
+and losing it costs what a loss costs. The week's net and a typed seed have none of
 it, as they have none of the [other scenes](base-camp.md#who-sees-it-and-who-sees-it-again).
 The night before a Nest belongs to dinner, so no evening falls on it. Where a
 dive has one of these evenings and one of [his calls](both-of-them.md#he-rings)
 to tell, the call waits for the next way home.
 
-START ends each of the evenings, and a quit halfway starts it over.
+START ends each of the scenes, and a quit halfway starts it over. The battle and
+its words can't be skipped as one, but A and B page them as they do any
+guardian's.
 
 ## Built and checked
 
-`camp_unknown.c` holds the three evenings as lists of beats, as
-[the other scenes](base-camp.md#built-and-checked) are, and `camp_words.c` has
-their words. `layer_story.c` says which call a layer has, `call_words.c` what
-it is. How far a profile is told is asked in `src/core/story.h`, so that the
+`camp_unknown.c` holds the evenings, the morning and the door as lists of beats,
+as [the other scenes](base-camp.md#built-and-checked) are, and `camp_words.c` has
+their words. `camp_door.c` hangs the pages on their threads and lets them go.
+`boss_caller.c` is the last fight on top of [the guardian's own
+staging](bosses/sequence.md). `layer_story.c` says which call a layer has,
+`call_words.c` what it is. How far a profile is told is asked in `src/core/story.h`, so that the
 people in town and the Net's own lines can go by it.
 
-`--dev story=18`, `19` and `20` rehearse the evenings from `--scene town`.
+`--dev story=18`, `19` and `20` rehearse the evenings from `--scene town`, `21`
+the morning and `22` the door.
 `storytold=` and `storynoted=` put a run wherever a call needs it
 ([the switches](../devtools/dev-menu.md#the-storys-scenes)).
 
 `tests/scenarios/unknown_caller.py` plays the three evenings over three
 dives with his calls between them, the one after an early deletion, both
 calls on the way with a run after each that has none, the Nest's words and
-Lan's mother. `tests/test_core.c` checks that what Dad writes fits its page,
-that his last sentence has no end, and that the voice has said nothing new.
+Lan's mother. `tests/scenarios/at_the_door.py` plays the morning and the calls
+after it, the last fight with a quit in the middle of its words and one before
+its prize, a loss to it and the act it has come up by then, a legend in its
+place, the door, and its name. `tests/test_core.c` checks that what Dad writes
+fits its page, that his last sentence has no end until he writes it, and that
+the voice has said nothing new.
 
 ## What comes next
 
-It has stopped at 12 as the picture goes dark. [The whole story](unknown-caller.md#still-to-build)
-says who's waiting at the end of the next act.
+Whoever stops playing here has an ending. It's home, and somebody told it so. What
+it saw that first night, why everybody fought it, and a breakfast that's
+still owed are [the rest of the story](unknown-caller.md#still-to-build).

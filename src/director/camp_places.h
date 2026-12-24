@@ -44,6 +44,11 @@ enum { AT_IT_X = 24, AT_IT_Y = 12, KEYS_X = -20, KEYS_Y = 14, HIS_KEYS_X = 5, HI
 /* Lan's room, his bed beside its window: the camera on it, on him at the
  * window, and at his PC */
 enum { BED_X = 2, BED_Y = 46, BY_WINDOW_X = 22, BY_WINDOW_Y = 22, BY_PC_X = -9, BY_PC_Y = 15 };
+/* Two of his mornings: he is out of bed, and the sun with him; and then the
+ * run goes on beside it */
+#define HE_GETS_UP   { CB_SONG, SONG_HOME }, { CB_DAWN, 256, 240 }, { CB_WAIT, 24 }, { CB_LAN, LAN_JUMPS }, { CB_RING, PET_DARK }, \
+	{ CB_WAIT, LAN_JUMP + 4 }, { CB_LAN, LAN_LISTENS }
+#define INTO_THE_DAY { CB_LAN, LAN_HERE }, { CB_PAN, CAMP_BESIDE_X, CAMP_BESIDE_Y, 50 }, { CB_WAIT, 50 }, { CB_END }
 
 /* His stand, between the globe and the sofas, in the picture with the
  * display; where he steps off it, and where Dr. Hikari waits for him. Its
