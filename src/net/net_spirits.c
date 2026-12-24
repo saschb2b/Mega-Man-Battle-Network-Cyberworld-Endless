@@ -310,7 +310,7 @@ static bool place_field(int16_t off[MAP_H][MAP_W], const uint8_t *weapons, int n
 	static uint8_t past[MAP_H][MAP_W];
 	static LayerGame field;
 	SoulStrike kept[SOUL_STRIKES];
-	int cx, cy;
+	int cx = 0, cy = 0;
 	memset(past, 0, sizeof past);
 	memset(layer.game.strikes, 0, sizeof layer.game.strikes);
 	for (int i = 0; i < n; ++i) ++layer.game.strikes[weapons[i]];
