@@ -308,19 +308,24 @@ The player can move on at any point in the sequence.
 has V above P in one cell, like ProtoMn's EX. The family has seven cells
 and the code keeps its own column in ChipFolder, the Pack and battle.
 A heart marks the chip in the list and the hand. Its picture stays clear.
-The card spells out Virus Pet, shows the form, call time and current HP,
-and says Resting while the partner is down. Its history lives in Diary.
+The card says the form, its power, how it reaches a foe and the HP it has
+left, or Resting while the partner is down. Its history lives in Diary.
+Team shows the same power and reach before a friend is picked, and Grow on
+its Evolve row before a form is raised, so two friends or two branches can be
+weighed first.
 
-The call uses the frontmost free panel of the caller's row for 240 battle
-frames. The first balance pass measured two Mettaur waves or one three-shot
-Gunner burst in that window.
+The call takes the frontmost free panel of the caller's row. The partner
+strikes once and goes home. [What a Virus Pet does when it is
+called](virus-partner-call.md) has the rules and each family's numbers. It
+replaced a stay of 240 frames on 24 December, in which a Swordy V3 never got
+to its first cut.
 
 ### Returning home
 
 Each family keeps its own HP for the run. At zero, MegaMan and Lan
 check on the partner after battle. The VP chip stays in its chosen
-place and sits out future draws. A healthy call timing out and one
-losing its last HP still share the battle's deletion effect.
+place and sits out future draws. Only a pet that lost its last HP goes in
+an explosion. One that has struck turns white and is gone, as it came.
 
 Returning to Lan's HP from a layer restores all travelling families
 immediately. Let the player hear the recovery without holding up the
@@ -364,8 +369,12 @@ the two branches stay open and a long absence costs nothing.
   much you have already given and keeps preferred chips first. You can
   still send a reserved chip by hand or feed it to another family.
 - A feat needs a successful call and a win. Only deleting hits credited
-  to the partner count. The family remembers each feat, care activity
+  to the partner count. A WindBox deals no damage, so what is deleted while
+  it blows is its KO. The family remembers each feat, care activity
   and meal across runs. Playing a learned form again is free.
+- MegaMan and Lan notice a new feat after the battle's results. They say so
+  too when it was the last thing the next form waited for. In 0.29.0 Grow
+  alone told it, at home.
 
 | Form | Feat for this branch | Food | MB |
 | --- | --- | --- | --- |
@@ -376,7 +385,8 @@ the two branches stay open and a long absence costs nothing.
 | SP | As V3, land the final hit on a Guardian | 8 | 20 |
 | Rare 2 | As Rare, score two KOs in one win | 8 | 20 |
 
-Grow shows the requirements. Left and Right browse reachable forms.
+Grow shows the requirements. Left and Right browse reachable forms and stay
+on the row, so one branch reads against the other.
 Evolve spends the food shown and clears care for the next form. The
 family and the call change before the reveal starts. The owner's
 [opening sequence reference](https://www.youtube.com/watch?v=P2J0Lvs1rMM&t=15s)
@@ -396,7 +406,8 @@ the reward cue. Changing to a familiar form uses a confirmation sound.
 
 `tests/scenarios/virus_partner.py` enters through the guide, tests both
 exits, changes partners and saves on the lawn. Two wins leave Mettaur
-at V1. Care and gifts on another visit unlock its V2 reveal. Check the
+at V1, the first a feat that MegaMan and Lan talk about and the second none.
+Care and gifts on another visit unlock its V2 reveal. Check the
 Pack, CONTINUE and a fresh start. The suite also checks two different first
 arrivals, the full garden, a toy left through a Guardian fight and two
 dances. `tests/test_den.c` checks each family as the first and last
@@ -639,17 +650,18 @@ first four and chose otherwise on the fifth.
 
 Concept B worked out with the skill's mechanic lens (the problem, the
 dialectic, the budget, the telegraph, the pitfalls). Shapes, not numbers:
-the numbers come by measuring.
+the numbers come by measuring. [What a Virus Pet does when it is
+called](virus-partner-call.md) is where they went.
 
 **The call.** The partner is a chip of the player's own in the folder:
 Mega class, one copy (BN6's rule for a Navi chip), drawn like any chip and
 Reg'd by its MB. Called, it appears on the front free panel of MegaMan's
 row, aimed as a Cannon is by where he stands, does its form's own attack
 (BN6's for that virus), and leaves; how many attacks a call holds is to be
-measured. It can be hit while it is out. The dialectic is the folder's, a
-planned hand against a drawn one ([Reg memory and
-TagChips](meta/reg-memory-and-tagchips.md)): every decision it adds is one
-BN6 already teaches.
+measured (since then: one that lands). It can be hit while it is out. The
+dialectic is the folder's, a planned hand against a drawn one ([Reg memory
+and TagChips](meta/reg-memory-and-tagchips.md)): every decision it adds is
+one BN6 already teaches.
 
 **Its price.** A folder slot; one of the five Mega slots, so it takes the
 place of a power the run already gives (the guardians' Navi chips) rather

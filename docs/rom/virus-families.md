@@ -68,3 +68,83 @@ the ordinary build byte for byte. A second Piranha run matched the first.
 | 6, 7, 20, 21, 27 | Quaker holds the last drawing of 1 in the air and lands in 2 for 23 ticks. Catack drives in 4. BombCorn uses 1–3, Shrubby 1–2. Armadill curls in 2, rolls in 3, bounces in 4 and opens in 5. |
 | 26, 29 | SnakeArm's 0 is the mound. Follow the separate head poses 1–4 and links 5–12. Nghtmare's 0 is the shadow. It rises through 5 into 4. |
 | Feet | Check the first two OBJs of each frame for a flat patch at the feet in one nonzero ink. Cragger's uses two halves. One HonyBmbr frame puts the wing first. The lawn omits these patches when building textures. Heady's card omits the second shadow under its face. |
+
+## A family's attack
+
+Verified in Gregar USA on 24 December 2026 for [the Virus Pet's
+call](../game/virus-partner-call.md), names in `src/emu/bn6_called.h`.
+
+`BN6_FAMILY_TABLES`' first table gives each family its states, a word for
+each action (`BN6_T1_ACTION`). 0 to 7 are the ones every virus shares: the
+arrival, dying, and what a hit does to it. 8 is the family's own decision
+(`BN6_ACTION_DECIDES`), 9 its wait (`BN6_ACTION_WAITS`), its moves and
+attacks follow from `0x0A`. The decision runs the step at `BN6_AI_STEP`, four
+apart. The steps take turns among the family's kind, count its moves and wait.
+One of them sets the attack's variables and its action through `0x08011680`,
+and `BN6_EXIT_ATTACK` brings it back to 8.
+
+So a virus attacks at once when it is put at that step with what the steps
+before it leave behind. `starts` in `src/emu/partner_moves.c` is that list,
+the table's last column. The attack's aim, frames and objects stay the
+family's own code. "Step" is `BN6_AI_STEP`, "turn" `BN6_AI_STEP_TURN` and
+"variables" `BN6_AI_ATTACK_VARS` in the AI's data. The other offsets are the
+virus's own or its AI data's, as the header says.
+
+| Family | States | Attack | Sends out | First hit in BN6, V1 to Rare 2 | A call writes |
+| --- | --- | --- | --- | --- | --- |
+| Mettaur, 1 | `0x0810B224` | `0x0B` `0x0810B102` | `0x16` | 146, 140, 135, 130, 140, 130 | step 0x0C |
+| Piranha, 2 | `0x0810B880` | `0x0B` `0x0810B6DC` | `0x51` | 281, 272, 651, 256, 247, 764 | step 0x08 |
+| HeadyA, 3 | `0x0810BD1C` | `0x0A` `0x0810BC5C` | `0xA2` | 148, 142, 136, 130, 148, 142 | step 0x04 |
+| Swordy, 4 | `0x0810C600` | `0x0B` `0x0810C372` (V1, SP), `0x0C` `0x0810C39A` (V2, Rare), `0x0E` `0x0810C4A2` (V3, Rare 2) | `0x03` | 124, 85, 311, 104, 77, 291 | V3, Rare 2: turn 3 |
+| KillrEye, 5 | `0x0810CEC4` | `0x0A` `0x0810CBA8` | `0x9F`, `0xA0` | 427, 421, 421, 415, 415, 415 | step 0x04; +0x62 |
+| Quaker, 6 | `0x0810D4A0` | `0x0A` `0x0810D2E8` | `0x16`, `0x03` | 209, 195, 184, 173, 189, 167 | step 0x04 |
+| Catack, 7 | `0x0810DA20` | `0x0B` `0x0810D778` | `0x3C` | 376, 236, 216, 196, 166, 166 | step 0x08; +0x60 at 0 |
+| Champy, 8 | `0x0810E090` | `0x0B` `0x0810DCE8` | `0x03` | 99, 89, 83, 77, 77, 77 | +0x60 at 0 |
+| WindBox, 9 | `0x0810E424` | `0x08` `0x0810E460` | none | none | nothing |
+| OldStov, 11 | `0x0810EC40` | `0x0B` `0x0810EB14` | `0x04` | 196, 184, 176, 168, 164, 158 | step 0x0C |
+| HntdCndl, 12 | `0x0810F450` | `0x0A` `0x0810F130` | `0x97` | 210, 210, 204, 204, 204, 198 | step 0x04 |
+| Puffy, 14 | `0x08110340` | `0x0A` `0x081100A0` | `0x06` | 189 | turn 3; +0x6C at 0 |
+| StarFish, 15 | `0x081106CC` | `0x0A` `0x0811061C` | `0x3D` | 91, 90, 89, 89, 88, 88 | nothing |
+| ErthDrgn, 16 | `0x08111010` | `0x0A` `0x08110900` | its body | 319, 319, 319, 319, 229, 229 | step 0x04 |
+| ScarCrow, 17 | `0x08111804` | `0x0A` `0x081116AC` | `0x82`, `0x8B` | 293 | +0x60 at 1 |
+| PulsBulb, 18 | `0x081120F0` | `0x0B` `0x08111BBA` | `0x8C` | 337, 217, 194, 177, 208, 174 | step 0x08, +0x82 at 0; +0x6C at 1, its foe at +0x80 and variables +0x2C |
+| BigHat, 19 | `0x08112660` | `0x0A` `0x0811254C` | `0xA4` | none, none, 576, none, none, none | step 0x04; variables +0x0C |
+| BombCorn, 20 | `0x081130F0` | `0x0B` `0x08112E7A` | `0x05` | 150, 153, 152, 151, 152, 150 | turn 0 |
+| Shrubby, 21 | `0x08113520` | `0x0A` `0x08113414` | `0x66` | none | step 0x08; variables +0x1A at 1 |
+| HonyBmbr, 22 | `0x08113CD0` | `0x0B` `0x08113BE2` | `0x6C` | none | step 0x04, +0x88 at 0xFF; +0x60 at 1 |
+| Gunner, 23 | `0x081143A8` | `0x0A` `0x0811427E` (V1, V3, Rare), `0x0B` `0x081140CC` (V2, SP, Rare 2) | `0xD3` | 142, 145, 124, 108, 122, 104 | variables +0x16 as it fires |
+| FgtrPlne, 24 | `0x081148FC` | `0x0A` `0x08114660` (the flight), `0x0B` `0x081147BE` (its shots) | its body; `0xD3` | 140, 133, 127, 120, 125, 110 | step 0x04, turn 0 |
+| DarkMech, 25 | `0x08115080` | `0x0A` `0x08114B70` | `0xC0`, `0x03` | 85 | step 0x04 for 0x0C |
+| SnakeArm, 26 | `0x08115A40` | `0x0A` `0x081157E4` | its body | 360, 166, 316, 156, 310, 156 | step 0x08 |
+| Armadill, 27 | `0x08116820` | `0x0B` `0x081164D0` | its body | 77, 75, 75, 74, 74, 74 | nothing |
+| Cragger, 28 | `0x08116C80` | `0x0A` `0x08116B20` | the first kind's `0x02` | 364, 471, 471, 471, 471, 471 | step 0x08; variables +0x16 until it throws |
+| Nghtmare, 29 | `0x08117110` | `0x0A` `0x08117008` | `0x03` | 579, 466, 418, 341, 341, 341 | step 0x04, or 0x08 with nobody in the column ahead |
+
+*Sends out* is the type of the third kind's object that carries the hit,
+where nothing else is said. *First hit* counts frames from the spawn until a
+Mettaur held still in the virus's row first loses HP, its own AI left alone
+for 1500 frames. Four rows need a word:
+
+- A BigHat's bomb falls three columns ahead of it in its own row
+  (`0x08112A3C`), wherever its foe is.
+- A HonyBmbr lets its bees out once it is struck: `0x08113D1E`, its frame's
+  hook, sets +0x60 when any of its collision data's five damages is there.
+- Shrubby didn't attack that foe at all.
+- Cragger's is its attack's first frame and the 68 its fist takes.
+
+To verify a row, read the family's word in the first table and the entry of
+its attack's action (Thumb pointers, the lowest bit set). Disassemble entry 8
+to its table of steps, and the step named. Then play it:
+
+```sh
+python3 tools/cw.py play call --fresh --start "CYBERWORLD_EMU_DEBUG=1 layer --seed 15 --net-biome 0 --dev god,quiet,hp=2000" \
+  --do "chip 788 A 30; foes 87@61" --until "drawn~788A"
+python3 tools/cw.py play call --do "wait 12; press A; wait 14; press START; wait 10; press A" --until "custom>=2"
+python3 tools/cw.py play call --do "hold A 4; wait 240"
+grep call: .build/play/call/log.txt
+```
+
+It prints the spawn, each hit with the frames since then and where it landed,
+and the way home: here Swordy V3 cuts a foe in another row at frame 56.
+`tests/scenarios/virus_partner_calls.py` does the same for one family of each
+kind.

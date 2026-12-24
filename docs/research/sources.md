@@ -664,6 +664,28 @@ nothing about other opponents or formations. The pauses, swimming route
 and replies in the [clearing](../game/virus-partner.md#how-the-residents-move)
 are design choices.
 
+## How long viruses take to attack in BN6
+
+**Verified in Gregar USA, 24 December 2026.** Two players said that Swordy
+V3's attack takes longer than the four seconds a [Virus
+Pet](../game/virus-partner-call.md) used to stay. They were right. All 27
+card families in all six forms were spawned on MegaMan's side with their own
+AI, a Mettaur held still in their row, and watched for 1500 frames.
+
+- The arrival takes 53 frames before the family decides anything.
+- Swordy V3 hops three times and warps next to its foe. Its first cut comes
+  at frame 311, Rare 2's at 291. The versions that don't warp cut at 77 to 124.
+- Of the 27, Armadill, DarkMech, Champy and StarFish are the quickest, under
+  100 frames in every form. KillrEye, Nghtmare and Cragger take 341 and more.
+- A HonyBmbr keeps its bees until something hits it. A BigHat throws three
+  columns ahead of itself, so a foe anywhere else is never hit.
+
+Each family's frames are in [A family's
+attack](../rom/virus-families.md#a-familys-attack), with the routine that
+decides. With a HeatMan free to move in the Mettaur's place, 17 families took
+longer to land a hit. Twelve didn't hit him in the first 240 frames in any
+form, WindBox and Cragger not counted.
+
 ## The Virus Battler (BN6)
 
 **Verified in the ROM and the disassembly** (25 October 2026, a spike for

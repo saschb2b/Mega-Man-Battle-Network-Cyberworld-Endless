@@ -1,0 +1,8 @@
+{
+  "name": "A virus called beside MegaMan",
+  "state": "works",
+  "now": "A Virus Pet's call is BN6's own virus with its AI and attack, for the BtlrCard's 27 families in six forms. The engine writes the few bytes each family's decision reads, so its form's own attack is picked at once where it reaches a foe, and runs its arrival and wind-up two frames in one. Each hit gets its share of the chip's power where BN6 reads a collision's damage. It leaves in white with its parts and counts as no deletion (src/emu/partner_call.c, src/emu/partner_moves.c, src/emu/bn6_called.h). Every form but WindBox's lands its chip's exact power on a foe held still, first hit 38 to 108 frames after the call.",
+  "left": "Not run on the Japanese cartridge: tools/rom_jp_audit.py needs one. The guardians' band with a partner and without is to be read from players' runs.",
+  "updated": "2026-12-24",
+  "link": "../rom/virus-families.md"
+}
