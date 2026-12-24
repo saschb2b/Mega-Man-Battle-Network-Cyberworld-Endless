@@ -1,7 +1,7 @@
 ---
 type: Engine Mechanism
 title: "BN5's music in a run"
-description: "How BN5's songs and sound effects sound in a run and where it plays the songs: from the player's Double Team DS on the DS's own sound driver (`src/audio/ds_*.c`) while BN6's music player keeps the time with a silent copy (`xsong.c`) and the effects begin where BN6 asks for them (`effects_ds.c`); Before the Boss 0x1C at a guardian's prelude on BN5's areas, its Victory 0x19 and Fanfare 0x1F at a battle won there, Area Liberated 0x18 and One-Turn Win 0x24 on dark layers, Final Battle 0x17 at Nebula Grey's battle."
+description: "How BN5's songs and sound effects sound in a run and where it plays the songs: from the player's Double Team DS on the DS's own sound driver (`src/audio/ds_*.c`) while BN6's music player keeps the time with a silent copy (`xsong.c`) and the effects begin where BN6 asks for them (`effects_ds.c`), or the songs from a Team Colonel or Team ProtoMan the player adds (`bn5_gba.c`, Options' BN5 music); Before the Boss 0x1C at a guardian's prelude on BN5's areas, its Victory 0x19 and Fanfare 0x1F at a battle won there, Area Liberated 0x18 and One-Turn Win 0x24 on dark layers, Final Battle 0x17 at Nebula Grey's battle."
 tags: [multirom, bn5]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:25:00Z }
 ---
@@ -21,9 +21,10 @@ Until 22 December 2026 BN6's sound engine played the songs, and
 why they didn't sound like the cartridge. They were the right songs. A DS
 arrangement has up to twelve parts, sixteen voices and samples at 22 or
 44 kHz, though, and BN6's engine plays four sampled voices at 10.5 kHz.
-The player's idea was a third cartridge, the GBA's Team Colonel, for its
-versions of the songs. The owner wanted the cause fixed instead of another
-ROM asked for. Everything needed is in the DS cartridge we already read.
+The player's idea was one more cartridge, the GBA's Team Colonel, for its
+versions of the songs. The owner wanted the cause fixed first, as everything
+needed is in the DS cartridge we already read. Two days later the other
+half followed: [who likes the GBA's versions better can add them](#bn5s-music-from-the-gba).
 
 - **The songs** stay as the cartridge has them. `src/core/rom_ds_songs.c`
   keeps the 40 sequences, their two instrument banks and the waves as they
@@ -113,6 +114,69 @@ more to keep.
 NetBattles and the battles of a shared dive need the same game image on
 every side, so there Gregar's own sounds stand in for BN5's, songs and
 effects alike.
+
+## BN5's music from the GBA
+
+The songs were right after that, and still not what some players wanted.
+The GBA's games came first and have their own arrangements of the same
+songs. On 24 December 2026 the owner said yes to them in
+[the same discussion](https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/discussions/1355).
+So the game reads one more cartridge from anyone who has it, **Team
+Colonel** or **Team ProtoMan**. Options' Audio then has a line **BN5
+music**, DS or GBA (`bn5_music` in `settings.ini`). On GBA, BN5's songs
+come from that cartridge wherever one plays: on the layers, in battles, at
+home and in the Jukebox.
+
+**Everyone else is left alone.** The game needs three ROMs, and this one
+is for a few. The owner wanted no empty slot and no hint about it on the
+ROMs screen:
+
+- Without the file Options has no such line and the
+  [ROMs screen](../GUIDE.md#the-roms-screen) looks as it did. A on BN5's
+  cartridge did nothing once it was in. Now it says that there is this
+  music, and A again opens the chooser. Without a chooser it names the
+  folder.
+- Hand the file over and its music is on: dropped on the window, picked in
+  a chooser, on a phone or in the browser. Nobody does that for another
+  reason. The desktop, phones and the browser keep a copy as `bn5c.gba`.
+- A file that just lies in the ROM folder changes nothing by itself. Team
+  Colonel filled BN5's slot until 0.29.0, so many players still have it
+  there. They find the line in Options, on DS.
+- It fills no slot. While Double Team DS is missing the screen still says
+  that this is the wrong version. A look through a phone's folder never
+  copies it, and [ROM sharing](../engine/rom-sharing.md) leaves it out.
+
+**What plays.** The GBA has 35 songs, 0x01 to 0x24 without 0x0A, and the DS
+numbers them the same. The five battle themes only the DS has (0x25 to
+0x29) stay its own, and so do all the effects.
+
+**How it works** (`src/audio/bn5_gba.c`). The file is told by its game code
+and its size, and looked for in the folders the game takes its ROMs from.
+Its song table is found by its shape
+([Double Team DS and the BN5 slot](../rom/bn5-ds.md#the-gbas-songs-beside-the-dss)),
+so any region's edition should do. The songs are laid out in the room the
+DS's sequences leave in the prepared view, as rows 0x1B1 to 0x1D4 of its
+song table. Everything that plays or copies a song of BN5's takes them from
+there, on the engine's MP2K rather than the DS's driver.
+
+In the core no song changes its slot. The run's GBA songs lie over the
+bytes of BN5's own themes, and only the slots' headers change. What lay
+there is kept and put back when the line says DS again. So a run goes on
+with either, whichever it was saved with. NetBattles and shared dives have
+Gregar's songs on both sides, as with the DS's.
+
+Turned while a song plays, the same song begins from the other cartridge,
+under the PET as well. The game's core is held there, so the engine begins
+it for the game's music player (`music_game_begin`, `music_carry.c`).
+
+**Check it.** `python3 tools/mp2k_verify.py x0/all` holds each of the 35 to
+Team Colonel playing it. `--bn5-music gba --rom-content -` holds the
+run's songs in the core to the ones in the view for 300 frames each. The
+scenarios `xrom-gba-music` play a layer, the
+PET, a battle and its win, turn the line in a run and go on with a run saved
+the other way. They drop the file on the ROMs screen too, and look that
+nobody without it reads of it. The state's `bn5music` line says whose songs
+play and which one. Only Team Colonel (USA) was at hand.
 
 ## The copy BN6 plays
 

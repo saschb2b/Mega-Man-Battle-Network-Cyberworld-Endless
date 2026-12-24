@@ -195,6 +195,10 @@ extern XRom XR[XROM_COUNT];
 enum { SLOT_BN6, SLOT_BN5 = 1 + XROM_BN5_DS_US, SLOT_BN4 = 1 + XROM_BN4_RED_SUN_US, ROM_SLOTS = 1 + XROM_COUNT };
 typedef struct { int slot; const char *code, *why; } RomRefusal;
 const RomRefusal *rom_other(const char code[4]);
+/* Whether a file is one of those of BN5, its GBA version, by its first 0xB0
+ * bytes and its size (a ZIP's member unpacked): it fills no slot, but its
+ * music can be played (src/audio/bn5_gba.h) */
+bool rom_bn5_gba(const uint8_t *head, long size);
 /* A recognised wrong edition for a slot still missing at startup. */
 const char *rom_problem(void);
 /* BN6 Gregar's edition by its header's game code, NULL for any other game */
@@ -243,7 +247,9 @@ const NetAreaDef *net_area_def(int area);
  * On failure, msg explains why. */
 bool rom_find(const char *dir, char *msg, size_t msglen);
 /* A handheld's folders in order. BN6 and each extra may be in different ones. */
-bool rom_find_in(const char *const *places, size_t count, char *msg, size_t n);
+bool rom_find_in(const char *const *dirs, size_t count, char *msg, size_t n);
+/* The folders these were asked to look in, in their order: NULL past the last */
+const char *rom_place(int i);
 /* Directory where verified ROM SHA-1 hashes are cached beside the saves so
  * unchanged files skip re-hashing 8 MB per ROM on later starts. */
 void rom_set_cache_dir(const char *dir);

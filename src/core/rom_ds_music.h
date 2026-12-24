@@ -8,6 +8,9 @@
 
 /* After the full cartridge digest matches. */
 bool rom_ds_music(uint8_t *view, const uint8_t *sdat, const RomDs *ds);
+/* Where they end in the view. From here to BN5_DS_SEQ_END nothing of the
+ * cartridge is kept (src/audio/bn5_gba.c lays the GBA's songs there) */
+uint32_t rom_ds_music_end(void);
 
 /* Only the index survives cartridge preparation. Each gate is a wait
  * in DS sequence ticks, zero plays a one-shot wave through its end. */

@@ -22,9 +22,14 @@ typedef struct {
 	bool copy_failed;
 	char problem[400], near_miss[SLOTS][400];
 	char beside[1024];
+	char gba[1024];      /* BN5's GBA version among the files picked (bn5_gba.h), "" none */
+	bool music;          /* BN5's music plays from one that came in now */
 } RomScan;
 void roms_take(const char *path, RomScan *scan);
 void roms_reload(const char *rom_dir, bool defaults, RomScan *scan);
+/* (phones) Whether the picker that closed just now kept BN5's GBA version
+ * in the ROM folder: its music on, or why not */
+bool roms_picked_gba(RomScan *scan);
 /* Keep new copies once and return the colour and words of the result. */
 int roms_result(RomScan *scan, const char *rom_dir, char *out, size_t n);
 

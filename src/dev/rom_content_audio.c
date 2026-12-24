@@ -10,6 +10,7 @@
 #include "bn4_music.h"
 #include "bn4_tournament.h"
 #include "bn5_ds.h"
+#include "bn5_gba.h"
 #include "bytes.h"
 #include "ds_clips.h"
 #include "emu.h"
@@ -69,7 +70,7 @@ static bool copied(int game, int id, int slot, bool music) {
 	} else if (at < FREE_SONGS || at >= FREE_SONGS_END) return false;
 	uint32_t source[FRAMES], installed[FRAMES];
 	if (!mp2k_init()) return false;
-	mp2k_song_start_in(game, id);
+	mp2k_song_start_in(game, game == SLOT_BN5 ? bn5_gba_row(id) : id);
 	if (!mix(source) || !mp2k_init()) return false;
 	mp2k_game_rom(emu_rom_byte);
 	mp2k_read(MP2K_ROM_GAME);

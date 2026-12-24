@@ -536,6 +536,10 @@ static bool index_calls(const uint8_t *sdat, const RomDs *ds) {
 	return true;
 }
 
+static uint32_t music_end = BN5_DS_SEQ_END;
+
+uint32_t rom_ds_music_end(void) { return music_end; }
+
 bool rom_ds_music(uint8_t *view, const uint8_t *sdat, const RomDs *ds) {
 	Music *m = calloc(1, sizeof *m);
 	if (!m) return false;
@@ -551,6 +555,7 @@ bool rom_ds_music(uint8_t *view, const uint8_t *sdat, const RomDs *ds) {
 		ok = sequence(m, sound_file(sdat, file), i, i == 29 ? credits : band);
 	}
 	if (ok) ok = effects(m, sdat, ds) && index_calls(sdat, ds);
+	if (ok) music_end = (m->next + 15) & ~15u;
 	free(m);
 	return ok;
 }

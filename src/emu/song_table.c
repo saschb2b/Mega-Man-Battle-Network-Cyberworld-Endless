@@ -50,6 +50,13 @@ void song_entry_write(int slot, const uint8_t *entry, const uint8_t *shared) {
 	emu_write_audio(song_entry_bus(slot), entry, shared, 8);
 }
 
+void song_entry_local(int slot, uint32_t header) {
+	uint8_t at[4];
+	put32(at, header);
+	if (slot >= 0 && slot < (int)BN6_SONG_COUNT) memcpy(pair[slot].local, at, sizeof at);
+	emu_write_audio(song_entry_bus(slot), at, NULL, sizeof at);
+}
+
 static void grow_row(uint32_t table, uint32_t n, const uint32_t *empty) {
 	uint8_t row[BN6_SONG_ROW];
 	for (unsigned i = 0; i < 2; ++i)

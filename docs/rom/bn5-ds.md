@@ -141,6 +141,20 @@ so this used to stop the copy even though the Jukebox could play the
 source. Check the DS sequence selections and the independent packing
 test in `tools/census_audio.py`. The blank entry stays zero in the copy.
 
+## The GBA's songs beside the DS's
+
+A player who has a GBA version too can have
+[its music](../multirom/music.md#bn5s-music-from-the-gba). `src/audio/bn5_gba.c`
+lays its songs out in the prepared view, after the view was checked and
+never in a kept file.
+
+| Data | Location and interpretation | How to check |
+| --- | --- | --- |
+| The GBA's song table | Team Colonel (USA) has it at file offset `0x155BF4`, eight bytes a song: the header's bus address, then two halfwords for its players. Music has `0x001F001F` there, player 31 twice. Read as one bit a row from row 0 on, that is none, nine songs, none, 26 songs, none. The gap in the middle is 0x0A. `SHAPE` in `bn5_gba.c` is these 38 rows, and any other edition's table is looked for by them. | Step through the file by words, one bit for each `0x001F001F`, with a row's bits eight bytes apart. The pattern stands once in Team Colonel. |
+| What the songs use | All 35 with their voices and samples lie in the 576 KB (`0x90000`) from `0x140000`. In another edition the same amount is read from 64 KB before its table, rounded down to 32 KB. | Pack every song from that part alone. `xsong_pack_all` refuses a pointer that leaves it. |
+| Rows `0x1B1` to `0x1D4` of `BN5_DS_SONGS` | Empty in the prepared view, whose last row is effect `0x1A2`. GBA song N gets row `0x1B0` + N, with `0x1C3` for ACDC Area's `0x13`. | `--bn5-music gba --render-song x0/0x1C3:20:PATH`, or `python3 tools/mp2k_verify.py x0/13` against the cartridge playing it. |
+| From `rom_ds_music_end` to `BN5_DS_SEQ_END` | Zeroes after the DS's sequences and tables, 356,800 bytes on A5TE. Team Colonel's 35 songs take 264,788 of them, what they share laid out once. The PSP's page allocator leaves the whole span to `BN5_DS_SEQ_END` alone. | Compare the end of the last song laid out with `BN5_DS_SEQ_END`. A song that doesn't fit turns the GBA's music down as a whole. |
+
 ## The DS sound test
 
 Only the developer's `--rom-content` check plays these clips.

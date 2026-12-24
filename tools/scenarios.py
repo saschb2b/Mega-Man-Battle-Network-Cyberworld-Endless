@@ -64,12 +64,13 @@ NEEDS=..., GUARDS=..., KNOWN=..., ROMS=...)} (tests/scenarios/routes.py: a scena
 
 In a START and in COMMANDS, {dir} is the game's own folder (a second data
 folder, a HOME for its Downloads), {roms} the folder of BN6's ROM and its
-NEEDS, and {bn6}, {bn5}, {bn4} a ROM's file alone in a folder, {wrong} a
-.gba that is none of the games', {gba5} one that is BN5's for the GBA,
-{short5} a Double Team DS cut short and {zip} an archive, to drop on the ROMs
-screen, {damaged} a .cwsave cut short, to drop on the title, and {update}
-the address of a made-up newer version's update.json, served here while
-the scenarios play (CYBERWORLD_UPDATE_URL={update}). ROMS names the files
+NEEDS, and {bn6}, {bn5}, {bn4} a ROM's file alone in a folder, {bn5gba}
+BN5's GBA version, {wrong} a .gba that is none of the games', {gba5} one
+that says it is BN5's for the GBA and is cut short, {short5} a Double Team
+DS cut short and {zip} an archive, to drop on the ROMs screen, {damaged} a
+.cwsave cut short, to drop on the title, and {update} the address of a
+made-up newer version's update.json, served here while the scenarios play
+(CYBERWORLD_UPDATE_URL={update}). ROMS names the files
 in the game's ROM folder where they are not BN6's and its NEEDS: () none,
 ('wrong',) the wrong file alone; that folder is then the game's own (the ROMs screen keeps a copy
 of what it is given there).
@@ -112,6 +113,8 @@ KINDS = {'do': (1, 1), 'until': (1, 2), 'repeat': (2, 4), 'expect': (1, 1), 'kee
          'damage': (1, 1), 'untouched': (1, 1), 'clip': (1, 2)}
 # (the other games' ROMs a scenario may need, told by their SHA-1: build.py's)
 ROMS = {'bn5': '251ac54ed93e680a64b2fc51f2b806d6b768acfc', 'bn4': 'a97e96a7da03abd70f7953328e511b9fa29179f1'}
+# (and one the game asks nobody for: Team Colonel, for its music alone, docs/multirom/music.md. A folder is whole without it)
+OTHERS = {**ROMS, 'bn5gba': '5f472f78d8de2df01d5039e045c043cb40969a39'}
 BN6 = '89fe0bac4fd3d2ab1d2ca35e87ef8b1294a84cd6'
 # (a game's other editions the engine reads, each in its place where the ROM folder holds it: Blue Moon, the Japanese cartridges
 # of docs/rom/japan.md)
@@ -158,11 +161,11 @@ def problems(name, s):
         out.append(f'{name}: no docstring saying what it guards')
     if not isinstance(s.get('known', ''), str):
         out.append(f'{name}: KNOWN is a line of words: what is wrong, and its issue')
-    if any(n not in ROMS for n in s['needs']):
-        out.append(f'{name}: NEEDS {s["needs"]}: {", ".join(ROMS)}')
-    if s.get('roms') is not None and any(n not in ('bn6', *ROMS, *MADE) for n in s['roms']):
-        out.append(f'{name}: ROMS {s["roms"]}: {", ".join(("bn6", *ROMS, *MADE))}')
-    if s.get('roms') is not None and set(s['roms']) & set(ROMS) - set(s['needs']):
+    if any(n not in OTHERS for n in s['needs']):
+        out.append(f'{name}: NEEDS {s["needs"]}: {", ".join(OTHERS)}')
+    if s.get('roms') is not None and any(n not in ('bn6', *OTHERS, *MADE) for n in s['roms']):
+        out.append(f'{name}: ROMS {s["roms"]}: {", ".join(("bn6", *OTHERS, *MADE))}')
+    if s.get('roms') is not None and set(s['roms']) & set(OTHERS) - set(s['needs']):
         out.append(f'{name}: ROMS names a game its NEEDS does not')
     out += online.written(name, s)
     # (a step in another game names it first: the step itself, here)
@@ -218,7 +221,7 @@ def have_roms():
     for path in sorted(glob.glob(os.path.join(play.ROM_DIR, '*.gba'))) + sorted(glob.glob(os.path.join(play.ROM_DIR, '*.nds'))):
         with open(path, 'rb') as f:
             sha = hashlib.sha1(f.read()).hexdigest()
-        name = EDITIONS.get(sha) or next((n for n, want in {'bn6': BN6, **ROMS}.items() if want == sha), None)
+        name = EDITIONS.get(sha) or next((n for n, want in {'bn6': BN6, **OTHERS}.items() if want == sha), None)
         if name:
             have.setdefault(name, path)
     return have
@@ -236,7 +239,7 @@ def rom_folder(roms, needs):
     names = ['bn6', *sorted(needs)]
     d = os.path.join(WORK, '.roms', '+'.join(names))
     os.makedirs(d, exist_ok=True)
-    if set(needs) != set(ROMS):
+    if set(ROMS) - set(needs):
         PARTIAL_FOLDERS.add(d)
     for name in names:
         link = os.path.join(d, name + ('.nds' if name == 'bn5' else '.gba'))
@@ -338,7 +341,7 @@ def placed(h, text):
     {dir} its folder, {roms} the folder of BN6's ROM and its NEEDS, {bn6}
     ... {damaged} a file alone in a folder of its own."""
     out = text.replace('{dir}', h).replace('{roms}', SHARED.get(h, '')).replace('{update}', SERVED[0] if SERVED else '')
-    for name in ('bn6', *ROMS, *MADE):
+    for name in ('bn6', *OTHERS, *MADE):
         out = out.replace('{' + name + '}', each_file(name))
     return out
 

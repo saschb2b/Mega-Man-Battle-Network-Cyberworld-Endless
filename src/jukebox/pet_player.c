@@ -7,6 +7,7 @@
 
 #include "album.h"
 #include "audio.h"
+#include "bn5_gba.h"
 #include "compat.h"
 #include "game.h"
 #include "jukebox_text.h"
@@ -24,7 +25,8 @@ static struct {
 	PetPlayer v;
 	const uint32_t *songs;
 	bool loaded, weekly;
-	bool heard, begun;   /* it is heard; its song is on the engine's player */
+	bool heard, begun;   /* it is heard; its song is on the engine's player, */
+	bool gba;            /* ... begun while BN5's played from the GBA (bn5_gba.h) */
 	int row;             /* the Jukebox's, as jukebox.ini has it */
 	int quiet, silent;   /* frames of quiet after its song ended; frames none of its tracks sounded */
 	int past[PAST], npast;   /* the songs before it, shuffled by, the last one last */
@@ -105,6 +107,7 @@ void pet_player_load(const uint32_t *songs, bool weekly) {
 static void begin(void) {
 	audio_pet_start(jukebox_songs[S.v.song].game, jukebox_songs[S.v.song].song);
 	S.begun = true;
+	S.gba = bn5_gba_on();
 	S.tempo = 0;
 }
 
@@ -196,6 +199,8 @@ int pet_player_beside(int by) {
 bool pet_player_frame(void) {
 	if (S.v.song < 0 || !S.heard || S.frame == P.frame) return false;
 	S.frame = P.frame;
+	/* (BN5's play from its other cartridge since: this one from its start there) */
+	if (S.begun && S.gba != bn5_gba_on() && jukebox_songs[S.v.song].game == SLOT_BN5) pet_player_play(S.v.song);
 	int loops = audio_pet_state(S.v.levels, JUKE_TRACKS, &S.v.tracks);
 	bool sounds = false;
 	for (int i = 0; i < S.v.tracks; ++i) sounds |= S.v.levels[i] != 0;

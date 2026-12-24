@@ -10,6 +10,10 @@
 void music_game_read(Mp2kGameMusic *g);
 /* ... written back, and the words of other tracks' lists besides */
 void music_game_write(const Mp2kGameMusic *g, const Mp2kWrite *writes, int n);
+/* The game's music player begins the song of `header`, one its ROM copy
+ * holds, in place of the one it plays; held where that was held. Nothing
+ * where it has none on */
+void music_game_begin(uint32_t header);
 /* The game's own PSG registers */
 extern const Mp2kRegs music_game_regs;
 

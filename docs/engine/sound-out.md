@@ -151,10 +151,11 @@ come after the cores and are each player's own.
 ## In Options
 
 The Audio page's lines, top to bottom: Music, Effects, Output, Sound,
-then Vibration and Trigger effects where the controller has them, three
-shown at a time, the list scrolling. START:DEFAULT puts them back as they
+then BN5 music where [its GBA version](../multirom/music.md#bn5s-music-from-the-gba)
+lies beside the three ROMs, then Vibration and Trigger effects where the
+controller has them, three shown at a time, the list scrolling. START:DEFAULT puts them back as they
 came after a Yes: Music and Effects at 10, Output on Speakers, Sound on
-GBA. Each change is heard at once, the cursor's sound passing through the
+GBA, BN5 music on DS. Each change is heard at once, the cursor's sound passing through the
 new chain. In a run the game waits under Options with its music stopped,
 so a music level is heard on the title (its song plays there) or back in
 the game. The browser player's Sound button turns GBA, Soft and mGBA in

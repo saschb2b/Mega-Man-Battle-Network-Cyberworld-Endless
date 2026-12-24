@@ -38,6 +38,8 @@ int options_lines(int kinds[LINES_MAX]) {
 		kinds[n++] = LINE_EFFECTS;
 		kinds[n++] = LINE_OUTPUT;
 		kinds[n++] = LINE_SOUND;
+		/* (nobody without the file reads of it) */
+		if (options_bn5_here()) kinds[n++] = LINE_BN5_MUSIC;
 		if (feel_here()) kinds[n++] = LINE_VIBRATION;
 		if (feel_dualsense()) kinds[n++] = LINE_TRIGGERS;
 	} else if (O.page == PAGE_DISPLAY) {
@@ -315,6 +317,7 @@ static void turn(int kind, int dir) {
 	case LINE_MUSIC:
 	case LINE_EFFECTS: heard_keep(kind, level_next(kind == LINE_MUSIC ? sound_heard_music() : sound_heard_effects(), dir)); break;
 	case LINE_OUTPUT: output_keep((SoundOutput)((sound_output() + SOUND_OUTPUT_COUNT + (dir < 0 ? -1 : 1)) % SOUND_OUTPUT_COUNT)); break;
+	case LINE_BN5_MUSIC: options_bn5_keep(!options_bn5_gba()); break;
 	case LINE_VIBRATION: feel_keep(kind, feel_level_next(feel_level(), dir)); break;
 	case LINE_TRIGGERS: feel_keep(kind, !feel_triggers()); break;
 	default: options_sound_keep((SoundFilter)((sound_filter() + SOUND_FILTER_COUNT + (dir < 0 ? -1 : 1)) % SOUND_FILTER_COUNT), true); break;
@@ -338,6 +341,7 @@ static void defaults(void) {
 		if (sound_heard_effects() != SOUND_LEVELS) heard_keep(LINE_EFFECTS, SOUND_LEVELS);
 		if (sound_output() != OUTPUT_SPEAKERS) output_keep(OUTPUT_SPEAKERS);
 		if (sound_filter() != SOUND_GBA) options_sound_keep(SOUND_GBA, true);
+		if (options_bn5_gba()) options_bn5_keep(false);
 		if (feel_here() && feel_level() != FEEL_DEFAULT) feel_keep(LINE_VIBRATION, FEEL_DEFAULT);
 		if (feel_dualsense() && !feel_triggers()) feel_keep(LINE_TRIGGERS, 1);
 	} else {

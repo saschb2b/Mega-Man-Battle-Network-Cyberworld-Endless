@@ -37,7 +37,7 @@ bool options_shown(void);
 const char *options_screen(void);
 /* Options in a headless run's state, a line each: on a page the line under
  * the cursor (`line` fullscreen, scale, smooth, colour, blend, lcd3x,
- * depth, music, effects, output, sound, vibration, triggers, update,
+ * depth, music, effects, output, sound, bn5music, vibration, triggers, update,
  * controls, touch, fast, statistics, updates) and its value as the page
  * shows it (`value`, "-" for a line that opens a screen), START's question
  * (`defaults` yes or no, the answer under its cursor); and the lines of
@@ -75,5 +75,8 @@ bool options_question_only(void);
 /* The sound set and kept in settings.ini; `tell_page` tells the browser
  * player's menu (its Sound button) as well. */
 void options_sound_keep(SoundFilter f, bool tell_page);
+/* (options_bn5.c) BN5's songs from its GBA version (`gba`, bn5_gba.h) or
+ * from Double Team DS, kept there too: false where the first can't be */
+bool options_bn5_keep(bool gba);
 
 #endif
