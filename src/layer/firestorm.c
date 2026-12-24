@@ -113,7 +113,7 @@ bool firestorm_install(int group, int number) {
 
 void firestorm_begin(void) {
 	if (layer.game.kind != GAME_FIRESTORM) return;
-	for (int i = 0; i < GAME_SPOTS; ++i) flag_clear(BN6_FLAG_STORM_DONE + i);
+	for (int i = 0; i < layer.game.n; ++i) flag_clear(BN6_FLAG_STORM_DONE + i);
 	if (!layer.game.level) flag_clear(FIRESTORM_SAID_FLAG);
 }
 

@@ -3,7 +3,7 @@ type: Tool
 title: "Atlas: every layer drawn"
 description: "`python3 build.py atlas [BIOMES] [SEEDS]` draws every area's layers in its own tiles without running the game: sheets, seam and defect pictures and a report in `.build/atlas`, failing where a layer is worse than `tests/atlas_baseline.txt`."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T23:11:33Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T01:07:51Z }
 ---
 
 # Atlas: every layer drawn
@@ -110,8 +110,13 @@ layer that plays one, how many pieces it placed, how far apart, how much
 of the way they hold, how many of its area's layers go without, and the first six layers of each drawn in letters,
 in `DIR/games.txt` (`src/dev/games_census.c`). It builds each layer's map
 too and fails where one left a piece off the floor, and counts Sky's
-dark layers by the batteries and switches they have. With `--net-biome N`
-it builds that area's alone, the first two layers of its act for each seed.
+dark layers by the batteries and switches they have. A field of
+EvilSpirits it plays twice, by the strikes it was made from and by the
+biggest strike each time, and says how many each clears. Its spirits are
+drawn by the way a strong one looks and `r` for a red one, the panels it
+is struck from by number. With `--net-biome N` it builds that area's
+alone, the first two layers of its act for each seed and the two above
+each net's Nest.
 
 The seams pictures frame the tiles whose top showed a hole, the
 background through a walkable panel ([holes in the floor](../world/level-design/floor-holes.md)):

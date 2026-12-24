@@ -57,8 +57,21 @@ static bool walkable(int cx, int cy, int r) {
 	return !director_arrived() || talk_line_clear(bn6_player_x(), bn6_player_y(), bn6_player_z(), cx, cy, r);
 }
 
-/* The one A means, or -1. */
-static int talk_target(void) {
+/* Whom of three an A means, -1 none: the one before him, `fd` off
+ * (squared), the nearest on the side he faces, the nearest of all, `nd`
+ * off; `piece`: how far off a piece of the area's game stands before him
+ * (area_game_ahead), 0 none. */
+static int meant(int front, int fd, int ahead, int near, int nd, int piece) {
+	/* (a piece of the game before him is what he means, but for one nearer
+	 * on his line: a Mystery Data beside him took every strike) */
+	if (piece) return front >= 0 && fd < piece ? front : -1;
+	/* (but one he touches beats one before him out of reach) */
+	if (front >= 0 && !(near >= 0 && nd <= 24 * 24 && fd > 52 * 52)) return front;
+	return ahead >= 0 ? ahead : near;
+}
+
+/* The one A means, or -1 */
+static int talk_target(int piece) {
 	int px = bn6_player_x(), py = bn6_player_y();
 	int face = emu_read8(BN6_PLAYER_FACING) & 7, vx[8], vy[8];
 	probe_vectors(vx, vy);
@@ -79,9 +92,7 @@ static int talk_target(void) {
 		if (d <= 52 * 52 && c >= 0.2 && d < ad) { ad = d; ahead = i; }
 		if (d <= 52 * 52 && d < nd) { nd = d; near = i; }
 	}
-	/* (but one he touches beats one before him out of reach) */
-	if (front >= 0 && !(near >= 0 && nd <= 24 * 24 && fd > 52 * 52)) return front;
-	return ahead >= 0 ? ahead : near;
+	return meant(front, fd, ahead, near, nd, piece);
 }
 
 /* MegaMan where an A of his may be meant for someone: within the probes'
@@ -90,7 +101,7 @@ static int talk_target(void) {
  * playtester reached the Net Dealer, and the A he pressed for the dealer
  * went into them (session 77). */
 bool talk_in_reach(void) {
-	if (D.a_held || D.walk_t > 0) return true;
+	if (D.a_held || D.walk_t > 0 || area_game_ahead()) return true;
 	int px = bn6_player_x(), py = bn6_player_y();
 	for (int i = 0, cx, cy, r; i < TARGETS; ++i) {
 		if (!talk_target_at(i, &cx, &cy, &r)) continue;
@@ -193,7 +204,9 @@ uint32_t talk_walk(uint32_t keys) {
 uint32_t talk_net_a(uint32_t keys, bool walk) {
 	if (!talk_reach_wide()) return keys;
 	talk_hide(-1, true);
-	int i = talk_target(), k;
+	int piece = area_game_ahead(), i = talk_target(piece), k;
+	/* (the widened probe reaches past it) */
+	if (i < 0 && piece) talk_only(i);
 	if (i >= 0 && talk_reach(i, &k)) {
 		if (k != (emu_read8(BN6_PLAYER_FACING) & 7)) { talk_turn(k); keys &= ~PAD_KEYS; }
 		talk_only(i);

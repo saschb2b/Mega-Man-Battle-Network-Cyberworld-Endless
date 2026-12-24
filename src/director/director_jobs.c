@@ -32,7 +32,6 @@ static struct {
 	Job next;             /* fresh post behind the one being settled */
 	int hp_before;        /* MegaMan's HP as the battle began, */
 	int got_before;       /* ... and the job's count */
-	int frames;           /* how long it has run */
 	bool watch_chip;      /* chip use can settle this job during battle */
 	bool healed;          /* the layer’s patch, as last seen */
 	const char *words;    /* MegaMan's word to say, NULL none */
@@ -211,20 +210,14 @@ void home_jobs_battle_start(void) {
 	J.watch_chip = live() && (run.job.kind == JOB_DRY || run.job.kind == JOB_SOLO || run.job.kind == JOB_LINK);
 	J.hp_before = emu_read16(BN6_NAVI_HP);
 	J.got_before = run.job.got;
-	J.frames = 0;
 }
 
-void home_jobs_battle_frame(void) {
-	int t = (int)emu_read32(BN6_BATTLE_TIMER);
-	if (t > J.frames) J.frames = t;
-}
-
-void home_jobs_battle_end(bool won, int hp, int frames) {
-	if (frames < 0) frames = J.frames;
+void home_jobs_battle_end(bool won, int hp) {
+	int frames = battle_clock_time(), level = battle_clock_level();
 	if (won && !D.town && !D.lab)
-		achievement_battle(&(AchievementBattle){ J.hp_before - hp, frames, emu_read8(BN6_BATTLE_BUSTING), D.foe_ground,
+		achievement_battle(&(AchievementBattle){ J.hp_before - hp, frames, level, D.foe_ground,
 			emu_read8(BN6_MOOD_KEPT) == BN6_MOOD_SYNCHRO });
-	if (live() && jobs_battle(&run.job, won, J.hp_before - hp, frames, emu_read8(BN6_BATTLE_BUSTING), D.foe_ground)) J.words = job_done_words(&run.job);
+	if (live() && jobs_battle(&run.job, won, J.hp_before - hp, frames, level, D.foe_ground)) J.words = job_done_words(&run.job);
 	count_told(J.got_before);
 	if (emu_debug_on() && run.job.state)
 		fprintf(stderr, "jobs: battle %s, %d HP lost, %d frames: %d of %d\n", won ? "won" : "left", J.hp_before - hp, frames, run.job.got, run.job.need);
@@ -251,8 +244,8 @@ void home_jobs_layer_left(void) {
 }
 
 void home_jobs_guardian(int hp, int max_hp) {
-	achievement_guardian(hp, max_hp, J.frames, boss_form());
-	if (live() && run.side_kind == LAYER_NORMAL && jobs_guardian(&run.job, hp, max_hp, J.frames))
+	achievement_guardian(hp, max_hp, battle_clock_time(), boss_form());
+	if (live() && run.side_kind == LAYER_NORMAL && jobs_guardian(&run.job, hp, max_hp, battle_clock_time()))
 		J.words = job_done_words(&run.job);
 }
 

@@ -47,7 +47,14 @@ void pacing_guardian_band(int act, int *lo, int *hi);
  * whose HP (hp(navi, version), -1 unknown) lies in the act's band, or the
  * one nearest to it. Acts 1-3 fight V1 only. */
 int pacing_guardian_version(int navi, int act, int loop, bool always_sp, int (*hp)(int navi, int version));
-/* How far navi's HP at that version lies outside the act's band (0 inside). */
+/* The HP navi is fought at in an act, from his own `hp` at that version: his
+ * own, but act 2 holds three V1s of 800 to its band's top, as it holds BN5's
+ * and BN4's guardians (pacing_xguardian_hp): SlashMan, TenguMan and JudgeMan.
+ * The band by itself fits HeatMan, SpoutMan and CircusMan alone, 93 of 100
+ * act 2 fights players had (docs/game/progression/structure.md, Choosing
+ * guardians). Not EraseMan: his fight at 800 narrowed the band. */
+int pacing_guardian_hp(int navi, int act, int loop, int version, int hp);
+/* How far navi's HP as fought at that version lies outside the act's band (0 inside). */
 int pacing_guardian_miss(int navi, int act, int loop, bool always_sp, int (*hp)(int navi, int version));
 /* The guardian of an area in an act: from `pool` (4 slots, repeats weigh
  * more) the navis whose HP fits, else one of `others` that fits, else the

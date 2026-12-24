@@ -190,6 +190,13 @@ void drop_events(void);
 void tally_battle_start(void);
 void tally_battle_frame(void);
 int tally_deleted(bool won, int foes);
+/* The last battle's time and Busting Level (battle_clock.c), begun with
+ * it and read each of its frames: its frames as BN6 counts them
+ * (DeleteTime), and 1-10 or 11 for S, 0 where BN6 gave none */
+void battle_clock_start(void);
+void battle_clock_frame(void);
+int battle_clock_time(void);
+int battle_clock_level(void);
 /* The closing fight's facts for the summary's Cause of Defeat showcase
  * (battle_defeat.c -> game.h's title_end): culprit, remaining HP, fight
  * kind, and a 1:1 battle crop centred on the culprit before GAME OVER. */

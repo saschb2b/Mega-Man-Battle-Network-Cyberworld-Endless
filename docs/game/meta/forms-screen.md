@@ -3,7 +3,7 @@ type: Design
 title: "The forms screen"
 description: "The forms screen (issue #774): a PET screen of ours that lists the run's Crosses in BN6's folder editor's two windows, CROSSSELECT's five and the spares, swapped freely at no cost, and the run's Souls with their kind; CROSSSELECT then lists the five in BN6's order."
 tags: [game, meta, pet, ui]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:07:48Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T00:57:51Z }
 sources:
   - id: issue-774
     resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/774"
@@ -72,8 +72,13 @@ BN6's own pieces, no new art:
   matches the battle command, including for a CROSS run with BassCross
   or SolCross. There is nothing to equip here.
 - **KeyItem's INFORMATION box** under them says what the cursor's row is:
-  a Cross's name, the attacks that hit it twice as hard and what it does
-  more; a Swap question while a Cross is taken up; a Soul's chip.
+  what a Cross does more, then what it is weak to; a Swap question while a
+  Cross is taken up; a Soul's chip. All ten Crosses have both
+  (`powers.c`'s table: "Aqua chips heal, charged 2x" for SpoutCross,
+  "Charged Wood chips do 2x" for TomahawkCross, "Trade picked chips for
+  new" for DustCross's button on the Custom screen). The Cross's name is
+  on its row alone: before it in the box it pushed the strengths of
+  SlashCross, TomahawkCross and GroundCross out of the box's two lines.
 - B leaves, and START as it leaves BN6's Library; a tap takes a row, and
   a tap on the cursor's row is A.
 - **On a second screen** the panel follows the cursor: the Cross with its

@@ -533,6 +533,10 @@ int navi_hp(int navi, int version) {
 	return id >= 0 && enemy_stats(id, &hp, &damage) ? hp : -1;
 }
 
+int navi_hp_fought(int navi, int version, int depth) {
+	return pacing_guardian_hp(navi, pacing_act(depth), pacing_loop(depth), version, navi_hp(navi, version));
+}
+
 /* the BattleSettings background (0x00-0x15) of each area's battles, two
  * where the game has a second that suits it */
 static const uint8_t biome_bgs[BIOME_COUNT][2] = {

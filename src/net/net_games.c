@@ -10,13 +10,14 @@
 #include "net_kitchen.h"
 #include "net_lookouts.h"
 #include "net_shapes.h"
+#include "net_spirits.h"
 #include "run.h"
 #include "save.h"
 
 int layer_game_forced;
 
 const char *layer_game_name(int game) {
-	static const char *const names[GAME_KINDS] = { "none", "lookouts", "kitchen", "firestorm", "blackout" };
+	static const char *const names[GAME_KINDS] = { "none", "lookouts", "kitchen", "firestorm", "blackout", "spirits" };
 	return game >= 0 && game < GAME_KINDS ? names[game] : "?";
 }
 
@@ -32,6 +33,10 @@ static int area_game(int biome) {
 	}
 }
 
+/* Whether a Nest lies under the act: what came up with its Cybeast hovers
+ * there */
+static bool above_nest(int depth) { return biome_for_depth(depth - layer_in_act(depth) + 3) == BIOME_NEST; }
+
 /* Whether the run leaves the game its place: the vegetables stand in for a
  * patch, not where the Heals helper gives one as often as asked, nor under
  * a request's vow to take none. */
@@ -46,6 +51,7 @@ int layer_game(int depth, int biome, int kind) {
 	if (kind == LAYER_SECRET || kind == LAYER_GLITCH || kind == LAYER_CROSSTALK) return GAME_NONE;
 	if (kind == LAYER_NORMAL && is_boss_depth(depth)) return GAME_NONE;
 	int game = layer_game_forced > 0 ? layer_game_forced : area_game(biome);
+	if (!game && above_nest(depth)) game = GAME_SPIRITS;   /* (an area's own comes first) */
 	if (game == GAME_FIRESTORM && biome != BIOME_ROBOT_COMP) return GAME_NONE;   /* (forced: BN6's tables hold the first three maps of a group) */
 	return held_back(game, depth) ? GAME_NONE : game;
 }
@@ -64,13 +70,17 @@ void ng_place_game(uint32_t seed, int depth, int biome, int kind) {
 	if (game == GAME_KITCHEN) ng_place_kitchen();
 	if (game == GAME_FIRESTORM) ng_place_firestorm(layer.game.level ? 3 : 1);
 	if (game == GAME_BLACKOUT) ng_place_blackout(3 + layer.game.level, layer.game.level > 0);
+	if (game == GAME_SPIRITS) ng_place_spirits(layer.game.level > 0);
 	if (layer.game.n) layer.game.kind = game;
 	rng_restore(before);
 }
 
 /* A piece with the floor round it, for a walk past, and the line a lookout
- * keeps, where he turns to may lose its floor, or a round's panels */
+ * keeps, where he turns to may lose its floor, or a round's panels, or those
+ * the spirits are struck from */
 void layer_keep_game(uint8_t keep[MAP_H][MAP_W]) {
+	const SoulStrike *way;
+	for (int i = layer_soul_way(&way); i-- > 0;) keep[way[i].y][way[i].x] = 1;
 	for (int i = 0; i < layer.game.n; ++i) {
 		const GameSpot *p = &layer.game.spot[i];
 		uint8_t at[ROUND_PANELS][2];

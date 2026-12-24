@@ -3,7 +3,7 @@ type: Feature
 title: "A fork's read"
 description: "MegaMan reads the layer behind each way at a fork (an exit pad beside a dark warp, the warp itself, Lan's HP's portals): a Server's signal, the NaviCust vendor, a trader, the Net Dealer, a dark board, from the seed before the layer is built (`layer_holds`, `fork_words.c`)."
 tags: [world, level-design, design, voice]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T23:11:33Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T01:07:51Z }
 sources:
   - id: core-loop
     resource: "docs/game/core-loop.md, Phase 2: MegaMan reads the next layer at a fork"
@@ -142,7 +142,8 @@ remember finding a link behind a barrier. He smells
 feet on [Robot Control's](../../game/field-games.md#behind-the-cube) pad,
 feels [the Undernet's](../../game/field-games.md#the-undernets-lookouts)
 eyes on him and hears [Sky's patrols](../../game/field-games.md#lights-out),
-or can't see a thing up there. With the Cross whose Navi
+or can't see a thing up there. Above a Nest [the EvilSpirits](../../game/field-games.md#five-strikes)
+make him shiver. With the Cross whose Navi
 [knows that floor](../../game/field-games.md#his-cross-is-his-class) he
 looks forward to it ("This pad's hot! HeatCross time!"). At home the area's feel and
 the guardian leave room for one more call. At an exit he can pick out

@@ -1,0 +1,4 @@
+by: claude-code/claude-opus-5-6
+at: 2026-12-24T00:50:00Z
+* **Creation**: game/progression/chip-worth.md (how useful a chip is to a run beside the others: Capcom's MB, the project's own values with their reasons, the chips that do nothing until MegaMan is dark, the folder's codes, how each was tried).
+* **Update**: game/progression/structure.md (a Server offers a chip that attacks, one that helps and one of either kind, each worth the most of four), game/progression/where-decided.md (its row), game/core-loop.md (the Server's pick), game/friend-duties/rescue-pack.md (Tab's boxes go by the same worth), multirom/chips-code.md (what goes by a chip's power now), code/core.md, code/layer.md, code/tests.md (the new files), devtools/scenarios.md (`offerkinds`), GUIDE.md (the Server's row).

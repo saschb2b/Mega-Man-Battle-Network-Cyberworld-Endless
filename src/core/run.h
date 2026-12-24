@@ -379,6 +379,8 @@ int run_nest_second(void);
 int biome_bg(int b);
 /* A navi's HP at a version (0 V1, 1 EX, 2 SP) from the ROM; -1 unknown. */
 int navi_hp(int navi, int version);
+/* ... and the HP he is fought at as layer `depth`'s guardian (pacing_guardian_hp: act 2 holds three of them) */
+int navi_hp_fought(int navi, int version, int depth);
 /* One of the area's two battle backgrounds (`which` 0 or 1), without a roll (the title's backdrop, the Battle Lab's). */
 int biome_backdrop(int b, int which);
 

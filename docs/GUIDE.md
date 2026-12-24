@@ -3,7 +3,7 @@ type: Player Guide
 title: "The player's guide"
 description: "The player's guide on GitHub: what you need, the install on each system, controls, a run in full, saving and moving saves, online play in the Net Square, screen, sound, the Jukebox, troubleshooting and building."
 tags: [player]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T23:11:33Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T01:07:51Z }
 ---
 
 # The player's guide
@@ -1153,6 +1153,15 @@ second one brings the power back. Stand on a floor switch and you see
 everything until you step off. With ElecCross or TenguCross your light
 stays full.
 
+The two layers above a Nest are haunted, unless their area plays a game
+of its own. EvilSpirits hover in a knot off the way, and MegaMan has a
+few SoulWeapons for them, counted in the corner. Look at one from close
+by and press A: up and down pick the weapon, A strikes, B walks away. A
+red spirit goes in one hit, a yellow one takes two and a blue one three,
+but a hit from behind finishes any of them. Whoever is left right beside
+MegaMan bites. Clear them all and the layer has no more battles, and the
+spirits and your unused strikes turn into BugFrags.
+
 On Wi-Fi the endless net can sometimes offer **Crosstalk** in the
 Undernet's place. Three signals have got mixed up. Walk from pad to
 pad on the first island and watch the two lights in the corner.
@@ -1345,7 +1354,7 @@ guardian. A run meets two at most, one a fork, and the short net none.
 | Chip Trader | Three chips in, one out |
 | BugFrag Trader | The game's BugFrag trades |
 | Recovery Mr. Prog | Restores HP. In Green he has two vegetables instead: press A in front of one and then the six keys it shows, before the clock runs out. Every key you get heals MegaMan a little, all six a third of his HP. SlashCross and TomahawkCross have longer |
-| Server | A strong virus signal: an optional harder battle that pays your pick of three better chips or a NaviCust program, named before you fight. From the fourth act it may hold an SP Navi. Never on the first layer |
+| Server | A strong virus signal: an optional harder battle that pays your pick of a chip that attacks, one that helps, one of either kind or a NaviCust program, named before you fight. From the fourth act it may hold an SP Navi. Never on the first layer |
 | Golden gate | Three ScrtData open the Secret Area in Undernet Zero; once it has been cleared, Bass waits behind it |
 | Sealed gate | From the third act: sealed with a Navi's code, which deleting him twice as a guardian earns, in any runs. Once earned, every such gate opens to his SP, whose chip is the prize |
 | Collector's vault | From the second act: its lock opens for a Library of 30 chips (60 in act 3, 90 later), and it holds three rare chips, one to take |
@@ -1442,9 +1451,9 @@ begun in December has snow falling on Central Town, frozen battlefields
 in the Net, Dad's holiday mail and gift, the town's people in a
 holiday mood, and with BN4's ROM ColdMan among the deep acts' guardians),
 and Area games (the Undernet's lookouts, Green's vegetables, Robot
-Control's fire and Sky's patrols; off, the first and the last have random
-battles, the second a Recovery Mr. Prog's patch and the third a quiet
-floor, like any other area). A run keeps what it was started with, counts for
+Control's fire, Sky's patrols and the EvilSpirits above a Nest; off, the
+Undernet and Sky have random battles, Green a Recovery Mr. Prog's patch
+and the others a quiet floor, like any other area). A run keeps what it was started with, counts for
 everything, and its summary names what was off.
 
 **What does the Chip Archive take?** Mr.Prog introduces himself on

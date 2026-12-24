@@ -57,3 +57,15 @@ const char *power_out_words(uint32_t seed, const char *cross) {
 const char *power_back_words(uint32_t seed) {
 	return seed >> 7 & 1 ? "@M The power's back on!|@L Alright! Nice work,MegaMan!" : "@M I can see again,Lan!|@L Alright! Lights on,let's go!";
 }
+
+const char *spirits_near_words(uint32_t seed, bool strong) {
+	static const char *const first[] = {
+		"@M EvilSpirits!? Down here,too!?|@L Good thing I kept your SoulWeapons!",
+		"@M Lan! Something woke the EvilSpirits!|@L Then it's time for SoulWeapons!",
+	};
+	static const char *const tough[] = {
+		"@M Some of these are tough,Lan!|@L Then strike 'em from behind!",
+		"@M That one isn't red... It's a tough one!|@L Get behind it,MegaMan!",
+	};
+	return (strong ? tough : first)[seed >> 7 & 1];
+}

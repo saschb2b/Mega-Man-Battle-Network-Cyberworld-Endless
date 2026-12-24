@@ -125,8 +125,9 @@ the small ones the slow way.
 ## What it's worth
 
 Beat never comes back with empty claws. Every box sent is [a good chip](four-jobs.md#what-they-give-and-for-how-much)
-more to choose from, in a code the folder can use. The first one hits hard, the second one helps. MegaMan
-buys one of them, and the Zenny fills the next box. The same layer has the same three.
+more to choose from, in a code the folder can use. The first one attacks, the second one helps, the third
+attacks again. Each is the most [useful](../progression/chip-worth.md) of three. MegaMan buys one of them,
+and the Zenny fills the next box. The same layer has the same three.
 
 | Boxes | Chips to choose from | Price against a dealer's |
 | --- | --- | --- |

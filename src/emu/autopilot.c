@@ -67,11 +67,11 @@ static const Battle BN6_BATTLE = {
 };
 static const Battle *B = &BN6_BATTLE;
 
-/* a solid object (a talker) stands on the panel */
+/* a solid object (a talker), or a piece of the area's game, stands on the panel */
 static bool blocked(int x, int y) {
 	for (int i = 0; i < layer.nobj; ++i)
 		if (layer.obj[i].solid && (int)layer.obj[i].x == x && (int)layer.obj[i].y == y) return true;
-	return false;
+	return autopilot_game_blocks(x, y);
 }
 
 static int search(int sx, int sy, int tx, int ty, bool avoid, int *nx, int *ny) {

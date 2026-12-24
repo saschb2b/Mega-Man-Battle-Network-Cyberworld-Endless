@@ -1,11 +1,13 @@
 /* What the areas' games share in the director, a file each beside
  * area_game.c: area_lookouts.c, area_storm.c and its embers_draw.c,
- * area_blackout.c and its blackout_draw.c, and area_picture.c under both. */
+ * area_blackout.c and its blackout_draw.c, area_picture.c under both, and
+ * area_spirits.c. */
 #ifndef CW_AREA_PARTS_H
 #define CW_AREA_PARTS_H
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <stdio.h>
 
 #include "encounter.h"
 
@@ -43,6 +45,10 @@ void area_dark_begin(void);
 int area_dark_since(void);
 bool area_dark_turns(int frame);
 void area_dark_draw(uint8_t *hud);
+/* The act's above a Nest: its EvilSpirits, as a layer begins, and a frame */
+void area_spirits_begin(void);
+void area_spirits_update(void);
+void area_spirits_describe(FILE *f);
 /* What lies over the world in the core's own picture, its text, MegaMan's
  * HP, the blackout's gauge, an open box (`chat`): the layer's name read out
  * of the game, a frame; the rest found in the picture, once a drawing,

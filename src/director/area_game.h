@@ -27,6 +27,10 @@ const char *area_game_battle(void);
  * where the i-th stands in the world, and its ring; 0 where there is none */
 #define AREA_GAME_TALKS 2
 int area_game_talk(int i, int *x, int *y);
+/* What stands before MegaMan that an A of his opens the game's own scene
+ * for, a spirit within a strike's reach: how far off, in the world's units
+ * squared; 0 none */
+int area_game_ahead(void);
 /* Whether a scene of the game's runs: MegaMan and the pad are BN6's */
 bool area_game_scene(void);
 /* The key the game asks MegaMan for next, in kitchen_asks' order; -1 none */

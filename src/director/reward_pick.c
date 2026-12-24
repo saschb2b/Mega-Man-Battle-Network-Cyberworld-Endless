@@ -10,6 +10,7 @@
 #include "bn6.h"
 #include "director.h"
 #include "chip_entry.h"
+#include "chip_worth.h"
 #include "data.h"
 #include "director_folder.h"
 #include "director_save.h"
@@ -18,7 +19,6 @@
 #include "flags.h"
 #include "meta.h"
 #include "loot.h"
-#include "navicust.h"
 #include "pet_look.h"
 #include "platform.h"
 #include "reward_pick_state.h"
@@ -342,7 +342,8 @@ static void describe_gift(FILE *f, const PickChoice *c) {
 
 /* A pick in the state's words (director_describe's; tests/scenarios reads
  * them): which it is, what each row offers (a chip or a program by its
- * id, HPMemory by how many), its rows (the skip's among them), the
+ * id, HPMemory by how many) and of which kind (a chip attacks or helps:
+ * chip_worth.h), its rows (the skip's among them), the
  * cursor's row (`pickrow` from 0, `pickat` K/N as a player counts it) and
  * what that row is (`pickof` chip, program, hp or skip), and whether an A
  * would take it yet. Reads alone. */
@@ -357,7 +358,10 @@ void director_pick_describe(FILE *f) {
 	}
 	fprintf(f, "pick %s\noffers", kinds[RP.kind]);
 	for (int k = 0; k < RP.o.n; ++k) fprintf(f, " %s:%d", what[RP.o.c[k].what % 3], RP.o.c[k].id);
-	fprintf(f, "%s\npickrows %d\npickrow %d\npickat %d/%d\npickof %s\npickready %s\n", RP.o.frags > 0 ? " bugfrags" : "", reward_pick_rows(),
+	fprintf(f, "%s\nofferkinds", RP.o.frags > 0 ? " bugfrags" : "");
+	for (int k = 0; k < RP.o.n; ++k)
+		fprintf(f, " %s", RP.o.c[k].what % 3 ? what[RP.o.c[k].what % 3] : chip_attacks(RP.o.c[k].id) ? "attacks" : "helps");
+	fprintf(f, "\npickrows %d\npickrow %d\npickat %d/%d\npickof %s\npickready %s\n", reward_pick_rows(),
 		RP.cursor, RP.cursor + 1, reward_pick_rows(), RP.cursor < RP.o.n && RP.o.c[RP.cursor].what <= PICK_HP ? of[RP.o.c[RP.cursor].what] : "skip",
 		reward_pick_ready() ? "yes" : "no");
 	if (RP.kind == PICK_WORKSHOP)

@@ -321,8 +321,8 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
     {
       "name": "The games BN6 plays on its maps",
       "state": "building",
-      "now": "Gregar's ten were found through the sprites nobody uses and the calls in its map scripts, and all ten have been seen in the lab. The EvilSpirits with their four SoulWeapons, the Judge Tree's law, ChargeMan's train, ElecMan's dark, EraseMan's lookouts and SlashMan's vegetables were played and their tables, state and starts named (src/emu/bn6_field_games.h). The lookouts stand on a run's Undernet and the vegetables on its Green: BN6's own objects, brackets, keys, clock and gauge, with the records and the scenes round them the engine's. A map's list of what overlaps what holds 32 bodies, which a crowded layer fills, so the engine keeps what is far from MegaMan out of it. Robot Control's firestorm runs on a run's layers too, from its own tables: the engine writes the storm's state, so one starts at a cube and flies the way the layer has, tests the flames against MegaMan itself and draws the embers. ElecMan's patrols walk a run's Sky on rounds the engine writes, with the class' own batteries, floor switches and gauge, and the engine draws the dark. A Kettle takes fire to beat.",
-      "left": "Not on a run's layers yet: the spirits, the train, the Aquarium's escort, Mr. Weather's colours and the law (docs/game/field-games.md). Not played: the Kettles' own battles, a shark, Mr. Weather's ring. The Judge Tree's grass is not drawn on another floor yet. None of it was read in the Japanese cartridge.",
+      "now": "Gregar's ten were found through the sprites nobody uses and the calls in its map scripts, and all ten have been seen in the lab. The EvilSpirits with their four SoulWeapons, the Judge Tree's law, ChargeMan's train, ElecMan's dark, EraseMan's lookouts and SlashMan's vegetables were played and their tables, state and starts named (src/emu/bn6_field_games.h). The lookouts stand on a run's Undernet and the vegetables on its Green: BN6's own objects, brackets, keys, clock and gauge, with the records and the scenes round them the engine's. A map's list of what overlaps what holds 32 bodies, which a crowded layer fills, so the engine keeps what is far from MegaMan out of it. Robot Control's firestorm runs on a run's layers too, from its own tables: the engine writes the storm's state, so one starts at a cube and flies the way the layer has, tests the flames against MegaMan itself and draws the embers. ElecMan's patrols walk a run's Sky on rounds the engine writes, with the class' own batteries, floor switches and gauge, and the engine draws the dark. The last chapter's EvilSpirits hover above a run's Nests: their places, strikes and walls are the layer's, a strike's scene and its words the engine's, the aim, the bites, the red floor and the counter in the corner BN6's own. A Kettle takes fire to beat.",
+      "left": "Not on a run's layers yet: the train, the Aquarium's escort, Mr. Weather's colours and the law (docs/game/field-games.md). Not played: the Kettles' own battles, a shark, Mr. Weather's ring. The Judge Tree's grass is not drawn on another floor yet. None of it was read in the Japanese cartridge.",
       "updated": "2026-12-24",
       "link": "../rom/field-games.md",
       "state_text": "Being built"
@@ -350,10 +350,30 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
   "since": [
     {
       "date": "2026-12-24",
+      "what": "The last chapter's EvilSpirits hover above a run's Nests, struck with BN6's own SoulWeapons on fields the engine makes, each with a way through that costs nothing."
+    },
+    {
+      "date": "2026-12-24",
       "what": "ElecMan's dark comes to a run's Sky, the fourth of BN6's ten games on the map in a run. Navis walk their rounds there in place of random battles, and on an act's second layer the power is out until two cyberbatteries are found."
     }
   ],
   "experiments": [
+    {
+      "feature": "The games BN6 plays on its maps",
+      "date": "2026-12-24",
+      "name": "A field of EvilSpirits on a run's layer",
+      "result": "With the layer's map, places, strikes and offsets over Central Area 1's and a scene of four commands in the strike's place, the spirits stand on 96:1, 90:0 and 91:1, take strikes from all four weapons, bite, and turn into BugFrags. The strikes a field was made from clear it without a bite on both layers.",
+      "meaning": "The last chapter's game runs from its tables alone, and no part of its story comes with it.",
+      "link": "../rom/field-games.md"
+    },
+    {
+      "feature": "The games BN6 plays on its maps",
+      "date": "2026-12-24",
+      "name": "The walls round a spirit",
+      "result": "With a ring of wall cells of value 0x90 + its place round a spirit's panel, MegaMan pushed at it from four sides at 15 places each stops 20 to 21 units from its middle. He goes by at 28, and over the panel once the spirit is gone.",
+      "meaning": "The value's event, 0x1650 + the place, takes the ring away with the spirit. The enter call sets and clears it.",
+      "link": "../rom/field-games.md"
+    },
     {
       "feature": "The games BN6 plays on its maps",
       "date": "2026-12-24",
@@ -368,6 +388,14 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
       "name": "The floor switches of ElecMan's dark",
       "result": "Sky Area 1 and 2 stand three each. The class' enter call hands a list of its own (0x08144854, one for each map) to 0x08003570, the routine that stands a map's objects, with map-object handler 0x23. The lights come on while MegaMan stands on one and go out as he steps off, on BN6's own floor and on a run's.",
       "meaning": "The first audit said no map stands one. It had searched the maps' lists of objects and the direct calls to the spawn, and this list is neither. A search for what a map stands has to follow the calls its enter script makes.",
+      "link": "../rom/field-games.md"
+    },
+    {
+      "feature": "The games BN6 plays on its maps",
+      "date": "2026-12-24",
+      "name": "The strikes' counter before and after the spirits",
+      "result": "Without map script command 0x3B no counter showed and a battle emptied the strikes. Begun after the enter call it emptied them at once. Begun before it, and only with a new field, it shows and keeps them over a battle and a CONTINUE.",
+      "meaning": "The counter and the spirits share their state, and beginning the counter clears it.",
       "link": "../rom/field-games.md"
     },
     {

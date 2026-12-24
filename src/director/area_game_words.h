@@ -3,6 +3,7 @@
 #ifndef CW_AREA_GAME_WORDS_H
 #define CW_AREA_GAME_WORDS_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
 /* The first lookout to see MegaMan on a layer, by the layer's seed */
@@ -18,5 +19,8 @@ const char *firestorm_words(uint32_t seed, const char *cross);
 const char *patrol_arrival(void);
 const char *power_out_words(uint32_t seed, const char *cross);
 const char *power_back_words(uint32_t seed);
+/* ... as MegaMan first comes near a layer's EvilSpirits, by its seed: that
+ * they are here too, or that some of them are `strong` */
+const char *spirits_near_words(uint32_t seed, bool strong);
 
 #endif
