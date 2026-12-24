@@ -344,10 +344,23 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
       "updated": "2026-12-23",
       "link": "../rom/navicust.md",
       "state_text": "Works"
+    },
+    {
+      "name": "A virus called beside MegaMan",
+      "state": "works",
+      "now": "A Virus Pet's call is BN6's own virus with its AI and attack, for the BtlrCard's 27 families in six forms. The engine writes the few bytes each family's decision reads, so its form's own attack is picked at once where it reaches a foe, and runs its arrival and wind-up two frames in one. Each hit gets its share of the chip's power where BN6 reads a collision's damage. It leaves in white with its parts and counts as no deletion (src/emu/partner_call.c, src/emu/partner_moves.c, src/emu/bn6_called.h). Every form but WindBox's lands its chip's exact power on a foe held still, first hit 38 to 108 frames after the call.",
+      "left": "Not run on the Japanese cartridge: tools/rom_jp_audit.py needs one. The guardians' band with a partner and without is to be read from players' runs.",
+      "updated": "2026-12-24",
+      "link": "../rom/virus-families.md",
+      "state_text": "Works"
     }
   ],
   "decisions": [],
   "since": [
+    {
+      "date": "2026-12-24",
+      "what": "A Virus Pet strikes as it comes out. What each of the 27 families' decision reads is mapped, and the engine writes it: every form lands its chip's power and goes home, where a third of them never hit in the four seconds they had."
+    },
     {
       "date": "2026-12-24",
       "what": "ChargeMan's train runs from an act's exit once a cycle: BN6's own ride between two layers, with a course from the run's seed, past the act's second layer to its guardian's."
@@ -363,6 +376,14 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
   ],
   "experiments": [
     {
+      "feature": "A virus called beside MegaMan",
+      "date": "2026-12-24",
+      "name": "A virus's frame run twice, and whose hits it feels",
+      "result": "A jump from the pop at 0x0810A288 back to 0x0810A27A ran a virus's whole frame again: its arrival and wind-up took half as long, the attack after them BN6's own. With the hits of its own body taken back at 0x0801ABD2, before BN6 sums them, a FgtrPlne flew into a foe and kept its HP. Taken back after the frame, it lost it.",
+      "meaning": "A virus can be hurried through what harms nobody without a table changed, and a body that strikes can be spared its own blow.",
+      "link": "../rom/virus-battler.md"
+    },
+    {
       "feature": "The games BN6 plays on its maps",
       "date": "2026-12-24",
       "name": "A field of EvilSpirits on a run's layer",
@@ -377,6 +398,14 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
       "result": "With a ring of wall cells of value 0x90 + its place round a spirit's panel, MegaMan pushed at it from four sides at 15 places each stops 20 to 21 units from its middle. He goes by at 28, and over the panel once the spirit is gone.",
       "meaning": "The value's event, 0x1650 + the place, takes the ring away with the spirit. The enter call sets and clears it.",
       "link": "../rom/field-games.md"
+    },
+    {
+      "feature": "A virus called beside MegaMan",
+      "date": "2026-12-24",
+      "name": "How long BN6's viruses take to attack",
+      "result": "All 27 families in six forms were left to their own AI beside MegaMan, at a virus held still in their row. A Swordy V3 hops three times and warps before its first cut at frame 311. In the first 240 frames 9 to 12 of the 26 families that do damage hit nothing, form by form, and Piranha, KillrEye, ScarCrow, BigHat, Shrubby, HonyBmbr, Cragger and Nghtmare hit nothing in any.",
+      "meaning": "BN6's viruses wait so that MegaMan can read them, and no fixed time serves a call. What they wait for stands in a few bytes of their AI data, named for each family.",
+      "link": "../research/sources.md"
     },
     {
       "feature": "The games BN6 plays on its maps",
