@@ -437,6 +437,8 @@ one.
 > **Man in the white coat** · ...Which one?
 
 The story ends on that, and [nobody answers it](unknown-caller.md#what-nobody-knows).
+It goes dark there for longer than anywhere else, and in the dark
+[a low note](glitch-layer.md#its-note) sounds twice.
 
 ## What everybody says then
 
@@ -528,5 +530,5 @@ the voice has said nothing new.
 ## What comes next
 
 Whoever stops playing here has an ending. It's home, it has a name, and he was home
-for breakfast. What's in that corner is
-[the rest of the story](unknown-caller.md#still-to-build), and nobody will explain it.
+for breakfast. What's in that corner has [a part of its own](glitch-layer.md#what-is-said-of-it)
+for whoever goes and looks, and nobody will explain it.

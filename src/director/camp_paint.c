@@ -240,15 +240,15 @@ static void signals(void) {
  * grey, and no edge to it. It has a beat, it never moves, and it's bigger
  * when one looks again: by a scene told, by MegaMan's first deletion twice
  * as much, and once while they all have looked away for a moment. The glass
- * has a word for each of its lights, and none for this one
- * (docs/game/unknown-caller.md, What nobody knows). */
+ * has a word for each of its lights, and none for this one. For one scene
+ * it isn't there (docs/game/unknown-caller.md, What nobody knows). */
 enum { SPOT_X = 84, SPOT_Y = 31, SPOT_AFTER = 190, SPOT_COMES = 160 };
 enum { SPOT_FIRST = 40, SPOT_BY = 8, SPOT_MOST = 128, SPOT_SINCE = 24 };   /* (how far it reaches, in 16ths of a pixel) */
 
 /* How much of it there is, 0-256, and how far it reaches */
 static int spot_here(void) {
 	bool gone = camp_story_told(CAMP_FIRST_HOME);
-	if (camp.scene == CAMP_OPENING || (camp.scene == CAMP_FELL && !gone)) return 0;
+	if (camp.scene == CAMP_OPENING || (camp.scene == CAMP_FELL && !gone) || camp_story_clean()) return 0;
 	if (camp.scene != CAMP_FIRST_HOME || camp.wall >= WALL_COUNT) return 256;
 	return camp.wall == WALL_GONE ? camp_ease(camp.wall_t - SPOT_AFTER, SPOT_COMES) : 0;
 }

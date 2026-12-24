@@ -28,11 +28,12 @@ enum CampOp {
 	CB_LIGHT,   /* frames: up from black */
 	CB_DARK,    /* frames: down to black */
 	CB_WAIT,    /* frames */
-	CB_SAY,     /* line (camp_words.h): held until it is read */
+	CB_SAY,     /* line (camp_words.h), beats: held until it is read; where it has nothing to say left out, and that many after it */
 	CB_WALK,    /* who, x, y: he sets out, along x, then along y */
 	CB_RUN,     /* who, x, y: he runs there, straight */
 	CB_ON,      /* who, x, y: ... and from there on to here */
 	CB_THERE,   /* held until everyone has arrived */
+	CB_BREATH,  /* ... until what breathes begins another (camp_breath) */
 	CB_TURN,    /* who, facing */
 	CB_HOP,     /* who */
 	CB_TYPE,    /* who, frames: at the keyboard before him, 0 no more; 1: at the display with his sleeve */
@@ -41,7 +42,7 @@ enum CampOp {
 	CB_SETTLE,  /* x, y: ... and from wherever it is, to rest there */
 	CB_SONG,    /* song, CAMP_HUSH none, CAMP_HOPE */
 	CB_FADE,    /* frames: ... and it goes, over about that many */
-	CB_SOUND,   /* sound */
+	CB_SOUND,   /* sound, CAMP_LOW */
 	CB_WALL,    /* what the display shows (enum CampWall), frames into it already */
 	CB_CLOSE,   /* 1: ... and it alone, from right before it; 0 */
 	CB_SPEAKS,  /* which of the two faces on it does, a bit each */
@@ -78,7 +79,7 @@ typedef struct { uint8_t op; int16_t a, b, c; } CampBeat;
 
 #define CAMP_HUSH 0x63   /* BN6's no song */
 #define CAMP_HOPE 0x10E  /* none of BN6's: BN5's, for the two of them (camp_music.c) */
-enum { CAMP_NOW = -1, CAMP_JUMP = -1 };
+enum { CAMP_NOW = -1, CAMP_JUMP = -1, CAMP_LOW = 0x10F /* none of BN6's: low_note.h */ };
 
 /* What the great display shows */
 enum CampWall {
@@ -241,12 +242,10 @@ const CampBeat *camp_unknown_beats(int scene);
 /* 0 to 256 over `len` frames, slow at both ends */
 int camp_ease(int t, int len);
 
-/* A sound of BN6's (bn6_expression.h) */
+/* Its sounds and music (camp_music.c): BN6's of that number, or CAMP_LOW;
+ * BN6's song, or CAMP_HOPE, the one playing faded out over `frames`. BN5's
+ * takes a moment to copy, made ready while the picture is black. */
 void camp_sound(int id);
-
-/* Its music (camp_music.c): BN6's song of that number, or CAMP_HOPE; the
- * song playing faded out over `frames`. The first song of BN5's takes a
- * moment to copy, made ready while the picture is black. */
 void camp_song(int song);
 void camp_song_fade(int frames);
 void camp_song_ready(void);

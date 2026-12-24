@@ -89,7 +89,8 @@ as these are, each an optional way at a deep fork of the endless net.
 
 1. **The Cybeast Gregar, at the bottom of every endless Net.** The
    endless net's Nest (layer 19, and every nineteenth after it) is the
-   Cybeast's den: Gregar there, not one of the Nest's copies, in BN6's
+   Cybeast's den: Gregar there, not one of the guardians' copies but [the
+   page MegaMan keeps at the bottom](../unknown.md#what-everybody-says-then), in BN6's
    own final battle (`0x84`). On the second Net and after, Gregar SP
    (`0x85`), which BN6 keeps for a player with six of its marks: the Net
    copied the last battle and came back stronger. Its fall rebuilds the

@@ -135,8 +135,6 @@ bool camp_begin(int scene, int then, int way) {
 
 /* ---- the beats ---- */
 
-void camp_sound(int id) { game_call_then_update(BN6_PLAY_SOUND, (uint32_t)id, 0); }
-
 /* A frame of a number's way */
 static void ramp(CampRamp *r) { if (r->t < r->len) r->now = r->from + (r->to - r->from) * camp_ease(++r->t, r->len) / 256; }
 static void ramp_to(CampRamp *r, int to, int frames) {
@@ -374,6 +372,7 @@ static bool done(const CampBeat *b) {
 	case CB_WAIT: return camp.t >= b->a;
 	case CB_SAY: return say(b->a);
 	case CB_THERE: return camp.t && !camp_cast_busy();
+	case CB_BREATH: return !(camp.time & 127);
 	case CB_GONE: return camp_typed_gone();
 	case CB_CARD:
 		if (!camp.past && !b->c) return true;
@@ -485,6 +484,7 @@ static void beats(void) {
 			else leave();
 			return;
 		}
+		if (now->op == CB_SAY && !camp.t && !camp_line(now->a)) { camp.beat += 1 + now->b; continue; }
 		if (!done(now)) { ++camp.t; return; }
 		++camp.beat;
 		camp.t = 0;

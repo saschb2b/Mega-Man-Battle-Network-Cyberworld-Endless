@@ -71,6 +71,10 @@ void camp_story_visit(void);
  * has, and that it has now, in a run that tells the story. */
 bool camp_story_noted(int note);
 void camp_story_note(int note);
+/* The one scene, before a friend's job, with a clean display: MegaMan has
+ * beaten what stands on a Glitch layer (docs/game/unknown-caller.md, What
+ * nobody knows). */
+bool camp_story_clean(void);
 /* MegaMan leaves the layer he stands on for a deeper one, its objects and
  * flags as he leaves it: what he met there is noted. */
 void camp_story_left(void);

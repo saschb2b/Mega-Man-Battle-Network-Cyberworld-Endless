@@ -1,8 +1,10 @@
 /* Where the camp's ending leaves it (camp.h): the one who forms on the
- * Nest's floor out of all it copied. He is the other MegaMan the endless
- * net's layers have (director_echo.h), so he looks as he does there. */
+ * Nest's floor out of all it copied, and what is there beside him. He is
+ * the other MegaMan the endless net's layers have (director_echo.h), so he
+ * looks as he does there. */
 #include "camp_stage.h"
 
+#include <math.h>
 #include <stdlib.h>
 
 #include "bn6_expression.h"
@@ -41,11 +43,28 @@ static void data_falls(int x, int edge) {
 	}
 }
 
+/* A place on the floor: grey, no edge to it, one beat. It was there before
+ * him (docs/game/unknown-caller.md, What nobody knows). */
+enum { SPOT_X = -54, SPOT_Y = -4, SPOT_WIDE = 19, SPOT_HIGH = 9, SPOT_STEPS = 9 };
+static void floor_spot(int x, int y) {
+	SDL_Color c = rgba(112, 116, 124, 12 + camp_breath(camp.time) * 12 / 256);
+	for (int k = 1; k <= SPOT_STEPS; ++k) {
+		SDL_Rect row[2 * SPOT_HIGH + 1];
+		int n = 0, high = SPOT_HIGH * k / SPOT_STEPS;
+		for (int v = -high; v <= high; ++v) {
+			int w = (int)((float)(SPOT_WIDE * k) / SPOT_STEPS * sqrtf(1 - (float)(v * v) / (float)((high + 1) * (high + 1))));
+			row[n++] = (SDL_Rect){ x - w, y + v, 2 * w + 1, 1 };
+		}
+		fill_rects(row, n, c);
+	}
+}
+
 void camp_draw_copy(void) {
-	if (!camp.copy_len || camp.shot) return;
 	Sprite *s = sprite_get(SPR_NPC, BN6_OW_MEGAMAN);
-	if (!s) return;
+	if (!s || camp.shot || (camp.place != AT_NEST && camp.place != AT_DARK)) return;
 	int x = P.core_x + CAMP_COPY_X, y = P.core_y + CAMP_COPY_Y;
+	floor_spot(x + SPOT_X, y + SPOT_Y);
+	if (!camp.copy_len) return;
 	floor_square(x, y);
 	int rows = TALL * (camp.copy_t - FLOOR_OPENS) / (camp.copy_len - FLOOR_OPENS);
 	if (rows <= 0) return;

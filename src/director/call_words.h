@@ -34,6 +34,13 @@ const char *caller_there_words(int depth);
 const char *caller_meets_words(const char *whose, bool again);
 const char *caller_tells_words(int part, bool gift);
 
+/* The Glitch layer (layer_story.c; docs/game/unknown-caller.md, What nobody
+ * knows): on it, the first time what stands there is beaten; at the pad
+ * that leads to it; and out of it again, from Chaud. */
+const char *call_us_words(void);
+const char *call_not_that_words(void);
+const char *call_somewhere_words(void);
+
 /* What growls at the bottom: they have seen the pages of his log. */
 const char *bottom_page_words(bool beast);
 

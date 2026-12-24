@@ -52,7 +52,7 @@ Its data hold what a deeper layer's would, by how far off the way they lie: on t
 
 ![The copy on its platform at the far end of the circuit](shots/circuit-29.png)
 
-A run's guardians are the Nest's copies. At the Glitch layer's heart, the farthest end of its detours, stands one that went wrong: copies written over each other. Within fourteen panels of it the glitches come up to twice as often, a warmer and colder that leads there, and its body glitches between its forms' bodies, so the fight is shown before it is chosen. It never moves and never blocks the exit. Talked to, it names the three chips its data holds and asks.
+A run's guardians are the Nest's copies. At the Glitch layer's heart, the farthest end of its detours, stands something that has their bodies and isn't one of them. Nobody in the game knows what it is. This article calls it the copy. Within fourteen panels of it the glitches come up to twice as often, and a low note sounds with each of its pulses, louder with every step towards it: a warmer and colder that leads there. Its body glitches between its forms' bodies, so the fight is shown before it is chosen. It never moves and never blocks the exit. Talked to, it names the three chips its data holds and asks.
 
 Its fight is one BN6 battle with up to three forms, one after another on the same panel:
 

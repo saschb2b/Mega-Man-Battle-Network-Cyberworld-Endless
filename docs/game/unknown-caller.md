@@ -864,8 +864,9 @@ this section, and there's no code to crack.
 - gets a name. People say "that". The wall prints a word beside every light it has,
   MEGAMAN.EXE or UNKNOWN, and beside this one it prints nothing.
 
-**Its words are real.** Each is a piece of something a guardian says in this game, and
-the dive picks it, so no two players hear the same ones in the same order. An attentive
+**Its words are real** (built). The first time it's "...d-de...lete... ...us...". Met again
+it says a piece of something a guardian says in this game: the one with "us" in it until
+they've asked about that, and then whichever of the five the dive picks. An attentive
 player can find out whose they were. What they say now nobody can tell.
 
 | It says | Out of |
@@ -893,19 +894,25 @@ enough. It begins with whichever of these comes first.
 | F | The whole city is dark, and on the wall two lights are still on. After breakfast, too | whoever looks |
 | Call 12, Y | "There's something under the bed." "...Which one?" | everybody |
 
-**For somebody who goes in.** The layer stays as built. What changes is what it says,
-and that somebody minds. After the first time: "@M ...It said "us",Lan." "@L Us WHO?"
-"@M ...I don't know." In the next friend's scene at the lab the glass is clean, and the
-man is very proud of his sleeve. One scene later it's back, as big as it would have
-been. At the flickering pad, once he's home: @E Lan? Not that one. / @L Why? What's in
-there? / @E ...I always walked around it.
+**For somebody who goes in** (built). The layer stays as it was. What changes is what it
+says, and that somebody minds. MegaMan calls it "that THING", and the run's card of
+somebody it has deleted says "???". Each of these comes once.
+
+| When | What is said |
+| --- | --- |
+| It has been beaten and one of its chips picked | @M ...It said "us",Lan. / @L Us WHO? / @M ...I don't know. |
+| The layer after it, for whoever has dived before | @C Lan. You went in there? / @L What IS that thing,Chaud!? / @C What you delete has to go somewhere. / @M But those Navis are all back the next day! / @C ...Then who's in there? |
+| The next friend's scene at the lab, once the man has given up on his sleeve | The glass is clean. @S It came OFF! / @F ...Which sleeve? / @S The OTHER one!! One scene later the spot is back, as big as it would have been |
+| At the flickering pad, once the other MegaMan is at the lab | @E Lan? Not that one. / @L Why? What's in there? / @E ...I always walked around it. |
+| A Navi on the middle layers, once it has been met | That flickering pad's a DOOR,I tell you! / There's data from WAY down in there! / ...Nothing ever comes out,though. |
 
 **What people think it is.** Each idea has one thing for it and one against, and nobody
 is proven right.
-- **Dust,** says the woman. It's made of crumbs of other things. But the glass is new,
-  and it's still there.
-- **Somebody,** says the man. "Dust doesn't wait." But it has never answered anyone.
-- **What was deleted for good,** says Chaud, when they come out of there. It looks like
+- **Dust,** the man thinks. It's made of crumbs of other things, and once his sleeve
+  takes it off. But the glass is new, and it comes back.
+- **Somebody,** a player will think. It breathes, and it's bigger when nobody has looked.
+  But it has never answered anyone.
+- **What was deleted for good,** says Chaud when they come out of there. It looks like
   Navis MegaMan has beaten. But they're all back in the next dive.
 - **A door,** says a Navi on the Net. Its data comes from deeper than it should. But
   nothing ever came out.
@@ -933,8 +940,9 @@ all three standing.
 | Quiet once it's beaten, and the glass is clean | One knot undone, others left | It has gone home with him for a day | It sleeps, like the other one |
 | *What speaks against it* | It has a beat, and it grows in clean glass | It has never answered anyone | Everybody who was doubled so far could say who he was |
 
-**The last picture** is Y's: a dark wall, a yellow light at one end, a grey one at the
-other, breathing together. No page, mail, emblem or note ever says more.
+**The last picture** is Y's (built): a dark wall, a yellow light at one end, a grey one at
+the other, breathing together. The picture goes out, and in the dark the low note
+sounds twice more. No page, mail, emblem or note ever says more.
 
 ## Today
 
@@ -959,19 +967,9 @@ it's also the kindest one in the story. A child sees a small light that wants it
    (E, built).
 9. Where copies lie on copies something goes strange, and nobody knows what.
 
-## Still to build
+## What has to stay as it is
 
-"After" means once that scene was seen. A row goes when it's built.
-
-| File | Now | New |
-| --- | --- | --- |
-| `src/layer/glitch_words.c` | "It's quiet here now,Lan." | The first time instead: "@M ...It said "us",Lan." "@L Us WHO?" "@M ...I don't know." |
-| the same, `src/layer/layer_objs.c`, `src/scenes/title_summary_text.c` | "It's that copy again!" "...y-you... a-again...", never shown, and "GLITCH COPY" on the run's card | "It's that THING again!" with words out of the table above, shown, and "???" |
-| `src/layer/glitch_words.c`, at the pad | "@M Huh? I lost the signal!" | Once he's home, the first time: his three boxes |
-| the Glitch layer's sound | Only the song drags | One low note on its beat |
-| [the Glitch layer](glitch-layer.md), [the base camp](base-camp.md), [both of them](both-of-them.md) and the pages that say the beast is no copy | A Nest's copy that went wrong. The count is what the Net has of him | It isn't one. The second MegaMan wakes at the short net's end, falls, gets every page up to the battle he's found in, and has a log of his own from there. The count is how much of its picture is done |
-
-**Must stay as it is,** because it pays later: the opening, the gift's "DR.HIKARI SENT
+It pays later: the opening, the gift's "DR.HIKARI SENT
 ME!", "...Nobody. I looked.", "Nobody's found a way back up yet!" (`npc_lines.c`), "Nobody's
 left down there,Lan. Nobody!" (`emblem_text.c`), "It's endless. Nobody finishes it."
 (`pet_text.c`), "The paths were all new. EVERY time!" (`town_lines.c`), "YOU'RE

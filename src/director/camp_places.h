@@ -12,7 +12,7 @@ enum { VIEW_X = 27, VIEW_Y = 7, AWAY_X = 60, AWAY_Y = 130 };
  * window; and his own corner */
 enum { BAY_X = 146, BAY_Y = -2, PANE_X = 88, PANE_Y = 46, CORNER_X = -98, CORNER_Y = -26 };
 enum { RIGHT = 1, OUT = 3, LEFT = 5, WALL = 7 };
-enum { TO_US = 4, ASIDE = 6 };   /* (the one who forms: BN6's Navis') */
+enum { ROUND = 2, TO_US = 4, ASIDE = 6 };   /* (the one who forms: BN6's Navis') */
 #define THE_VIEW { CB_PAN, VIEW_X, VIEW_Y, 0 }
 #define THE_PHONE  { CB_SOUND, BN6_SOUND_PHONE }, { CB_WAIT, 56 }
 
@@ -45,6 +45,8 @@ enum { AT_IT_X = 24, AT_IT_Y = 12, KEYS_X = -20, KEYS_Y = 14, HIS_KEYS_X = 5, HI
 #define SHE_GOES_TO_HIM(frames) { CB_WALK, WOMAN, BY_X, BY_Y }, { CB_FOLLOW, WOMAN }, { CB_WAIT, (frames) }, { CB_SETTLE, CORNER_X, CORNER_Y }, \
 	{ CB_THERE }, { CB_TURN, WOMAN, LEFT }, { CB_WAIT, 24 }
 #define THE_LAB_AT_NIGHT { CB_PAN, CORNER_X, CORNER_Y, 0 }, { CB_SONG, CAMP_HUSH }, { CB_WALL, WALL_NIGHT }, { CB_CUT, LIGHTS_OUT }
+/* What growls is heard in the ground: so long, and by so much */
+#define IT_GROWLS(frames, by) { CB_SHAKE, (frames), (by) }, { CB_SOUND, BN6_SOUND_RUMBLE }
 /* How a scene ends: so long after its last word, and so slowly */
 #define IT_ENDS(after, dark) { CB_WAIT, (after) }, { CB_DARK, (dark) }, { CB_END }
 

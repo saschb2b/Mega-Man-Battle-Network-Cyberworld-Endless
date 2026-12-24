@@ -85,7 +85,8 @@ Following [The PET's screens](ui.md) and the tabbed grammar established in
   on victory. Beside it in a dark navy dossier: a colour-plus-text outcome
   tag (`DELETED`, `CLEARED`, `DIVE OVER`) and fight kind (`SUPER BOSS`,
   `GUARDIAN`, `VIRUS SQUAD`, `RIVAL DUEL`, `DARK LAYER`, `NAVI GATE`,
-  `SERVER`, `GLITCH COPY`, `CREW BATTLE`, `SHORT NET`), the culprit's exact
+  `SERVER`, `???` for [what stands on a Glitch
+  layer](../game/glitch-layer.md#what-is-said-of-it), `CREW BATTLE`, `SHORT NET`), the culprit's exact
   battle name in BN6's bold font (plus `+N` if other foes still stood), the
   full area name, and a pixel HP bar with exact remaining HP (amber when at
   or below 25% HP left).

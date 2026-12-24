@@ -83,9 +83,11 @@ MANY = {
             *says(after(7), IT_GOES, GOING), *silent(after(7)), *says(after(9), NO_SLEEP, GOING, BED), *silent(after(9)), *silent(after(11)),
         ]),
     'which-one': dict(
-        GUARDS="Once it wouldn't go to sleep, the end of a dive has the story's last evening before the run's card. The next loss has the card alone.",
+        GUARDS="Once it wouldn't go to sleep, the end of a dive has the story's last evening before the run's card, two low notes in its dark. The next "
+               "loss has the card alone.",
         NEEDS=NEEDS, START=fails(*KNOWN, GOING, BED).replace(story(*AT_THE_LAB, *HOME_NOW), story(*AT_THE_LAB, *SO_FAR)), STEPS=[
-            ('until', f'camp={SHH}', 14000), ('expect', 'campplace=lab'), paged('title=summary', 400), ('expect', 'ended=deleted'),
+            ('until', f'camp={SHH}', 14000), ('expect', 'campplace=lab'), ('expect', 'lownotes=0'), paged('lownotes=2', 400),
+            paged('title=summary', 100), ('expect', 'ended=deleted'),
             ('restart', fails(*KNOWN, GOING, BED).replace(story(*AT_THE_LAB, *HOME_NOW), story(*AT_THE_LAB, *SO_FAR))), *THE_CARD,
         ]),
     'a-sixth-plate': dict(

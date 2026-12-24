@@ -228,6 +228,9 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_FOR_GLIDE] = "@S Three Navis walked in a circle!|" "@F They followed our map.|" "@D? ...Who drew that map?|" "@S You did,Doctor.",
 	[SAY_FOR_MICK] = "@S HEY!! WE'RE HERE TO HELP!!|" "@F ...They hid again.|" "@D? ...I wonder why.",
 	[SAY_FOR_TAB] = "@S Keep walking! You're almost home!|" "@F She can't take another step.|" "@D? ...Then we'll go to her.",
+	/* (SAY_COME_OFF: "Use the other sleeve!") */
+	[SAY_CAME_OFF] = "@S It came OFF!|" "@F ...Which sleeve?",
+	[SAY_OTHER_SLEEVE] = "@S The OTHER one!!",
 };
 
 /* The call to Chaud goes by whether Lan has heard from him yet, and what
@@ -237,6 +240,7 @@ static const char *const said[CAMP_LINES] = {
  * first words (docs/game/seasons/december.md) */
 const char *camp_line(int line) {
 	static char words[160];
+	if ((line == SAY_CAME_OFF || line == SAY_OTHER_SLEEVE) && !camp_story_clean()) return NULL;
 	if (line == SAY_REACH_IT) {
 		snprintf(words, sizeof words, "@D? We can see %d layers down. It has a Nest there.|@D? I need you two to reach it.",
 			run.mode == RUN_SHORT ? SHORT_LAYERS : CYCLE_LAYERS);

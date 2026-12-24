@@ -59,6 +59,9 @@ void glitch_settle(void);
  * (a state saved while it dragged) */
 void glitch_music(int u);
 void glitch_music_whole(void);
+/* ... and one low note as the wave leaves the feet of what stands there,
+ * `near` of `reach`: none from farther off (low_note.h) */
+void glitch_note(int near, int reach);
 
 /* (glitch_look.c) The layer's other looks, made as it begins: the same
  * floor in up to three other areas' tiles (glitch_field.h). */

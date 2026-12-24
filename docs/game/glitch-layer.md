@@ -35,6 +35,8 @@ This page is the design, run through the game-design skill and checked
 against [the core loop's review](core-loop.md), with the owner's calls
 at the end. What the layer is to the story, and what nobody ever says
 about it, is [a part of that](unknown-caller.md#what-nobody-knows).
+This page and the code call what stands at its heart the copy, as the
+brief did. Nobody in the game does.
 
 ## The experience
 
@@ -59,8 +61,8 @@ with it, and an exit that never closes, so every step in is a choice.
   found).
 - **The loop layer** is the layer's (the walk, the data, the battles on
   it), feeding the run's (the act's folder: the finds and the copy's
-  prize in the folder's codes); the meta only by memory (the copy
-  remembers MegaMan), never by power.
+  prize in the folder's codes); the meta only by memory (MegaMan knows
+  it again, and somebody asks about it), never by power.
 - **Against the core loop**: it is Phase 3's "risk the player chooses on
   the layer" in one piece (a layer modifier and an optional second
   guardian, the long design post's asks), "variety a veteran feels" for
@@ -294,9 +296,11 @@ a spare room. A 600-seed walkability check with the unit tests' surface
 kit found 521 full circuits and 79 compact ones. All had a walk onto
 the panel before the copy with the solid objects in place.
 
-The run's guardians are the Nest's copies ([the rival](rival.md)). At the
-Glitch layer's heart stands one that went wrong, copies written over
-each other. On the layer it is its first
+The run's guardians are the Nest's copies ([the rival](rival.md)). What
+stands at the Glitch layer's heart has their bodies and isn't one of
+them. Until 24 December 2026 this page called it one that went wrong,
+copies written over each other. [Nobody knows what it
+is](unknown-caller.md#what-nobody-knows). On the layer it is its first
 form's body, its colours turned and torn as the warp's are. Talked to, it
 names what its data holds (the three chips) and asks; it never blocks
 the exit and never moves. A later talk on the layer, after a No or a run
@@ -382,8 +386,31 @@ words files (`glitch_words.c`, the arrival and the act card in
 `story_words.c`, the pick in `reward_words.c`): the warp's (three boxes
 and the question, its exit's way said as the Undernet's warp says its
 own), the arrival (three), one a stage from 2, the copy's (MegaMan's,
-and its own cut words in a box with no face), the pick's opening. MegaMan
+and its cut words in a box with no face), the pick's opening. MegaMan
 senses, Lan reacts; neither names what they have not seen.
+
+### What is said of it
+
+Built on 24 December 2026, for the owner's wish that the layer stays a
+mystery and gets a bigger part. None of it costs a step or changes a rule.
+All but its own words come once a profile, and only in runs that tell
+[the story](base-camp.md#who-sees-it-and-who-sees-it-again).
+
+| Where | When | Who | Kept in `storynoted` |
+| --- | --- | --- | --- |
+| On the panel before it | The first time | "Lan! That Navi... It keeps changing!" "...d-de...lete... ...us..." | `400000`, once its words are said |
+| ... | Any time after | "Lan! It's that THING again!" and a piece of something a guardian says: the one with "us" in it until the next row, then the seed's of five (`glitch_meets_words`) | |
+| There, its data picked | The first time it's beaten | MegaMan and Lan about that one word | `800000` |
+| The guardian's layer after it, as MegaMan arrives | It has been met in this run, and the profile has a run behind it | Chaud, and MegaMan has something against what he thinks | `4000000` |
+| The exit pad that leads to one, 64 units away | The other MegaMan lives at the lab | He tells them not to take it. The ROUTE screen opens after that as ever | `2000000` |
+| The lab, a friend's scene | "us" has been asked about, and the man has tried his sleeve once | The spot on the glass is gone for that scene | `1000000` |
+| A bystander of the middle layers, in the place of his tip about HPMemory | It has been met | He thinks the pad's a door | |
+
+In the first run of all Chaud doesn't ring. His idea falls over the Navis
+that are back the next day, and nobody has seen that yet. The three on the
+way are `src/director/layer_story.c`'s, their words `call_words.c`'s.
+`tests/test_core.c` holds each of its five pieces against what the
+guardians say, and `tests/scenarios/not_that_one.py` plays the rest.
 
 ## As built (4 November 2026)
 
@@ -490,8 +517,7 @@ the true swap over three forms to the results, and its pick of three;
 the autopilot through Glitch layers on ten seeds to the next layer and
 on (stage 0 at their exits, no data taken).
 
-**Left for later:** its record
-and first meeting as "???", a title's mark, Dad's mail; the theme of the
+**Left for later:** its record, a title's mark, Dad's mail; the theme of the
 look's area played during a flip (a song begun on every flip started the
 layer's own from its top again: the music drags instead, Glitchier); the statistics' choices (Glitch layers
 entered, stage reached, the copy fought and beaten); another net's Navis
@@ -527,6 +553,21 @@ never restarted, a song begun since (a battle's) is left alone, and a
 Glitch layer begun sets the factor back, should a state have been saved
 while it dragged. Measured: the player's clock stands still through a
 stall and runs on slower through the drag.
+
+### Its note
+
+One low note, as each wave leaves the copy's feet (`glitch_note`, every
+128 map frames, like everything of its). It's as loud as MegaMan is
+close: nothing past 14 panels, all of it beside the copy. It stops when
+the glitch settles. A D two octaves under the middle one, a sine and four
+more over it, each a hair out of tune and gone in its own time
+(`src/audio/low_note.c`, made as it is heard, nothing recorded). Beside
+the copy it's as strong down there as the song's own bass and less than
+half as loud as the whole song. The upper four are what a handheld's
+small speaker has of it, and one still hears the lowest.
+
+The story's last evening ends on it: [the picture is
+dark](unknown.md#which-one), and it sounds twice on that beat.
 
 **Its sky** (`glitch_look.c`): a flip loads the look's area's backdrop
 through BN6's own LoadBGAnimData (`BN6_LOAD_BG_ANIM_DATA`), queued onto
