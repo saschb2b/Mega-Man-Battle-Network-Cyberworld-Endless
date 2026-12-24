@@ -12,6 +12,7 @@
 
 #include "camp.h"
 #include "camp_places.h"
+#include "camp_screens.h"
 #include "camp_words.h"
 #include "chat_box.h"
 #include "director.h"

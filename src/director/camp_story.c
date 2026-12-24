@@ -7,6 +7,7 @@
 
 #include "camp_drawing.h"
 #include "camp_room.h"
+#include "camp_screens.h"
 #include "camp_stage.h"
 #include "director.h"
 #include "director_echo.h"

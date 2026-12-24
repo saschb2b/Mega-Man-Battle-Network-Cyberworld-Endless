@@ -9,10 +9,10 @@
 
 #include "bn6.h"
 #include "bn6_expression.h"
-#include "bn6_fields.h"
-#include "bn6_pet.h"
 #include "camp_drawing.h"
+#include "camp_screens.h"
 #include "camp_stage.h"
+#include "camp_way.h"
 #include "camp_words.h"
 #include "cinema.h"
 #include "director.h"
@@ -22,10 +22,8 @@
 #include "game.h"
 #include "gamecall.h"
 #include "lan_house.h"
-#include "mapslot.h"
 #include "platform.h"
 #include "talk.h"
-#include "text.h"
 
 int director_dev_story;
 CampStage camp;
@@ -41,28 +39,16 @@ static void shots_shut(void) {
 	camp_screen_drop();
 }
 
-/* where MegaMan stood as it began (CAMP_BACK); and where Lan did as he
- * jacked in, which BN6 keeps anew on every way from the real world into the
- * net, the lab's too: its jack-out would set him down there */
-enum { LANS_PLACE = 5 };   /* the words from BN6_SAVED_X: x, y, z, facing, map */
-static struct { int group, number, x, y, z, face; uint32_t lan[LANS_PLACE]; bool away; } from;
 
 void director_camp_shut(void) {
 	shots_shut();
 	camp_light_drop();
 	memset(&camp, 0, sizeof camp);
-	from.away = false;
+	camp_way_drop();
 	jack_in_shut();
 }
 
-/* the GBA's: the scroll of the map's layer, and the first palette colour, shown where no layer is */
-#define SCROLL_X  0x04000014u
-#define SCROLL_Y  0x04000016u
-#define BACKDROP  0x05000000u
 enum {
-	SETTLE = 12,         /* frames in the room before anything shows */
-	OUT_FRAMES = 24,     /* the picture going dark on the way there, and back up after it */
-	BACK_FRAMES = 20,
 	SKIP_STEP = 20,      /* of black, a frame, once START is pressed */
 	HINT_FRAMES = 200,
 	LET_IN = 3,          /* the frames till the game's own Lan is in the picture */
@@ -80,34 +66,6 @@ bool camp_playing(void) { return camp.scene != CAMP_NONE; }
 bool director_in_camp(void) { return camp_playing() || camp.room; }
 bool director_camp_lights(void) { return camp.room || camp.here; }
 
-static bool map_is(int group, int number) { return emu_read8(BN6_MAP_GROUP) == group && emu_read8(BN6_MAP_NUMBER) == number; }
-static bool at_lans(void) { return camp.place == AT_HOME || camp.place == AT_HOUSE; }
-static bool place_here(void) {
-	if (at_lans()) return map_is(LAN_HOUSE_GROUP, camp.place == AT_HOME ? LAN_ROOM : LAN_HOUSE);
-	return camp.place == AT_NEST ? map_is(D.group, D.number) : camp_room_here();
-}
-/* (the lab's room is the game's map, the copy in the dark drawn over it) */
-static bool in_lab(void) { return camp.place == AT_LAB || camp.place == AT_DARK; }
-bool camp_here(void) { return camp_playing() && !camp.out && on_map() && place_here(); }
-
-const char *director_place_name(void) { return camp_playing() && in_lab() ? camp_word(READ_CAMP) : home_place_name(); }
-
-/* ---- the room ---- */
-
-/* Lan's object out of the picture: the bit BN6's own scenes clear (bn6f
- * MakeOWPlayerInvisible), again each frame, as entering a map sets it */
-static void lan_shown(bool on) {
-	uint8_t flags = emu_read8(BN6_PLAYER);
-	emu_write8(BN6_PLAYER, on ? flags | BN6_OBJECT_VISIBLE : flags & (uint8_t)~BN6_OBJECT_VISIBLE);
-	/* (his PET's icon in the corner with him) */
-	emu_write8(BN6_PET_ICON, on);
-}
-
-/* The game on its way to the room, the picture black till it is there */
-static void enter_room(void) {
-	camp.black = 256;
-	emu_warp(CAMP_GROUP, CAMP_NUMBER, 0, 0, 1);
-}
 
 bool camp_begin(int scene, int then, int way) {
 	const CampBeat *beats = camp_beats(scene);
@@ -115,21 +73,11 @@ bool camp_begin(int scene, int then, int way) {
 	memset(&camp, 0, sizeof camp);
 	camp.light = beats[0].a == CAMP_NOW ? home_hour() : beats[0].a;
 	if (!camp_cast_install(scene)) return false;
-	from.group = emu_read8(BN6_MAP_GROUP);
-	from.number = emu_read8(BN6_MAP_NUMBER);
-	from.x = bn6_player_x();
-	from.y = bn6_player_y();
-	from.z = bn6_player_z();
-	from.face = emu_read8(BN6_PLAYER_FACING);
-	from.away = then == CAMP_BACK;
-	for (unsigned i = 0; i < LANS_PLACE; ++i) from.lan[i] = emu_read32(BN6_SAVED_X + 4 * i);
 	camp.scene = scene;
 	camp.then = then;
 	camp_scene_begun(scene);
 	camp.count = camp.past ? 0 : camp_count_before();
-	if (way == CAMP_FADE) { camp.out = OUT_FRAMES; cinema_input(CINEMA_HOLD); }
-	else if (way == CAMP_BY_EXIT) mapslot_exit_to(CAMP_GROUP, CAMP_NUMBER, 0, 0, 1);
-	else enter_room();
+	camp_way_in(then, way);
 	return true;
 }
 
@@ -174,9 +122,9 @@ static void clocks(void) {
 	ramp(&camp.deep);
 	screens_tick();
 	/* (one of the three: the album has the area among its pages, and what is drawn shows neither) */
-	if (in_lab() && (camp.scene == CAMP_ALBUM || camp.scene == CAMP_DOOR)) camp_album_make();
-	else if (in_lab() && camp.scene == CAMP_DREW) camp_drawing_make();
-	else if (in_lab()) camp_areas_make();
+	if (camp_in_lab() && (camp.scene == CAMP_ALBUM || camp.scene == CAMP_DOOR)) camp_album_make();
+	else if (camp_in_lab() && camp.scene == CAMP_DREW) camp_drawing_make();
+	else if (camp_in_lab()) camp_areas_make();
 	if (camp.making) camp.making = !camp_aim_make() || !camp_fall_make();
 }
 
@@ -260,65 +208,6 @@ static void set(const CampBeat *b) {
 	}
 }
 
-/* A part of the scene begins, in its place: what the last one had on the
- * lab's screens and its floor is gone */
-static void clear_to(int place) {
-	camp_song_ready();
-	camp.place = place;
-	camp.black = 256;
-	camp.page = PAGE_NONE;
-	camp.close = false;
-	camp.alarm = camp.alarm_to = camp.hour_t = camp.copy_len = camp.speaks = camp.shake = 0;
-	camp.cut = camp.city = camp.lamp = (CampRamp){ 0 };
-	camp_cast_off();
-}
-
-/* To the lab at that hour, where a scene begins, back there from Lan's
- * room, or to another night (its window has the sky of the scene's first) */
-static void to_lab(int hour) {
-	bool away = !in_lab();
-	clear_to(AT_LAB);
-	camp.light = hour == CAMP_NOW ? home_hour() : hour;
-	if (!away) return;
-	camera_focus(0, 0, 0);
-	enter_room();
-}
-
-/* To Lan's room, him in his bed: the game's own Lan stands beside it,
- * unseen till he is up. The room's song keeps out of it until the scene
- * plays it: BN6 starts none it takes for playing already. */
-static void to_home(void) {
-	clear_to(AT_HOME);
-	camp.lan = LAN_ASLEEP;
-	camp_pan_to(CAMP_BESIDE_X, CAMP_BESIDE_Y, 0);
-	camera_focus(0, 0, 0);
-	emu_warp(LAN_HOUSE_GROUP, LAN_ROOM, CAMP_BESIDE_X, CAMP_BESIDE_Y, CAMP_BESIDE_FACE);
-	emu_write8(BN6_SONG_PLAYING, LAN_HOUSE_SONG);
-}
-
-/* Down from it into the house: the game's own Lan stands on its free
- * floor, unseen, and whoever is in the scene is the house's own (mom.h).
- * What plays goes on. */
-static void to_house(void) {
-	clear_to(AT_HOUSE);
-	camp_pan_to(CAMP_KITCHEN_X, CAMP_KITCHEN_Y, 0);
-	camera_focus(0, 0, 0);
-	emu_warp(LAN_HOUSE_GROUP, LAN_HOUSE, CAMP_FLOOR_X, CAMP_FLOOR_Y, 3);
-}
-
-/* To the Nest, where the run's last guardian stood. Where the run is not
- * the one that ended there (an ending quit halfway, told again), he forms
- * in the dark. */
-static void to_nest(void) {
-	bool gone = camp.then != CAMP_TO_TITLE || !D.objs.guardian.navi;
-	clear_to(gone ? AT_DARK : AT_NEST);
-	camp.making = true;   /* (what comes after him: time enough from here) */
-	if (gone) return;
-	camp_pan_to(D.objs.guardian.x, D.objs.guardian.y, 0);
-	camera_focus(0, 0, 0);
-	emu_warp(D.group, D.number, D.objs.guardian.x, D.objs.guardian.y, 3);
-}
-
 /* The run's card as any other run's end has it on the title, before the
  * scene goes on to what it does not say */
 static bool result(int song) {
@@ -349,21 +238,10 @@ static bool runs_on(void) {
 	return true;
 }
 
-/* The scene's next place, and the frames that takes to stand still */
-static bool goes(const CampBeat *b) {
-	if (camp.t) return camp.t >= SETTLE;
-	switch (b->op) {
-	case CB_ROOM: to_lab(b->a); return false;
-	case CB_NEST: to_nest(); return false;
-	case CB_HOME: to_home(); return false;
-	default: to_house(); return false;
-	}
-}
-
 /* Whether the beat under way is done, `t` frames in */
 static bool done(const CampBeat *b) {
 	switch (b->op) {
-	case CB_ROOM: case CB_NEST: case CB_HOME: case CB_HOUSE: return goes(b);
+	case CB_ROOM: case CB_NEST: case CB_HOME: case CB_HOUSE: return camp_way_goes(b);
 	case CB_RESULT: return camp.then != CAMP_TO_TITLE || result(b->a);
 	case CB_RUNS_ON: return runs_on();
 	case CB_SHOWN: return camp.shot_t >= camp.shot_len;
@@ -431,14 +309,14 @@ static void leave(void) {
 	camp.white = camp.shot == SHOT_FALLS && !camp.skip;
 	camp.result = false;
 	shots_shut();
-	lan_shown(true);
+	camp_lan_shown(true);
 	camera_focus(0, 0, 0);
 	camp_scene_told(scene, count);
 	if ((scene == CAMP_OPENING || scene == CAMP_STOPPED) && camp.place == AT_HOME && !camp.past) { stay(); return; }
 	camp.black = 256;
 	set(&(CampBeat){ CB_SONG, CAMP_HUSH, 0, 0 });
 	if (camp.then == CAMP_TO_ROOM) home_to_room();
-	else if (camp.then == CAMP_BACK) emu_warp_at(from.group, from.number, from.x, from.y, from.z, from.face);
+	else if (camp.then == CAMP_BACK) camp_way_back();
 	else {
 		/* (the short net's end has had the run's card, and is what the title comes out of) */
 		title_summary = scene != CAMP_ENDING;
@@ -453,7 +331,7 @@ static void skipped(void) {
 	const CampBeat *b = camp_beats(camp.scene);
 	int at = camp.beat;
 	while (b[at].op != CB_END && !part_begins(&b[at])) ++at;
-	if (b[at].op == CB_END || at_lans()) { leave(); return; }
+	if (b[at].op == CB_END || camp_at_lans()) { leave(); return; }
 	quiet();
 	cinema_input(CINEMA_HOLD);
 	set(&(CampBeat){ CB_SONG, CAMP_HUSH, 0, 0 });
@@ -462,16 +340,6 @@ static void skipped(void) {
 	camp.hint = HINT_FRAMES;
 	camp.beat = at;
 	camp.t = 0;
-}
-
-/* On the way there: MegaMan's map goes dark first */
-static bool going(void) {
-	if (camp.out) {
-		camp.black = 256 - camp_ease(--camp.out, OUT_FRAMES);
-		if (!camp.out) enter_room();
-		return true;
-	}
-	return !camp_here() || emu_read8(BN6_WARP_PENDING);
 }
 
 static void beats(void) {
@@ -491,22 +359,15 @@ static void beats(void) {
 	}
 }
 
-/* MegaMan back where he was: Lan is, too */
-static void lan_back(void) {
-	if (!from.away || !map_is(from.group, from.number) || !on_map() || emu_read8(BN6_WARP_PENDING)) return;
-	for (unsigned i = 0; i < LANS_PLACE; ++i) emu_write32(BN6_SAVED_X + 4 * i, from.lan[i]);
-	from.away = false;
-}
-
 bool camp_frame(void) {
 	if (!camp_playing()) {
 		if (camp.morning) ++camp.time;   /* (what its window shows goes on) */
-		lan_back();
+		camp_way_lan_back();
 		return false;
 	}
-	if (going()) return true;
-	if (in_lab()) camp_room_frame();
-	lan_shown(camp.place == AT_HOME && camp.lan == LAN_HERE && camp.lan_t >= LAN_PUT - LET_IN);
+	if (camp_way_going()) return true;
+	if (camp_in_lab()) camp_room_frame();
+	camp_lan_shown(camp.place == AT_HOME && camp.lan == LAN_HERE && camp.lan_t >= LAN_PUT - LET_IN);
 	if (!camp.begun) {
 		camp.begun = true;
 		camp.black = 256;
@@ -521,7 +382,7 @@ bool camp_frame(void) {
 	if (!camp.skip) beats();
 	else if ((camp.black += SKIP_STEP) >= 256) { camp.black = 256; skipped(); }
 	if (!camp_playing() || !camp_here()) return true;
-	if (in_lab() || camp.place == AT_HOUSE) camp_people_tick();
+	if (camp_in_lab() || camp.place == AT_HOUSE) camp_people_tick();
 	camp_camera_tick();
 	return true;
 }
@@ -541,52 +402,4 @@ uint32_t camp_keys_after(uint32_t keys) {
 	down &= keys;
 	/* (off the map the black after a scene stays: the PET stood open under it, and only B brought the picture back) */
 	return keys & ~((down & KEY_START) | (camp.black ? KEY_START | KEY_R : 0));
-}
-
-/* The black after a scene: held till the game stands on the next map (Lan's
- * room again, where one looked back on it), then up from it (the title
- * draws its own) */
-static void lift(void) {
-	if (!camp.black || camp.then == CAMP_TO_TITLE) { camp.black = 0; return; }
-	bool there = on_map() && !emu_read8(BN6_WARP_PENDING);
-	camp.gone |= !there;
-	if (!camp.gone || !there) return;
-	camp.black = 256 - camp_ease(++camp.back, BACK_FRAMES);
-}
-
-int camp_morning(void) { return camp.morning && D.town && !D.home ? TOWN_DAWN : 0; }
-
-/* Lan's room in that light: in its scene, and after it through its doors'
- * fades too, as the town's hour is (director_town.c), not under the PET's
- * menu */
-static bool room_shows(void) {
-	if (camp_playing()) return camp.here && camp.place == AT_HOME;
-	return camp_morning() && main_mode() == BN6_MODE_GAME && emu_read8(BN6_GAMESTATE) != BN6_SUB_PET && map_is(LAN_HOUSE_GROUP, LAN_ROOM);
-}
-
-/* The scroll the picture was drawn with, near `at` (it wraps, the house's
- * after half as many rows as the others'): the camera's place a frame ago
- * while it moves */
-static int drawn(uint32_t scroll, int at) { return at + ((emu_read16(scroll) - at + 128) & 255) - 128; }
-
-/* World (0, 0) as the picture's drawing goes by it: the display's glass is
- * the lab's corner, the room's its own; the house has none */
-static const struct { int16_t u, v; } corner[] = {
-	[AT_LAB] = { SCI_LAB_W / 2 - SCI_LAB_GLASS_X, SCI_LAB_H / 2 - SCI_LAB_GLASS_Y }, [AT_NEST] = { 0, 0 }, [AT_DARK] = { 0, 0 },
-	[AT_HOME] = { CAMP_ROOM_U, CAMP_ROOM_V }, [AT_HOUSE] = { 0, 0 },
-};
-
-void camp_see(void) {
-	if (!camp_playing()) lift();
-	camp.here = camp_here();
-	camp.chat = emu_read8(BN6_CHATBOX) != 0;
-	camp.voice = talk_voice();
-	camp.room = room_shows();
-	if (!camp.here && !camp.room) return;
-	uint32_t cam = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_CAMERA);
-	int x = (int32_t)emu_read32(cam + BN6_CAMERA_X) >> 16, y = (int32_t)emu_read32(cam + BN6_CAMERA_Y) >> 16;
-	int at = camp.room ? AT_HOME : camp.place;
-	camp.left = EMU_W / 2 - drawn(SCROLL_X, x + y) - corner[at].u;
-	camp.top = EMU_H / 2 - drawn(SCROLL_Y, (y - x) / 2) - corner[at].v;
-	camp.behind = emu_read16(BACKDROP) & 0x7FFF;
 }
