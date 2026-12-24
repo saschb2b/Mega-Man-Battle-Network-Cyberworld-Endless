@@ -50,7 +50,11 @@ the same one.
 | Layer 38 | "...Both of us?" |
 
 A run forgot him when it was over, so it couldn't be one story. Now it's
-him each time, and he remembers.
+him each time, and he remembers. He wakes up at the short net's end and
+falls, and whatever MegaMan has lived through up to the battle he's found in
+is his as well: "That was us back home!" From there on he has a life of
+his own. [Who made him](unknown-caller.md#what-really-happened) comes out
+later.
 
 Two endings come to mind for him, and both break Dad's promise. If the two
 become one, one of them is gone and nobody will say which. BN6 has [told

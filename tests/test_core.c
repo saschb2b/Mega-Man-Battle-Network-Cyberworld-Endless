@@ -200,6 +200,7 @@ static bool promised_him;
 bool camp_story_asks(void) { return promised_him; }
 static bool scenes_told;
 bool camp_story_told(int scene) { return scenes_told && scene; }
+bool camp_story_clean(void) { return scenes_told; }
 void camp_story_asked(void) { promised_him = false; }
 /* (... and whether the lab waits for who went ahead of them) */
 static bool went_ahead;
@@ -2325,6 +2326,40 @@ static void check_pages(const char *what, const char *s) {
 	}
 }
 
+/* What stands on a Glitch layer has other people's words, with holes in
+ * them. `s` without its pauses and its stutter: */
+static void plain(char *to, size_t n, const char *s) {
+	size_t k = 0;
+	for (; *s && k + 1 < n; ++s) {
+		bool word = k && to[k - 1] != ' ';
+		if (!word && isalpha((unsigned char)*s) && s[1] == '-') { ++s; continue; }
+		if (isalpha((unsigned char)*s) || *s == '\'') to[k++] = (char)tolower((unsigned char)*s);
+		else if (word) to[k++] = ' ';
+	}
+	to[k && to[k - 1] == ' ' ? k - 1 : k] = 0;
+}
+
+static void check_breath(const char *what, const char *s);
+
+enum { PIECES = 5 };
+static void its_pieces(char piece[PIECES][48]) {
+	uint32_t seed = run.seed;
+	check_breath("what stands on a Glitch layer", glitch_meets_words());
+	CHECK(strstr(glitch_meets_words(), "...us..."), "the first time it does not say \"us\": \"%s\"", glitch_meets_words());
+	story_dev_noted = 1u << NOTE_THING;
+	for (run.seed = 0; run.seed < PIECES; ++run.seed)
+		CHECK(strstr(glitch_meets_words(), "of us..."), "they'll ask who \"us\" is, and it says: \"%s\"", glitch_meets_words());
+	story_dev_noted |= 1u << NOTE_US;
+	for (run.seed = 0; run.seed < PIECES; ++run.seed) {
+		const char *its = strstr(glitch_meets_words(), "@N ");
+		check_breath("what stands on a Glitch layer, met again", glitch_meets_words());
+		plain(piece[run.seed], sizeof piece[0], its ? its + 3 : "nothing");
+		for (uint32_t k = 0; k < run.seed; ++k) CHECK(strcmp(piece[k], piece[run.seed]), "two dives in a row it says \"%s\"", piece[k]);
+	}
+	story_dev_noted = 0;
+	run.seed = seed;
+}
+
 static void test_talk(void) {
 	char what[96];
 	/* a Navi chip's version mark (byte 3, [EX]) is spelt in a chat box */
@@ -2342,6 +2377,9 @@ static void test_talk(void) {
 			for (int b = a + 1; b < 4; ++b)
 				CHECK(npc_line(depth, 7 + a) != npc_line(depth, 7 + b), "npc_line repeats at depth %d", depth);
 	memset(&run, 0, sizeof run);
+	char piece[PIECES][48];
+	bool theirs[PIECES] = { false };
+	its_pieces(piece);
 	for (int navi = 1; navi < 32; ++navi) {
 		/* every history: a first meeting, a loss, wins up to respect */
 		for (int step = 0; step < 7; ++step) {
@@ -2351,6 +2389,9 @@ static void test_talk(void) {
 				for (int biome = 0; biome < BIOME_COUNT; ++biome) {
 					snprintf(what, sizeof what, "guardian_intro(%d, %d, %d) step %d", navi, version, biome, step);
 					check_talk(what, guardian_intro(navi, version, biome));
+					char said[800];
+					plain(said, sizeof said, guardian_intro(navi, version, biome));
+					for (int k = 0; k < PIECES; ++k) theirs[k] |= strstr(said, piece[k]) != NULL;
 				}
 		}
 		/* and what the last battle left him to say: a close call, a
@@ -2405,6 +2446,7 @@ static void test_talk(void) {
 			run.cross = (uint8_t)cross;
 		}
 	}
+	for (int k = 0; k < PIECES; ++k) CHECK(theirs[k], "no guardian has ever said \"%s\"", piece[k]);
 	/* (ProtoMan's terms, whole: a longer one lost its last clause to
 	 * ta_pages' buffer in a capture) */
 	char terms[GUARDIAN_TERMS_MAX];
@@ -2619,6 +2661,12 @@ static void test_after_the_door(void) {
 		check_breath("Dad's call after a Nest", town_intro(NULL));
 		CHECK((strstr(town_intro(NULL), "still awake") == NULL) == told, "what is still awake down there, %s the door: \"%s\"", told ? "after" : "before", town_intro(NULL));
 	}
+	for (int met = 0; met < 2; ++met) {
+		story_dev_noted = met << NOTE_THING;
+		int door = 0;
+		for (int i = 0; i < 12; ++i) door += strstr(npc_line(8, i), "a DOOR") != NULL;
+		CHECK((door > 0) == met, "%d Navis of 12 think of a door, %s MegaMan has been through it", door, met ? "after" : "before");
+	}
 	story_dev_told = story_dev_noted = 0;
 	profile = before;
 }
@@ -2637,6 +2685,8 @@ static void test_camp_words(void) {
 			char what[40];
 			snprintf(what, sizeof what, "the base camp's line %d", i);
 			const char *s = camp_line(i);
+			CHECK(s || (i >= SAY_CAME_OFF && !camp_story_clean()), "%s is left out", what);
+			if (!s) continue;
 			CHECK(strcmp(s, "...") && s[0] == '@', "%s: no words, or nobody to say them", what);
 			check_breath(what, s);
 		}
@@ -2667,6 +2717,9 @@ static void test_camp_words(void) {
 	check_breath("a babysitter", call_sitter_words());
 	check_breath("its name", call_name_words());
 	check_breath("what was after him as he fell", call_caught_words());
+	check_breath("one of its words", call_us_words());
+	check_breath("the pad that flickers", call_not_that_words());
+	check_breath("Chaud on what is behind it", call_somewhere_words());
 	/* (the first words of the game, and it is the one who tells him now; and a good-bye it has from MegaMan) */
 	size_t hers = strlen(camp_line(SAY_PROMISED));
 	CHECK(!strncmp(camp_line(SAY_HER_LINE) + 3, camp_line(SAY_PROMISED) + 3, hers - 3) && camp_line(SAY_HER_LINE)[hers] == '|',

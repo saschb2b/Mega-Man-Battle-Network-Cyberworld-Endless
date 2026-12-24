@@ -340,7 +340,7 @@ void glitch_update(void) {
 	schedule();
 	glitch_music(G.fx != FX_FLIP || glitch_look_shown() < 0 ? 0x100 : G.fx_len - G.fx_left < G.stall ? 0 : G.drag);
 	warp_jitter();
-	++G.field.tick;
+	if (!(++G.field.tick & 127)) glitch_note(heart_near(), HEART_REACH);
 	/* A catch-up frame on the PSP still runs the game and the schedule.
 	 * Only a picture that will be shown or blended needs its mask. */
 	if (LEAN_SPARSE_GLITCH && P.skip_present && !P.blend) return;

@@ -12,7 +12,7 @@ enum { VIEW_X = 27, VIEW_Y = 7, AWAY_X = 60, AWAY_Y = 130 };
  * window; and his own corner */
 enum { BAY_X = 146, BAY_Y = -2, PANE_X = 88, PANE_Y = 46, CORNER_X = -98, CORNER_Y = -26 };
 enum { RIGHT = 1, OUT = 3, LEFT = 5, WALL = 7 };
-enum { TO_US = 4, ASIDE = 6 };   /* (the one who forms: BN6's Navis') */
+enum { ROUND = 2, TO_US = 4, ASIDE = 6 };   /* (the one who forms: BN6's Navis') */
 #define THE_VIEW { CB_PAN, VIEW_X, VIEW_Y, 0 }
 #define THE_PHONE  { CB_SOUND, BN6_SOUND_PHONE }, { CB_WAIT, 56 }
 

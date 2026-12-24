@@ -24,6 +24,9 @@ Lan's friends come along.
   run can bring him home. Dad will tell you where to look. Once he lives at
   the lab the story goes on, an evening a run. Somebody keeps calling, and
   one day it stands at the end of an act and waits for you.
+- **What's in the Glitch layers?** You can hear it now when you come close.
+  Talk to it, beat it, and people start to wonder: Lan and MegaMan, Chaud,
+  the crew at the lab. Nobody has an answer.
 - **Jacking in.** MegaMan rides the line into the Net, takes shape and
   dives past the areas your run has won.
 - **Lan's friends.** Mayl writes to Lan after a guardian fight. Meet her at

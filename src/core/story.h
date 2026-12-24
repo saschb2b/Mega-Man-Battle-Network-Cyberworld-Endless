@@ -62,6 +62,11 @@ enum CampNote {
 	NOTE_PICKED_UP, /* ... Mayl has been rung by it (friend_words.c), */
 	NOTE_TOMORROW,  /* ... MegaMan has said "See you tomorrow!" to it (layer_story.c), */
 	NOTE_COUNTED,   /* ... and Yai knows of the old address (friend_words.c) */
+	NOTE_THING,     /* MegaMan has met what stands on a Glitch layer, */
+	NOTE_US,        /* ... has beaten it, and they have wondered who "us" is (layer_story.c), */
+	NOTE_SLEEVE,    /* ... and for one scene the lab's display was clean (camp_story.c); */
+	NOTE_NOT_THAT,  /* the other MegaMan would rather they walked around it, */
+	NOTE_SOMEWHERE, /* ... and Chaud has asked who is in there (layer_story.c) */
 	NOTE_CLOSER = 28   /* two bits, a number: the acts it has come up since it stopped */
 };
 bool story_noted(int note);

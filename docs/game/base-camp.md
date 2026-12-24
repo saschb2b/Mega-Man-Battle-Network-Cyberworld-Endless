@@ -105,7 +105,8 @@ the first ring.
 
 Once an act is won the Net lets go of the second area. The wall shows a
 number then, with seven blank letters over it. It's how much of MegaMan
-the Net has. He takes it down there himself, a dive at a time.
+the Net has: [its picture of him](unknown-caller.md#what-really-happened),
+and how far that is. He takes it down there himself, a dive at a time.
 
 | Seen | On the wall |
 | --- | --- |
@@ -216,7 +217,10 @@ Two things are only ever seen.
   little bigger each time. One scene has the man in the white coat at it
   with his sleeve. He has put in new glass already. "Dust that grows when
   nobody's looking?" They all look at it for a while, one after the other
-  turns back to their work, and he's the last who looks away. Once, much
+  turns back to their work, and he's the last who looks away. For one
+  scene [it's gone](glitch-layer.md#what-is-said-of-it), and he's very
+  proud of his other sleeve. The empty Nest has one as well, on its floor,
+  and the other MegaMan looks at it before anything growls. Once, much
   later, Lan asks [what it is](unknown.md#what-it-drew).
 
 [The whole story](unknown-caller.md) has what the first one is. Nobody
@@ -284,7 +288,8 @@ so the card is a part of the scene now and the net isn't on it.
    > **Dr. Hikari** · ...Then who's that?
 
 6. The Nest, empty. MegaMan forms on its floor a row at a time and turns
-   to us. "...Lan? Can you hear me?" Something growls. The ground shakes.
+   to us. "...Lan? Can you hear me?" Nobody answers, and he looks at
+   something beside him. Something else growls. The ground shakes.
    He takes aim at it, large as the screen, and fires.
 7. The floor breaks. We go through the hole after him, past one area
    after another, with THE ENDLESS NET standing in the wind of it, and

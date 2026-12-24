@@ -1,4 +1,4 @@
-/* A base camp scene's music (camp_stage.h). BN6's songs, and one of BN5's:
+/* A base camp scene's sounds and music (camp_stage.h). BN6's, and a song of BN5's:
  * its scripts play it where help comes and where MegaMan's voice is heard
  * again (docs/game/pet.md, the Jukebox's Hope), and here it is what Dr.
  * Hikari knows of the two of them. */
@@ -9,8 +9,15 @@
 #include "bn6_sound.h"
 #include "emu.h"
 #include "gamecall.h"
+#include "low_note.h"
 #include "rom.h"
 #include "xsong.h"
+
+void camp_sound(int id) {
+	enum { LOUD = 170 };
+	if (id == CAMP_LOW) low_note(LOUD);
+	else game_call_then_update(BN6_PLAY_SOUND, (uint32_t)id, 0);
+}
 
 static int hope(void) { return xsong_install_sound(XROM_BN5_DS_US, BN5_SONG_HOPE, CAMP_HUSH); }
 

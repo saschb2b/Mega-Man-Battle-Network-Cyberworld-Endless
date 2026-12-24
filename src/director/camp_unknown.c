@@ -502,7 +502,9 @@ static const CampBeat breakfast[] = {
 };
 
 /* The last line on his page, and he goes home. Then the two who are still up
- * look at the wall, and one of them asks what no one can tell. */
+ * look at the wall, and one of them asks what no one can tell. Whoever has
+ * been on a Glitch layer has heard that note before. */
+#define A_NOTE { CB_BREATH }, { CB_SOUND, CAMP_LOW }
 enum { SITS_X = 24, SITS_Y = 27, SITS = 0x41, FROM_WORK_X = -70, PASSES_Y = 40, TURNS_X = -20, STOPS_X = 1, STOPS_Y = 23 };
 static const CampBeat asleep[] = {
 	{ CB_ROOM, 3 },
@@ -526,8 +528,9 @@ static const CampBeat asleep[] = {
 	{ CB_SAY, SAY_ASLEEP },
 	{ CB_WAIT, 200 },
 	{ CB_SAY, SAY_WHICH_ONE },
-	{ CB_FADE, 200 },
-	IT_ENDS(220, 120),
+	{ CB_FADE, 200 }, { CB_WAIT, 220 },
+	A_NOTE, { CB_WAIT, 64 }, A_NOTE,
+	IT_ENDS(60, 120),
 };
 
 const CampBeat *camp_unknown_beats(int scene) {

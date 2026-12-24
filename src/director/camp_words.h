@@ -48,10 +48,13 @@ enum CampLine {
 	SAY_THE_TOWN, SAY_HER_LINE, SAY_LOOK, SAY_LIGHTS_ON, SAY_IM_GOING, SAY_IN_THE_KITCHEN, SAY_IM_UP, SAY_ITS_SMOKING, SAY_IS_IT_BREAKFAST, SAY_IT_IS, SAY_OVERSLEPT,
 	/* ... and the last of it */
 	SAY_ASLEEP, SAY_WHICH_ONE,
-	/* before each friend's job: Roll, GutsMan, Glide, Mick's Navi, Tab's (friends.h's order) */
+	/* before each friend's job: Roll, GutsMan, Glide, Mick's Navi, Tab's (friends.h's order); */
 	SAY_FOR_ROLL, SAY_FOR_GUTS, SAY_FOR_GLIDE, SAY_FOR_MICK, SAY_FOR_TAB,
+	/* ... and in one of those, with a clean display, something first */
+	SAY_CAME_OFF, SAY_OTHER_SLEEVE,
 	CAMP_LINES
 };
+/* NULL: nothing to say this time */
 const char *camp_line(int line);
 
 /* The screens' own words */

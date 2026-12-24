@@ -16,6 +16,7 @@
 #include "ds_song.h"
 #include "gba_sound.h"
 #include "intro_chime.h"
+#include "low_note.h"
 #include "mp2k.h"
 #include "mp2k_tune.h"
 #include "platform.h"
@@ -253,7 +254,9 @@ static void mix_out(int16_t *out, int frames) {
 		mix_sources(out, frames);
 		radio_mix(out, frames, sound_heard_share(music_level(), louder_level()));
 		ds_mix(out, frames);
-		applause_mix(out, frames, sound_heard_share(sound_heard_effects(), louder_level()) * sfx_volume / 8);
+		int own = sound_heard_share(sound_heard_effects(), louder_level()) * sfx_volume / 8;   /* (sounds made as they are heard) */
+		applause_mix(out, frames, own);
+		low_note_mix(out, frames, own);
 	}
 	sound_filter_run(out, frames, louder_level());
 }

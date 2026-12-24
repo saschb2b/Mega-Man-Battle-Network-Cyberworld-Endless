@@ -4,8 +4,8 @@
  * stage 3, the sequence stopped while its notes sound on, then the tempo
  * the song set given back. Its tempo's factor alone is written (as
  * m4aMPlayTempoControl writes it), so the song is never restarted; a song
- * begun since (a battle's) has its own and is left alone. In the
- * director's update. */
+ * begun since (a battle's) has its own and is left alone. And its note. In
+ * the director's update. */
 #include "glitch.h"
 
 #include <stdio.h>
@@ -14,6 +14,7 @@
 #include "bn6_sound.h"
 #include "debug.h"
 #include "emu.h"
+#include "low_note.h"
 
 static struct {
 	int u;           /* the factor written, 0x100 none */
@@ -36,6 +37,10 @@ void glitch_music(int u) {
 	/* (its clock's ticks between two lines, against the frames between
 	 * them: the drag measured) */
 	if (emu_debug_on()) fprintf(stderr, "glitch: the music's tempo factor %#x at its clock %u\n", (unsigned)u, (unsigned)emu_read32(BN6_MUSIC_PLAYER + BN6_MPLAY_CLOCK));
+}
+
+void glitch_note(int near, int reach) {
+	if (near > 0) low_note(20 + 236 * near / reach);
 }
 
 void glitch_music_whole(void) {

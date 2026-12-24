@@ -294,8 +294,9 @@ A Navi's tic goes in about every other box, not every one.
 
 ### The super bosses
 
-Bass and the Cybeast are no copies ([Super bosses](../game/bosses/super-bosses.md)), and
-talk like no guardian.
+Bass is no copy, and the Cybeast none of a guardian ([Super
+bosses](../game/bosses/super-bosses.md)): it's [the page MegaMan keeps at the
+bottom](../game/unknown.md#what-everybody-says-then). They talk like no guardian.
 
 - **Bass**: BN6's legend, cold and short. "...Hmph." more than any
   exclamation, MegaMan by his name, the strong his prey, never a joke or

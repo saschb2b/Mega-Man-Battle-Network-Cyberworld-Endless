@@ -15,6 +15,7 @@
 #include "friends.h"
 #include "game.h"
 #include "layer_objs.h"
+#include "low_note.h"
 #include "meta.h"
 #include "other_mega.h"
 #include "run.h"
@@ -58,8 +59,15 @@ void camp_scene_begun(int scene) {
 	profile_save();
 }
 
+static bool clean(int scene) {
+	bool friends = scene >= CAMP_FOR_FRIEND && scene < CAMP_FOR_FRIEND + FRIEND_COUNT;
+	return friends && told(CAMP_DUST) && story_noted(NOTE_US) && !story_noted(NOTE_SLEEVE);
+}
+bool camp_story_clean(void) { return clean(camp.scene); }
+
 void camp_scene_told(int scene, int count) {
 	if (rehearsed()) return;
+	if (clean(scene)) profile.story_more |= 1u << NOTE_SLEEVE;
 	profile.story |= 1u << scene;
 	profile.story_now = CAMP_NONE;
 	/* (Dad's first call is the scene's; and Lan's mother has had his of the evening) */
@@ -309,8 +317,10 @@ void camp_describe(FILE *f) {
 	fprintf(f, "storytold %x\nstorynoted %x\nstorynow %d\nstorycount %d\nstorycall %d\ncampmorning %d\ncamp %d\n", (unsigned)profile.story, (unsigned)profile.story_more,
 		profile.story_now, profile.story_count, town_call, camp.morning, camp.scene);
 	layer_story_describe(f);
+	fprintf(f, "lownotes %d\n", low_note_count());
 	if (camp_playing()) fprintf(f, "campbeat %d\ncampplace %s\ncampcount %d\ncampline %d\ncampblack %d\ncampback %s\ncampcard %s\ncampshot %s\n", camp.beat, places[camp.place], camp_count_shown(),
 		camp.chat ? camp.line : -1, camp.black, camp.past ? "yes" : "no", !camp.result ? "none" : camp.runs_on ? "runs-on" : "up", shots[camp.shot]);
+	if (camp_playing()) fprintf(f, "campclean %s\n", camp_story_clean() ? "yes" : "no");
 	if (camp_playing() && (camp.scene == CAMP_RISES || camp.scene == CAMP_DOOR)) fprintf(f, "campdeep %d\n", camp_deep_shown());
 	if (camp_playing() && camp.scene == CAMP_DOOR) fprintf(f, "campholds %d\ncamplamp %s\n", camp_door_holds(), camp.lamp.to ? "on" : "off");
 	if (camp_playing() && camp.scene == CAMP_DREW) fprintf(f, "campdraws %d\ncampdrawn %d\n", camp.rows, camp_drawing_done());

@@ -59,6 +59,15 @@ const char *caller_tells_words(int part, bool gift) {
 	return "@L ...It's waiting for you,Dad.|@D? ...How do you know?|@L ...I do that,too.";
 }
 
+const char *call_us_words(void) { return "@M ...It said \"us\",Lan.|@L Us WHO?|@M ...I don't know."; }
+
+const char *call_not_that_words(void) { return "@E Lan? Not that one.|@L Why? What's in there?|@E ...I always walked around it."; }
+
+const char *call_somewhere_words(void) {
+	return "@C Lan. You went in there?|@L What IS that thing,Chaud!?|@C What you delete has to go somewhere.|"
+		"@M But those Navis are all back the next day!|@C ...Then who's in there?";
+}
+
 /* (camp_words.c's SAY_NOT_MY_LOG: the sunny ones on top) */
 const char *bottom_page_words(bool beast) {
 	return beast ? "@M The bottom again,Lan...|@B GRRRRR...|@L Why's the beast always at the bottom?|@E It puts the nice ones first.|@M ...And that's where I keep it."

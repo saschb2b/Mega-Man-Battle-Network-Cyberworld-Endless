@@ -784,7 +784,7 @@ static void install_choice(Install *in, const NetObj *o, Talker *tk) {
 		: o->type == OBJ_CHALLENGE ? ta_challenge(in->text, c, LAYER_SERVER_WON_FLAG, out->challenge_reward, &in->server, layer_objs_server_navi)
 		: o->type == OBJ_NAVI_GATE ? ta_navi_gate(in->text, c, guardian(o->param)->name, GATE_CODE, GATE_CODE)
 		: o->type == OBJ_BATTLER ? battler_offer(in->text, flag, o->param)
-		: o->type == OBJ_COPY ? ta_copy(in->text, c, LAYER_COPY_WON_FLAG, LAYER_COPY_TAKEN_FLAG, out->copy_reward, &in->copy, false)
+		: o->type == OBJ_COPY ? ta_copy(in->text, c, LAYER_COPY_WON_FLAG, LAYER_COPY_TAKEN_FLAG, out->copy_reward, &in->copy)
 		: o->type == OBJ_TOURNEY ? tourney_objs_talk(in->text, o->param, flag)
 		: o->type == OBJ_RELAY ? ta_relay(in->text, flag, LAYER_RELAY_WON_FLAG, LAYER_RELAY_TAKEN_FLAG, LAYER_RELAY_LOST_FLAG)
 		: ta_secret_gate(in->text, flag);

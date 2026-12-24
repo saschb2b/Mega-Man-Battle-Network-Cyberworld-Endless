@@ -50,7 +50,7 @@ the PET's battle data on a copy exists once they have fought it.
   any run, he is known everywhere: named, and briefed from "battle data
   from before", his moves and when a hit lands.
 - **Super bosses** ([Super bosses](../bosses/super-bosses.md)). Bass and the Cybeast
-  are no copies, and nobody on the net has a name for them: no bystander
+  are no guardians' copies, and nobody on the net has a name for them: no bystander
   passes one on, and the Net Dealer only fears what waits at the end.
   Until their first battle MegaMan senses them, in his words and on the
   PET: something huge growling at the Nest's end, like the beast in him;

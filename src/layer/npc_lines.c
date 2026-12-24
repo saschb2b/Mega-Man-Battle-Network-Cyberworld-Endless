@@ -24,14 +24,17 @@ static const char *const early[] = {
 	"Net Dealers sell on each area's first layers!|There's one by every guardian! Save up!",
 };
 
-/* the middle areas */
+/* the middle areas (and what one of them thinks of the pad that flickers,
+ * once MegaMan has been where it leads) */
+enum { AN_HPMEMORY = 5 };
+static const char a_door[] = "That flickering pad's a DOOR,I tell you!|There's data from WAY down in there!|...Nothing ever comes out,though.";
 static const char *const mid[] = {
 	"Ugh... I fought a guardian just like HeatMan...|It knew every move I had!",
 	"Did you hear? Dark warps show up from here on!|A side trip to an Undernet copy,and back!",
 	"There's a sealed gate in the Undernet copy...|They say three ScrtData open it!",
 	"ScrtData hide in blue Mystery Data down deep!|Keep your eyes open!",
 	"A strong virus signal? Tough fight...|But the chip it leaves is worth it!",
-	"A deleted guardian drops an HPMemory!|More HP,more chances!",
+	[AN_HPMEMORY] = "A deleted guardian drops an HPMemory!|More HP,more chances!",
 };
 
 /* the Undernet, the Graveyard and the Nest */
@@ -67,5 +70,6 @@ const char *npc_line(int depth, int i) {
 	if (run_season() == SEASON_DECEMBER && i % 3 == 1) return december[((i / 3) % N(december) + N(december)) % N(december)];
 	if (depth > CYCLE_LAYERS && i % 2 == 0) return again[((i / 2) % N(again) + N(again)) % N(again)];
 	int k = (i % n + n) % n;
-	return !t && k == NO_WAY_UP && story_told(CAMP_DOOR) ? somebody_up : tiers[t].line[k];
+	if (!t && k == NO_WAY_UP && story_told(CAMP_DOOR)) return somebody_up;
+	return t == 1 && k == AN_HPMEMORY && story_noted(NOTE_THING) ? a_door : tiers[t].line[k];
 }

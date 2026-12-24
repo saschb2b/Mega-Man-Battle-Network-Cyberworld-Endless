@@ -260,7 +260,7 @@ static const CampBeat he_is_home[] = {
 
 /* ---- before a friend's job: who is lost, why the camp cannot help, and
  * him on his way to the phone (the other MegaMan on his stand, once he is
- * home) ---- */
+ * home); and once, before that, the man and his sleeve ---- */
 
 #define FOR_FRIEND(name, line) \
 	static const CampBeat name[] = { \
@@ -274,6 +274,7 @@ static const CampBeat he_is_home[] = {
 		{ CB_TYPE, MAN, 100 }, \
 		{ CB_LIGHT, 40 }, \
 		{ CB_WAIT, 60 }, \
+		{ CB_SAY, SAY_CAME_OFF, 3 }, { CB_HOP, MAN }, { CB_SAY, SAY_OTHER_SLEEVE }, { CB_WAIT, 40 }, \
 		{ CB_HOP, WOMAN }, \
 		{ CB_TURN, WOMAN, OUT }, \
 		{ CB_SAY, line }, \

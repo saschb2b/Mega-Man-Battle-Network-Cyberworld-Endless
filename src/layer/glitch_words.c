@@ -1,12 +1,14 @@
 /* The Glitch layer's words (glitch_words.h; docs/voice/rules.md, docs/game/glitch-layer.md):
  * MegaMan senses that something is wrong and never names what he has not
- * seen; Lan reacts. The copy speaks in cut words with no face of its own:
- * a few Navis' data written over each other. */
+ * seen; Lan reacts. What stands there speaks in cut words with no face of
+ * its own, and none of them is its own. */
 #include "glitch_words.h"
 
 #include <stdio.h>
 
+#include "run.h"
 #include "script_kit.h"
+#include "story.h"
 
 /* A choice of the Glitch layer's, MegaMan's `question`, Yes setting its flag */
 static void glitch_ask(TextArchive *t, ScriptsChoice c, const char *question, int no) {
@@ -21,7 +23,21 @@ const char *glitch_way_words(void) {
 	return "@M Huh? I lost the signal!|@M There! ...It's gone again!";
 }
 
-int ta_copy(TextArchive *t, ScriptsChoice c, int won_flag, int taken_flag, int pick, const ScriptsVault *v, bool met) {
+/* Met before, it says something else: a piece of what somebody down here
+ * says (guardian_lines.c), another each dive, and until they have asked who
+ * "us" is the one with that word in it (docs/game/unknown-caller.md, What
+ * nobody knows) */
+const char *glitch_meets_words(void) {
+	enum { OF_US, PIECES = 5 };
+	static const char *const piece[PIECES] = { [OF_US] = "...one... of us...", "...h-have... b-been... waiting...", "...you... c-came... back...",
+		"...there... y-you... are...", "...d-don't... come... closer..." };
+	static char w[96];
+	if (!story_noted(NOTE_THING)) return "@M Lan! That Navi... It keeps changing!|@N ...d-de...lete... ...us...|@M It's like a few Navis at once!";
+	snprintf(w, sizeof w, "@M Lan! It's that THING again!|@N %s", piece[story_noted(NOTE_US) ? run.seed % PIECES : OF_US]);
+	return w;
+}
+
+int ta_copy(TextArchive *t, ScriptsChoice c, int won_flag, int taken_flag, int pick, const ScriptsVault *v) {
 	static const char ask[] = "Win,and one's ours!\nTake it on?\n";
 	int quiet = ta_say(t, FACE_MEGAMAN, "It's quiet here now,Lan.");
 	int no = ta_closing(t);
@@ -39,8 +55,7 @@ int ta_copy(TextArchive *t, ScriptsChoice c, int won_flag, int taken_flag, int p
 	ta_if_flag(t, won_flag, pick);
 	ta_if_told(t, c, later);
 	first = true;
-	ta_pages(t, met ? "@M Lan! It's that copy again!|@N ...y-you... a-again..." :
-		"@M Lan! That Navi... It keeps changing!|@N ...d-de...lete... ...us...|@M It's like a few Navis at once!", FACE_MEGAMAN, &first);
+	ta_pages(t, glitch_meets_words(), FACE_MEGAMAN, &first);
 	ta_pages(t, held, FACE_MEGAMAN, &first);
 	ta_told(t, c);
 	glitch_ask(t, c, ask, no);

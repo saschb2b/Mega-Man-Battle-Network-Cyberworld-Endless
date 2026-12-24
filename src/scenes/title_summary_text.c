@@ -50,7 +50,7 @@ const char *summary_fight_kind(int kind) {
 	case END_GUARDIAN:   return "GUARDIAN";
 	case END_DUEL:       return "RIVAL DUEL";
 	case END_GATE:       return "NAVI GATE";
-	case END_COPY:       return "GLITCH COPY";
+	case END_COPY:       return "???";
 	case END_SERVER:     return "SERVER";
 	case END_DARKLOID:   return "DARK LAYER";
 	case END_CREW:       return "CREW BATTLE";

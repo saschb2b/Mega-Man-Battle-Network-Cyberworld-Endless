@@ -229,10 +229,9 @@ int ta_relay(TextArchive *t, int asked, int won, int taken, int lost);
  * and the copy at that layer's heart (glitch_words.c): what MegaMan
  * senses, what the copy's data holds (`v`, its three chips named), the
  * question, Yes setting `flag`; once `won_flag` is set the copy's talk is
- * its pick, `pick`, once `taken_flag` a quiet line; `met` the copy met in
- * an earlier run. */
+ * its pick, `pick`, once `taken_flag` a quiet line. */
 int ta_glitch_pad(TextArchive *t);
-int ta_copy(TextArchive *t, ScriptsChoice c, int won_flag, int taken_flag, int pick, const ScriptsVault *v, bool met);
+int ta_copy(TextArchive *t, ScriptsChoice c, int won_flag, int taken_flag, int pick, const ScriptsVault *v);
 /* What a dark layer's item panel held (docs/game/liberation/): a chip, its
  * code (0-25, 26 '*'), or zenny, given as BN6 gives them and said */
 int ta_lib_find_chip(TextArchive *t, int chip, const char *chip_name, int code);
