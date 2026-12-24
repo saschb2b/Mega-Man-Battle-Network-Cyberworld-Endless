@@ -1,6 +1,8 @@
 # The knowledge base's log
 
 ## 2026-12-24
+* **Update**: devtools/controller.md (`--pad raw` and `keyboard`, the part of a keyboard that Linux takes for a joystick and the game no longer reads).
+* **Update**: game/netcafe.md (the Energy Converter's rain gets faster with every third knockout, and an empty column catches what falls on it).
 * **Update**: engine/emulation/psp-and-ds.md (a read past the memory: what a GBA's bus holds, and the scenes at the lab that stood still on a PSP), devtools/psp-play.md (the PSP's core on a computer, a tenth session at the lab), engine/emulation/small-handhelds.md, devtools/index.md and code/tools.md (ten sessions), devtools/npc-anims.md (who checks the lab's people), devtools/scenarios.md (`campposes`), project/agent-guide.md (the host built on gpSP by `build.py`).
 * **Update**: game/glitch-layer.md (what is said of the thing on it and when, its note, and that it isn't a guardian's copy gone wrong), game/unknown-caller.md (the rest of the story as built, what people think it is in the game's own words).
 * **Update**: game/unknown.md (the dark after the last evening), game/base-camp.md (the glass clean for one scene, the spot in the Nest, what the count counts), game/both-of-them.md (where he comes from), voice/rules.md, game/meta/what-megaman-knows.md and game/bosses/super-bosses.md (the Cybeast is the page MegaMan keeps at the bottom), engine/summary-screens.md (`???` on the run's card).
