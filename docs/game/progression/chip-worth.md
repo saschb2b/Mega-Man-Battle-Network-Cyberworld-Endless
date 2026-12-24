@@ -112,16 +112,10 @@ Made for another player's MegaMan, not for a virus:
 | AntiRecv | 37 | 2 | Answers a recovery chip |
 | SignlRed | 61 | 2 | Stops chips |
 
-**Nothing at all until MegaMan is dark:** BlakWing and the 19 DS chips of
-BN5's Navis. BN5 lets them out only while he is
-([Souls](../../multirom/souls.md)), which in a run is the rest of a battle he
-used one of BN5's DarkChips in. At any other time he uses the chip and nothing
-happens. Their records say so (`xchips_for_dark`), and they count 2. Finds
-still hold them: 0.7% of a plain find's chips in BN5's areas and 3% of a
-prize's. BN4's are kept out of finds, because a find tells no price, and a
-BN4 Navi beaten with dark power leaves his instead
-([DarkChips](../meta/darkchips.md)). Whether BN5's should go the same way is
-not decided.
+**In no find:** BlakWing and the 19 DS chips of BN5's Navis do nothing until a
+dark power runs in the battle, and BN4's dark chips cost max HP. A find says
+neither, so nothing that goes by a worth ever holds one. A Navi beaten with
+dark power leaves his ([Dark victories](../meta/darkchips.md#dark-victories)).
 
 `chip_attacks` says which chips attack and which help. A chip attacks where
 its card shows a number or `???`, or where its record strikes outright. Six

@@ -169,7 +169,8 @@ typedef struct {
 	uint8_t md_green[16][8];   /* ... and a green one's own content, in whose place Millions on the board has md_zenny zenny (director_programs.c) */
 	uint16_t md_zenny[16];     /* ... 0 for the rest */
 	int16_t md_x[16], md_y[16], md_z[16];   /* ... and where each stands in world units (the shared dive's shimmer, dive_traces.c) */
-	int lib_prize[3];          /* a dark layer's prizes by its par (docs/game/liberation/): two under and at par a chip, over zenny; their scripts, -1 none */
+	int lib_prize[4];          /* a dark layer's prizes by its par (docs/game/liberation/): two under and at par a chip, over zenny, then the chip a dark
+	                            * win over the Darkloid gives in place of either (LIB_PRIZE_DARK); their scripts, -1 none */
 	int lib_loot[6];           /* ... its board's chips found in item panels (liberation_board.h's LIB_LOOT, by their loot index), -1 none */
 	int lib_zenny;             /* ... and its zenny found (lib_zenny's), -1 none */
 	int lib_bonus[4];          /* ... the chips its BonusPanels give (LIB_BONUS_CHIPS, the item panels' band), -1 none */
@@ -197,8 +198,10 @@ void lib_prizes_install(LayerObjs *out, TextArchive *text);
  * Server's prize and a tier lower) at `depth` from the layer's seed, its
  * code (0-25, 26 '*'); over par is zenny, liberation_board.h's lib_par_zenny */
 int lib_prize_chip(int tier, int depth, int *code);
-/* ... the chip of par tier `tier` BN5's Darkloid of AI `ai` pays as his
- * own (bn5.h BN5_NAVI_SHADEMAN on: his SP, then his V1), 0 where none plays */
+/* ... the chip of tier `tier` BN5's Darkloid of AI `ai` pays as his
+ * own (bn5.h BN5_NAVI_SHADEMAN on: his SP, then his V1, and his DS as
+ * LIB_PRIZE_DARK), 0 where none plays */
+#define LIB_PRIZE_DARK 3
 int lib_darkloid_prize(int ai, int tier);
 
 /* (layer_whisper.c) A choice of `type` that is a line heard, not a Yes
@@ -272,9 +275,9 @@ extern unsigned layer_objs_xlooks;
 /* The level of the layer's official gate (docs/game/rival.md), 0 for none. */
 extern int layer_objs_official_level;
 /* Set before layer_objs_install on a layer that holds a flame of darkness:
- * its list-7 sprite (-1: none), the DarkChip in it, and for one of BN5's
- * own whether MegaMan says all of its price (a profile's first:
- * layer_objs_dark_first). It stands in its last bystander's place. */
+ * its list-7 sprite (-1: none), the DarkChip in it, and for one BN6's rule
+ * does not play what MegaMan says of it (a DARK_FLAME_* of scripts.h:
+ * layer_objs_dark_says). It stands in its last bystander's place. */
 extern int layer_objs_dark_flame;
 extern const char *layer_objs_dark_chip;
 /* NPCs a part above the layer adds to each layer's list as it is built,
@@ -291,7 +294,7 @@ extern const char *layer_objs_dark_does;
  * battle rolled with the layer): the words its signal is named by ("" for
  * viruses). */
 extern const char *layer_objs_server_navi;
-extern bool layer_objs_dark_first;
+extern int layer_objs_dark_says;
 extern bool layer_objs_duel_later;
 
 /* The key items a layer's Mystery Data hold beyond their rolls

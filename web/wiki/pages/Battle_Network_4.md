@@ -59,7 +59,7 @@ BN4 has 388 chip records. The game's registry holds 174 chips and 19 Program Adv
 | Dark chips, moved but never handed out | 8 |
 | Not moved yet | 89 |
 
-Half the chips a layer of BN4's areas hands out are BN4's, and the [[Library]] lists them on BN4's page. A chip of BN4's that does not play yet is never left as a dead card: where a battle's reward would be one, it pays 200 zenny. BN4's dark chips stay out of a run. [[Chips]] has what is found where.
+Half the chips a layer of BN4's areas hands out are BN4's, and the [[Library]] lists them on BN4's page. A chip of BN4's that does not play yet is never left as a dead card: where a battle's reward would be one, it pays 200 zenny. BN4's dark chips come from its flames and from its Navis beaten with dark power ([[DarkChips#Dark_victories]]). [[Chips]] has what is found where.
 
 ### Program Advances
 

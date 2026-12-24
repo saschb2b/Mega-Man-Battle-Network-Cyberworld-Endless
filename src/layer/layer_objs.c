@@ -55,7 +55,7 @@ const char *layer_objs_dark_does = "";
  * BN6's own words on DarkChips, a rumor before the find) */
 static bool dark_rumor_due;
 const char *layer_objs_server_navi = "";
-bool layer_objs_dark_first;
+int layer_objs_dark_says;
 
 #define FRAGMENT_CHANCE 35   /* % a deep layer hides a ScrtData */
 #define SPECIAL_FROM    9    /* place in the cycle from which a Chip Trader may be a Special */
@@ -374,7 +374,7 @@ static void flame_stand(TextArchive *text, LayerObjs *out, Talker *tk, int i) {
 	tk->sprite = layer_objs_dark_flame;
 	ScriptsChoice c = { LAYER_DARK_TAKEN_FLAG, LAYER_TOLD_FLAME };
 	tk->script = out->dark_flame = layer_objs_dark6 ? ta_dark_flame6(text, c, layer_objs_dark6)
-		: ta_dark_flame(text, c, layer_objs_dark_chip, layer_objs_dark_does, layer_objs_dark_first);
+		: ta_dark_flame(text, c, layer_objs_dark_chip, layer_objs_dark_does, layer_objs_dark_says);
 	tk->gone_flag = LAYER_DARK_TAKEN_FLAG;
 	out->dark_flame_obj = i;
 	if (emu_debug_on()) fprintf(stderr, "dark: the flame of darkness at %d %d\n", tk->x, tk->y);
@@ -492,7 +492,7 @@ static void install_begin(Install *in) {
 	for (int i = 0; i < OBJ_KINDS; ++i) out->script_of[i] = -1;
 	out->gate_navi = 0;
 	out->gate_reward = -1;
-	out->lib_prize[0] = out->lib_prize[1] = out->lib_prize[2] = -1;
+	for (int k = 0; k <= LIB_PRIZE_DARK; ++k) out->lib_prize[k] = -1;
 	for (int k = 0; k < (int)(sizeof out->lib_loot / sizeof out->lib_loot[0]); ++k) out->lib_loot[k] = -1;
 	out->lib_zenny = -1;
 	for (int k = 0; k < (int)(sizeof out->lib_bonus / sizeof out->lib_bonus[0]); ++k) out->lib_bonus[k] = -1;

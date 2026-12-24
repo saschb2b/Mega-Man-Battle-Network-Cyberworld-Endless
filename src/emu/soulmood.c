@@ -39,7 +39,8 @@ enum { EMO_CALM, EMO_WORRIED, EMO_SYNCHRO, EMO_ANGER, EMO_FORM, EMO_DARK };
 
 static int breaks;
 static bool done;
-static uint8_t gates[XREG_IDS];   /* the registry's own ids: BN5's dark gate of each (BN5_CHIP_DARK_GATE), read from BN5's ROM */
+static uint8_t gates[XREG_IDS];   /* the registry's own ids: BN5's dark gate of each (BN5_CHIP_DARK_GATE), read from BN5's ROM; */
+#define RUNS_DARK 0x80u           /* ... and any net's chips whose use runs a dark power (xreg_dark_power) */
 
 static int side_of(uint32_t obj) { return hook_read8(obj + BN6_T1_ALLIANCE) & 1; }
 static uint8_t navi8(int side, uint32_t field) { return hook_read8(BN6_BATTLE_NAVI + (uint32_t)side * BN6_BATTLE_NAVI_SIZE + field); }
@@ -220,7 +221,9 @@ static void after_effect(uint32_t me, int bn5) {
 }
 
 void soulmood_chip_used(uint32_t me, int chip) {
-	if (!done || !bn5_dark_chip(chip)) return;
+	if (!done) return;
+	if (chip > 0 && chip < XREG_IDS && (gates[chip] & RUNS_DARK)) hook_write8(soul_field_of(me, BN6_SOUL_POWER), 1);
+	if (!bn5_dark_chip(chip)) return;
 	/* (his dark: MegaMan's alone, BN5's test of his side's Navi, 0x0801004E; a side's partner's his own NaviStats) */
 	if (!stats8(me, BN6_NAVI_SIDE_NAVI) && !(breaks & SOULMOOD_BREAK_DARK)) {
 		uint32_t ai = hook_read32(me + BN6_T1_AI_DATA);
@@ -241,11 +244,14 @@ void soulmood_dev_dark(bool on) { dev_dark = on; }
 
 /* BN5's dark gate (0x08010110, at its chip use 0x080100DE): a chip of its own whose BN5 record names one is usable only
  * while he is not dark, or only while he is, where his side names no Navi (+0x29); dark is the battle's here (a BN5
- * DarkChip used), where BN5 reads his dark meter (no meter comes into a run: docs/multirom/) */
+ * DarkChip used), where BN5 reads his dark meter (no meter comes into a run: docs/multirom/). One usable only while he is
+ * comes after a dark power of BN6's or BN4's too, which leaves his mood alone: in BN5 a DrkSword made him dark as well, and
+ * a Navi beaten with any of them leaves such a chip (docs/game/meta/darkchips.md, Dark victories) */
 bool soulmood_chip_refused(uint32_t me, uint32_t attack, int chip, uint32_t *record) {
-	int gate = done && chip > 0 && chip < XREG_IDS ? gates[chip] : 0;
-	if (!gate || stats8(me, BN6_NAVI_SIDE_NAVI) || (breaks & SOULMOOD_BREAK_GATE) || soulmood_dark_of(me) == (gate != GATE_NOT_DARK))
-		return false;
+	unsigned gate = done && chip > 0 && chip < XREG_IDS ? gates[chip] & ~RUNS_DARK : 0;
+	if (!gate || stats8(me, BN6_NAVI_SIDE_NAVI) || (breaks & SOULMOOD_BREAK_GATE)) return false;
+	bool dark = soulmood_dark_of(me);
+	if (gate == GATE_NOT_DARK ? !dark : dark || hook_read8(soul_field_of(me, BN6_SOUL_POWER))) return false;
 	/* (BN5's dud, 0x080100E4-0x080100F0: the chip of nothing's spawner, its chip the chip of nothing, its family the
 	 * twin's of 0x1A, read from that chip's record) */
 	hook_write8(attack + BN6_ATTACK_SPAWNER, BN6_SPAWNER_NOTHING);
@@ -261,6 +267,8 @@ static void gates_make(void) {
 	for (int i = 0; rom5 && i < xreg_count; ++i)
 		if (xreg_own(&xreg_rows[i]))
 			gates[xreg_rows[i].bn6] = rom5[BN5_CHIP_RECORDS + (uint32_t)xreg_rows[i].bn5 * BN6_CHIP_RECORD_SIZE + BN5_CHIP_DARK_GATE];
+	for (int id = 1; id < XREG_IDS; ++id)
+		if (xreg_dark_power(id)) gates[id] |= RUNS_DARK;
 }
 
 /* ---- the hand ---- */

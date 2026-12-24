@@ -21,7 +21,8 @@
  * (darkbn6.c). UNITE reads this mood (soulunite.c), and BN5's dark gate
  * this dark: a chip of the registry's own whose BN5 record names the gate
  * (BlakWing, HolyDrem, a Navi's V1, SP and DS chips) is BN5's dud where it
- * is not to be used now (0x08010110). */
+ * is not to be used now (0x08010110). BlakWing and the DS chips, which wait
+ * for the dark, are let out by any net's dark power (BN6_SOUL_POWER). */
 #ifndef CW_SOULMOOD_H
 #define CW_SOULMOOD_H
 
@@ -49,11 +50,12 @@ void soulmood_unison(int side);
 /* ... the Navi `me`'s (a side's partner's his own mood: soul_field_of) */
 void soulmood_calm_of(uint32_t me);
 /* (from a hook, the chip's use, r5 `me`) BN5's DarkChip use (0x08010028):
- * a DarkChip of BN5's (the registry's) makes him dark for the battle */
+ * a DarkChip of BN5's (the registry's) makes him dark for the battle; any
+ * net's dark power is noted for the gate */
 void soulmood_chip_used(uint32_t me, int chip);
 /* (from a hook, the chip's use's end: r5 `me`, r7 `attack`, its variables) BN5's dark gate (0x08010110): where a chip
- * of the registry's own is not to be used now (BlakWing while he is not dark, HolyDrem while he is, a Navi's chips by
- * theirs), its attack made BN5's dud and true, *record the record its family is read from now */
+ * of the registry's own is not to be used now (BlakWing before a dark power, HolyDrem while he is dark, a Navi's chips
+ * by theirs), its attack made BN5's dud and true, *record the record its family is read from now */
 bool soulmood_chip_refused(uint32_t me, uint32_t attack, int chip, uint32_t *record);
 
 /* (the differential's item, dark=1: src/dev/xdiff.c through soulunite_dev) each battle begun dark as by BN5's dark meter under 470 (BN5's battle

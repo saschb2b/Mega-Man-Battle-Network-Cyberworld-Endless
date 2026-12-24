@@ -148,11 +148,12 @@ static void codes_of(int id, uint8_t out[4]) {
 	for (uint32_t i = 0; i < 4; ++i) out[i] = rec ? rec[BN6_CHIP_CODES + i] : 0xFF;
 }
 
+bool xchips_kept_out(int id) { return !id || xreg4_dark(id) || xchips_for_dark(id) || id == XREG_BUGCHAIN || xreg4_operator(id); }
+
 /* A chip entry as BN6's chip `id` in its code (the stand-in's zenny where
- * there is none, where it is kept out (a dark chip of BN4's, xchips_kept_out),
- * where it sits out of BN6's battles, or where the pack has no entry to count
- * it in: a Program Advance's id, 603-634) */
-bool xchips_kept_out(int id) { return !id || xreg4_dark(id) || id == XREG_BUGCHAIN || xreg4_operator(id); }
+ * there is none, where it is kept out (xchips_kept_out), where it sits out
+ * of BN6's battles, or where the pack has no entry to count it in: a
+ * Program Advance's id, 603-634) */
 
 static uint16_t reward_as(int id, uint16_t v) {
 	if (xchips_kept_out(id) || chips_sits_out(id) || !bn6_pack_holds((unsigned)id)) return (uint16_t)(1u << 14 | XCHIPS_STAND_IN);
@@ -161,13 +162,23 @@ static uint16_t reward_as(int id, uint16_t v) {
 	return reward_chip((unsigned)id, (unsigned)xchips_code(codes, (int)(chip9_code(v) & 0x1F)));
 }
 
+/* BN5's chip `x` as its reward rows pay it: a Navi's DS chip, which only a
+ * dark win pays (xchips_kept_out), as his first, two before it. His V3's row
+ * holds four of the DS among sixteen of the first, his SP's four of twenty */
+static int row_chip(int x) {
+	int id = xchips_run_chip(x);
+	const uint8_t *d = XR[XROM_BN5_DS_US].data;
+	bool ds = xchips_for_dark(id) && d[BN5_CHIP_RECORDS + BN6_CHIP_RECORD_SIZE * (uint32_t)x + BN6_CHIP_PARAMS] == XCHIPS_VERSION_DS;
+	return ds ? xchips_run_chip(x - 2) : id;
+}
+
 uint16_t xchips_reward_bn6(uint16_t v) {
 	if (v == 0xFFFF || v >> 14) return v;
 	/* (the registry's id where it registers the chip, BN6's of its name
 	 * otherwise; none, or one that sits out of BN6's battles, the
 	 * stand-in's zenny: docs/multirom/one-net.md, BN5's viruses' own
 	 * rewards) */
-	return reward_as(xchips_run_chip((int)chip9_id(v)), v);
+	return reward_as(row_chip((int)chip9_id(v)), v);
 }
 
 /* ---- BN4 Red Sun's chips as a run's (docs/multirom/bn4.md, Its viruses'

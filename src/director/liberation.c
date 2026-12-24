@@ -208,7 +208,7 @@ void lib_begin(void) {
 	LB.tx = LB.ty = -1;
 	LB.face = 0;
 	LB.words[0] = 0;
-	LB.briefed = LB.holes_told = LB.prize_given = LB.route_found = false;
+	LB.briefed = LB.holes_told = LB.prize_given = LB.dark_win = LB.route_found = false;
 	LB.tour = LB.tour_t = 0;
 	LB.nfinds = 0;
 	LB.effect.sprite = -1;
@@ -755,7 +755,8 @@ static void prize_update(void) {
 	 * the switch puts him in play halfway, its pan home after, issue
 	 * #1016) */
 	if ((LB.in_play || LB.switch_t) && !lib_team_switch_frame(0)) return;
-	if (!LB.prize_given && D.objs.lib_prize[LB.prize] >= 0 && !talk_script(D.objs.archive, D.objs.lib_prize[LB.prize])) return;
+	int prize = lib_prize_script();
+	if (!LB.prize_given && prize >= 0 && !talk_script(D.objs.archive, prize)) return;
 	LB.prize_given = true;
 	say(lib_exit_words(), LIB_STEP_DONE);
 }

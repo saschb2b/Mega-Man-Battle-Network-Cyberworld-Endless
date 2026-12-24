@@ -17,8 +17,7 @@
 #include "thumb_reloc.h"
 
 #define BUS 0x08000000u
-#define SOUL_WIND 0x1A      /* (BN6_SOULS' block, past BN6_SOUL_WINDOW) u8 the frames' ends till his wind is spawned, 0 none */
-#define WIND_WAIT 2         /* ... as he enters: BN4 spawns it as the form's state is set in the unison (BN4_FORM_STATE), its
+#define WIND_WAIT 2         /* BN6_SOUL_WIND as he enters: BN4 spawns it as the form's state is set in the unison (BN4_FORM_STATE), its
                              * first frame a frame after BN6's proxy form is entered, so the end of his next frame */
 #define WIND_ENDING 8       /* BN6_WIND_END's state (+8) */
 #define WIND_SPAWNER 0x4C   /* the wind's spawner, which BN6_WIND_HOLD reads (BN6_WIND_SPAWN's str r5,[r0,#0x4c]) */
@@ -37,7 +36,7 @@ static void flags_set(uint32_t obj, uint32_t flags, bool on) {
 
 void soulwind_enter(uint32_t obj, int k) {
 	if (!done || k < 0 || k >= SOULS_BN4 || (!soulbn4_wind(k) && !late[k])) return;
-	hook_write8(soul_field_of(obj, SOUL_WIND), WIND_WAIT);
+	hook_write8(soul_field_of(obj, BN6_SOUL_WIND), WIND_WAIT);
 }
 
 bool soulwind_late(int k) { return done && k >= 0 && k < SOULS_BN4 && late[k]; }
@@ -46,7 +45,7 @@ void soulwind_leave(uint32_t obj, int k) {
 	uint32_t flags = soulbn4_wind(k);
 	if (!done || !flags) return;
 	flags_set(obj, flags, false);
-	hook_write8(soul_field_of(obj, SOUL_WIND), 0);
+	hook_write8(soul_field_of(obj, BN6_SOUL_WIND), 0);
 	/* (his side's wind: BN4's AI +0x5C's, BN6's side slot's, his side's alone a wind of his) */
 	uint32_t slot = BN6_BATTLE_STATE + BN6_WIND_SLOTS + 4u * (hook_read8(obj + BN6_T1_ALLIANCE) & 1);
 	uint32_t wind = hook_read32(slot);
@@ -58,7 +57,7 @@ void soulwind_leave(uint32_t obj, int k) {
 /* (BN6_PLAYER_LAST_CALL, r5 him) his flags ORed and his wind spawned at the end of the frame its count runs out in, then the
  * call */
 static HookAct last(HookRegs *r, void *user) {
-	uint32_t at = soul_field_of(r->r[5], SOUL_WIND);
+	uint32_t at = soul_field_of(r->r[5], BN6_SOUL_WIND);
 	uint8_t n = hook_read8(at);
 	if (!n) return HOOK_CONTINUE;
 	hook_write8(at, (uint8_t)(n - 1));

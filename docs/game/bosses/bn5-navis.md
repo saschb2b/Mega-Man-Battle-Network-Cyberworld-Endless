@@ -97,7 +97,8 @@ BN6's engine ([Transplanted Navis](../../multirom/navis.md)), join the
 deep's pool beside the six, and no surface act's coin: Oran Area's second is
 GyroMan, as BN5's records pair them ([Team ProtoMan](../team-protoman.md)). They
 have no Soul to give: beating one pays his Navi chips, his Guardian Data's
-chip V1 in the first three acts and SP from the fourth, as the six's. The
+chip V1 in the first three acts and SP from the fourth, his DS after a dark
+win, as the six's. The
 reason: a Soul-less guardian in a surface coin is a worse roll for the
 same fight and lowers the Souls' odds; in the deep's acts, where few
 battles are left to serve a Soul, the pool is variety a veteran feels
@@ -192,7 +193,8 @@ Navi chip, registered in BN6's chip tables ([The chip registry](../../multirom/c
 registry), as BN6's guardians give theirs: BN5's V1 of him in the first
 three acts, his SP from the fourth (BN5 has no EX: its SP stands where
 BN6's EX and SP do), his V1 where his SP does not play in BN6's battles
-yet. The letter follows the folder where possible, then * or the chip's
+yet. Won with dark power it is his DS in any act, since 24 December 2026
+([Dark victories](../meta/darkchips.md#dark-victories)). The letter follows the folder where possible, then * or the chip's
 first code. Team ProtoMan now follows the same rule. All eighteen of
 their Navi chips count in the [Library](../meta/library.md).
 

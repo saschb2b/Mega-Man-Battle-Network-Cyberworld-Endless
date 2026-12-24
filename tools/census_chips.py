@@ -15,6 +15,7 @@ BUS = 0x08000000
 FIELDS = constants('bn6_chips.h', 'BN6_CHIP_')
 DS = constants('bn5_ds.h', 'BN5_DS_')
 HOW = re.findall(r'^\s*XREG_(\w+),', (ROOT / 'src/core/xchips_registry.h').read_text(), re.M)
+DARK = (None, 'dark_navi', 'flame')   # rom_routes.c's dark_route
 
 
 def check(ok, where):
@@ -46,9 +47,9 @@ def trace(lines, runs):
         if tag == 'chip':
             game, i, cls, codes, target, how, dark = nums
             rows = sources[f'bn{game}']
-            check(i == len(rows) and -1 <= how < len(HOW), line)
+            check(i == len(rows) and -1 <= how < len(HOW) and 0 <= dark < len(DARK), line)
             rows.append(dict(source=i, library_class=cls, codes=codes, run_id=target or None,
-                             registry=HOW[how].lower() if how >= 0 else None, dark=bool(dark)))
+                             registry=HOW[how].lower() if how >= 0 else None, dark=DARK[dark]))
         elif tag == 'pool':
             net, target, tier = nums
             pool = pools[NETS[net]]
@@ -150,7 +151,7 @@ def advances(roms, sources):
     return result
 
 
-def route(game, row, pools, reused, flame):
+def route(game, row, pools, reused):
     i, target, cls = row['source'], row['run_id'], row['library_class']
     if not i:
         return 'sentinel'
@@ -164,7 +165,7 @@ def route(game, row, pools, reused, flame):
     if game == 'bn4' and i == 211:
         return 'netbattle_loan'
     if game in ('bn4', 'bn5') and row['dark']:
-        return 'flame' if i in flame else 'dark_navi'
+        return row['dark']
     if game == 'bn5' and 187 <= i <= 198:
         return 'dark_system'
     if target in range(286, 291) or (game == 'bn4' and target in range(214, 221)):
@@ -188,12 +189,10 @@ def census(roms, lines, runs, baseline=None):
     seen = placements(layers, pools)
     ordinary = {i for i, d in seen.items() if 'md' in d['counts'] or 'shop' in d['counts']}
     reused = {r['run_id'] for r in rows['bn5'] if r['registry'] not in (None, 'same', 'alias')}
-    code = (ROOT / 'src/director/darkchips.c').read_text()
-    flame = {int(i) for i in re.search(r'source\[DARK_FOUR\] = \{([^}]+)', code)[1].split(',')}
     chips = {}
     for game, source in rows.items():
         for row in source:
-            row['route'] = route(game, row, pools, reused, flame)
+            row['route'] = route(game, row, pools, reused)
             if game == 'bn4' and row['registry'] and row['route'] != 'ordinary':
                 check(row['run_id'] not in ordinary | pools['combined'].keys(), f"restricted BN4 id {row['source']}")
         arts = {k: len({r['art_offsets'][k] for r in source if k in r['art_offsets']}) for k in ('icon', 'image', 'palette')}

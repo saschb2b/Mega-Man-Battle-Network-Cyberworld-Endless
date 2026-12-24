@@ -29,7 +29,7 @@ typedef struct {
 	int32_t depth, step, after, phase, op, prize;
 	int32_t fight, fight_unit, fight_cmd, fx, fy;
 	int32_t enemy_unit, enemy_steps;
-	uint8_t on, briefed, holes_told, prize_given, shield, enemy_banner, fight_seen, pad0;
+	uint8_t on, briefed, holes_told, prize_given, shield, enemy_banner, fight_seen, dark_win;   /* (dark_win 0 in a save from before it) */
 	uint8_t nunits, pad[3];
 	int8_t back_in[LIB_UNITS];
 	struct { uint8_t x, y, gone, pad; } unit[LIB_UNITS];
@@ -68,7 +68,7 @@ void lib_save(void) {
 		n.fight = LB.fight; n.fight_unit = LB.fight_unit; n.fight_cmd = LB.fight_cmd; n.fx = LB.fx; n.fy = LB.fy;
 		n.enemy_unit = LB.enemy_unit; n.enemy_steps = LB.enemy_steps;
 		n.briefed = LB.briefed; n.holes_told = LB.holes_told; n.prize_given = LB.prize_given; n.shield = LB.shield;
-		n.enemy_banner = LB.enemy_banner; n.fight_seen = LB.fight_seen;
+		n.enemy_banner = LB.enemy_banner; n.fight_seen = LB.fight_seen; n.dark_win = LB.dark_win;
 		n.nunits = (uint8_t)LB.b.nunits;
 		for (int u = 0; u < LB.b.nunits && u < LIB_UNITS; ++u) {
 			n.back_in[u] = (int8_t)LB.back_in[u];
@@ -161,7 +161,7 @@ bool lib_resume(void) {
 	LB.fight = n.fight; LB.fight_unit = n.fight_unit; LB.fight_cmd = n.fight_cmd; LB.fx = n.fx; LB.fy = n.fy;
 	LB.enemy_unit = n.enemy_unit; LB.enemy_steps = 0; LB.enemy_t = 0;   /* (the unit's turn shown from its start) */
 	LB.briefed = n.briefed; LB.holes_told = n.holes_told; LB.prize_given = n.prize_given; LB.shield = n.shield;
-	LB.enemy_banner = n.enemy_banner; LB.fight_seen = n.fight_seen;
+	LB.enemy_banner = n.enemy_banner; LB.fight_seen = n.fight_seen; LB.dark_win = n.dark_win != 0;
 	LB.banner_t = 0;
 	LB.words[0] = 0;
 	LB.cheer = 0;

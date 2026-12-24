@@ -251,8 +251,8 @@ card, as a guardian's is.
 **Recommended (call 5):** the final's Guardian Data, whole and as any
 guardian's: his Navi chip at the version fought, his Soul where BN5 gives
 one (and Red Sun, once its Souls are moved), five HPMemory, the full heal
-and the NaviCust's draft; a BN4 Navi beaten with dark power gives his DS
-chip, as Battle Network 4 in a run plans.
+and the NaviCust's draft; a BN5 or BN4 Navi beaten with dark power gives his
+DS chip ([Dark victories](meta/darkchips.md#dark-victories)).
 
 The rounds pay their results screens as a guardian's battle does (his
 row's zenny, his Navi chip's entry paid as the act's zenny,

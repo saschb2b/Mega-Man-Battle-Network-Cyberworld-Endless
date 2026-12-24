@@ -74,7 +74,10 @@ players whose three cartridges come from the same regions.
   TomahawkMan, Meddy for ToadMan, and DarkProto, BN5's ProtoMan, for
   Colonel in the Undernet. The five partners appear in their own bodies and
   speak with their own portraits. Both teams leave their Navi chips,
-  V1 in acts 1 to 3 and SP from act 4.
+  V1 in acts 1 to 3 and SP from act 4. Win with dark power and a Navi
+  leaves his DS chip instead. So does the Darkloid of a dark layer. BN5's
+  DS chips only work after a DarkChip in the same battle, and nothing else
+  hands them out.
   The Undernet's and
   the Graveyard's acts draw their guardians from both games' Navis, all
   twelve of these and BN5's LarkMan and GridMan among them there. Beaten
@@ -82,16 +85,16 @@ players whose three cartridges come from the same regions.
   twelve gives his Soul, which MegaMan can UNITE with in every battle
   after: Team Colonel's six, and GyroSoul, SearchSoul with its
   SHUFFLE on the Custom screen, NapalmSoul, MagnetSoul, MeddySoul with
-  her capsules there, and ProtoSoul. A partner leaves a chip of his
-  Soul's kind where the others leave their Navi chip (LarkMan and
-  GridMan have no Soul: their Guardian Data holds their Navi chip). Each act of
+  her capsules there, and ProtoSoul. LarkMan and GridMan have no Soul to
+  give. Each act of
   a run is about one virus family, named on the act's card ("BombCorn
   signal"): its first layer meets it alone, the second beside a partner,
   the third in a battle built around it, and that family can be BN5's
   in a BN6 area, more often the deeper the run. Such a battle pays from
   that family's own rewards. Half the chips their shops and
   Mystery Data hold are BN5's, which the Library lists on BN5's page, and its
-  flames of darkness hold BN5's DarkChips. You can collect its songs for the
+  flames of darkness hold BN5's DarkChips, and BlakWing or DjangoDS once you
+  carry one. You can collect its songs for the
   [Jukebox](#the-jukebox).
 - **Mega Man Battle Network 4: Red Sun or Blue Moon**.
   Use one unmodified cartridge dump. Both editions fill the same BN4 slot
@@ -1417,7 +1420,8 @@ starts it from any page. RUN holds:
   non-elemental attack chip to UNITE for three turns with **BassCross
   Gold** (Shooting Buster) or **BassCross Silver** (Hell's Rolling).
   For **SolCross**, register Django, DjangoSP and DjangoDS in the
-  Library. Give up a GunDelSol or Django chip to UNITE, then charge
+  Library. DjangoDS waits at a flame of darkness on a BN5 layer once you
+  carry a DarkChip. Give up a GunDelSol or Django chip to UNITE, then charge
   the buster for GunDelSol.
 - **Threat:** ten rungs that each add one constraint (stronger viruses
   from act 2, fewer heals, dearer dealers, EX guardians, SP Navis in

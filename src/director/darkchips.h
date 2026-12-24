@@ -21,7 +21,9 @@
 
 #define DARK_KINDS 12              /* BN5's DarkChips, ids 187 (DarkCirc) to 198 (DrkSonic) */
 #define DARK_FOUR 10               /* the five DarkChips and five other dark, non-Navi chips */
-#define DARK_TOTAL (DARK_KINDS + DARK_FOUR)
+#define DARK_LATE_FIRST (DARK_KINDS + DARK_FOUR)
+#define DARK_LATE 2                /* BlakWing and DjangoDS of BN5's: no DarkChips, they work only once a dark power ran, and no Navi leaves them */
+#define DARK_TOTAL (DARK_LATE_FIRST + DARK_LATE)
 #define DARK_FIRST_BN5_ID 187
 #define DARK_PRICE 20              /* max HP a battle with one used costs: one HPMemory (the owner's) */
 #define DARK_BN6_FIRST 286         /* BN6's DrkSword, DarkThnd, DrkRecov, DarkInvs, DarkPlus: ids 286-290, DarkChipID 0-4 */
@@ -37,10 +39,13 @@ void dark_begin(uint32_t seed);
  * seed it names. */
 void dark_save(void);
 void dark_load(uint32_t seed);
-/* How many of kind `k` (0-11) the run holds (one at most, as BN5's folder
- * takes one of each); it held. */
+/* How many of kind `k` (0 to DARK_TOTAL - 1) the run holds (one at most, as
+ * BN5's folder takes one of each); it held. */
 int dark_count(int k);
 void dark_give(int k);
+/* Whether it holds any whose use is a dark power's: a kind before the late
+ * two, which wait for one */
+bool dark_any(void);
 /* The dev flag's mask, for a new run's first DarkChips (devtools). */
 extern uint16_t dark_dev_mask;
 
@@ -54,24 +59,25 @@ int dark_bn6_id(int k);
  * the registry's 214-220), 0 none; and chip `id`'s kind, -1 for no
  * DarkChip */
 int dark_chip_id(int k);
-/* The BN4 flames use the registry's own codes, including the star. */
+/* BN4's kinds and the late two in the registry's own codes, the star first. */
 int dark_flame_four(uint32_t seed, int depth, int side);
 int dark_flame_code(int k);
 int dark_chip_kind(int id);
 /* The kinds a flame offers, a bit each: BN6's own (`bn5` false) its four,
  * never DarkPlus; BN5's every kind (BN6's four among them; BN5's own seven
  * by BN5's rule, where its mood is in BN6's battles), DarkPlus only where
- * BN5's code plays it (`plus`) */
+ * BN5's code plays it (`plus`), and the late two once the run holds a dark
+ * power they can follow (`late`) */
 #define DARK_PLUS_KIND 3
 #define DARK_INVS_KIND 2           /* (BN5's DarkInvs: 600 frames under its chip AI, src/emu/darkinvs.h) */
-unsigned dark_kinds_offered(bool bn5, bool plus);
+unsigned dark_kinds_offered(bool bn5, bool plus, bool late);
 
 /* The kind a flame of darkness on layer `depth` offers: the first the run
- * lacks (`held`, counts by kind) from the run's seed and the act on, of
+ * lacks (`held`, a bit a kind) from the run's seed and the act on, of
  * BN5's flame's kinds, or of the four BN6's battles play (`bn6`), each of
  * `offered` (a bit a kind, dark_kinds_offered); -1 where it holds every
  * one. */
-int dark_flame_pick(uint32_t seed, int depth, bool bn6, const uint8_t held[DARK_KINDS], unsigned offered);
+int dark_flame_pick(uint32_t seed, int depth, bool bn6, unsigned held, unsigned offered);
 /* ... the layer's flame as the run keeps it: picked as the layer is first
  * made, and the same when a CONTINUE makes it again (the run holding that
  * kind by then, where it was taken before the save). */

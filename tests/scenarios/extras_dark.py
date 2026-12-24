@@ -2,8 +2,10 @@
 darkness on an act's middle layer, its DarkChip taken and refused; a
 DarkChip used in a battle with a BugFrag to burn and without one, and its
 price of 20 max HP after, once a battle, for the rest of the run; what the
-next run keeps of it (nothing but what MegaMan was taught); and no flame
-with the setup's DarkChips switched off."""
+next run keeps of it (nothing but what MegaMan was taught); no flame with
+the setup's DarkChips switched off; and BN5's two chips that wait for the
+dark and no Navi leaves, BlakWing and DjangoDS, in BN5's flame once the
+run holds a dark power."""
 
 ARRIVE = [('do', 'wait 150; mash A 300; wait 20'), ('repeat', 'mash A 60; wait 30', 'chat=closed')]
 # (the flame's question starts on No, its options a second after it: LEFT goes round to Yes)
@@ -120,6 +122,47 @@ MANY = {
             *ARRIVE,
             ('expect', 'layer=2'),
             ('expect', 'flame=none'),
+        ]),
+    'flame-late': dict(
+        GUARDS="BN5's BlakWing works only once a dark power has run in its battle: a flame of a BN5 area offers it to a run "
+               'that holds a DarkChip, says so, and gives it once across a CONTINUE.',
+        START='--scene emu --seed 2304 --run-depth 2 --net-biome x0 --dev quiet,darkchips=0x2 --talk dark:800', NEEDS=('bn5',),
+        STEPS=[
+            *ARRIVE,
+            ('expect', 'flame=burning'),
+            ('expect', 'flamenet=bn5'),
+            ('expect', 'flamechip=BlakWing'),
+            ('until', 'chat=open', 900),
+            ('repeat', YES, 'flame=taken', 60),
+            ('repeat', 'press A; wait 30', 'chat=closed', 30),
+            ('until', 'darkpack=2', 600),
+            ('expect', 'darkchips=2'),
+            ('expect', 'packbn5~293'),
+            ('expect', 'basehp=100'),
+            ('restart', '--scene title --net-biome x0'),
+            *TITLE_CONTINUE,
+            ('expect', 'flame=taken'),
+            ('expect', 'flamechip=BlakWing'),
+            ('do', 'wait 300'),
+            ('expect', 'darkpack=2'),
+        ]),
+    'flame-late/django': dict(
+        GUARDS="DjangoDS, which SolCross needs in the Library and no Navi leaves, burns in a BN5 area's flame too, once the run "
+               'holds a DarkChip.',
+        START='--scene emu --seed 2048 --run-depth 2 --net-biome x0 --dev quiet,darkchips=0x2', NEEDS=('bn5',),
+        STEPS=[
+            *ARRIVE,
+            ('expect', 'flamenet=bn5'),
+            ('expect', 'flamechip=DjangoDS'),
+        ]),
+    'flame-late/not-yet': dict(
+        GUARDS="The same seed's flame before the run holds any dark power: one of the DarkChips, never the chip that waits for one.",
+        START='--scene emu --seed 2048 --run-depth 2 --net-biome x0 --dev quiet', NEEDS=('bn5',),
+        STEPS=[
+            *ARRIVE,
+            ('expect', 'flame=burning'),
+            ('expect', 'darkchips=0'),
+            ('expect', 'flamechip=DrkRecov'),
         ]),
     'flame-next-act': dict(
         GUARDS="A later act's flame holds a DarkChip the run lacks, never one it holds.",

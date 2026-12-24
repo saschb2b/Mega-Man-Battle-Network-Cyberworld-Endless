@@ -103,8 +103,9 @@ screen checks are recorded on the two linked pages.
 
 None left: all twelve kinds one chip each, BN5's own seven by its rule
 ([Status](status.md); [The chips' code](chips-code.md), Their rules in
-place). The DS Navi chips of the six play behind BN5's dark gate. The
-Darkloids' DS chips are dark-gated too: ShadeMan's and BlizzardMan's play
+place). The DS Navi chips of the six play behind BN5's dark gate, and a
+[dark victory](../game/meta/darkchips.md#dark-victories) over the Navi is
+where they come from. The Darkloids' DS chips are dark-gated too: ShadeMan's and BlizzardMan's play
 since 9 November 2026 (Chips, below), CloudMan's and CosmoMan's with
 their chips (512-517), and both Navis are moved now.
 

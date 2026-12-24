@@ -126,6 +126,10 @@ the Souls under UNITE. It and setup name the sacrifice.
 | BassCross Silver | Same victory | Non-elemental attack | Hell's Rolling |
 | SolCross | Register Django, DjangoSP and DjangoDS in the Library | GunDelS1, GunDelS2, GunDelS3, GunDelEX or any of the three Django chips | GunDelSol |
 
+DjangoDS comes from BN5's flame of darkness once the run holds a DarkChip
+([Dark victories](darkchips.md#dark-victories)). The other two are in the
+finds of BN5's areas.
+
 Both Bass forms read the real Bass's record, including earlier victories.
 The starting choice already travels in `run.soul_start`. Values 13 to 15
 in table order leave all guardian bits intact. In battle the Crosses use

@@ -22,7 +22,7 @@ static int failures;
 enum { RECORDS = 0x1000, NAMES = 0x8000, DESCS = 0xA000 };   /* (the made-up BN6's tables) */
 /* BN6's own ids, and the registry's for BN5's: the values of the project's own are by them */
 enum { CANNON = 1, M_CANNON = 3, DRILARM = 51, CORNSHOT = 66, NUMBRBL = 138, AREAGRAB = 163, SLOGAUGE = 172, FULLCUST = 174, INVISIBL = 177, ANTINAVI = 186, BUGRSWRD = 305 };
-enum { DRILARM1 = 208, DRILARM2, DRILARM3, REDFRUT3 = 440, NUMBRMAN_SP = 490, NUMBRMAN_DS };
+enum { DRILARM1 = 208, DRILARM2, DRILARM3, REDFRUT3 = 440, NUMBRMAN_SP = 490 };
 
 /* a chip's record at `r`: its class, its MB, its power, its effect flags, and whether it strikes outright */
 static void record(uint8_t *r, int type, int mb, int power, int flags, int lock_on) {
@@ -35,14 +35,11 @@ static void record(uint8_t *r, int type, int mb, int power, int flags, int lock_
 static void six(int id, int mb, int power, int flags, int lock_on) {
 	record(R.data + RECORDS + BN6_CHIP_RECORD_SIZE * (uint32_t)id, 0, mb, power, flags, lock_on);
 }
-/* (`gate`: 0 at any time, 1 while MegaMan is not dark, 2 while he is) */
-static void five(uint8_t *rom, int id, int type, int mb, int power, int gate) {
+static void five(uint8_t *rom, int id, int type, int mb, int power) {
 	const XChipReg *r = xreg_at(id);
 	CHECK(r != NULL, "chip %d is one of BN5's", id);
 	if (!r) return;
-	uint8_t *at = rom + BN5_CHIP_RECORDS + BN6_CHIP_RECORD_SIZE * (uint32_t)r->bn5;
-	record(at, type, mb, power, power ? BN6_CHIP_SHOWS_POWER : 0, 0);
-	at[BN5_CHIP_DARK_GATE] = (uint8_t)gate;
+	record(rom + BN5_CHIP_RECORDS + BN6_CHIP_RECORD_SIZE * (uint32_t)r->bn5, type, mb, power, power ? BN6_CHIP_SHOWS_POWER : 0, 0);
 }
 
 static void worth(void) {
@@ -67,20 +64,17 @@ static void attacks(void) {
 
 /* BN5's last versions hold more MB than BN6's for the same damage; its Navis' chips and those that help don't */
 static void other_games(uint8_t *rom) {
-	five(rom, DRILARM1, 0, 28, 60, 0);
-	five(rom, DRILARM2, 0, 51, 70, 0);
-	five(rom, DRILARM3, 0, 64, 80, 0);
-	five(rom, REDFRUT3, 0, 62, 0, 0);
-	five(rom, NUMBRMAN_SP, 1, 66, 40, 1);
-	five(rom, NUMBRMAN_DS, 1, 66, 1003, 2);
+	five(rom, DRILARM1, 0, 28, 60);
+	five(rom, DRILARM2, 0, 51, 70);
+	five(rom, DRILARM3, 0, 64, 80);
+	five(rom, REDFRUT3, 0, 62, 0);
+	five(rom, NUMBRMAN_SP, 1, 66, 40);
 	XR[XROM_BN5_DS_US].data = rom;
 	chips_forget();
 	CHECK(chip_worth(DRILARM1) == 28, "BN5's up to 30 MB count as they are (%d)", chip_worth(DRILARM1));
 	CHECK(chip_worth(DRILARM2) == 38 && chip_worth(DRILARM3) == 43, "past it two fifths of the rest (%d %d)", chip_worth(DRILARM2), chip_worth(DRILARM3));
 	CHECK(chip_worth(DRILARM) == 32, "BN6's DrilArm keeps its own (%d)", chip_worth(DRILARM));
 	CHECK(chip_worth(REDFRUT3) == 62 && chip_worth(NUMBRMAN_SP) == 66, "nor does it touch a chip that helps or a Navi's (%d %d)", chip_worth(REDFRUT3), chip_worth(NUMBRMAN_SP));
-	/* (NumbrMan's DS chip did nothing in a run's battle, and stood in one Server in eight) */
-	CHECK(chip_worth(NUMBRMAN_DS) < chip_worth(CANNON), "a chip BN5 lets out only for a dark MegaMan counts for less than a Cannon (%d)", chip_worth(NUMBRMAN_DS));
 }
 
 int test_chip_worth(void) {

@@ -129,7 +129,9 @@ running game.
 - **Double Team DS.** Of 113 shared slots, 110 use Gregar ids. RollSP,
   RollDS and BugCurse use BN4 ids 533, 534 and 730. Earning RollDS in
   a dark victory or accepting BugCurse at the BN4 flame fills that
-  chip's slot on both pages. Otenko, GunDelEX, LeaderR, ChaosL and
+  chip's slot on both pages. The other DS chips come from [dark
+  victories](darkchips.md#dark-victories) as well, BlakWing and DjangoDS
+  from BN5's flame. Otenko, GunDelEX, LeaderR, ChaosL and
   OmegaRkt have DS reward ids of their own.
 - **BN4.** `library_bn4_rows` has 275 rows, including 80 Megas.
   BugChain, Mega 7, is a [Net Square](../../online/square/pet.md) loan for

@@ -57,9 +57,12 @@ layer, the actor and map joins, [audio](../rom/bn5-ds.md) assignments,
 
 The chip tables comprise 411 Gregar, 424 DS and 389 Red Sun records.
 Every row counts, including the sentinel, reused IDs, pseudo-chips,
-blank slots and advances. The ordinary catalogues contain 247, 269
-and 255 run IDs respectively. The union of the two older catalogues
-contains 407. Shared IDs can appear through more than one game.
+blank slots and advances. The ordinary catalogues contain 247, 249
+and 251 run IDs respectively. The union of the two older catalogues
+contains 387. Shared IDs can appear through more than one game. Until
+24 December 2026 the two held 269 and 255, 407 together. BN5's 19 DS
+chips and BlakWing left the finds that day
+([Dark victories](../game/meta/darkchips.md#dark-victories)).
 
 Of the former 82 pending BN4 records, 55 enter ordinary catalogues,
 17 are dark-power Navi prizes and two enter the flame. Three are
@@ -84,7 +87,9 @@ With the new rewards installed, 50 complete cycles (indices 0–47,
 the gaps. Across the 1,021 distinct layers all 544 eligible IDs appeared,
 520 in Mystery Data and 453 in shops, and all 51 ordinary area kits
 appeared. The extra layers were chosen to find missing IDs and areas.
-Use the full cycles for frequency estimates.
+Use the full cycles for frequency estimates. That was on 20 December
+2026. 524 IDs are eligible without the 20 that left on the 24th, and the
+cycles 0–47 alone showed 508 of them.
 
 | Find | Run ID | Seed | Depth | `--first` with `--runs 1` |
 | --- | ---: | ---: | ---: | ---: |

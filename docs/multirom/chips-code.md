@@ -71,8 +71,9 @@ The rolls read no save, so a seed makes the same picks for everybody:
   not by its power. A Server went by `ChipInfo.power` until 24 December 2026.
   There a `???` chip kept its record's 1000 and up, so Muramasa, BN4's NumbrBl1
   to 3 and BN5's Navi chips DS ranked above any number. The DS chips and
-  BlakWing do nothing unless MegaMan is dark (`xchips_for_dark`, BN5's dark
-  gate) and come last now.
+  BlakWing do nothing before a dark power (`xchips_for_dark`, BN5's dark
+  gate) and are in no find since the same day ([Dark
+  victories](../game/meta/darkchips.md#dark-victories)).
 - A chip attacks where its card has a number or `???` (`chip_power_fresh`), or
   where its record strikes outright (`chip_direct`). Recov200, PoisSeed and
   Navi+20 hold a power in their record and show none. They help.
@@ -137,7 +138,9 @@ of. The registry's ids, records and art stay C1's (above).
   `XREG_PENDING`, now `XREG_MOVED`). BlakWing's and HolyDrem's dark gates
   (their records' +0x15: BN5's chip use lets BlakWing out only to a dark
   MegaMan, the dark meter under 470, and HolyDrem only to a light one)
-  are BN5's own rule and came with the mood port (the Souls track's S7):
+  are BN5's own rule and came with the mood port (the Souls track's S7;
+  since 24 December 2026 a dark power of BN6's or BN4's opens the first
+  kind too, [Dark victories](../game/meta/darkchips.md#dark-victories)):
   both play, their units moved (Their rules in place, below). The
   plus chips stay BN6's rule (one chip per name: Attck+10, Navi+20 and
   Attck+30 are BN6's own ids, merged into the chip before them as BN5's

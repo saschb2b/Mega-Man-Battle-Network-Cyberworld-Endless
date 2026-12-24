@@ -106,6 +106,8 @@ The board pays by its phases against the par, in BN5's three tiers exactly:
 | Within par | The Darkloid's Navi chip, V1 |
 | Over par | [[Zenny]]: 1000 in act 2 and 250 more an act |
 
+Beaten with [[DarkChips#Dark_victories|dark power]], the Darkloid leaves his DS chip in place of either chip.
+
 BN5's own zenny, 1000 a mission rising to 5000, would pay more than the chip at par is worth, so dawdling would beat racing the par; the run's zenny stays below either chip.
 
 ## The special route

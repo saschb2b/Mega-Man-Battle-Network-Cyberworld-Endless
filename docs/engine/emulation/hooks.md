@@ -178,7 +178,7 @@ A Soul's look, abilities and passives (the track's S3-S5, `src/emu/soullook.c`, 
 | `0x08012C7C` | a charged chip's bonus (`BN6_CHARGE_BONUS`) | answer: KnightSoul's and ToadSoul's double (0xFF), none for the rest | once a chip used |
 | `0x0800FBA4` | the release of a charged A, its power attack (`BN6_CHARGED_RELEASE`) | jump: a Soul's empty power attack to the chip used charged (`0x0800FBEC`) | once a release |
 | `0x0801285E` | the chip's damage as its modifier leaves it (`BN6_CHIP_MODIFIED`) | jump: TomahawkSoul's Wood attack chip on grass doubled, to the Thumb that makes the panel plain and plays the modifier's sound | once a chip used |
-| `0x080128E8` | the chip use's end (`BN6_CHIP_USED_END`) | answer: BN5's DarkChip use (dark for the battle), BN5's dark gate (a chip refused made the chip of nothing), KnightSoul's 50 frames unharmed from his front column | once a chip used |
+| `0x080128E8` | the chip use's end (`BN6_CHIP_USED_END`) | answer: BN5's DarkChip use (dark for the battle), any net's dark power noted for the gate, BN5's dark gate (a chip refused made the chip of nothing), KnightSoul's 50 frames unharmed from his front column | once a chip used |
 | `0x080128EE` | the chip's family read (`BN6_CHIP_FAMILY_READ`) | jump: ShadowSoul's charged sword to BN5's sword family, moved | once a chip used |
 | `0x08010340` | the shadow's type by side (`BN6_SHADOW_TYPE_SIDE`) | jump: none for ShadowSoul (BN5's `0x0800E0B6`) | as his shadow is set |
 

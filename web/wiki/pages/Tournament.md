@@ -91,7 +91,7 @@ BN4's screen has plates for BN4's own Navis and MegaMan alone. The faces of BN6'
 
 ## What it pays
 
-- **Its champion:** the Navi chips of its rank (the table above), at the versions fought, and a full heal. A round against one of BN4's Navis counts a BN6 Navi's chip of that round's band in its place.
+- **Its champion:** the Navi chips of its rank (the table above), at the versions fought, and a full heal. A round won with [[DarkChips#Dark_victories|dark power]] over a Navi of BN5's or BN4's pays his DS chip.
 - **A round:** nothing. Its results screen is BN6's own with its reward held back.
 - **Memory:** each Navi fought counts as met, and later cards name him. Winning one also earns MegaMan's Tournament colours.
 

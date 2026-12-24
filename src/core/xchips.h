@@ -29,8 +29,8 @@ int xchips_run_chip(int x);
 int xchips_darkloid_chip(int ai, int version);
 /* True for a chip of BN5's own that BN5 lets out only while MegaMan is dark
  * (its record's gate: BlakWing, a Navi's DS chip), which in a run is the
- * rest of a battle he used a DarkChip of BN5's in (soulmood.h). Used at any
- * other time it does nothing. */
+ * rest of a battle a dark power ran in (soulmood.h). Used at any other time
+ * it does nothing. */
 bool xchips_for_dark(int id);
 /* BN6's standard chips whose namesake in BN5 is of kind `kind` (its chip
  * records' BN5_CHIP_KIND), their ids into `out`, in BN6's order; how many */
@@ -42,20 +42,23 @@ int xchips_kind(int kind, uint16_t *out, int max);
  * of its name, in its code where that record has it, else its *, else its
  * first (xchips_code); XCHIPS_STAND_IN zenny where there is none, or where
  * it sits out of BN6's battles (its code not moved yet, chips.h); the
- * others as they are */
+ * others as they are. A Navi's DS chip comes as his first, which the rest
+ * of his row is */
 #define XCHIPS_STAND_IN 200
 uint16_t xchips_reward_bn6(uint16_t v);
 /* ... and one of BN4 Red Sun's (its reward rows', BN4_REWARD_ROWS: BN6's
  * encoding) as BN6's: a chip as the run's chip it is (xchips_bn4_paid),
  * in its code where that record has it, else its *, else its first;
- * XCHIPS_STAND_IN zenny where the run has none, where it is kept out (a
- * dark chip of BN4's, xchips_kept_out) or where it sits out (its code not
- * moved yet); the others as they are
+ * XCHIPS_STAND_IN zenny where the run has none, where it is kept out
+ * (xchips_kept_out) or where it sits out (its code not moved yet); the
+ * others as they are
  * (docs/multirom/bn4.md, Its viruses' rewards) */
 uint16_t xchips_reward_bn4(uint16_t v);
-/* Ordinary finds never pay out a mode-specific loan or BN4's dark
- * chips. The latter cost 20 max HP a battle and need a warning, so the
- * flame and dark victories handle them (docs/multirom/bn4-chips.md). */
+/* Ordinary finds never pay out a mode-specific loan, BN4's dark chips or
+ * those of BN5's that wait for a DarkChip (xchips_for_dark). BN4's cost 20
+ * max HP a battle and BN5's do nothing on their own, which a find cannot
+ * say, so the flame and dark victories hand them out
+ * (docs/game/meta/darkchips.md, Dark victories). */
 bool xchips_kept_out(int id);
 /* The run's chip BN4's chip `x` is, 0 none (docs/multirom/bn4-chips.md,
  * the build plan's unit 0): BN6's own of its name, whatever their classes;

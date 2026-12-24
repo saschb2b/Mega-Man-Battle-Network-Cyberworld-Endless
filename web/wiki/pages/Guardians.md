@@ -49,7 +49,7 @@ The guardian leaves a crystal in the arena. Take the Guardian Data and finish th
 | What | Notes |
 | --- | --- |
 | Five HPMemory | +100 max [[HP]]; four on the ninth [[Threat|threat]] rung |
-| His Navi chip | At the version beaten, in `*` where BN6 has it in one and the folder does not use its letter |
+| His Navi chip | At the version beaten, in `*` where BN6 has it in one and the folder does not use its letter. A Navi of BN5's or BN4's beaten with [[DarkChips#Dark_victories|dark power]] leaves his DS chip |
 | His power | A Cross or a Soul, by the run's [[Forms|form]]: his own where his game is the form's, else the one of his kind, else one the run lacks; kept for the rest of the run |
 | Full recovery | Back in [[Lan's_HP]], after the greeting |
 | A draft of three [[NaviCust]] programs | One from each of three builds, or BugFrags for taking none. The second and fourth acts' guardians also grow the board |
