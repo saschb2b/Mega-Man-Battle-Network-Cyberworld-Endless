@@ -1,7 +1,8 @@
 /* An act's fork at its first layer's exit pad, as the ROUTE panel offers
  * it (director_fork.c opens it; docs/game/ways-on.md): the act's second
- * layer as it is, the risked layer in its place, each row's name, what it
- * holds or gives up, and MegaMan's read of it. */
+ * layer as it is, the risked layer in its place, and where it stops here
+ * ChargeMan's train past both, each row's name, what it holds or gives up,
+ * and MegaMan's read of it. */
 #include "director_way.h"
 
 #include <stdio.h>
@@ -83,16 +84,33 @@ static void way_side(ForkWay *w, int side) {
 	snprintf(w->read, sizeof w->read, "%s", undernet_way_words(run.biome == BIOME_UNDERNET, server));
 }
 
-void fork_offer_open(int side) {
+/* The train: a ride in the second layer's place, on to the guardian's. It
+ * gives up all the second layer has, as a risked layer does. */
+static void way_train(ForkWay *w) {
+	memset(w, 0, sizeof *w);
+	w->kind = WAY_TRAIN;
+	w->alt = true;
+	w->steps = 1;
+	w->side_ink = INK_COST;
+	snprintf(w->name, sizeof w->name, "%s", fork_text_train());
+	snprintf(w->side, sizeof w->side, "%s", fork_text_stake(0));
+	snprintf(w->fact, sizeof w->fact, "%s", fork_text_ride());
+	snprintf(w->read, sizeof w->read, "%s", fork_train_words());
+}
+
+void fork_offer_open(int side, bool train) {
 	ForkOffer o;
 	memset(&o, 0, sizeof o);
-	o.n = 2;
+	o.n = train ? 3 : 2;
 	way_line(&o.w[0]);
 	way_side(&o.w[1], side);
+	if (train) way_train(&o.w[2]);
 	/* (the act's guardian past either: known where MegaMan has met him) */
 	int g = run_layer_guardian();
-	o.w[0].known = o.w[1].known = g && guardian_known(g);
-	o.w[0].boss_chip = o.w[1].boss_chip = (uint16_t)(g && !guardian_moved(g) && navi_chip(g, 0) > 0 ? navi_chip(g, 0) : 0);
+	for (int i = 0; i < o.n; ++i) {
+		o.w[i].known = g && guardian_known(g);
+		o.w[i].boss_chip = (uint16_t)(g && !guardian_moved(g) && navi_chip(g, 0) > 0 ? navi_chip(g, 0) : 0);
+	}
 	fork_panel_open(&o);
-	if (emu_debug_on()) fprintf(stderr, "fork: the exit pad's panel, %s or %s\n", o.w[0].name, o.w[1].name);
+	if (emu_debug_on()) fprintf(stderr, "fork: the exit pad's panel, %s or %s%s%s\n", o.w[0].name, o.w[1].name, train ? " or " : "", o.w[2].name);
 }

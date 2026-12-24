@@ -211,12 +211,18 @@ static bool act_on_choices(void) {
  * MegaMan's step on it does. A dark layer in its place is that same warp,
  * the choice kept for the layer it builds (run.dark_taken). The Undernet's
  * or the Glitch layer in its place is a side layer at the second layer's
- * depth (leave_to_side). */
+ * depth (leave_to_side). The train goes past them all, the run saved on the
+ * pad: no quit can keep a ride. */
 static void exit_flag(bool entered);
 static bool act_on_fork(void) {
 	int side = ALT_NONE;
 	switch (fork_layer_frame(&side)) {
 	case FORK_SIDE:
+		if (side == ALT_TRAIN) {
+			ride_save();
+			leave_by_train();
+			return true;
+		}
 		if (side != ALT_DARK) {
 			leave_to_side(side);
 			return true;

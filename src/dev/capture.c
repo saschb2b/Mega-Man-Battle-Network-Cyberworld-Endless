@@ -465,8 +465,10 @@ void capture_input(void) {
 	static const uint32_t ahead[8] = { BTN_UP, BTN_UP | BTN_RIGHT, BTN_RIGHT, BTN_DOWN | BTN_RIGHT, BTN_DOWN, BTN_DOWN | BTN_LEFT, BTN_LEFT, BTN_UP | BTN_LEFT };
 	static const uint32_t asked[8] = { BTN_A, BTN_B, BTN_L, BTN_R, BTN_UP, BTN_RIGHT, BTN_DOWN, BTN_LEFT };
 	bool emu = scene_current() == &scene_emu;
-	int ask = script[script_pos].asked && emu ? director_dev_asked() : -1;
-	platform_inject(script[script_pos].buttons | (script[script_pos].ahead && emu ? ahead[director_dev_facing() & 7] : 0) | (ask >= 0 ? asked[ask] : 0));
+	unsigned ask = script[script_pos].asked && emu ? director_dev_asked() : 0;
+	uint32_t keys = script[script_pos].buttons | (script[script_pos].ahead && emu ? ahead[director_dev_facing() & 7] : 0);
+	for (int k = 0; k < 8; ++k) keys |= ask >> k & 1 ? asked[k] : 0;
+	platform_inject(keys);
 	if (--script_left <= 0 && ++script_pos < script_len) script_left = script[script_pos].frames;
 }
 

@@ -5,4 +5,6 @@
 #include <stdbool.h>
 #include "net.h"
 int test_games(const LayerKit *kit, bool *weekly);
+/* ... and of ChargeMan's train */
+int test_train(const LayerKit *kit);
 #endif

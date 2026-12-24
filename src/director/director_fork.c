@@ -6,7 +6,9 @@
  * offers one, else the Undernet's. The pad's warp is held off, MegaMan
  * standing on it opens the ROUTE panel (fork_panel.h; its rows written in
  * fork_offer.c), and its row is the
- * way taken; either way's exit leads to the act's guardian's layer.
+ * way taken; either way's exit leads to the act's guardian's layer. Once
+ * a cycle ChargeMan's train waits beside them, straight to that layer
+ * (train.h).
  * Before issue #922 the Undernet's and the Glitch layer were a second pad
  * at a detour's end and a layer more, which the players who keep to the
  * way never met, and the dark layer stood behind one way of the act's
@@ -31,6 +33,7 @@
 #include "run.h"
 #include "runlog.h"
 #include "talk.h"
+#include "train.h"
 
 /* The risked layer this layer's exit pad leads to beside the act's second
  * (ALT_UNDERNET, ALT_GLITCH, ALT_DARK), ALT_NONE for none: rolled
@@ -67,10 +70,10 @@ int fork_layer_frame(int *side) {
 			/* The link went away while the menu was open. Re-offer
 			 * both ways without accepting a different one for them. */
 			D.fork_side = ALT_UNDERNET;
-			fork_offer_open(D.fork_side);
+			fork_offer_open(D.fork_side, train_waits());
 			return FORK_NONE;
 		}
-		if (row == 1) { *side = D.fork_side; D.fork_open = true; return FORK_SIDE; }
+		if (row > 0) { *side = row == 1 ? D.fork_side : ALT_TRAIN; D.fork_open = true; return FORK_SIDE; }
 		/* (B: asked again once he has left the pad and stepped on anew) */
 		return FORK_NONE;
 	}
@@ -86,6 +89,6 @@ int fork_layer_frame(int *side) {
 	/* Only sample a radio at a real offer, never on a draw or an exit flag read. */
 	if (crosstalk_offer(D.fork_side)) D.fork_side = ALT_CROSSTALK;
 	else if (D.fork_side == ALT_CROSSTALK) D.fork_side = ALT_UNDERNET;
-	fork_offer_open(D.fork_side);
+	fork_offer_open(D.fork_side, train_waits());
 	return FORK_NONE;
 }

@@ -16,6 +16,8 @@ enum { FORK_PAD, FORK_PORTAL };
  * act's first layer) */
 const char *fork_words(unsigned holds, bool dark, int where);
 
+/* ... of ChargeMan's train, stopping at the pad (train.h) */
+const char *fork_train_words(void);
 const char *fork_radio_words(void);
 const char *fork_radio_gate(void);
 const char *fork_radio_read(int row);

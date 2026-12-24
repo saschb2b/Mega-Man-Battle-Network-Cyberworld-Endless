@@ -6,6 +6,7 @@
 
 void save_checkpoint(void);
 void arena_door_save(void);
+void ride_save(void);   /* ... and as MegaMan boards ChargeMan's train */
 /* Home's saves (docs/world/home/), once a frame at home: the run saved in the
  * town between acts, a CONTINUE going on there: its checkpoint in Lan's HP
  * and the PET's Save, once MegaMan (or Lan) is free */

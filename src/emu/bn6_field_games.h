@@ -1,11 +1,11 @@
 /* The games BN6 Cybeast Gregar (USA) plays on the overworld, part of
  * bn6.h's addresses: the EvilSpirits with their SoulWeapons, the Judge
- * Tree's law, and the classes of ChargeMan, ElecMan, EraseMan and SlashMan
- * (docs/rom/field-games.md). Each is a call in a map's enter script, a call
- * its continuous script makes every frame, and map objects of its own.
- * EraseMan's lookouts, SlashMan's vegetables, Robot Control's fire and
- * ElecMan's blackout are on a run's layers (src/layer/lookouts.c,
- * kitchen.c, firestorm.c, blackout.c);
+ * Tree's law, and the classes of ElecMan, EraseMan and SlashMan
+ * (docs/rom/field-games.md; ChargeMan's train: bn6_train.h). Each is a
+ * call in a map's enter script, a call its continuous script makes every
+ * frame, and map objects of its own. EraseMan's lookouts, SlashMan's
+ * vegetables, Robot Control's fire and ElecMan's blackout are on a run's
+ * layers (src/layer/lookouts.c, kitchen.c, firestorm.c, blackout.c);
  * docs/game/field-games.md says what the others are for and
  * docs/multirom/doodads.md what else stands unused. A routine is written
  * as the map scripts hold it, its Thumb bit set. */
@@ -81,14 +81,6 @@
 #define BN6_LAW_STEP          (BN6_LAW_STATE + 0x04) /* u8: what the last step was, 0 none, 1 new grass, 2 a crime */
 #define BN6_LAW_CRIMES        (BN6_LAW_STATE + 0x06) /* u8: crimes counted, read out at the trial */
 #define BN6_LAW_GRASS         (BN6_LAW_STATE + 0x20) /* the tiles gone to grass, a bit each: 30 rows of 32 */
-
-/* ChargeMan's class: the train (BN6_MS_CUTSCENE; three tracks, UP and DOWN; A held 80 frames and let go rams a boulder) */
-#define BN6_TRAIN_UNDERNET    0x080940F4u /* the departure from Undernet 2, the whole ride with it */
-#define BN6_TRAIN_SKY         0x08094298u /* the departure from Sky Area 2 */
-#define BN6_TRAIN_CENTRAL     0x0809443Cu /* the departure from Central Area 3 */
-#define BN6_TRAIN_FAILED      0x08094684u /* back at the station once four passengers are angry */
-#define BN6_TRAIN_TRACK       0x02011816u /* u8: the engine's track, 0 the upper, 1 the middle it starts on, 2 the lower */
-#define BN6_TRAIN_ANGRY       0x02011817u /* u8: angry passengers, one more for each left behind and each boulder struck without a charge; 4 stops the ride */
 
 /* ElecMan's class: the dark, a circle of light round MegaMan, HeelNavis on
  * their rounds with a lantern in hand, cyberbatteries and floor switches */

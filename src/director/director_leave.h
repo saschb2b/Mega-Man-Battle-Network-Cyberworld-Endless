@@ -23,6 +23,13 @@ void leave_by_gate(void);
 void leave_to_side(int side);
 void leave_home(int k);
 
+/* Aboard ChargeMan's train at the exit pad (train.h), which rides on past
+ * the act's second layer, or throws MegaMan off on it */
+void leave_by_train(void);
+/* ... from there until the ride is over: a quit keeps the save made as he
+ * boarded */
+bool leave_rides(void);
+
 /* Whether the warp under way leads home, its layer not made yet: a quit
  * keeps the run's last save there (director_settle.c). */
 bool leave_homeward(void);
@@ -39,9 +46,10 @@ void leave_light(bool on);
 void leave_light_frame(void);
 const char *leave_light_is(void);
 /* For a state: `leaving` fade (the warp under way, the next layer not made
- * yet), home (the same, the way leading home), made (on his way into it) or
- * no; `fade` how much of the picture BN6's fade has taken, 100% its black
- * or its white alone; `padlight` none, comes, there or drops */
+ * yet), home (the same, the way leading home), ride (the train under way),
+ * made (on his way into it) or no; `fade` how much of the picture BN6's
+ * fade has taken, 100% its black or its white alone; `padlight` none,
+ * comes, there or drops */
 void leave_describe(FILE *f);
 
 #endif

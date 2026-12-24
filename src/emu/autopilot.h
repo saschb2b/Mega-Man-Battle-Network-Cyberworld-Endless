@@ -19,5 +19,9 @@ bool autopilot_game_heal(int *x, int *y);
 bool autopilot_game_shelter(int *x, int *y, bool *there);
 /* ... and the panels a piece of it stands on, walked round as a talker's */
 bool autopilot_game_blocks(int x, int y);
+/* The row it takes on the ROUTE panel at a layer's exit; and the keys of
+ * the train's driver, false off it */
+int autopilot_game_row(void);
+bool autopilot_game_ride(uint32_t *keys);
 
 #endif

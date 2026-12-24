@@ -585,12 +585,10 @@ static bool route_wanted(void) {
  * where it is sought, and a trip back first where one is wanted (the ways
  * back's page, its first row) */
 static uint32_t route_keys(uint32_t frame) {
-	static int alt = -1;   /* (CYBERWORLD_AUTOPILOT_ALT: an act's risked layer taken at its first layer's exit pad, the second row) */
-	if (alt < 0) alt = getenv("CYBERWORLD_AUTOPILOT_ALT") != NULL;
 	bool hp = director_in_hp(), back = hp && run.clock < trips_wanted() && director_older_portal() >= 0;
 	if (frame % 32 >= 2) return 0;
 	if (back != (director_fork_page() == 1)) return KEY_R;
-	int want = alt;
+	int want = autopilot_game_row();
 	if (back) want = 0;
 	else if (hp) want = route_wanted() && director_route_portal() > 0 ? director_route_portal() : 0;
 	return director_fork_row() != want ? KEY_DOWN : KEY_A;
@@ -649,6 +647,8 @@ static bool layer_goal(int *x, int *y, bool *talk) {
 uint32_t autopilot_keys(void) {
 	static uint32_t frame;
 	++frame;
+	uint32_t ride;
+	if (autopilot_game_ride(&ride)) return ride;
 	int mode = emu_read8(emu_read32(BN6_TOOLKIT));
 	if (mode != BN6_MODE_GAME || emu_read8(BN6_GAMESTATE) != BN6_SUB_MAP) {
 		if (!weak()) return custom_guard(fight_keys(frame));
@@ -658,9 +658,8 @@ uint32_t autopilot_keys(void) {
 	battle_frames = 0;
 	if (emu_read8(BN6_CHATBOX)) return chat_keys(frame);
 	int px = bn6_player_x(), py = bn6_player_y();
-	int cx, cy, ex, ey, nx, ny;
+	int cx, cy, ex, ey, nx, ny, wx, wy;
 	bool talk = false;
-	int wx, wy;
 	uint32_t home_keys = 0;
 	int home = home_goal(px, py, frame, &wx, &wy, &home_keys);
 	if (home == HOME_KEYS) return home_keys;

@@ -774,6 +774,17 @@ static void install_unit(Install *in, const NetObj *o, int wx, int wy) {
 	in->out->lib_body[u] = at ? at + 2 : 0;
 }
 
+/* ChargeMan's board, and he before it where he has the room (net_station.c) */
+static void install_station(Install *in, const NetObj *o, Talker *tk) {
+	int faces = o->param & ~TRAIN_BOARD_ALONE;
+	uint32_t board = in->npcs.n < 32 ? train_stop_board(&in->npcs, faces, (int)o->x, (int)o->y) : 0;
+	if (board) in->npcs.script[in->npcs.n++] = board;
+	NpcBody b = train_stop_body(faces);
+	if (!o->solid || !npc_need_sprite(&in->npcs, b.list, b.index)) return;
+	tk->cat = b.list; tk->sprite = b.index; tk->anim = b.anim;
+	tk->script = train_stop_talk(in->text);
+}
+
 /* What stands on the layer without a chat: where MegaMan comes in, the
  * ways out, the guardian (its own actors and scripts: guardian_objs.c). */
 static bool install_place(Install *in, const NetObj *o, int wx, int wy, int wz) {
@@ -827,6 +838,7 @@ static bool install_talk(Install *in, const NetObj *o, Talker *tk, int i) {
 	case OBJ_OFFICIAL: install_official(in, o, tk); return false;
 	case OBJ_VAULT: install_vault(in, tk); return false;
 	case OBJ_TOURNEY: return tourney_objs_stand(in->text, o->param, &tk->cat, &tk->sprite, &tk->script, &tk->anim);   /* (a tournament's Mr.Prog, a watcher, BN4's projector) */
+	case OBJ_TRAIN: install_station(in, o, tk); return false;
 	case OBJ_RELAY:
 		tk->sprite = SPR_PROG_BLUE; npc_need_sprite(&in->npcs, 6, SPR_PROG_BLUE);
 		return true;

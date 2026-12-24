@@ -8,8 +8,10 @@
 #include <stdio.h>
 
 /* The layer's game put on its map (group, number), once the layer's
- * objects are; true where it has none, false where the map has no room */
-bool area_game_install(int group, int number);
+ * objects are, and ChargeMan's train at its exit under the sky of its
+ * battles, `backdrop`; true where it has none, false where the map has no
+ * room */
+bool area_game_install(int group, int number, int backdrop);
 /* A layer begins: its game as it stands on arrival */
 void area_game_begin(void);
 /* What MegaMan and Lan say of it on arriving, on an act's own first layer
