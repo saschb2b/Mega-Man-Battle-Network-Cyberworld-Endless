@@ -293,6 +293,11 @@ const char *friend_wind(enum WindCall call) {
 	return report[call];
 }
 
+const char *friend_unknown_words(int who) {
+	return who == FRIEND_ROLL ? "It said UNKNOWN,so I picked up!|It asked if I had a minute!|@L What did you say?|I said sure!|...It was so happy it hung up."
+		: "@L Dad forgot to change our address.|An ADDRESS!? That's THREE!|@L You're COUNTING them!?|Somebody has to!";
+}
+
 const char *friend_crew(enum CrewCall call) {
 	static const char *const hose[] = {
 		[CREW_READY] = "I'll pump!",

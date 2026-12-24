@@ -15,6 +15,9 @@ const char *call_sitter_words(void);
  * draws since, the one with him on it. */
 const char *call_name_words(void);
 const char *call_caught_words(void);
+/* ... and at an act's last pad, once it is known to be at work on the next
+ * Net: MegaMan says it `first`, and it has it from him. */
+const char *call_tomorrow_words(bool first);
 
 /* On a layer, out of nowhere (layer_story.c), in MegaMan's own voice: what
  * he called to wake Lan on the first morning (camp_words.c). `again`: they

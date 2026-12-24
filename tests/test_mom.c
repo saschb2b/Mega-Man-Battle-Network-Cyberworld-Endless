@@ -35,7 +35,7 @@ int test_mom(void (*talk)(const char *what, const char *s)) {
 	CHECK(!minds(talk, &night), "nothing on her mind the night he is home");
 	/* (the story's words before any other, and none of them at the table) */
 	static const struct { int call; const char *word; } story[] = {
-		{ TOWN_CALL_MORNING, "street" }, { TOWN_CALL_HOME, "Then why" }, { TOWN_CALL_DEEPER, "breakfast" } };
+		{ TOWN_CALL_MORNING, "street" }, { TOWN_CALL_HOME, "Then why" }, { TOWN_CALL_DEEPER, "breakfast" }, { TOWN_CALL_FED, "made breakfast" } };
 	for (size_t i = 0; i < sizeof story / sizeof *story; ++i) {
 		MomKnows m = { .hour = MOM_MORNING, .call = story[i].call };
 		int n = minds(talk, &m);
@@ -56,7 +56,15 @@ int test_mom(void (*talk)(const char *what, const char *s)) {
 		talk("Mom on her way", mom_walking_words(nth));
 		talk("Mom, late", mom_late_words(nth));
 		talk("Dad at the table", mom_husband_words(nth));
+		talk("Dad by the stove", mom_breakfast_words(nth));
 	}
+	/* (a plate for each of them, one a dinner, in the order they came home) */
+	MomKnows plates = { .hour = MOM_NIGHT, .runs = 2, .five = true, .six = true };
+	talk("five plates", mom_dinner_words(&plates, false));
+	CHECK(strstr(mom_dinner_words(&plates, false), "Five plates"), "the sixth plate is there before the fifth");
+	plates.five = false;
+	talk("six plates", mom_dinner_words(&plates, false));
+	CHECK(strstr(mom_dinner_words(&plates, false), "SIX plates") && strstr(mom_dinner_words(&plates, false), "For Unknown"), "the sixth plate is somebody else's");
 	static const char *const unasked[] = { mom_calls, mom_keynote, mom_dinner_calls, mom_running, mom_fridge, mom_pan, mom_recording };
 	for (size_t i = 0; i < sizeof unasked / sizeof *unasked; ++i) talk("Mom, unasked", unasked[i]);
 	return failures;

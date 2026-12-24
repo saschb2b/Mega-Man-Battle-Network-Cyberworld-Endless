@@ -205,6 +205,22 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_IS_THAT_IT] = "@L What's that? Is that Unknown,too?",
 	[SAY_NOT_UNKNOWN] = "@E ...That's not Unknown.",
 
+	/* (the first words of the game, and who has them by heart) */
+	[SAY_THE_TOWN] = "@F What did the town say,Doctor?|" "@D~ I told them I'm sorry.|" "@D+ ...One lady asked if it could do it again.",
+	[SAY_HER_LINE] = "@V Go home,Doctor! You promised your boys breakfast.|" "@F ...That's MY line.|" "@D+ ...Five more minutes.",
+	[SAY_LOOK] = "@F ...Look.",
+	[SAY_LIGHTS_ON] = "@F UNKNOWN!! Lights ON!",
+	[SAY_IM_GOING] = "@D+ ...I'm going. I'm going.",
+	[SAY_IN_THE_KITCHEN] = "@M LAN!!! He's in the KITCHEN!",
+	[SAY_IM_UP] = "@L! I'M UP!!",
+	[SAY_ITS_SMOKING] = "@O It's smoking,honey.|" "@D? ...Is it supposed to?",
+	[SAY_IS_IT_BREAKFAST] = "@L ...Is it breakfast?",
+	[SAY_IT_IS] = "@D+ ...It is,Lan. Sorry I'm late.",
+	[SAY_OVERSLEPT] = "@L ...You're not. I overslept!",
+
+	[SAY_ASLEEP] = "@S ...Is it asleep?|" "@E Shh. ...Yeah.",
+	[SAY_WHICH_ONE] = "@S ...Which one?",
+
 	/* (who's lost, and what his team tried: the friend it takes is the one
 	 * he calls next, duty_words.c) */
 	[SAY_FOR_ROLL] = "@F He hung up again!|" "@S That's nine so far!|" "@D? ...We need someone who'll wait.",
@@ -253,6 +269,7 @@ static const char *const read[CAMP_READS] = {
 	[READ_NEW] = "NEW HELPER", [READ_NAME_OF] = "NAME", [READ_TELL] = "TELL IT WHAT TO DO", [READ_LISTENS] = "LISTENING", [READ_THINKS] = "THINKING", [READ_STARTS] = "STARTED",
 	[READ_WATCH] = "Please watch over MegaMan.|", [READ_BRING] = "If he's lost,bring him home.|", [READ_THIRD] = "When he's home,",
 	[READ_REST] = "come home.", [READ_DONE] = "DONE", [READ_FIVE] = "5:00 A.M.",
+	[READ_NIGHT] = "|Good night.", [READ_ASLEEP] = "ASLEEP",
 	[READ_STARTED] = "BACKUP", [READ_BY] = "STARTED BY",
 	[READ_NO_END] = "--", [READ_UNKNOWN] = "UNKNOWN", [READ_ITS_NAME] = "UNKNOWN.EXE", [READ_THE] = "THE", [READ_ENDLESS] = "ENDLESS NET", [READ_SKIP] = "SKIP", [READ_CAMP] = "Dad's lab",
 };

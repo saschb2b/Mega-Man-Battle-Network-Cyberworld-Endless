@@ -23,9 +23,9 @@
 /* The terminal over the room, clear of the chat box under it */
 enum { TERM_X = 7, TERM_Y = 5, TERM_W = 226, TERM_H = 88, TERM_TOP = 9 };
 
-static SDL_Rect terminal(const char *title) {
+static SDL_Rect terminal(const char *title, int h) {
 	int x = P.core_x + TERM_X, y = P.core_y + TERM_Y;
-	SDL_Rect f = look_window(x, y, TERM_W, TERM_H, TERM_TOP, false);
+	SDL_Rect f = look_window(x, y, TERM_W, h, TERM_TOP, false);
 	look_title(x + 9, y + 4, title, LOOK_PAGE);
 	return f;
 }
@@ -53,7 +53,7 @@ static void portrait(int x, int y, int face, int t) {
 static void same(void) {
 	enum { ROW = 16, SPINS = 7 };
 	static const struct { int word, both; } rows[CAMP_ROWS] = { { READ_MADE, 0 }, { READ_PROGS, 3 }, { READ_WARPS, 2 }, { READ_PATHS, 23 } };
-	SDL_Rect f = terminal(camp_word(READ_AREA));
+	SDL_Rect f = terminal(camp_word(READ_AREA), TERM_H);
 	int one = f.x + 122, two = f.x + f.w - 8, between = (one + two - 8) / 2;
 	for (int k = 0; k < camp.rows && k < CAMP_ROWS; ++k) {
 		int y = f.y + 5 + k * ROW;
@@ -72,7 +72,7 @@ static void same(void) {
 /* The files, a row each as it is opened, and who closed them; then his
  * picture beside them */
 static void files(bool shown, int t) {
-	SDL_Rect f = terminal(camp_word(READ_FILES));
+	SDL_Rect f = terminal(camp_word(READ_FILES), TERM_H);
 	for (int k = 0; k < CAMP_FILES; ++k) {
 		if (!shown && t < CAMP_FILE_FROM + k * CAMP_FILE_FRAMES) break;
 		int y = f.y + 3 + k * 13;
@@ -87,7 +87,7 @@ static void files(bool shown, int t) {
 /* The two of them, and what joins them: a gold line from one to the other,
  * a light going along it and back */
 static void pair(int t) {
-	SDL_Rect f = terminal(camp_word(READ_PAIR));
+	SDL_Rect f = terminal(camp_word(READ_PAIR), TERM_H);
 	int y = f.y + (f.h - FACE_H) / 2, lx = f.x + 34, rx = f.x + f.w - 34 - FACE_W, from = lx + FACE_W, len = rx - from, mid = y + FACE_H / 2;
 	portrait(lx, y, FACE_LAN, 999);
 	portrait(rx, y, FACE_MEGAMAN, t);
@@ -102,10 +102,11 @@ static void pair(int t) {
 
 /* A new helper, and he tells it what it's to do: in whole sentences, as one
  * would a person. It nods at each; the third has no end, till he writes it
- * much later. A letter every KEY frames, a moment more between two words */
+ * much later, and then one more, which is all it waited for to sleep. A
+ * letter every KEY frames, a moment more between two words */
 enum { KEY = 4, WORD = 4, FIRST_KEY = 14, HOP = 14 };
-static const int says[] = { READ_WATCH, READ_BRING, READ_THIRD, READ_REST };
-enum { SENTENCES = sizeof says / sizeof *says - 1 };
+static const int says[] = { READ_WATCH, READ_BRING, READ_THIRD, READ_REST, READ_NIGHT };
+enum { ALL = sizeof says / sizeof *says, SENTENCES = ALL - 2 };   /* (of that night) */
 _Static_assert(TYPED_GOES == SENTENCES + 1, "It goes once they are typed");
 
 static int key_takes(char c) { return KEY + (c == ' ' || c == '|' ? WORD : 0); }
@@ -117,7 +118,7 @@ static int typed(const char *s, int t) {
 
 /* Which of those he is at, less than none where he isn't */
 static int types(void) {
-	int k = camp.rows == TYPED_REST ? SENTENCES : camp.rows <= SENTENCES ? camp.rows - 1 : -1;
+	int k = camp.rows == TYPED_REST ? SENTENCES : camp.rows == TYPED_NIGHT ? ALL - 1 : camp.rows <= SENTENCES ? camp.rows - 1 : -1;
 	return camp.page == PAGE_TYPED ? k : -1;
 }
 static const char *sentence(void) { return camp_word(says[types()]); }
@@ -192,7 +193,12 @@ bool camp_typed_gone(void) {
 	return (camp.rows == TYPED_GOES && camp.row_t >= STAYS + WAKES + LOOKS + STEPS * HOP) || (camp.rows == TYPED_BACK && camp.row_t >= READS + HOPS * HOP);
 }
 
-static bool nods(void) { return types() >= 0 && types() < SENTENCES - 1 && since() >= NODS_AFTER && since() < NODS_AFTER + HOP; }
+static bool nods(void) {
+	int k = types();
+	return k >= 0 && (k < SENTENCES - 1 || k == ALL - 1) && since() >= NODS_AFTER && since() < NODS_AFTER + HOP;
+}
+/* ... and after the last of them it is asleep */
+static bool sleeps(void) { return types() == ALL - 1 && since() > NODS_AFTER + HOP + 30; }
 
 bool camp_typed_step(void) {
 	SDL_Point at;
@@ -201,13 +207,13 @@ bool camp_typed_step(void) {
 }
 
 /* Itself, in its frame until it leaves it: dark from then on, till it's
- * back. It breathes, quicker as it thinks. */
+ * back. It breathes, quicker as it thinks, slower and dimmer asleep. */
 static void helper(bool thinks) {
 	SDL_Point at = way[0];
 	SDL_Rect in = look_slot(P.core_x + FRAME_X, P.core_y + FRAME_Y, FRAME, FRAME);
 	fill_rect(in.x, in.y, in.w, in.h, LOOK_NAVY_LO);   /* (dark, so that it's the light that shows) */
 	if (camp.rows == TYPED_LEFT || camp.rows == TYPED_REST) return;
-	int beat = thinks ? 48 : 128, k = camp.page_t % beat, lit = 150 + 106 * camp_ease(k < beat / 2 ? k : beat - k, beat / 2) / 256;
+	int beat = thinks ? 48 : 128, k = camp.page_t % beat, lit = (sleeps() ? 100 : 150) + 106 * camp_ease(k < beat / 2 ? k : beat - k, beat / 2) / 256;
 	if (camp.rows == TYPED_GOES) goes(camp.row_t, &at);
 	else if (camp.rows == TYPED_BACK) comes(camp.row_t, &at);
 	else if (nods()) { int up = since() - NODS_AFTER; at.y -= up * (HOP - up) / 9; }
@@ -222,7 +228,7 @@ static void helper(bool thinks) {
 static SDL_Point written(int x, int y) {
 	char line[40];
 	size_t n = 0;
-	int there = camp.rows >= TYPED_REST ? SENTENCES + 1 : camp.rows < SENTENCES ? camp.rows : SENTENCES;
+	int there = camp.rows == TYPED_NIGHT ? ALL : camp.rows >= TYPED_REST ? SENTENCES + 1 : camp.rows < SENTENCES ? camp.rows : SENTENCES;
 	for (int k = 0; k < there; ++k) {
 		const char *s = camp_word(says[k]);
 		int len = k == types() ? typed(s, camp.row_t) : (int)strlen(s);
@@ -249,18 +255,21 @@ static int is_at(void) {
 	case TYPED_LEFT: return READ_STARTS;
 	case TYPED_REST: return since() > NODS_AFTER ? READ_THINKS : READ_LISTENS;
 	case TYPED_BACK: return camp_typed_gone() ? READ_DONE : READ_THINKS;
+	case TYPED_NIGHT: return sleeps() ? READ_ASLEEP : READ_LISTENS;
 	default: return READ_LISTENS;
 	}
 }
 
-/* The page: who it is (its name's field has nothing in it), what it is at,
- * and what he tells it */
+/* The page: who it is (its name's field has nothing in it until the last
+ * of all), what it is at, and what he tells it */
 static void new_one(void) {
-	enum { NAME_X = 38, FIELD_X = 72, FIELD_W = 58, FIELD_H = 15, BLINK = 16 };
-	SDL_Rect f = terminal(camp_word(READ_NEW));
+	enum { NAME_X = 38, FIELD_X = 72, FIELD_W = 64, FIELD_H = 17, BLINK = 16 };
+	bool last = camp.rows == TYPED_NIGHT;
+	SDL_Rect f = terminal(camp_word(READ_NEW), last ? TERM_H + LOOK_LINE : TERM_H);
 	int x = P.core_x, y = P.core_y + FRAME_Y + 3, right = f.x + f.w - 4;
 	look_text(x + NAME_X, y, camp_word(READ_NAME_OF), LOOK_GOLD, LOOK_NAVY_LO, TEXT_LEFT);
-	look_slot(x + FIELD_X, y - 2, FIELD_W, FIELD_H);
+	look_slot(x + FIELD_X, y - 3, FIELD_W, FIELD_H);
+	if (last) look_text(x + FIELD_X + FIELD_W / 2, y, camp_word(READ_UNKNOWN), LOOK_TEXT, LOOK_SHADE, TEXT_CENTER);
 	int at = is_at();
 	const char *word = camp_word(at);
 	if (at == READ_THINKS) {
@@ -276,7 +285,7 @@ static void new_one(void) {
 	if (!camp.rows) look_text(next.x + 8, next.y, camp_word(READ_TELL), LOOK_DIM, LOOK_NAVY, TEXT_LEFT);
 	/* (lit as long as he types, as any is; and gone once there is nothing left to say) */
 	bool busy = types() >= 0 && since() < KEY;
-	if (at != READ_DONE && (busy || camp.page_t / BLINK % 2 == 0)) fill_rect(next.x + 1, next.y + 1, 5, 10, LOOK_GOLD);
+	if (at != READ_DONE && at != READ_ASLEEP && (busy || camp.page_t / BLINK % 2 == 0)) fill_rect(next.x + 1, next.y + 1, 5, 10, LOOK_GOLD);
 	helper(at == READ_THINKS);
 }
 

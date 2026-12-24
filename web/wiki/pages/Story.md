@@ -2,7 +2,7 @@
 title: Story
 summary: The story of Cyberworld Endless is told in short scenes before, between and after dives. Most play at SciLab, where Dr. Hikari and his night crew watch the copied Net.
 categories: Gameplay, Home
-sources: docs/GUIDE.md, docs/game/base-camp.md, docs/world/home/mom.md, docs/game/progression/structure.md, src/director/camp_story.c, src/director/camp_scenes.c, src/director/camp_unknown.c, src/director/camp_drawing.c, src/director/boss_caller.c, src/director/layer_story.c, src/map/sci_lab.c
+sources: docs/GUIDE.md, docs/game/base-camp.md, docs/world/home/mom.md, docs/game/progression/structure.md, src/director/camp_story.c, src/director/camp_scenes.c, src/director/camp_unknown.c, src/director/camp_drawing.c, src/director/camp_kitchen.c, src/director/boss_caller.c, src/director/layer_story.c, src/map/sci_lab.c
 redirects: Opening, Dr._Hikari
 image: shots/story-lab.png
 caption: SciLab at 4:12 in the morning
@@ -29,7 +29,8 @@ The **story** of Cyberworld Endless is told in short scenes before, between and 
 | Three after that | Home, one a run at most, once the first call from the lab has come |
 | Two more | Before the run after the last of those three, and home from the guardian that run is about |
 | One more | After those two, the end of a run: before its summary, or in the place of the look back if it was a short net won |
-| Calls | [[Lan's_HP]]: one on the way back to the Net, once you've been to the first layer. Then one a run after the last of the four, seven more. And one after the lab's last scene |
+| The last two | Before the second run after that one, and at the end of the fourth |
+| Calls | [[Lan's_HP]]: one on the way back to the Net, once you've been to the first layer. Then one a run after the last of the four, seven more. And one after the scene that guardian is followed by |
 | Calls on a layer | Four, as MegaMan lands on an act's last layer |
 | A friend's job | Home, before one of [[Lan's_friends|Lan's friends]] is asked for the first time |
 
@@ -52,7 +53,7 @@ Quit in the middle of a scene and it starts over next time. A dive of the week's
 | A | The next page |
 | START | Ends this part of the scene |
 
-The opening has two parts, the lab and Lan's room. The short net's end has the lab, the run's results and what comes after them. [[Fast_forward]] works in all of them.
+The opening has two parts, the lab and Lan's room, and so has the first of the last two. The short net's end has the lab, the run's results and what comes after them. [[Fast_forward]] works in all of them.
 
 ## At home and in town
 

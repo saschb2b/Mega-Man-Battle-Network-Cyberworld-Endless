@@ -22,6 +22,10 @@ const char *call_caught_words(void) {
 	return "@E It drew another one. Me,falling.|@M From that night?|@E There's a floor under me. And one under that.|@E ...It wasn't after me. It was CATCHING me.";
 }
 
+const char *call_tomorrow_words(bool first) {
+	return first ? "@M See you tomorrow,Unknown!|@V See you tomorrow!" : "@V See you tomorrow!|@M See you tomorrow!";
+}
+
 const char *call_your_dad_words(bool again, bool bass) {
 	static char w[240];
 	snprintf(w, sizeof w, "@V Lan! Wake up! It's your dad!|@L I'M UP!! ...Huh?|%s%s",

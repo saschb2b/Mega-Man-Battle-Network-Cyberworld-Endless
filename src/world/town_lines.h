@@ -37,7 +37,7 @@ const TownLines *town_lines_of(int style);
 const char *town_december_folk(int cat, int sprite, const char *place_line);
 /* What a person of list `cat` says of the night the lights went out, on
  * the morning after it (town.h's TOWN_CALL_MORNING; docs/game/base-camp.md),
- * NULL for whoever slept through it. */
+ * and of the second time (TOWN_CALL_FED); NULL for whoever slept through it. */
 const char *town_morning_folk(int cat, int sprite);
 
 /* What Lan and MegaMan say as a run begins, in Lan's room: on the first

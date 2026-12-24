@@ -31,6 +31,8 @@ enum CampScene {
 	CAMP_STOPPED,      /* a run begins before anybody is up: it has stopped, and stands there */
 	CAMP_DOOR,         /* it is at the lab's door with all of the Net, and Dr. Hikari ends his sentence */
 	CAMP_DREW,         /* at that dive's end: it draws the night it began, and Lan has come up to see it */
+	CAMP_BREAKFAST,    /* a run begins: that night once more, and this time Dr. Hikari goes home */
+	CAMP_SHH,          /* and at a dive's end, the last of them: it's asleep */
 	CAMP_SCENES
 };
 bool story_told(int scene);
@@ -54,6 +56,12 @@ enum CampNote {
 	NOTE_WAVED,     /* MegaMan has seen what that raised hand was (town.h's TOWN_CALL_WAVED), */
 	NOTE_CAUGHT,    /* ... and the other one what had been after him as he fell (layer_story.c) */
 	NOTE_FETCHED,   /* and the Archiver who comes for the gifts (archive_intro.c) */
+	NOTE_GOING,     /* it is at work on tomorrow's Net, and nobody goes down alone (town.h's TOWN_CALL_GOING), */
+	NOTE_BED,       /* ... and there is something under its bed (TOWN_CALL_BED) */
+	NOTE_LUCKY,     /* Chaud has heard of the breakfast (duel_words.c), */
+	NOTE_PICKED_UP, /* ... Mayl has been rung by it (friend_words.c), */
+	NOTE_TOMORROW,  /* ... MegaMan has said "See you tomorrow!" to it (layer_story.c), */
+	NOTE_COUNTED,   /* ... and Yai knows of the old address (friend_words.c) */
 	NOTE_CLOSER = 28   /* two bits, a number: the acts it has come up since it stopped */
 };
 bool story_noted(int note);

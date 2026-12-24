@@ -15,8 +15,9 @@
 /* Who stands in the camp: the cast's places, CAMP_CREW of them that night;
  * and once the other MegaMan is there (other_mega.h) him, the CopyBot he
  * walks about in as long as it's empty, and its stand on the floor. Lan,
- * the one time he has come up himself, has that empty one's place. */
-enum { DAD, MAN, WOMAN, CLERK, CAMP_CREW, HIM = CAMP_CREW, DUMMY, STAND, CAMP_ALL, LAN = DUMMY };
+ * where he comes in himself, has that empty one's place; and his mother, in
+ * the kitchen, the woman's. */
+enum { DAD, MAN, WOMAN, CLERK, CAMP_CREW, HIM = CAMP_CREW, DUMMY, STAND, CAMP_ALL, LAN = DUMMY, MOTHER = WOMAN };
 
 /* A beat: what it does with its three numbers. One that takes time holds
  * the scene until it is done, the rest go on beside the next. */
@@ -54,7 +55,7 @@ enum CampOp {
 	CB_CITY,    /* 0-256, frames: ... and of the city's behind the window */
 	CB_LAMP,    /* 1, frames: the lamp in Dr. Hikari's corner goes on; 0; CAMP_NOW: as he has it at that hour, on after dark */
 	CB_PAGE,    /* the terminal's page (enum CampPage), from its start */
-	CB_ROWS,    /* PAGE_SAME's rows there, the last of them now; PAGE_TYPED's sentences, and what comes after them (enum CampTyped) */
+	CB_ROWS,    /* PAGE_SAME's rows there, the last of them now; PAGE_TYPED's sentences, and what comes after them (enum CampTyped); how much the pan in the kitchen smokes */
 	CB_GONE,    /* held until it is off that page, or back in its frame */
 	CB_HOUR,    /* line: the hour in the corner */
 	CB_CARD,    /* line, frames: a line alone on the black, where the scene is looked back on; 1 in any */
@@ -67,6 +68,7 @@ enum CampOp {
 	CB_SHOT,    /* what fills the picture from here (enum CampShot), the frames it stands: goes on beside the next */
 	CB_SHOWN,   /* held until it has stood them */
 	CB_HOME,    /* from the lab to Lan's room, under black, him asleep in it; 1 a part of its own: START in the lab leads here */
+	CB_HOUSE,   /* ... and down from it to the kitchen, under black */
 	CB_LAN,     /* what he does there (enum CampLan) */
 	CB_RING,    /* his PET (enum CampPet) */
 	CB_DAWN,    /* 0-256, frames: from the night to the morning (CAMP_NOW: as it is at the run's hour) */
@@ -76,8 +78,7 @@ typedef struct { uint8_t op; int16_t a, b, c; } CampBeat;
 
 #define CAMP_HUSH 0x63   /* BN6's no song */
 #define CAMP_HOPE 0x10E  /* none of BN6's: BN5's, for the two of them (camp_music.c) */
-#define CAMP_NOW  -1
-#define CAMP_JUMP -1
+enum { CAMP_NOW = -1, CAMP_JUMP = -1 };
 
 /* What the great display shows */
 enum CampWall {
@@ -108,11 +109,10 @@ enum CampWall {
 	WALL_LETS_GO,  /* ... it lets go of them, one after the other, and goes down with the last */
 	WALL_ALONE,    /* ... and up it comes with nothing on it, and out of the glass */
 	WALL_DRAWS,    /* it draws (camp_drawing.h; CB_ROWS: which picture) */
+	WALL_NIGHT,    /* dark, and what gives light of its own on it: the small one, while it isn't in his lamp, and the spot */
 };
-enum { CAMP_LETS_GO = 460 };   /* WALL_LETS_GO's frames until the glass is empty */
 enum { CAMP_BLOCKS = 7, CAMP_LETTER_FRAMES = 14 };   /* the name's letters, and the frames from one to the next */
-#define CAMP_UNKNOWN_FROM 210   /* WALL_NOBODY's frames until its first letter */
-#define CAMP_HOUR_FRAMES 200   /* the corner's line */
+enum { CAMP_LETS_GO = 460, CAMP_UNKNOWN_FROM = 210, CAMP_HOUR_FRAMES = 200 };   /* WALL_LETS_GO's frames until the glass is empty, WALL_NOBODY's until its first letter, and the corner's line */
 
 /* A picture of its own, in the room's place */
 enum CampShot {
@@ -132,18 +132,17 @@ enum CampPage {
 	PAGE_TYPED,    /* a new helper with no name yet, a small light in its frame, and what he tells it a sentence at a time */
 };
 /* PAGE_TYPED past the last of those: it has gone without the end of it, the
- * page as it left it, he writes that end, and it is back */
-enum CampTyped { TYPED_GOES = 4, TYPED_LEFT, TYPED_REST, TYPED_BACK };
-#define CAMP_FILE_FROM   16   /* PAGE_FILES' first row, and the frames to the next */
-#define CAMP_FILE_FRAMES 22
-enum { CAMP_ROWS = 4 };         /* PAGE_SAME's */
+ * page as it left it, he writes that end, and it is back; and one more */
+enum CampTyped { TYPED_GOES = 4, TYPED_LEFT, TYPED_REST, TYPED_BACK, TYPED_NIGHT };
+enum { CAMP_FILE_FROM = 16, CAMP_FILE_FRAMES = 22, CAMP_ROWS = 4 };   /* PAGE_FILES' first row, and the frames to the next; PAGE_SAME's rows */
 
 /* Where the scene is */
 enum CampPlace {
 	AT_LAB,
 	AT_NEST,   /* the Nest's floor, where the copy stands */
 	AT_DARK,   /* ... or the black alone, where the run's Nest is gone */
-	AT_HOME    /* Lan's room */
+	AT_HOME,   /* Lan's room */
+	AT_HOUSE   /* ... and the house it is in */
 };
 
 /* Lan at six in the morning (camp_bed.c) */
@@ -303,6 +302,10 @@ void camp_bed_picture(PictureInk *px, const PictureInk *v);
  * in world units, and faces */
 enum { CAMP_ROOM_U = 152, CAMP_ROOM_V = 128 };
 enum { CAMP_BESIDE_X = 4, CAMP_BESIDE_Y = 22, CAMP_BESIDE_FACE = 5 };
+/* The kitchen as it is that early, with what comes off the pan
+ * (camp_kitchen.c); its middle in the picture, and the house's free floor */
+void camp_kitchen_picture(PictureInk *px, const PictureInk *v);
+enum { CAMP_KITCHEN_X = 42, CAMP_KITCHEN_Y = -82, CAMP_FLOOR_X = 40, CAMP_FLOOR_Y = -12 };
 
 /* What the display shows, painted flat, its glass's size, RGBA8888
  * (camp_paint.c), the count as it stands there, and its field, which all of

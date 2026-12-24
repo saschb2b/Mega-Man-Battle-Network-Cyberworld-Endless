@@ -84,6 +84,9 @@ const char *echo_lost(void);
 void layer_story_due(void);
 const char *layer_story_bottom(bool beast);
 void layer_story_said(void);
+/* A frame of the map with nothing else going on: a good-bye at the last pad */
+void layer_story_parts(void);
+void layer_story_describe(FILE *f);
 
 bool rescue_saved(void);
 void rescue_begin(void);

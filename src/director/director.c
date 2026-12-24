@@ -604,6 +604,7 @@ static void rival_update(void) {
 		if (talk_start(call, FACE_CHAUD)) {
 			D.duel_call_due = false;
 			flag_set(LAYER_DUEL_CALLED_FLAG);
+			duel_called();
 			/* (heard: his next call opens as a later one's) */
 			if (!(profile.heard & HEARD_CHAUD)) { profile.heard |= HEARD_CHAUD; profile_save(); }
 		}

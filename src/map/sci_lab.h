@@ -28,6 +28,7 @@ enum SciLabLight {
 	SCI_LAB_LAMP,    /* ... on the console, going on and off */
 	SCI_LAB_GLOBE,   /* the globe's picture of the Net */
 	SCI_LAB_STAR,
+	SCI_LAB_SKY,     /* ... and what is behind them: by day a light of its own, too */
 	SCI_LAB_TOWN,    /* a window of the city's, someone up behind it */
 	SCI_LAB_TEXT,    /* what his screen says */
 	SCI_LAB_BULB,    /* his lamp's, on or not */

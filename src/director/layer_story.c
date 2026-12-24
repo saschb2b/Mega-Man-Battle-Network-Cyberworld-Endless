@@ -3,25 +3,31 @@
  * calls out of nowhere, on an act's last layer, where nobody else has
  * anything to say (its card and the older Net's news are on the first,
  * Chaud's call on the second); and at the bottom whose page it is that
- * growls. They are that layer's arrival's words (story_words.c); what is
- * said is call_words.c's. */
+ * growls. They are that layer's arrival's words (story_words.c). And a
+ * good-bye before an act's last pad, which comes again. What is said is
+ * call_words.c's. */
 #include "director_echo.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 #include "bn6_expression.h"
 #include "bn6_fields.h"
+#include "bn6_look.h"
 #include "boss.h"
 #include "call_words.h"
 #include "camp.h"
 #include "director_state.h"
+#include "flags.h"
 #include "gamecall.h"
 #include "guardians.h"
 #include "net.h"
 #include "run.h"
 #include "save.h"
+#include "talk.h"
 
 static struct { const char *words; int note; bool rings; } S;   /* what it has for this layer's */
+static struct { uint32_t run; bool his; } bye;                  /* the run a good-bye has been said in (its seed and 1), and who said it first */
 
 static const char *has(int note, bool rings, const char *words) {
 	S.note = note;
@@ -57,3 +63,20 @@ void layer_story_said(void) {
 	if (S.note == NOTE_YOUR_DAD) camp_story_voiced();
 	camp_story_note(S.note);
 }
+
+/* On the way to an act's last pad, MegaMan's good-bye the first time, and
+ * from then on its own: in every other run, at one of its acts' ends. */
+void layer_story_parts(void) {
+	enum { NEAR = 64, ACTS = 3 };
+	if (layer_in_act(run.depth) != 2 || run.side_kind != LAYER_NORMAL || layer.dark || bye.run == run.seed + 1 || D.beat[0]) return;
+	if (!story_noted(NOTE_GOING) || !other_voice() || !flag_get(LAYER_EXIT_OPEN_FLAG) || talk_busy() || emu_read8(BN6_CHATBOX)) return;
+	if (abs(bn6_player_x() - D.objs.exit_x) + abs(bn6_player_y() - D.objs.exit_y) > NEAR) return;
+	bool first = !story_noted(NOTE_TOMORROW);
+	if (!first && (run.seed % 2 || (run.depth - 1) / 3 % ACTS != (int)(run.seed / 2 % ACTS))) return;
+	if (!talk_start(call_tomorrow_words(first), FACE_MEGAMAN)) return;
+	bye.run = run.seed + 1;
+	bye.his = first;
+	camp_story_note(NOTE_TOMORROW);
+}
+
+void layer_story_describe(FILE *f) { fprintf(f, "goodbye %s\n", bye.run != run.seed + 1 ? "none" : bye.his ? "his" : "its"); }

@@ -42,6 +42,10 @@ const char *friend_rescue_count(void);
  * their operator in town. NULL where there is nothing new */
 const char *friend_dive_news(int who);
 const char *friend_dive_word(int who);
+void friend_dive_said(int who);   /* (their operator has begun to) */
+/* ... and what is no job's: Mayl, once somebody nobody knows has rung her,
+ * and Yai of the letterbox it went to first */
+const char *friend_unknown_words(int who);
 const char *friend_parcel(int who, bool packed);
 
 #endif

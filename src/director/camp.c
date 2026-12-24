@@ -81,8 +81,9 @@ bool director_in_camp(void) { return camp_playing() || camp.room; }
 bool director_camp_lights(void) { return camp.room || camp.here; }
 
 static bool map_is(int group, int number) { return emu_read8(BN6_MAP_GROUP) == group && emu_read8(BN6_MAP_NUMBER) == number; }
+static bool at_lans(void) { return camp.place == AT_HOME || camp.place == AT_HOUSE; }
 static bool place_here(void) {
-	if (camp.place == AT_HOME) return map_is(LAN_HOUSE_GROUP, LAN_ROOM);
+	if (at_lans()) return map_is(LAN_HOUSE_GROUP, camp.place == AT_HOME ? LAN_ROOM : LAN_HOUSE);
 	return camp.place == AT_NEST ? map_is(D.group, D.number) : camp_room_here();
 }
 /* (the lab's room is the game's map, the copy in the dark drawn over it) */
@@ -280,7 +281,9 @@ static void to_lab(int hour) {
 	bool away = !in_lab();
 	clear_to(AT_LAB);
 	camp.light = hour == CAMP_NOW ? home_hour() : hour;
-	if (away) enter_room();
+	if (!away) return;
+	camera_focus(0, 0, 0);
+	enter_room();
 }
 
 /* To Lan's room, him in his bed: the game's own Lan stands beside it,
@@ -293,6 +296,16 @@ static void to_home(void) {
 	camera_focus(0, 0, 0);
 	emu_warp(LAN_HOUSE_GROUP, LAN_ROOM, CAMP_BESIDE_X, CAMP_BESIDE_Y, CAMP_BESIDE_FACE);
 	emu_write8(BN6_SONG_PLAYING, LAN_HOUSE_SONG);
+}
+
+/* Down from it into the house: the game's own Lan stands on its free
+ * floor, unseen, and whoever is in the scene is the house's own (mom.h).
+ * What plays goes on. */
+static void to_house(void) {
+	clear_to(AT_HOUSE);
+	camp_pan_to(CAMP_KITCHEN_X, CAMP_KITCHEN_Y, 0);
+	camera_focus(0, 0, 0);
+	emu_warp(LAN_HOUSE_GROUP, LAN_HOUSE, CAMP_FLOOR_X, CAMP_FLOOR_Y, 3);
 }
 
 /* To the Nest, where the run's last guardian stood. Where the run is not
@@ -338,10 +351,21 @@ static bool runs_on(void) {
 	return true;
 }
 
+/* The scene's next place, and the frames that takes to stand still */
+static bool goes(const CampBeat *b) {
+	if (camp.t) return camp.t >= SETTLE;
+	switch (b->op) {
+	case CB_ROOM: to_lab(b->a); return false;
+	case CB_NEST: to_nest(); return false;
+	case CB_HOME: to_home(); return false;
+	default: to_house(); return false;
+	}
+}
+
 /* Whether the beat under way is done, `t` frames in */
 static bool done(const CampBeat *b) {
 	switch (b->op) {
-	case CB_ROOM: if (!camp.t) to_lab(b->a); return camp.t >= SETTLE;
+	case CB_ROOM: case CB_NEST: case CB_HOME: case CB_HOUSE: return goes(b);
 	case CB_RESULT: return camp.then != CAMP_TO_TITLE || result(b->a);
 	case CB_RUNS_ON: return runs_on();
 	case CB_SHOWN: return camp.shot_t >= camp.shot_len;
@@ -357,8 +381,6 @@ static bool done(const CampBeat *b) {
 		camp.card_t = camp.t;
 		camp.card_len = camp.t < b->b ? b->b : 0;
 		return camp.t >= b->b;
-	case CB_NEST: if (!camp.t) to_nest(); return camp.t >= SETTLE;
-	case CB_HOME: if (!camp.t) to_home(); return camp.t >= SETTLE;
 	case CB_COPY: if (!camp.t) { camp.copy_t = 0; camp.copy_len = b->a; } return camp.t >= b->a;
 	default: set(b); return true;
 	}
@@ -432,7 +454,7 @@ static void skipped(void) {
 	const CampBeat *b = camp_beats(camp.scene);
 	int at = camp.beat;
 	while (b[at].op != CB_END && !part_begins(&b[at])) ++at;
-	if (b[at].op == CB_END || camp.place == AT_HOME) { leave(); return; }
+	if (b[at].op == CB_END || at_lans()) { leave(); return; }
 	quiet();
 	cinema_input(CINEMA_HOLD);
 	set(&(CampBeat){ CB_SONG, CAMP_HUSH, 0, 0 });
@@ -499,7 +521,7 @@ bool camp_frame(void) {
 	if (!camp.skip) beats();
 	else if ((camp.black += SKIP_STEP) >= 256) { camp.black = 256; skipped(); }
 	if (!camp_playing() || !camp_here()) return true;
-	if (in_lab()) camp_people_tick();
+	if (in_lab() || camp.place == AT_HOUSE) camp_people_tick();
 	camp_camera_tick();
 	return true;
 }
@@ -535,9 +557,17 @@ static bool room_shows(void) {
 	return camp_morning() && main_mode() == BN6_MODE_GAME && emu_read8(BN6_GAMESTATE) != BN6_SUB_PET && map_is(LAN_HOUSE_GROUP, LAN_ROOM);
 }
 
-/* The scroll the picture was drawn with, near `at` (it wraps): the camera's
- * place a frame ago while it moves */
-static int drawn(uint32_t scroll, int at) { return at + ((emu_read16(scroll) - at + 256) & 511) - 256; }
+/* The scroll the picture was drawn with, near `at` (it wraps, the house's
+ * after half as many rows as the others'): the camera's place a frame ago
+ * while it moves */
+static int drawn(uint32_t scroll, int at) { return at + ((emu_read16(scroll) - at + 128) & 255) - 128; }
+
+/* World (0, 0) as the picture's drawing goes by it: the display's glass is
+ * the lab's corner, the room's its own; the house has none */
+static const struct { int16_t u, v; } corner[] = {
+	[AT_LAB] = { SCI_LAB_W / 2 - SCI_LAB_GLASS_X, SCI_LAB_H / 2 - SCI_LAB_GLASS_Y }, [AT_NEST] = { 0, 0 }, [AT_DARK] = { 0, 0 },
+	[AT_HOME] = { CAMP_ROOM_U, CAMP_ROOM_V }, [AT_HOUSE] = { 0, 0 },
+};
 
 void camp_see(void) {
 	if (!camp_playing()) lift();
@@ -548,7 +578,8 @@ void camp_see(void) {
 	if (!camp.here && !camp.room) return;
 	uint32_t cam = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_CAMERA);
 	int x = (int32_t)emu_read32(cam + BN6_CAMERA_X) >> 16, y = (int32_t)emu_read32(cam + BN6_CAMERA_Y) >> 16;
-	camp.left = EMU_W / 2 - drawn(SCROLL_X, x + y) - (camp.room ? CAMP_ROOM_U : SCI_LAB_W / 2 - SCI_LAB_GLASS_X);
-	camp.top = EMU_H / 2 - drawn(SCROLL_Y, (y - x) / 2) - (camp.room ? CAMP_ROOM_V : SCI_LAB_H / 2 - SCI_LAB_GLASS_Y);
+	int at = camp.room ? AT_HOME : camp.place;
+	camp.left = EMU_W / 2 - drawn(SCROLL_X, x + y) - corner[at].u;
+	camp.top = EMU_H / 2 - drawn(SCROLL_Y, (y - x) / 2) - corner[at].v;
 	camp.behind = emu_read16(BACKDROP) & 0x7FFF;
 }

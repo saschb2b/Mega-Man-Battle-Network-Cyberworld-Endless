@@ -6,6 +6,7 @@
 #include <stddef.h>
 
 const char *duel_call_words(void);
+void duel_called(void);   /* (that call has begun) */
 void verdict_words(char *out, size_t size, int previous, bool promoted);
 
 #endif

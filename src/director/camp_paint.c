@@ -25,6 +25,7 @@
 #define SAFE    rgba(160, 248, 176, 255)
 #define SMALL   rgba(255, 228, 132, 255)
 #define EMBER   rgba(184, 116, 24, 255)
+#define OFF     rgba(5, 10, 24, 255)
 #define NONE    rgba(0, 0, 0, 0)
 
 enum { W = SCI_LAB_GLASS_W, H = SCI_LAB_GLASS_H };
@@ -368,6 +369,14 @@ static void alone(void) {
 	if (alone_at(camp.wall_t, &x, &y)) camp_paint_near(x, y, 160 + camp_breath(camp.time) * 96 / 256);
 }
 
+/* With nothing on it, what is left has a light of its own: it, while it is
+ * not in his lamp, and that spot, far from each other and in one beat */
+static void night(void) {
+	int lit = (150 + camp_breath(camp.time) * 106 / 256) * (256 - camp.lamp.now) / 256;
+	box(0, 0, W, H, OFF);
+	if (lit > 24) camp_paint_near(CAMP_ITS_X, CAMP_ITS_Y, lit);
+}
+
 void camp_paint_field(int w, int h) {
 	box(0, 0, w, h, FIELD);
 	for (int u = 9; u < w; u += 10) box(u, 0, 1, h, GRID);
@@ -388,6 +397,7 @@ void camp_paint(uint32_t *to) {
 	case WALL_STARTED: started(); break;
 	case WALL_RISES: rises(); break;
 	case WALL_ALONE: alone(); break;
+	case WALL_NIGHT: night(); break;
 	case WALL_SIGNAL: case WALL_BACK: case WALL_BOTH: case WALL_SAFE: case WALL_NOW: signals(); break;
 	default: camp_screen_paint(to); break;
 	}

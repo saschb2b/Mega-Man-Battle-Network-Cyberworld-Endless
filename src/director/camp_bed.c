@@ -5,13 +5,15 @@
  * by what the window lets in onto the floor and by the PET; the sky behind
  * the window is painted. Lan lies and sits as the game's own sprite of him
  * does, under his blanket: the bed's own pixels, raised where he is, which
- * rise and fall as he breathes. Places are the room's picture's (u, v),
+ * rise and fall as he breathes. On one morning somebody is up before him,
+ * and there is light on the stairs. Places are the room's picture's (u, v),
  * where +x of the world goes up to the right and +y down to the right. */
 #include "camp_stage.h"
 
 #include <stdlib.h>
 #include <string.h>
 
+#include "camp.h"
 #include "chat_box.h"
 #include "emu.h"
 #include "gfx.h"
@@ -47,7 +49,7 @@ enum { PET_U = 238, PET_V = 122, PET_REACH = 64 };
 enum { PC_U = 142, PC_V = 132, HANDS_UP = 14 };
 
 static int pet_u, pet_v;   /* where it is, this frame */
-static int by_room[3], by_window[3], by_pet[3], breath, white;   /* this frame's */
+static int by_room[3], by_window[3], by_pet[3], by_stairs[3], breath, white;   /* this frame's */
 
 static int mix(int a, int b, int k) { return a + (b - a) * k / 256; }
 static int least(int a, int b) { return a < b ? a : b; }
@@ -78,6 +80,14 @@ static int pet_light(int u, int v) {
 	return k <= 0 ? 0 : k * k >> 16;
 }
 
+/* What comes up the stairs, where someone is in the kitchen already */
+enum { STAIRS_U = 170, STAIRS_V = 203, STAIRS_REACH = 104 };
+static const int16_t downstairs[3] = { 168, 118, 54 };
+static int stairs_light(int u, int v) {
+	int du = u - STAIRS_U, dv = 2 * (v - STAIRS_V), k = STAIRS_REACH * STAIRS_REACH - du * du - dv * dv;
+	return k <= 0 ? 0 : k / 64 * (k / 64) / (STAIRS_REACH * STAIRS_REACH / 64 * (STAIRS_REACH * STAIRS_REACH / 64) / 256);
+}
+
 /* How far BN6 has the room gone white (a jack-in's way in), 0 to 256: by the
  * red of the dark behind it, which is BEHIND as the room stands */
 enum { BEHIND = 0x772F, BEHIND_RED = BEHIND & 31 };
@@ -88,8 +98,8 @@ static int whiteness(void) {
 
 /* The room's light at (u, v), and a colour of the room as it looks in it */
 static uint32_t light_at(int u, int v) {
-	int w = window_light(u, v) & -CAMP_LIT_STEP, p = camp.pet_glow ? pet_light(u, v) & -CAMP_LIT_STEP : 0, by[3];
-	for (int i = 0; i < 3; ++i) by[i] = by_room[i] + (by_window[i] * w + by_pet[i] * p) / 256;
+	int w = window_light(u, v) & -CAMP_LIT_STEP, p = camp.pet_glow ? pet_light(u, v) & -CAMP_LIT_STEP : 0, s = by_stairs[0] ? stairs_light(u, v) & -CAMP_LIT_STEP : 0, by[3];
+	for (int i = 0; i < 3; ++i) by[i] = by_room[i] + (by_window[i] * w + by_pet[i] * p + by_stairs[i] * s) / 256;
 	return camp_light_of(by[0], by[1], by[2]);
 }
 /* ... for what is drawn over the room, a pixel after its neighbour: that of
@@ -380,6 +390,7 @@ void camp_bed_picture(PictureInk *px, const PictureInk *v) {
 		by_room[i] = mix(room_by[0][i], room_by[1][i], dawn);
 		by_window[i] = mix(window_by[0][i], window_by[1][i], dawn);
 		by_pet[i] = pet_by[i] * camp.pet_glow / 256;
+		by_stairs[i] = camp.scene == CAMP_BREAKFAST ? downstairs[i] * (320 - dawn) / 320 : 0;
 	}
 	pet_u = camp.lan == LAN_AT_PC ? PC_U : PET_U;
 	pet_v = camp.lan == LAN_AT_PC ? PC_V - HANDS_UP : PET_V;

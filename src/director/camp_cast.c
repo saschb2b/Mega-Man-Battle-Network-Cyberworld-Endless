@@ -12,6 +12,7 @@
 #include "camera.h"
 #include "camp.h"
 #include "camp_room.h"
+#include "mom.h"
 #include "other_mega.h"
 
 enum {
@@ -106,6 +107,12 @@ static int rubs(CampWho *w) {
 	return stroke % STROKES > 5 ? 0 : stroke & 1 ? 1 : -1;
 }
 
+/* Where someone is, in the lab or in the house, where only the family is */
+static void show(int who, int x, int y, int z, int anim) {
+	if (camp.place != AT_HOUSE) camp_actor_set(who, x, y, z, anim);
+	else if (who == DAD || who == MOTHER || who == LAN) mom_scene_set(who == DAD ? MOM_HUSBAND : who == LAN ? MOM_SON : MOM_HERSELF, x, y, z, anim);
+}
+
 void camp_people_tick(void) {
 	for (int i = 0; i < CAMP_ALL; ++i) {
 		CampWho *w = &camp.who[i];
@@ -117,7 +124,7 @@ void camp_people_tick(void) {
 		}
 		if (w->type && w->rubs) along = rubs(w);
 		else if (w->type) z += types(w);
-		camp_actor_set(i, whole(w->x, 16) + back + along, whole(w->y, 16) - back, z - back, w->face + (!w->walks ? 0 : w->runs ? RUNS : WALKS));
+		show(i, whole(w->x, 16) + back + along, whole(w->y, 16) - back, z - back, w->face + (!w->walks ? 0 : w->runs ? RUNS : WALKS));
 	}
 }
 

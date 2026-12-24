@@ -76,6 +76,34 @@ static int window_lit(int u, int v) {
 	return camp.city.now >= 256 || order < camp.city.now ? 34 : 256;
 }
 
+/* And as they do, what they have been too bright for comes out over them:
+ * the first few at once, more and more of them, and a band of small ones
+ * from one side to the other. How bright the sky is at (u, v), to 256, 0
+ * where there is nothing. */
+enum { OF_ALL = 4096, STARS = 96, IN_THE_BAND = 260, BAND_V = -98, BAND_WIDE = 17, FADES = 40 };
+static int star_out(int u, int v) {
+	unsigned h = ((unsigned)u * 0x9E3779B1u ^ (unsigned)v * 0x85EBCA6Bu) * 0x2C1B3C6Du;
+	h ^= h >> 15;
+	int off = abs(v - BAND_V - (u - 166) * 2 / 5 - (camp_breath(u) - 128) / 40), most = STARS + (off < BAND_WIDE ? IN_THE_BAND * (BAND_WIDE - off) / BAND_WIDE : 0);
+	int n = (int)(h & (OF_ALL - 1)), since = camp.city.now - n * 200 / (STARS + IN_THE_BAND);
+	if (n >= most || since <= 0) return 0;
+	int bright = n < STARS ? 150 + (int)(h >> 12 & 105) : 50 + (int)(h >> 12 & 63);
+	bright = bright * (since < FADES ? since : FADES) / FADES;
+	return bright * (176 + camp_breath(camp.time / 2 + (int)(h >> 20)) * 80 / 256) / 256;
+}
+
+/* The night behind the glass, which nothing in the room lights */
+static uint32_t night_sky(uint32_t c, int u, int v) {
+	static const int16_t deep_blue[3] = { 84, 96, 148 }, starry[3] = { 236, 240, 255 };
+	int k = star_out(u, v);
+	uint32_t out = 0;
+	for (int i = 0; i < 3; ++i) {
+		int is = (int)(c >> (8 * i) & 0xFF) * deep_blue[i] / 256;
+		out |= (uint32_t)(is + (starry[i] - is) * k / 256) << (8 * i);
+	}
+	return out;
+}
+
 /* This frame's light: what is left of each colour by the hour, in 256ths,
  * and 256 times that what the display adds (or the one who forms), by how
  * far off it a pixel is, and the beam, by the column it goes over: a row
@@ -113,11 +141,11 @@ static void lights_now(void) {
 	static const int16_t none[3];
 	bool nest = lights.nest = camp.place != AT_LAB;
 	const int16_t *of = !nest ? hours[camp.light & 3] : camp.place == AT_NEST ? deep : none;
-	int reach = nest ? COPY_REACH : GLOW_REACH, on = 256 - camp.cut.now;
+	int reach = nest ? COPY_REACH : GLOW_REACH, on = 256 - camp.cut.now, shines = camp.wall == WALL_NIGHT ? 0 : on;
 	lights.lamp = nest ? 0 : lamp_now();
 	for (int i = 0; i < 3; ++i) {
 		lights.by[i] = nest ? of[i] : (of[i] + alarmed[i] * camp.alarm / 256) * (on + camp.cut.now * 2 / 5) / 256;
-		int glow = of == none ? 0 : nest ? glow_copy[i] * camp_glow() / 256 : (glow_calm[i] + (glow_alarm[i] - glow_calm[i]) * camp.alarm / 256) * on / 256;
+		int glow = of == none ? 0 : nest ? glow_copy[i] * camp_glow() / 256 : (glow_calm[i] + (glow_alarm[i] - glow_calm[i]) * camp.alarm / 256) * shines / 256;
 		for (int far = 0; far <= GLOW_REACH; ++far) lights.from_it[far][i] = far < reach ? glow * ((reach - far) * 256 / reach) : 0;
 	}
 	enum { COLUMNS = EMU_W + EMU_H / 2, SPAN = COLUMNS + 2 * LEFT_OF_IT };
@@ -154,11 +182,13 @@ static uint32_t look(uint32_t c, uint32_t by, int x, int y, bool *here) {
 	if (!camp_of_map(c)) return camp_lit(c, on_people(by));
 	int kind = sci_lab_light(camp_rgb555(c));
 	*here = kind != SCI_LAB_UNLIT;
+	if (kind == SCI_LAB_SKY && camp.light == NIGHT) return (c & 0xFF000000u) | night_sky(c, x - camp.left, y - camp.top);
 	return kind ? (c & 0xFF000000u) | own_light(c, kind, x - camp.left, y - camp.top) : camp_lit(c, by);
 }
 
 static void lay_screen(PictureInk *px, const PictureInk *v) {
-	uint32_t on = (uint32_t)(256 - camp.cut.now);
+	/* (dark, it needs no power for what is on it) */
+	uint32_t on = camp.wall == WALL_NIGHT ? 256 : (uint32_t)(256 - camp.cut.now);
 	paint();
 	for (int y = 0; y < SCREEN_H; ++y) {
 		const uint32_t *row = camp_screen_row(screen, SCREEN_W, SCREEN_H, y);
@@ -224,6 +254,7 @@ static void shot(uint32_t *px) {
 
 static void place(PictureInk *px, const PictureInk *v) {
 	if (camp.room) { camp_bed_picture(px, v); return; }
+	if (camp.place == AT_HOUSE) { camp_kitchen_picture(px, v); return; }
 	if (camp.close && camp.place == AT_LAB) { camp_screen_picture(px, v); return; }
 	lights_now();
 	camp_light(px, v, light_row, look);

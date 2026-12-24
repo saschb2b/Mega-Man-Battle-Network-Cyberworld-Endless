@@ -172,17 +172,20 @@ static void our_inks(Lab *r, int hour) {
 static int sill(int u) { return u >= BAY && u < BAY_END ? SILL : foot(u) - SILL_UP; }
 static int slant(int u) { return PANE_TOP + (u < BAY ? BAY - 1 - u : u > BAY_END ? u - BAY_END : 0) / 2; }
 
-/* Three panes: by night NAXA's own stars, by day our sky */
+/* Three panes: by night NAXA's own stars, in a dark that is ours to be told
+ * from the rest of the room (the first of the day's inks have its colour),
+ * by day our sky */
 static void panes(Lab *r, int hour) {
 	static const uint8_t stars[] = { 192, 193, 194, 195, 196, 197, 198, 0 };
 	const struct { int from, to, star_u, night; } pane[3] = {
 		{ PANE_L, BAY, 150, donor(r, 166, 100) }, { BAY, BAY_END, 176, 22 }, { BAY_END, PANE_R, 238, donor(r, 250, 100) },
 	};
+	for (int k = 0; k < 3 && hour == 3; ++k) r->ink[OURS + k * BANDS] = r->ink[NAXA + pane[k].night];
 	for (int k = 0; k < 3; ++k) for (int u = pane[k].from; u < pane[k].to; ++u) {
 		int top = slant(u), foot_of = sill(u);
 		for (int v = top; v < foot_of; ++v) {
 			int c = donor(r, pane[k].star_u + u - pane[k].from, v - 24), band = (v - PANE_TOP) / 8;
-			dot(r, u, v, hour == 3 ? NAXA + (in(stars, c) ? c : pane[k].night) : OURS + k * BANDS + (band < BANDS ? band : BANDS - 1));
+			dot(r, u, v, hour == 3 && in(stars, c) ? NAXA + c : OURS + k * BANDS + (hour == 3 ? 0 : band < BANDS ? band : BANDS - 1));
 		}
 		dot(r, u, top - 1, NAXA + 111);
 		dot(r, u, top - 2, LOBBY + 42);
@@ -401,7 +404,7 @@ static int ink_light(int ink) {
 		{ MAIN, SCI_LAB_LAMP, { 21, 33, 76, 83, 86, 107, 124, 145 } },
 	};
 	if (ink >= LAMP) return ink == LAMP_BULB || ink == LAMP_BULB + 1 ? SCI_LAB_BULB : SCI_LAB_UNLIT;
-	if (ink >= OURS) return ink == CITY ? SCI_LAB_UNLIT : ink == CITY_LIT ? SCI_LAB_TOWN : ink == SCREEN_LINE ? SCI_LAB_TEXT : SCI_LAB_LIT;
+	if (ink >= OURS) return ink < CITY ? SCI_LAB_SKY : ink == CITY ? SCI_LAB_UNLIT : ink == CITY_LIT ? SCI_LAB_TOWN : ink == SCREEN_LINE ? SCI_LAB_TEXT : SCI_LAB_LIT;
 	for (size_t k = 0; k < sizeof lit / sizeof *lit; ++k)
 		if (ink >= lit[k].inks && ink < lit[k].inks + 256 && in(lit[k].c, ink - lit[k].inks)) return lit[k].light;
 	return SCI_LAB_UNLIT;
