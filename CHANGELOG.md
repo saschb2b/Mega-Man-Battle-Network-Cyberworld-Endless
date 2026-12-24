@@ -239,6 +239,9 @@ Lan's friends come along.
   It stays blue now.
 - **R at every corner of the PC.** At one end of Lan's desk R did nothing.
   He takes the step to his PC and jacks in from there, too.
+- **Your keyboard is no gamepad.** Linux reports the power and sleep keys
+  of some keyboards as a joystick. With one of those the game named gamepad
+  buttons ("BTN 10") until you pressed a key. It names your keys now.
 - **The PSP's chat box in town.** It went orange in the evening and dark
   blue at night along with the street. It stays white at any hour now.
 - **EraseMan's ghosts.** The Navi in a Glitch layer turns into another one

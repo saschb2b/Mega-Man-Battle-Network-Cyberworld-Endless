@@ -65,7 +65,7 @@ void pads_load(const char *path);
 bool pads_save(void);
 
 /* Tests (--pad KIND, main.c): a virtual controller of a kind (xbox,
- * playstation, ps5, nintendo, generic, raw), its inputs held as a step
+ * playstation, ps5, nintendo, generic, raw, keyboard), its inputs held as a step
  * says (bit n input n), what it is sent told (rumble, a DualSense's
  * effects). False where SDL (before 2.24) has none. */
 bool pads_virtual(const char *kind);
