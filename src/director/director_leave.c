@@ -116,9 +116,11 @@ static bool riding(void) {
 
 static bool boards(void) {
 	if (W.how != LEAVE_TRAIN || W.ride) return false;
+	emu_write32(BN6_WARP_WAIT, WARP_HOLD);
+	/* (the small light has dropped after him first, as at every pad) */
+	if (leave_light_shows() && !W.unwatched) return true;
 	W.ride = RIDE_ON;
 	W.black = 0;
-	emu_write32(BN6_WARP_WAIT, WARP_HOLD);
 	train_board();
 	return true;
 }

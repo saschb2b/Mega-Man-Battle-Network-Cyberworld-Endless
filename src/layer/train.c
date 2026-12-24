@@ -98,6 +98,7 @@ void train_install(int group, int number, int backdrop) {
 	emu_write32(BN6_TRAIN_TEXTS, T.says);
 	put16(script, LEAVES_NOT);
 	emu_write(BN6_TRAIN_LEAVES, script, 2);
+	emu_write8(BN6_TRAIN_OPENS, BN6_TRAIN_FROM_BLACK);
 	sky(group, number, backdrop);
 	sky_first();
 	claims_end();

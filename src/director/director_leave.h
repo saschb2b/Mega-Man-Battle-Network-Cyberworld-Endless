@@ -45,6 +45,7 @@ void leave_forget(void);
 void leave_light(bool on);
 void leave_light_frame(void);
 const char *leave_light_is(void);
+bool leave_light_shows(void);   /* under way, or about to set out */
 /* For a state: `leaving` fade (the warp under way, the next layer not made
  * yet), home (the same, the way leading home), ride (the train under way),
  * made (on his way into it) or no; `fade` how much of the picture BN6's

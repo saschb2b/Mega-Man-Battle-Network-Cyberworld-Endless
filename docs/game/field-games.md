@@ -570,10 +570,11 @@ in one.
 The ride is BN6's, down to the smoke (`src/layer/train.c`). It is a mode
 of its own beside the map, so it runs in the black between two of them:
 the pad's warp takes the screen, the train comes and goes, and in its last
-black the next layer is made (`src/director/director_leave.c`). Two things
+black the next layer is made (`src/director/director_leave.c`). Three things
 had to change in it. Its end enters a map of BN6's, and now it doesn't.
-And it unpacks its sky after its bar, which goes wrong with BN5's and
-BN4's bigger skies ([the record](../rom/field-games.md)).
+It comes up out of white, a flash after the pad's black, and now it comes
+up out of black. And it unpacks its sky after its bar, which goes wrong with
+BN5's and BN4's bigger skies ([the record](../rom/field-games.md)).
 
 ## The beast went by here
 

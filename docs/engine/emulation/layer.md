@@ -66,7 +66,9 @@ In the runs that tell [the story](../../game/base-camp.md#what-nobody-mentions)
 a small light comes to the empty pad during the fade, stands on it in the
 black while the next layer is made, and drops out of the picture before the
 next one comes up. It's drawn over the game's picture and waits for nothing,
-so the way takes the same number of frames with it and without.
+so the way takes the same number of frames with it and without. Only the
+train below waits for it, some fifteen frames, or it would come up over the
+light still standing there.
 
 [ChargeMan's train](../../game/field-games.md#the-train) runs in that same
 dark. BN6's ride is a main mode of its own that clears the map, so once the

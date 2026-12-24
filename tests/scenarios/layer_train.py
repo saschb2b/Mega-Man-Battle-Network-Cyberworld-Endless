@@ -46,6 +46,16 @@ MANY = {
             ('expect', 'layer=6'), ('expect', 'zenny=670'), ('same', 'hp chips'), ('until', 'leaving=no', 200),
             *ARRIVE, ('expect', 'screen=map'),
         ]),
+    'the-light-first': dict(
+        GUARDS='In a run that tells the story the small light comes to the pad and drops after him before the ride\'s picture is up.',
+        NEEDS=('bn4', 'bn5'),
+        START=START + ',story=99',
+        STEPS=[
+            *TO_THE_PAD, *TAKEN[:1], ('do', 'press A'), ('repeat', 'wait 1', 'padlight=there', 120),
+            ('expect', 'leaving=fade'), ('repeat', 'wait 1', 'padlight=drops', 60), ('expect', 'leaving=fade'),
+            ('expect', 'fade=100%'), ('expect', 'train=waits'), ('repeat', 'wait 1', 'leaving=ride', 20),
+            ('expect', 'padlight=none'), ('expect', 'fade=100%'), *HIS_WORDS, ('expect', 'padlight=none'),
+        ]),
     'thrown-off': dict(
         GUARDS='Nobody at the throttle: four angry faces end the ride, unpaid, on the act\'s second layer as it is.',
         START=START,

@@ -44,6 +44,8 @@
 #define BN6_TRAIN_SKIES       0x0808245Cu /* a pointer a map group from 0x80 on, 0 none: a byte a map, the battle background it runs under (0x0808243C reads it; a battle that names none has the same) */
 
 /* Step 0 (0x0804A388), as it sets its picture up */
+#define BN6_TRAIN_OPENS       0x0804A3BCu /* u8, movs' own byte: the fade its picture comes up with, 0x28 out of white, */
+#define BN6_TRAIN_FROM_BLACK  0x08        /* ... and this out of black, as in BN6_CS_FADE */
 #define BN6_TRAIN_SETS_BAR    0x0804A3DAu /* the HUD's state (0x02035280) made anew and the bar of its way put up, up to */
 #define BN6_TRAIN_SETS_SKY    0x0804A3E8u /* ... the sky, unpacked at 0x02034A00: a map wider than the screen's 32 tiles runs over the HUD's state, up to */
 #define BN6_TRAIN_SETS_SONG   0x0804A3F8u /* ... BN6_TRAIN_SONG */
