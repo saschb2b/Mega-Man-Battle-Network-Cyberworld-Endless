@@ -124,7 +124,7 @@ static void action_line(char *line, int x, int y) {
 			control_key(x, y, button, false);
 			x += control_key_width(button) + 4;
 			line += 3;
-		}
+		} else if (!strncmp(line, "{}", 2)) line += 2;   /* (no button: a line whose spaces stand as typed) */
 		char *next = *line ? strchr(line + 1, '{') : NULL;
 		if (next) *next = 0;
 		look_text(x, y, line, LOOK_INK, LOOK_INK_SHADE, TEXT_LEFT);

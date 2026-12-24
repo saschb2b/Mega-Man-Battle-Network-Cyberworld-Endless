@@ -2,7 +2,7 @@
 title: ウイルスの庭
 summary: 熱斗のHPにあるウイルスの庭で仲間を育て、VPチップでバトルに呼び出す方法。進化させた姿は次のランにも引き継げます。
 categories: Home, Viruses, Between_runs
-sources: CHANGELOG.md, docs/GUIDE.md, docs/game/virus-partner.md, docs/game/den-minigames/games.md, docs/game/den-minigames/trips.md, src/core/partner.c
+sources: CHANGELOG.md, docs/GUIDE.md, docs/game/virus-partner.md, docs/game/virus-partner-call.md, docs/game/den-minigames/games.md, docs/game/den-minigames/trips.md, src/core/partner.c
 redirects: Virus_Pet, Virus_Pets, Virus_partner, VP_chip
 image: shots/den-29.png
 caption: 仲間が増えると森が開け、草地が広がる
@@ -11,7 +11,7 @@ infobox:
   必要なもの: [[Virus_Battler|ウイルスバトラー]]にもらうBtlrCard
   仲間: 全27種族
   最初の仲間: メットールとガンナー
-  呼び出し: メガクラス1枠、バトルに4秒間参加
+  呼び出し: メガクラス1枠、1回につき1度攻撃
 ---
 **ウイルスの庭**（Virus Den）は、[[Lan's_HP|熱斗のHP]]でウイルスを育て、一緒に戦うパートナーを選べる場所です。
 
@@ -35,9 +35,31 @@ infobox:
 
 Lで仲間のカードを開き、**Team**でチップコードを選びます。ハートが目印の**VP**チップが、[[Folder|フォルダ]]のメガクラスの枠を1つ使います。空きがなければリュックに入ります。JACK-IN SETUPのPartnerでも仲間を選べます。
 
-ロックマンと同じ横一列に空きパネルを残してチップを使います。仲間はいちばん前の空きパネルに現れ、4秒間、自分で攻撃します。
+![別の列の敵を斬るSwordy V3。足元の数字はHP](shots/pet-call.png)
 
-仲間のHPは次のバトルに引き継がれます。0になるとチップに**Resting**と表示され、手札に出なくなります。レイヤーから熱斗のHPに帰ると、仲間全員のHPが回復します。
+ロックマンと同じ横一列に空きパネルを残してチップを使います。仲間はいちばん前の空きパネルに現れ、その姿の技で1度攻撃して帰ります。攻撃の威力と届く範囲はチップに表示されます。
+
+- **Hits row** は、ロックマンと同じ横一列への攻撃です。敵がいなければ、列に入ってくるのを数秒待ちます。それでも来なければ、そのまま攻撃します。
+- **Range 2** は、2マス先まで届くSwordyの剣です。
+- **Finds foe** は、敵がどこにいても届きます。
+
+攻撃が外れても、5秒間は狙い直します。1回の呼び出しで初めて敵を倒すと、もう1度だけ攻撃します。WindBoxはダメージを与えず、風で敵全員を動かします。V1、V3、Rareはいちばん奥の列へ吹き飛ばし、V2、SP、Rare 2はいちばん手前の列へ引き寄せます。風のあるあいだに倒れた敵は、WindBoxが倒した数に入ります。
+
+バトル中の仲間は足元にHPが表示され、敵の攻撃も受けます。仲間のHPは次のバトルに引き継がれます。0になるとチップに**Resting**と表示され、手札に出なくなります。レイヤーから熱斗のHPに帰ると、仲間全員のHPが回復します。
+
+### 攻撃の威力
+
+チップの数字は攻撃全体の威力です。Gunnerの連射やStarFishの泡は、この威力を分け合います。Atk+のチップを重ねると、その分も加わります。容量はV1が4MB、V2が8MB、V3とRareが12MB、SPとRare 2が20MBです。
+
+| 種族 | チップの表示 | V1 | V2 | V3 | SP | Rare | Rare 2 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Mettaur、Piranha、HeadyA、KillrEye、Catack、Champy、OldStov、ScarCrow、PulsBulb、Shrubby、FgtrPlne、Armadill | Hits row | 90 | 120 | 150 | 190 | 150 | 190 |
+| Gunner | Hits row | 90 | 120 | 150 | 210 | 150 | 210 |
+| StarFish | Hits row | 105 | 135 | 165 | 210 | 165 | 210 |
+| Swordy | Range 2（V3とRare 2はFinds foe） | 110 | 130 | 150 | 210 | 160 | 190 |
+| Quaker、HntdCndl、Puffy、ErthDrgn、BombCorn、HonyBmbr、DarkMech、SnakeArm、Cragger | Finds foe | 80 | 110 | 140 | 180 | 140 | 180 |
+| BigHat、Nghtmare | Finds foe | 100 | 130 | 160 | 200 | 160 | 200 |
+| WindBox | Blows（V2、SP、Rare 2はPulls） | 6s | 8s | 10s | 12s | 10s | 12s |
 
 ## 進化
 
@@ -77,5 +99,5 @@ Lで仲間のカードを開き、**Team**でチップコードを選びます�
 
 ## ギャラリー
 
-![Teamでメットールのチップコードを選択](shots/vp-29.png)
+![Teamの画面。メットールのチップの威力と届く範囲](shots/pet-team.png)
 ![V2に進化するガンナー、Swordy、メットール](clips/den-evolutions-29.gif)

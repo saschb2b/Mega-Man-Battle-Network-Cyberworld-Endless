@@ -75,6 +75,13 @@ static void select_goal(int form) {
 	den.fed = 0;
 }
 
+/* Another form, on the row it was looked at from: the branches' feats, and what each is worth, side by side. */
+static void browse(int form) {
+	int row = partner_learned(den.ai, den.goal) ? GROW_CARE : den.row;
+	select_goal(form);
+	if (den.row == GROW_CARE) den.row = row;
+}
+
 void den_grow_open(void) {
 	den.page = DEN_GOALS;
 	select_goal(den_goal(den.ai));
@@ -169,7 +176,7 @@ void den_grow_keys(uint32_t now) {
 		int f = den.goal;
 		for (int i = 0; i < PARTNER_FORMS; ++i) {
 			f = (f + d + PARTNER_FORMS) % PARTNER_FORMS;
-			if (partner_target(den.ai, f)) { select_goal(f); break; }
+			if (partner_target(den.ai, f)) { browse(f); break; }
 		}
 		audio_sfx(SFX_CURSOR);
 	} else if (d && !partner_learned(den.ai, den.goal)) {

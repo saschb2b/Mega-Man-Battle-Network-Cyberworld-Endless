@@ -134,6 +134,18 @@ Lan's friends come along.
   told you. The Virus Battler says so now when he hands you the card, and
   Grow says it before you spend a chip. After your first run with the card
   the Partner row in the setup is marked NEW, so you can bring one along.
+- **Your Virus Pet strikes at once.** It came out for four seconds and
+  hopped around in them like any virus does. A Swordy V3 needs five to its
+  first cut, and about a third of the families never hit anything. Now your
+  partner strikes as soon as it stands there, for the power on its chip,
+  and goes home. The chip tells you where it reaches: your row, two panels
+  or a foe anywhere. With nobody in the row it waits for one, and a miss is
+  tried again. The first foe it deletes earns it one more strike. WindBox's
+  wind lasts longer with every form, and what you delete in it counts as its
+  knockout. You see its HP under it, MegaMan and Lan tell you when it has
+  earned a feat, and Grow shows what the next form is worth. Most of them
+  hit harder now. Some, like Gunner Rare 2 and DarkMech, were worth more
+  against somebody who couldn't move. Thanks to Desticler.
 - **The weekly dive says what it is.** It's a net of its own next to your
   runs, and what you find down there stays there. It looked just like a new
   run, though. Now the portal tells you before your first dive, the first

@@ -318,12 +318,12 @@ static uint32_t archive_of(bool desc, int half) {
  * its own, BN6's id's BN6's, an id past BN6's archives' none */
 /* Reserve space in the third high bank for the active call's live
  * record. Every form has its own id, also on the remote battle core. */
-static void call_desc(uint8_t *b, int form, int hp, int max) {
+static void call_desc(uint8_t *b, int id, int hp, int max) {
 	char text[3][16];
 	uint8_t row[3][DESC_LINE];
 	const uint8_t *lines[3] = { row[0], row[1], row[2] };
 	uint32_t len[3];
-	xchips_text_partner(text, form, hp, max);
+	xchips_text_partner(text, id, hp, max);
 	for (int i = 0; i < 3; ++i) len[i] = (uint32_t)ta_encode(text[i], row[i], (int)sizeof row[i]);
 	uint32_t n = box_make(b, CHIPS_CALL_DESC, lines, len, 3);
 	memset(b + n, TEXT_END, CHIPS_CALL_DESC - n);
@@ -343,7 +343,7 @@ static void call_text(Entries *e, int id, bool desc) {
 	}
 	int hp = 0, power = 0;
 	enemy_stats(enemy, &hp, &power);
-	call_desc(b, partner_form(id), hp, hp);
+	call_desc(b, id, hp, hp);
 	entry_add(e, b, sizeof b);
 }
 
@@ -480,8 +480,17 @@ int chips_call_drop(int ai, int form) {
 	return 0;
 }
 
+/* A call's element, its virus's own: the first wheel's its attack's too,
+ * the second's its icon alone. */
+static void call_element(uint8_t *out, int element) {
+	static const uint8_t icons[ELEM_COUNT] = { 10, 0, 1, 2, 3, 5, 8, 6, 9 };   /* BN6_CHIP_ELEMENT's, by ELEM_* */
+	if (element < 0 || element >= ELEM_COUNT) element = ELEM_NULL;
+	out[BN6_CHIP_ATTACK_ELEMENT] = (uint8_t)(element <= ELEM_WOOD ? element : ELEM_NULL);
+	out[BN6_CHIP_ELEMENT] = icons[element];
+}
+
 static void call_record(int id, const uint8_t *table, uint8_t *out) {
-	int ai = partner_ai(id), form = partner_form(id);
+	int ai = partner_ai(id), form = partner_form(id), power = partner_blow(ai, form).power;
 	int art = chips_call_drop(ai, form);
 	if (!art) art = chips_call_drop(ai, PET_V1);
 	if (!art) art = 1;
@@ -494,11 +503,12 @@ static void call_record(int id, const uint8_t *table, uint8_t *out) {
 	out[BN6_CHIP_MB] = (uint8_t)partner_mb(form);
 	out[BN6_CHIP_FAMILY] = PARTNER_ATTACK;
 	out[BN6_CHIP_SUBFAMILY] = (uint8_t)partner_id(ai, form);
-	out[BN6_CHIP_EFFECT_FLAGS] = BN6_CHIP_LEFT_ALONE;
+	out[BN6_CHIP_EFFECT_FLAGS] = BN6_CHIP_LEFT_ALONE | (power ? BN6_CHIP_SHOWS_POWER : 0);
+	call_element(out, enemy_element(partner_id(ai, form)));
 	out[BN6_CHIP_LOCK_ON] = 0;
 	out[BN6_CHIP_LOCK_ON_TYPE] = 0;
 	out[BN6_CHIP_LIBRARY_NUMBER] = 0;
-	put16(out + BN6_CHIP_ATTACK_POWER, 0);
+	put16(out + BN6_CHIP_ATTACK_POWER, (uint16_t)power);
 	put16(out + BN6_CHIP_ID_SORT, (uint16_t)id);
 }
 
@@ -596,7 +606,7 @@ const uint8_t *chips_call(int id, int code, int hp, int max) {
 	uint32_t at = CHIPS_DESCS3 - CHIPS_FREE;
 	uint8_t *b = M.img + at + get16(M.img + at + 2u * (uint32_t)(id & 255));
 	M.img[XREC_SIZE * (uint32_t)id + BN6_CHIP_CODES] = (uint8_t)code;
-	call_desc(b, partner_form(id), hp, max);
+	call_desc(b, id, hp, max);
 	return b;
 }
 

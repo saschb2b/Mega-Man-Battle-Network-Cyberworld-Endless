@@ -26,13 +26,15 @@ LAYER = [
 ]
 
 
-def call(chip, after):
-    # Force the deal only. The first call's own wave lands the finish.
+def call(chip, after, told):
+    """The chip dealt and used on a Mettaur, which its own wave deletes. `told`: a new feat, which MegaMan and Lan speak of on the map."""
     return [
         ('do', f'chip {chip} A 30; foes 01@52'), ('until', f'drawn~{chip}A', 900),
         ('repeat', 'press A; wait 10', 'handpicks=1'), ('do', 'press START; wait 10; press A'),
         ('until', 'hand=1', 600), ('expect', f'nextchip={chip}'), ('until', 'custom>=20', 900),
-        ('do', 'mash A 30; wait 292; mash A 118; mash A 250; wait 100'),
+        ('repeat', 'press A; wait 30', 'called~finishes 1'),
+        ('repeat', 'press A; wait 30', 'screen=map', 40), ('do', 'wait 60'),
+        ('expect', 'talk=' + ('director' if told else 'none')), ('repeat', 'press A; wait 30', 'talk=none'),
         ('expect', 'partner~' + after),
     ]
 
@@ -380,12 +382,12 @@ MANY = {
         ],
     ),
     'growth': dict(
-        GUARDS="Two finishes alone change nothing. Pet and play fetch, give two favorite chips, then evolve "
+        GUARDS="The first finish is a feat MegaMan and Lan speak of, the second none, and both alone change nothing. Pet and play fetch, give two favorite chips, then evolve "
                "at home. CONTINUE keeps the new call, and a fresh run starts with it at full strength.",
         START=HOME,
         STEPS=ENTER + TEAM + BACK + LAYER
-        + call(768, 'form V1 battles 1 calls 1 finishes 1')
-        + call(768, 'form V1 battles 2 calls 2 finishes 2')
+        + call(768, 'form V1 battles 1 calls 1 finishes 1', True)
+        + call(768, 'form V1 battles 2 calls 2 finishes 2', False)
         + [('restart', HOME.replace('seed 3', 'seed 5'))] + ENTER + [
             ('do', 'press A; wait 18; press A; wait 130'),
             ('do', 'chip 131 A 1; chip 131 A 1; wait 5; press L; wait 25'),
@@ -402,6 +404,8 @@ MANY = {
             ('expect', 'partner~1 chip 769 A hp 80 form V2'), ('do', 'wait 180'),
             ('expect', 'growth~scene 245'), ('do', 'press A; wait 16'),
             ('expect', 'growth~1 care 0 food 0'), ('expect', 'den~1 action 2'), ('expect', 'emblems~[Growing up]'),
+            ('do', 'press DOWN; wait 8; press A; wait 12'), ('expect', 'growth~goal V3 row 0'),
+            ('do', 'press UP; wait 8; press RIGHT; wait 8'), ('expect', 'growth~goal Rare row 3'),    # (the row stays, to weigh the two)
             ('restart', '--scene title'), ('repeat', 'press START; wait 40', 'title=menu'),
             ('expect', 'cursor=continue'), ('repeat', 'press A; wait 40', 'scene=emu'),
             ('until', 'place=Virus Den', 1200), ('do', 'wait 120'), ('expect', 'partner~1 chip 769 A hp 80 form V2'),

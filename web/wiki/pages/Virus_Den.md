@@ -2,7 +2,7 @@
 title: Virus Den
 summary: Raise a Virus Pet in the meadow at Lan's HP, call it into battle with a VP chip and keep its evolved forms across runs.
 categories: Home, Viruses, Between_runs
-sources: CHANGELOG.md, docs/GUIDE.md, docs/game/virus-partner.md, docs/game/den-minigames/games.md, docs/game/den-minigames/trips.md, src/core/partner.c
+sources: CHANGELOG.md, docs/GUIDE.md, docs/game/virus-partner.md, docs/game/virus-partner-call.md, docs/game/den-minigames/games.md, docs/game/den-minigames/trips.md, src/core/partner.c
 redirects: Virus_Pet, Virus_Pets, Virus_partner, VP_chip
 image: shots/den-29.png
 caption: The meadow opens up as more families move in
@@ -11,7 +11,7 @@ infobox:
   Needs: BtlrCard from the [[Virus_Battler]]
   Residents: 27 families
   First partners: Mettaur and Gunner
-  Call: One Mega slot, four seconds on the field
+  Call: One Mega slot, one strike a call
 ---
 The **Virus Den** is a meadow in [[Lan's_HP]] where MegaMan can raise a **Virus Pet** and choose it as a partner to fight beside him.
 
@@ -35,9 +35,31 @@ On a dive of the week's [[DeepNet]] the Den stays home and no partner comes alon
 
 Open a resident’s card with L, choose **Team** and pick a chip code. Its heart-marked **VP** chip takes a Mega slot in the [[Folder]]. If there’s no room, it waits in the Pack. A partner can also be chosen in JACK-IN SETUP.
 
-Leave a panel free in MegaMan’s row. Play the chip and the partner takes the frontmost free panel, attacking on its own for four seconds.
+![Swordy V3 cuts a foe in another row, its HP under it](shots/pet-call.png)
 
-Each partner keeps its HP between battles. At zero its chip reads **Resting** and stays out of the draw. Returning to Lan’s HP from a layer heals every partner.
+Leave a panel free in MegaMan’s row and play the chip. The partner takes the frontmost free panel, strikes once with its form’s own attack and goes home. The chip shows what the strike is worth and where it reaches.
+
+- **Hits row** strikes along MegaMan’s row. With nobody in it the partner waits a few seconds for someone to step in, then swings anyway.
+- **Range 2** is Swordy’s sword, two panels ahead.
+- **Finds foe** reaches a foe wherever it stands.
+
+A miss is tried again for five seconds. The first foe a call deletes earns it one more strike. WindBox deals no damage. Its wind moves every foe instead: V1, V3 and Rare blow them to the back column, V2, SP and Rare 2 pull them to the front. A foe deleted in the wind counts as its knockout.
+
+A partner on the field shows its HP and can be hit. Each partner keeps its HP between battles. At zero its chip reads **Resting** and stays out of the draw. Returning to Lan’s HP from a layer heals every partner.
+
+### What a strike deals
+
+The number on the chip is the whole strike’s, so Gunner’s shots and StarFish’s bubbles share it. Atk+ chips add to it. V1 takes 4 MB and V2 takes 8. V3 and Rare take 12, SP and Rare 2 take 20.
+
+| Families | The chip says | V1 | V2 | V3 | SP | Rare | Rare 2 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Mettaur, Piranha, HeadyA, KillrEye, Catack, Champy, OldStov, ScarCrow, PulsBulb, Shrubby, FgtrPlne, Armadill | Hits row | 90 | 120 | 150 | 190 | 150 | 190 |
+| Gunner | Hits row | 90 | 120 | 150 | 210 | 150 | 210 |
+| StarFish | Hits row | 105 | 135 | 165 | 210 | 165 | 210 |
+| Swordy | Range 2, and Finds foe as V3 and Rare 2 | 110 | 130 | 150 | 210 | 160 | 190 |
+| Quaker, HntdCndl, Puffy, ErthDrgn, BombCorn, HonyBmbr, DarkMech, SnakeArm, Cragger | Finds foe | 80 | 110 | 140 | 180 | 140 | 180 |
+| BigHat, Nghtmare | Finds foe | 100 | 130 | 160 | 200 | 160 | 200 |
+| WindBox | Blows, and Pulls as V2, SP and Rare 2 | 6s | 8s | 10s | 12s | 10s | 12s |
 
 ## Evolution
 
@@ -77,5 +99,5 @@ Finish a round to leave a keepsake at the pond. After a guardian, check the bank
 
 ## Gallery
 
-![Choosing Mettaur’s chip code with Team](shots/vp-29.png)
+![Mettaur’s chip on Team’s page, its power and its reach](shots/pet-team.png)
 ![Gunner, Swordy and Mettaur evolve into V2](clips/den-evolutions-29.gif)

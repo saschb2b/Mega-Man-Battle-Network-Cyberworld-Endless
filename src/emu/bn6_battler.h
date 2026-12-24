@@ -93,4 +93,6 @@
                                            * block at the object's +2's high nibble times 16 (MegaMan's +0x90); the place with the camera's
                                            * offset, which its shake moves alike for every object (BN4_CAMERA_SHAKE_SET's twin's) */
 
+#include "bn6_called.h"   /* a virus called to MegaMan's side: its life and what its family's decision reads (the Virus Pet) */
+
 #endif

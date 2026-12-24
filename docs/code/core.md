@@ -32,7 +32,8 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T05:05:00Z }
 | `src/core/rom_ds_songs.c`, `rom_ds_songs.h` | Keeps Double Team DS's songs and sound effects, their instrument banks and waves as the cartridge has them, for [the DS's sound driver](../rom/ds-sound.md). |
 | `src/core/run_crosstalk.c`, `platform_radio.h`, `platform_radio.c` | [Crosstalk](../game/crosstalk.md) fork selection and the local Wi-Fi signal reading. |
 | `src/core/run_train.c` | The one exit a cycle [ChargeMan's train](../game/field-games.md#the-train) stops at, and how hard a course it runs from there. |
-| `src/core/partner.c`, `partner.h`, `xchips_partner.h` | [Virus partners](../game/virus-partner.md), the card's families, care, gifts, battle feats and learned forms across dives, with a chip id for each form. |
+| `src/core/partner.c`, `partner.h` | [Virus partners](../game/virus-partner.md), the card's families, care, gifts, battle feats and learned forms across dives, and what MegaMan and Lan notice after a battle. |
+| `src/core/xchips_partner.c`, `xchips_partner.h` | A partner's chip id for each form, and [what its call deals](../game/virus-partner-call.md#what-a-call-deals): power, the hits that share it and its reach, and a WindBox's wind. |
 | `src/core/frame_pace.c`, `frame_pace.h` | When the loop plays a frame, presents one again or waits: [a frame to a refresh](../engine/frame-pacing.md). Knows neither SDL nor the time. |
 | `src/core/save_work.c`, `save_work.h` | One work at a time on the saves beside the frame, the save queue's writes held till it has read them: [the automatic copy](../engine/saves.md#the-automatic-copy) and the cloud's pack. |
 | `src/core/platform_taps.c` | Taps on the picture, a finger's or the mouse's, beside the touch controls' own fingers, and the zone the [capsule](../game/data-capsule.md) keeps for itself. |

@@ -989,7 +989,15 @@ after your first run with the card. Look for **VP**
 equips it if there's room for a Mega. Otherwise it waits in the Pack.
 Move it in **ChipFolder**. A new partner takes the same place.
 
-Play the chip with an open panel in your row for four seconds of help.
+Play the chip with an open panel in your row. Your partner comes out
+in front, strikes once for the power on its chip and goes home. Most
+hit along your row, so line it up like a Cannon. If nobody's there it
+waits a few seconds for someone to step in. The card tells you which:
+**Hits row**, **Range 2** or **Finds foe**. If it deletes a foe it gets
+one more go. WindBox doesn't strike. Its wind blows every foe to the back
+or pulls them to the front, depending on its form, and whatever you delete
+in it counts as its knockout.
+
 Each partner keeps its HP between battles. At zero its chip says
 **Resting** and stays out of the draw. The trip back to Lan's HP
 heals every partner. Watch for your friend's heart and refilling bar
@@ -1002,8 +1010,9 @@ two different activities, then give it spare Standard chips from the
 Pack. The favorite at the top earns double. Copies in folders stay put.
 
 Choose **Evolve** when all three rows are full. Later forms ask for
-different feats. Browse them with Left and Right. You can earn both
-branches and switch between forms you've learned. Progress carries
+different feats. Browse them with Left and Right. Before you spend a
+chip, **Evolve** shows the HP, MB and power each one brings. You can earn
+both branches and switch between forms you've learned. Progress carries
 over, and your chosen form starts the next run at full strength. In
 the Net Square your best form joins you at full HP.
 

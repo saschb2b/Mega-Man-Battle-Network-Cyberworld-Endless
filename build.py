@@ -3574,6 +3574,12 @@ WIKI_SHOTS = [
             'hold UP+RIGHT 40; wait 60; hold UP+RIGHT 60; wait 60; shot'),
     n24_run(['friend-roll'], '--scene emu --seed 2 --run-depth 1 --dev quiet,friends=7',
             'wait 190; mash B 460; wait 100; by patrol; wait 22; press A; wait 80; ' + 'press A; wait 90; ' * 7 + 'press A; wait 144; shot'),
+    # (the Virus Pet: a Swordy V3's call, its sword in a foe of another row, as virus_partner_calls.py deals it; and
+    # Team's page for Mettaur's chip, as virus_partner.py's team-chip opens it)
+    n24_run(['pet-call'], N24_FIRST.replace('hp=2000', 'hp=400'), N24_LAYER + 'chip 788 A 30; foes 87@61; wait 340; press A; wait 14; press START; wait 10; '
+            'press A; wait 260; status paralysis 900; wait 4; press A; wait 48; shot; wait 2'),
+    n24_run(['pet-team'], '--scene home --run-depth 7 --seed 3 --dev viruses=1',
+            'wait 590; mash A 600; wait 60; place 176 118 3; wait 30; press A; wait 175; press L; wait 30; press A; wait 12; press A; wait 60; shot; wait 2'),
 ]
 SCREENSHOTS += WIKI_SHOTS
 WHOLE_ROMS_A += ('story-lab', 'story-count', 'netcafe', 'friend-roll')
@@ -4195,7 +4201,7 @@ def lint_files():
 
 
 # bn6.h and the headers it includes for the chips', the virus families', the PET's, the panels' and MegaMan's forms' addresses (src/emu/), and the map's buffers' (bn6_map.h)
-BN6_HEADERS = ('bn6.h', 'bn6_attacks.h', 'bn6_chips.h', 'bn6_families.h', 'bn6_pet.h', 'bn6_panels.h', 'bn6_forms.h', 'bn6_navis.h', 'bn6_shop.h', 'bn6_expression.h', 'bn6_sound.h', 'bn6_map.h', 'bn6_battler.h', 'bn6_look.h', 'bn6_field_games.h', 'bn6_train.h')
+BN6_HEADERS = ('bn6.h', 'bn6_attacks.h', 'bn6_chips.h', 'bn6_families.h', 'bn6_pet.h', 'bn6_panels.h', 'bn6_forms.h', 'bn6_navis.h', 'bn6_shop.h', 'bn6_expression.h', 'bn6_sound.h', 'bn6_map.h', 'bn6_battler.h', 'bn6_called.h', 'bn6_look.h', 'bn6_field_games.h', 'bn6_train.h')
 
 
 def lint_rom_data(update):

@@ -3,7 +3,7 @@
  * run's spine in the state): what kind it is, the phase it stands in, how
  * it ended, its busting level and what its RESULT paid, the form MegaMan fights in, his
  * buster's attack, the statuses its enemies are held in, the way he faces
- * and the columns of the foes an attack struck, and a swap's form
+ * and the columns of the foes an attack struck, the Virus Pet's call, and a swap's form
  * and what the form taken off left at work (issue #733). On the map
  * after one, how the last ended. Reading changes nothing. */
 #include "director_state.h"
@@ -18,6 +18,7 @@
 #include "chip_entry.h"
 #include "emu.h"
 #include "glitch.h"
+#include "partner_call.h"
 #include "patrol.h"
 
 /* a guardian's, the rival's, a Navi gate's SP, the Glitch layer's copy, one
@@ -90,6 +91,13 @@ static void aim(FILE *f) {
 	fprintf(f, "megamanfaces %s\nfoeshurt%s\n", faces, n ? hurt : " none");
 }
 
+/* The Virus Pet called in it: its chip, whether it is still out, its HP and its KOs */
+static void call(FILE *f) {
+	PartnerResult r = partner_call_result();
+	if (r.calls) fprintf(f, "called %d %s hp %d finishes %d\n", r.chip, r.out ? "out" : "home", r.hp, r.finishes);
+	else fprintf(f, "called none\n");
+}
+
 /* what the RESULT gives: a chip by its id and code, zenny, HP or BugFrags
  * by their amount (chip_entry.h's reward) */
 static void reward(FILE *f, const char *name, uint16_t r) {
@@ -122,6 +130,7 @@ void battle_state_describe(FILE *f) {
 	statuses(f);
 	ice(f);
 	aim(f);
+	call(f);
 	SwapState sw = battle_swap_state();
 	if (sw.armed) fprintf(f, "swapform %d\nleftovers %d\n", sw.form + 1, sw.leftovers);
 	if (phase != BN6_PHASE_RESULTS) return;

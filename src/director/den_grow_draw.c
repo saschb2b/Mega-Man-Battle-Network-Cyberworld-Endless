@@ -9,6 +9,7 @@
 #include "save.h"
 #include "second_art.h"
 #include "text.h"
+#include "xchips_text.h"
 
 static void meter(int x, int y, int have, int need) {
 	int step = 48 / need;
@@ -35,16 +36,21 @@ static void portrait(int x, int y) {
 	look_text(x + 44, y + 71, partner_rank(form), LOOK_GOLD, LOOK_SHADE, TEXT_CENTER);
 }
 
+/* a form of its own already: what it brings on a dive, and to take it up again where another is in use */
 static void learned(int x, int y) {
 	char line[32];
 	int ai = den.ai, f = den.goal;
+	PartnerBlow blow = partner_blow(ai, f);
 	snprintf(line, sizeof line, "%d HP   %dMB", partner_max(ai, f), partner_mb(f));
-	look_text(x, y + 6, line, LOOK_TEXT, LOOK_PANEL_SHADE, TEXT_CENTER);
-	look_text(x, y + 25, "Earned", LOOK_GOLD, LOOK_PANEL_SHADE, TEXT_CENTER);
-	if (partner_form_now(ai) != f) {
-		look_cursor(x - 51, y + 48);
-		look_text(x, y + 46, "Use form", LOOK_TEXT, LOOK_PANEL_SHADE, TEXT_CENTER);
-	}
+	look_text(x, y + 4, line, LOOK_TEXT, LOOK_PANEL_SHADE, TEXT_CENTER);
+	if (blow.power) {
+		snprintf(line, sizeof line, "Power %d", blow.power);
+		look_text(x, y + 36, xchips_text_reach(blow.reach), LOOK_TEXT, LOOK_PANEL_SHADE, TEXT_CENTER);
+	} else xchips_text_call(line, sizeof line, ai, f);
+	look_text(x, y + 20, line, LOOK_TEXT, LOOK_PANEL_SHADE, TEXT_CENTER);
+	bool now = partner_form_now(ai) == f;
+	if (!now) look_cursor(x - 51, y + 54);
+	look_text(x, y + 52, now ? "Earned" : "Use form", now ? LOOK_GOLD : LOOK_TEXT, LOOK_PANEL_SHADE, TEXT_CENTER);
 }
 
 static void goals(int x, int y) {
