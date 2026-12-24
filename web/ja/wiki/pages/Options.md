@@ -46,7 +46,7 @@ Displayページでは、説明の横でエグゼ6のバトルが流れます。
 
 ## Audio
 
-聞こえるものと、コントローラーが手に伝えるものです。最初の4行は[[Sound|サウンド]]、最後の2行は[[Controls#Rumble_and_triggers|振動とトリガー]]で説明しています。
+聞こえるものと、コントローラーが手に伝えるものです。最初の5行は[[Sound|サウンド]]、最後の2行は[[Controls#Rumble_and_triggers|振動とトリガー]]で説明しています。
 
 | 行 | 選択肢 | 最初の状態 | 表示される機種 |
 | --- | --- | --- | --- |
@@ -54,6 +54,7 @@ Displayページでは、説明の横でエグゼ6のバトルが流れます。
 | **Effects** | 10から1まで、Off | 10 | すべて |
 | **Output** | Speakers、Headphones、Mono | Speakers | すべて |
 | **Sound** | GBA、Soft、mGBA | GBA | すべて |
+| **BN5 music** | DS、GBA | DS | 3本のROMの横に[[Sound#BN5's_music_from_the_GBA|GBA版のエグゼ5]]があるとき |
 | **Vibration** | Strong、Medium、Weak、Off | Medium | コントローラーが振動できるところ |
 | **Trigger effects** | On、Off | On | DualSenseを使っているあいだ |
 

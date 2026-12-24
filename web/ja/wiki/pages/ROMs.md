@@ -50,7 +50,7 @@ infobox:
 
 | ファイル | ゲームの表示 |
 | --- | --- |
-| もう一方のバージョン（Cybeast Falzar、Team ProtoMan） | その名前と、使えるバージョン：「BN6 Cybeast Falzar, not Gregar」 |
+| もう一方のバージョン（Cybeast Falzar、またはDS版の代わりのTeam Colonel、Team ProtoMan） | その名前と、使えるバージョン：「BN6 Cybeast Falzar, not Gregar」 |
 | 欧州版 | その名前と「not the USA or Japanese version」 |
 | ゲームは合っているが、パッチ済み、切り詰め、吸い出しミス | 「changed: patched, trimmed or a bad dump」 |
 | Android・iOSアプリの.zip、ブラウザで40 MiBを超える.zip、またはどの機種でも.7zや.rar | 先にROMを取り出してください |

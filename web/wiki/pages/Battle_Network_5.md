@@ -23,7 +23,7 @@ infobox:
 
 ## The ROM
 
-The slot takes Double Team DS (USA) or its Japanese release, *Rockman EXE 5 DS: Twin Leaders*, a 32 MiB `.nds` file. See [[ROMs]] for their SHA-1s. Its songs play the way a DS plays them, and so do the sounds of the attacks brought over from BN5. Neither GBA edition fills the BN5 slot.
+The slot takes Double Team DS (USA) or its Japanese release, *Rockman EXE 5 DS: Twin Leaders*, a 32 MiB `.nds` file. See [[ROMs]] for their SHA-1s. Its songs play the way a DS plays them, and so do the sounds of the attacks brought over from BN5. Neither GBA edition fills the BN5 slot, but one of them beside the DS file can [[Sound#BN5's_music_from_the_GBA|play the music]].
 
 | System | Where the ROM goes |
 | --- | --- |

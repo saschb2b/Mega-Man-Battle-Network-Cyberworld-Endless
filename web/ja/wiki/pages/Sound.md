@@ -2,7 +2,7 @@
 title: サウンド
 summary: Cyberworld Endlessは、エグゼ6自身の音楽と効果音をGBAが鳴らすとおりに鳴らします。OptionsのAudioページで、音楽と効果音の音量、出力（スピーカー、ヘッドホン、モノラル）、フィルター（GBA、Soft、mGBA）を決められます。
 categories: Setup, Options
-sources: docs/GUIDE.md, docs/engine/sound-out.md, docs/engine/emulation/engine-sound.md, src/core/options_text.c, src/core/options.c
+sources: docs/GUIDE.md, docs/engine/sound-out.md, docs/engine/emulation/engine-sound.md, docs/multirom/music.md, src/core/options_text.c, src/core/options.c
 redirects: Audio
 image: shots/options-audio.png
 caption: OptionsのAudioページ
@@ -51,6 +51,17 @@ Cyberworld Endlessの**サウンド**は、エグゼ6自身のものです。音
 | **mGBA** | RetroArchのmGBAコアにあるmGBAのAudio Filter。ゆるやかなローパスで、レベルが高いほど高音をやわらげます | `sound = mgba` |
 
 mGBAのフィルターのレベルは`settings.ini`の`low_pass`で、5から95まで、mGBA自身の初期値は60です。このゲームはフィルターを48 kHzで動かしているので、いまのRetroArchのコアの60は、ここでは50のように聞こえます。[[Browser|ブラウザ版]]のプレイヤーのメニューにも**Sound**のボタンがあります。
+
+## エグゼ5の音楽をGBA版で
+
+エグゼ5の曲は、[[Battle_Network_5|ツインリーダーズ]]のROMから、DSと同じ鳴らし方で流れます。GBAの『チーム オブ カーネル』と『チーム オブ ブルース』には、同じ曲の別のアレンジが入っています。そちらが好きなら、どちらか1本の未改造の`.gba`を、3本のROMの横に加えてください。曲以外はすべてツインリーダーズから読むので、DSのROMも必要です。
+
+- PCとMac：ファイルをタイトルか[[ROMs_screen|ROMの画面]]にドロップします。
+- スマートフォンとタブレット：ROMの画面でエグゼ5のカートリッジを押し、もう一度押してファイルを選びます。
+- [[Browser|ブラウザ版]]：Playを押す前に、プレイヤーのページにドロップします。
+- 携帯ゲーム機と家庭用ゲーム機：ほかのROMと同じフォルダにコピーし、**BN5 music**を**GBA**にします。
+
+**BN5 music**はAudioページの行で、**DS**か**GBA**を選びます。GBA版のファイルがあるときだけ出ます。流れている曲もすぐに変わり、そのまま保存されます（`settings.ini`の`bn5_music = gba`）。GBAにすると、[[Layers|レイヤー]]、バトル、[[Jukebox|ジュークボックス]]の曲がGBA版になります。DSだけにある5つのバトル曲と効果音は、DSのままです。
 
 ## ネットバトルでは
 

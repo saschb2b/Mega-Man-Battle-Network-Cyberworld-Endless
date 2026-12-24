@@ -2379,11 +2379,12 @@ of them. If you like those better and have **Team Colonel** or **Team
 ProtoMan** as an unmodified `.gba`, add it beside your three ROMs. You still
 need Double Team DS for everything else.
 
-- **PC or Mac.** Drop the file on the [ROMs screen](#the-roms-screen) or on
-  the title. The music changes at once.
-- **Android, iPhone, iPad or the browser.** Pick the file with **ADD FILES**,
-  or as you picked the others in the browser. On the ROMs screen you can also
-  press BN5's cartridge twice.
+- **PC or Mac.** Drop the file on the title or on the
+  [ROMs screen](#the-roms-screen). The music changes at once.
+- **Android, iPhone or iPad.** Press BN5's cartridge on the ROMs screen, then
+  press it again to pick the file. This works on a PC or Mac too.
+- **Browser.** Drop the file on the page before you press **Play**, or click a
+  cartridge there to pick it.
 - **Handhelds and consoles.** Copy it into the folder your other ROMs are in
   and set **BN5 music** to **GBA** in Options' **Audio**.
 
