@@ -365,6 +365,11 @@ const RomRefusal *rom_other(const char code[4]) {
 	return NULL;
 }
 
+bool rom_bn5_gba(const uint8_t *head, long size) {
+	const RomRefusal *r = rom_other((const char *)head + 0xAC);
+	return r && r->slot == SLOT_BN5 && size == ROM_SIZE;
+}
+
 static const char *rejected[ROM_SLOTS];
 
 static const char *wrong_edition(const char code[4]) {
@@ -817,7 +822,19 @@ static bool ds_header(const uint8_t *head) { return head[BN5_DS_LOGO_SUM] == 0x5
 
 static bool xrom_missing(void) { return (roms_missing() & ~ROM_BN6_BIT) != 0; }
 
+/* The folders asked for a ROM so far */
+static char *places[12];
+
+static void place_note(const char *dir) {
+	size_t i = 0;
+	while (i < sizeof places / sizeof *places && places[i] && strcmp(places[i], dir)) ++i;
+	if (i < sizeof places / sizeof *places && !places[i]) places[i] = strdup(dir);
+}
+
+const char *rom_place(int i) { return i >= 0 && i < (int)(sizeof places / sizeof *places) ? places[i] : NULL; }
+
 int xrom_find(const char *dir) {
+	place_note(dir);
 	DIR *d = xrom_missing() ? opendir(dir) : NULL;
 	if (d) {
 		struct dirent *e;
@@ -846,6 +863,7 @@ int xrom_find_beside(void) {
 
 bool rom_find(const char *dir, char *msg, size_t msglen) {
 	rom_find_close = false;
+	place_note(dir);
 	DIR *d = opendir(dir);
 	snprintf(msg, msglen, "Put your Mega Man Battle Network 6: Cybeast Gregar ROM (USA or Japan) in %s", dir);
 	if (!d) return false;
@@ -874,13 +892,14 @@ bool rom_find(const char *dir, char *msg, size_t msglen) {
 	return found;
 }
 
-bool rom_find_in(const char *const *places, size_t count, char *msg, size_t n) {
+bool rom_find_in(const char *const *dirs, size_t count, char *msg, size_t n) {
 	char first[512] = "", close[512] = "";
+	for (size_t i = 0; i < count; ++i) place_note(dirs[i]);
 	for (size_t i = 0; i < count; ++i) {
-		if (rom_find(places[i], msg, n)) {
+		if (rom_find(dirs[i], msg, n)) {
 			/* rom_load_file has checked BN6's neighbours already. */
 			for (size_t k = 0; k < count && xrom_missing(); ++k)
-				if (k != i) xrom_find(places[k]);
+				if (k != i) xrom_find(dirs[k]);
 			return true;
 		}
 		if (!i) snprintf(first, sizeof first, "%s", msg);

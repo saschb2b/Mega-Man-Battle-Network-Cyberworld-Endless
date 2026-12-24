@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "audio.h"
+#include "bn5_gba.h"
 #include "capture.h"
 #include "desktop.h"
 #include "devtools.h"
@@ -62,7 +63,7 @@ typedef struct {
 	const char *start_scene;
 	int run_depth, guardian_navi;
 	int smooth_arg;   /* --smooth-motion on|off, over settings.ini */
-	SoundArgs sound;  /* --sound gba|soft|mgba, --low-pass 5-95, --output speakers|headphones|mono, --music and --effects 0-10|on|off, over settings.ini */
+	SoundArgs sound;  /* --sound gba|soft|mgba, --low-pass 5-95, --output speakers|headphones|mono, --music and --effects 0-10|on|off, --bn5-music ds|gba, over settings.ini */
 	const char *screen_arg;   /* --screen auto|whole|fill|stretch, over settings.ini */
 	/* --setup NET,FOLDER,THREAT,HELPERS[,CROSS[,OFF]] (short or endless,
 	 * then numbers; CROSS the navi whose Cross the run brings, 1-5; OFF the
@@ -338,6 +339,8 @@ static bool game_ready(const Options *o) {
 		return false;
 	}
 	say_roms();
+	if (o->sound.bn5_gba >= 0) bn5_gba_want(o->sound.bn5_gba);
+	bn5_gba_start();
 	save_init();
 	director_friends_open();
 	devtools_veteran();

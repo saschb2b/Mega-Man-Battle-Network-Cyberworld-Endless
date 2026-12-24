@@ -249,6 +249,7 @@ uint32_t mapslot_alloc(const void *bytes, int len) { (void)bytes; (void)len; ret
 /* (another game's songs: no core to copy them into) */
 void emu_write_audio(uint32_t addr, const void *data, const void *shared, size_t len) { (void)shared; emu_write(addr, data, len); }
 void emu_write(uint32_t addr, const void *data, size_t len) { (void)addr; (void)data; (void)len; }
+void emu_read_bytes(uint32_t addr, uint8_t *out, uint32_t len) { (void)addr; memset(out, 0, len); }
 /* (a made-up sprite list at FAKE_SPRITES for npc_sprite.c's reader, test_npc_sprite; nothing anywhere else) */
 #define FAKE_SPRITES 0x08F00000u
 static uint8_t fake_sprites[0x200];
@@ -8512,6 +8513,14 @@ static void test_launcher(void) {
 	CHECK(!xrom_edition("BRKE") && !xrom_edition("BRBE") && !xrom_edition("BRKJ"), "only a DS cartridge fills BN5");
 	CHECK(refuse_slot("BRKE") == SLOT_BN5 && strstr(refuse_why("BRKE", -1), "Double Team DS") &&
 		strstr(refuse_why("BRKJ", -1), "Twin Leaders DS"), "guide GBA players to their region's DS cartridge");
+	uint8_t head[0xB0] = { 0 };
+	for (int i = 0; i < 6; ++i) {
+		memcpy(head + 0xAC, i & 1 ? "BRK" : "BRB", 3);
+		head[0xAF] = (uint8_t)"EEJJPP"[i];
+		CHECK(rom_bn5_gba(head, ROM_SIZE) && !rom_bn5_gba(head, 2 * ROM_SIZE), "BN5's GBA versions told by their code and size (%d)", i);
+	}
+	memcpy(head + 0xAC, "BR6E", 4);
+	CHECK(!rom_bn5_gba(head, ROM_SIZE), "... and Falzar is none of them");
 	CHECK(!strcmp(refuse_why("XXXX", -1), "not BN6 Gregar, BN5 Double Team DS or BN4 Red Sun or Blue Moon"), "launcher: another game refused, BN4 shown");
 	CHECK(refuse_slot("B4BE") < 0 && strstr(refuse_why("B4BE", SLOT_BN4), "Blue Moon (USA)"), "launcher: damaged Blue Moon named");
 	CHECK(rom_edition("BR5E") && rom_edition("BR5J") && !rom_edition("BR5P"), "Gregar's two regions, not Europe's");

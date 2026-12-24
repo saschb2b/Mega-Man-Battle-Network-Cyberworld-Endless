@@ -125,6 +125,9 @@ static const char *const words[] = {
 	"Export, import, or sync your saves across devices",   /* OW_SAVES_NOTE */
 	"ROMs",   /* OW_ROMS */
 	"Check your ROMs or choose a ROM folder",   /* OW_ROMS_NOTE */
+	"BN5 music",   /* OW_BN5_MUSIC */
+	"BN5's songs as Double Team DS plays them",   /* OW_BN5_DS_NOTE */
+	"BN5's songs as its GBA versions play them",   /* OW_BN5_GBA_NOTE */
 };
 _Static_assert(sizeof words / sizeof *words == OW_COUNT, "a word for each OptionsWord");
 
@@ -173,6 +176,13 @@ const char *options_effects_note(void) {
 		"# battles': 10 (their own level) down to 1, each step 3 dB quieter, or 0\n"
 		"# (off) for none. With music at 0 as well, the game makes no sound.\n"
 		"# Options' Audio changes it too.\n";
+}
+
+const char *options_bn5_music_note(void) {
+	return "\n# bn5_music: whose songs BN5's are. ds plays them as Double Team DS does;\n"
+		"# gba as its GBA versions do, from a Team Colonel or Team ProtoMan ROM\n"
+		"# in the ROM folder beside the other three. Songs only the DS has stay\n"
+		"# its own. Options' Audio changes it too, where such a ROM is there.\n";
 }
 
 const char *options_screen_note(void) {

@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "bn5_gba.h"
 #include "display.h"
 #include "fast_forward.h"
 #include "feel_out.h"
@@ -26,6 +27,7 @@ static void setting_read(const char *key, const char *val) {
 	bool on = strcmp(val, "off") && strcmp(val, "no") && strcmp(val, "0");
 	if (!strcmp(key, "music")) sound_heard_set(sound_heard_read(val), sound_heard_effects());
 	if (!strcmp(key, "effects")) sound_heard_set(sound_heard_music(), sound_heard_read(val));
+	if (!strcmp(key, "bn5_music")) bn5_gba_want(!strcmp(val, "gba"));
 	if (!strcmp(key, "fast_forward")) fast_speed_set(fast_speed_read(val));
 	if (!strcmp(key, "fast_music")) fast_music_set(on);
 	if (!strcmp(key, "run")) run_always_set(run_read(val));

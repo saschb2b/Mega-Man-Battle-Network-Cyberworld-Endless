@@ -12,6 +12,7 @@
 #include <SDL.h>
 
 #include "applause.h"
+#include "bn5_gba.h"
 #include "bn6_sound.h"
 #include "ds_song.h"
 #include "gba_sound.h"
@@ -87,6 +88,10 @@ static void theme_parts(void) {
 		mp2k_song_part(theme.rom, theme.song, i, theme.now[i]);
 	}
 }
+
+/* The row of its cartridge's table a song is played from: BN5's as the
+ * player has them (bn5_gba.h), any other's its own number */
+static int row_of(int rom, int song) { return rom == 1 + XROM_BN5_DS_US ? bn5_gba_row(song) : song; }
 
 /* Whether song `song` of ROM `rom` (0 BN6's, 1 + XRomId) is one of Double
  * Team DS's its cartridge is there to play, rather than its copy for MP2K */
@@ -422,23 +427,38 @@ void audio_music_id(int id) {
 	audio_play_song(id, true);
 }
 
+/* (the last song below, and the row it began from) */
+static struct { int rom, song, row; } begun;
+
 /* A cartridge's song on the engine's music player: MP2K's or the DS's
  * driver, whichever plays it, the other's stopped */
 static void song_start(int rom, int song) {
-	printf("music: song %#x of rom %d\n", song, rom);
-	if (on_ds(rom, song)) {
+	const int row = row_of(rom, song);
+	printf("music: song %#x of rom %d\n", row, rom);
+	begun = (__typeof__(begun)){ rom, song, row };
+	if (on_ds(rom, row)) {
 		mp2k_music_stop();
-		ds_song_start(DS_OF_ENGINE, song, 0);
+		ds_song_start(DS_OF_ENGINE, row, 0);
 	} else {
 		ds_song_stop(DS_OF_ENGINE);
-		mp2k_song_start_in(rom, song);
+		mp2k_song_start_in(rom, row);
 	}
 	asked = false;
 }
 
-static void song_stop(int rom, int song) {
-	if (!on_ds(rom, song)) mp2k_song_stop_in(rom, song);
-	else if (ds_song_on(DS_OF_ENGINE) == song) ds_song_hold(DS_OF_ENGINE, true);
+static void row_stop(int rom, int row) {
+	if (!on_ds(rom, row)) mp2k_song_stop_in(rom, row);
+	else if (ds_song_on(DS_OF_ENGINE) == row) ds_song_hold(DS_OF_ENGINE, true);
+}
+
+static void song_stop(int rom, int song) { row_stop(rom, row_of(rom, song)); }
+
+void audio_bn5_moved(void) {
+	if (!audio_on() || theme.on || begun.row == row_of(begun.rom, begun.song)) return;
+	lock();
+	row_stop(begun.rom, begun.row);
+	begun.row = row_of(begun.rom, begun.song);
+	unlock();
 }
 
 void audio_song_start(int rom, int song) {
@@ -463,6 +483,7 @@ static bool pet_ds;
 void audio_pet_start(int rom, int song) {
 	if (!audio_on()) return;
 	lock();
+	song = row_of(rom, song);
 	printf("music: song %#x of rom %d on the PET\n", song, rom);
 	pet_ds = on_ds(rom, song);
 	if (pet_ds) {
@@ -530,7 +551,7 @@ void audio_theme_start(int rom, int song, int share) {
 	lock();
 	song_start(rom, song);
 	gba_sound_pace(OUT_RATE / 60);
-	theme = (__typeof__(theme)){ .on = true, .ds = on_ds(rom, song), .rom = rom, .song = song, .share = share };
+	theme = (__typeof__(theme)){ .on = true, .ds = on_ds(rom, begun.row), .rom = rom, .song = begun.row, .share = share };
 	for (int i = 0; i < THEME_PARTS; ++i) theme.now[i] = theme.to[i] = SOUND_SHARE_ALL;
 	if (theme.ds) ds_song_follow(DS_OF_ENGINE, (DsHeard){ .level = share, .tempo = SOUND_SHARE_ALL });
 	SDL_AtomicSet(&theme_frames, 0);
@@ -550,7 +571,7 @@ void audio_theme_stop(void) {
 	if (!theme.on) return;
 	log_start("theme end", theme.rom, theme.song);
 	lock();
-	song_stop(theme.rom, theme.song);
+	row_stop(theme.rom, theme.song);
 	gba_sound_pace(0);
 	theme.on = false;
 	unlock();
@@ -594,6 +615,7 @@ int audio_song_state(int rom, int song, uint8_t *levels, int max, int *tracks) {
 	/* (no sound to play it on: as if it played, quiet, and never went round) */
 	if (!dev && !offline) return 0;
 	lock();
+	song = row_of(rom, song);
 	int loops = -1;
 	if (!on_ds(rom, song)) {
 		loops = mp2k_song_loops(rom, song);

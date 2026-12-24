@@ -2,6 +2,7 @@
  * screen: the second screen keeps what it shows under the PET. */
 #include "pet_screens.h"
 
+#include "bn5_gba.h"
 #include "bn6.h"
 #include "director_folder.h"
 #include "effects_ds.h"
@@ -56,6 +57,7 @@ void pet_describe(FILE *f) {
 	jukebox_describe(f);
 	run_music_describe(f);
 	music_ds_describe(f);
+	bn5_gba_describe(f);
 	effects_ds_describe(f);
 	library_describe(f);
 	pet_menu_describe(f);

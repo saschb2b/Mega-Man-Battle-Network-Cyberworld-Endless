@@ -44,6 +44,12 @@ static const char *const words[] = {
 	"Cannot open this zip. Extract the ROM first",   /* W_BAD_ZIP */
 	"Cannot read this file or folder",   /* W_UNREADABLE */
 	"Choose a .gba or .nds ROM",   /* W_NOT_ROM */
+	"Prefer BN5's GBA music? Press again to add Team Colonel or ProtoMan.",   /* W_GBA_ASK */
+	"BN5's GBA version is in. Choose BN5 music in Options' Audio.",   /* W_GBA_HERE */
+	"BN5 now plays its GBA music. Options' Audio changes it.",   /* W_GBA_ON */
+	"BN5 now plays its GBA music.",   /* W_GBA_TOO */
+	"Could not save a copy: keep the original for next time.",   /* W_GBA_LOST */
+	"No BN5 music to read in this file",   /* W_GBA_SILENT */
 };
 _Static_assert(sizeof words / sizeof *words == W_COUNT, "a word for each LauncherWord");
 
@@ -142,6 +148,10 @@ void note_alt(unsigned kind, char *out, size_t n) {
 	if (kind & PICK_FILES) snprintf(out, n, "Select .gba, .nds or .zip files, including files in Downloads.");
 	else if (kind & PICK_FOLDER) snprintf(out, n, "Check this folder and one level inside it. Only matching ROMs are copied.");
 	else snprintf(out, n, "Check Downloads, your ROM library and the game's ROM folder again.");
+}
+
+void note_gba_put(const char *folder, char *out, size_t n) {
+	snprintf(out, n, "Prefer BN5's GBA music? Put Team Colonel or ProtoMan in %s.", folder);
 }
 
 void note_added(unsigned added, unsigned already, unsigned in, char *out, size_t n) {

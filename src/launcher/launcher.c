@@ -16,6 +16,7 @@
 
 #include "compat.h"
 #include "audio.h"
+#include "bn5_gba.h"
 #include "game.h"
 #include "gfx.h"
 #include "launcher_ask.h"
@@ -50,6 +51,7 @@ static void say(const char *s, int kind) {
 	snprintf(L.note, sizeof L.note, "%s", s);
 	L.note_kind = kind;
 	L.note_focus = L.focus;
+	L.note_asks = false;
 }
 
 /* a sound where the game's are up (over the title: there are none before
@@ -133,11 +135,12 @@ static void reload(bool automatic, const PickResult *reply) {
 	roms_reload(L.rom_dir, use_defaults, &scan);
 	L.looked_at = L.t;
 	const char *said = reply ? reply->text : msg;
+	bool gba = reply && roms_picked_gba(&scan);
 	if (reply && reply->status == 2) {
 		scan.rejected = 1;
 		snprintf(scan.problem, sizeof scan.problem, "%.*s", (int)sizeof scan.problem - 1, said);
 	}
-	if (*said && scan.before == roms_loaded()) {
+	if (*said && !gba && scan.before == roms_loaded()) {
 		if (!automatic || !L.note[0]) say(said, NOTE_BAD);
 	} else report(&scan, automatic);
 }
@@ -268,6 +271,30 @@ static void leave_for_game(void) {
 	if (L.begin) L.begin();
 }
 
+/* A on BN5's cartridge, in already: its GBA version's music, for the player
+ * who looks for it. Nothing else on this screen speaks of it
+ * (docs/multirom/music.md). Whether A was pressed a second time, for the
+ * chooser */
+static bool gba_wanted(void) {
+	char put[700], dir[600];
+	bool here = bn5_gba_there(), can = (L.kinds & (PICK_FILE | PICK_FILES)) != 0;
+	if (!here && can && L.note[0] && L.note_asks) return true;
+	shown_path(L.rom_dir, dir, sizeof dir);
+	note_gba_put(dir, put, sizeof put);
+	say(here ? launcher_word(W_GBA_HERE) : can ? launcher_word(W_GBA_ASK) : put, NOTE_INFO);
+	L.note_asks = !here && can;
+	sound(SFX_SELECT);
+	return false;
+}
+
+/* The chooser a slot opens: files for BN5's GBA version, whatever a phone's
+ * cartridges ask for */
+static int chooser_for(int slot) {
+	if (slot == FOCUS_ALT) return L.kinds & PICK_FILES ? PICK_FILES : PICK_FOLDER;
+	if (roms_have(slot) && L.kinds & PICK_FILES) return PICK_FILES;
+	return L.kinds & PICK_FILE ? PICK_FILE : PICK_FOLDER;
+}
+
 static void activate(int what) {
 	if (pick_busy()) return;
 	if (what == FOCUS_COPY) { copy_pressed(); return; }
@@ -280,9 +307,8 @@ static void activate(int what) {
 	}
 	int slot = what == FOCUS_PLAY ? launcher_target() : what;
 	if (slot == FOCUS_PLAY) { leave_for_game(); return; }
-	if (slot < 0 || (slot < SLOTS && roms_have(slot))) return;
-	int kind = slot == FOCUS_ALT ? (L.kinds & PICK_FILES ? PICK_FILES : PICK_FOLDER) :
-		(L.kinds & PICK_FILE ? PICK_FILE : PICK_FOLDER);
+	if (slot < 0 || (slot < SLOTS && roms_have(slot) && !(slot == SLOT_BN5 && gba_wanted()))) return;
+	int kind = chooser_for(slot);
 	if (!(L.kinds & kind)) { reload(false, NULL); return; }
 	if (pick_open(kind, slot == FOCUS_ALT ? -1 : slot)) {
 		L.busy_slot = slot;
@@ -395,6 +421,10 @@ static void enter(void) {
 	share_news(old, sizeof old, &whole);
 	if (!L.note[0]) L.focus = launcher_target();
 	if (!pick_folder(L.folder, sizeof L.folder)) L.folder[0] = 0;
+	/* (BN5's GBA version, put in the ROM folder by hand since: looked for
+	 * now, so that a phone's picker is told by what it adds) */
+	bn5_gba_look();
+	bn5_gba_there();
 	saves_line();
 }
 
