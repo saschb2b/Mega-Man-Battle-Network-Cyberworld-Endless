@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "Small handhelds"
 description: "The owner's rule that no handheld is dropped for being old or small: what the PSP and the New 3DS leave out (`src/core/lean.h`), the PSP's 51 MB, and what a new feature is held to."
 tags: [engine, emulation, platforms]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T12:50:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T22:45:00Z }
 ---
 
 # Small handhelds
