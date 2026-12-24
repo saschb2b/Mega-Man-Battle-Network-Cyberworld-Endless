@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "Unknown"
-description: "What's built of the caller nobody knows, once the other MegaMan is home: what Dad told a new helper the night it began, a wall of everywhere MegaMan has ever been, a light that climbs from layer 34 to 12 and stops, who waits at an act's end then, how Dad ends his sentence, and what it draws."
+description: "What's built of the caller nobody knows, once the other MegaMan is home: what Dad told a new helper the night it began, a wall of everywhere MegaMan has ever been, a light that climbs from layer 34 to 12 and stops, who waits at an act's end then, how Dad ends his sentence, what it draws, the breakfast he owed them, and the last question."
 tags: [game, design, story]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T00:45:00Z }
 sources:
@@ -13,8 +13,8 @@ sources:
     author: human:saschb2b
   - resource: "Owner's call of 23 December 2026 on the same page: numbered lines and a .BAT name are only a script, and it has to read as somebody telling an AI what to do"
     author: human:saschb2b
-  - resource: "src/director/camp_unknown.c, camp_album.c, camp_door.c, camp_drawing.c, boss_caller.c, layer_story.c, call_words.c, src/core/story.c, tests/scenarios/unknown_caller.py, at_the_door.py and what_it_drew.py"
-    title: "The scenes, the picture book, the last fight, the calls, how far a profile is and what is checked"
+  - resource: "src/director/camp_unknown.c, camp_album.c, camp_door.c, camp_drawing.c, camp_kitchen.c, boss_caller.c, layer_story.c, call_words.c, src/core/story.c, tests/scenarios/unknown_caller.py, at_the_door.py, what_it_drew.py and is_it_breakfast.py"
+    title: "The scenes, the picture book, the last fight, the kitchen, the calls, how far a profile is and what is checked"
 ---
 
 # Unknown
@@ -342,6 +342,102 @@ evening](both-of-them.md#a-body), and something had been after him.
 >
 > **MegaMan, the other** · ...It wasn't after me. It was CATCHING me.
 
+## Is it breakfast?
+
+The run after they know what the hand was begins where the game began: at 4:12 in
+the morning, on the city in the window, Dad's back and his keys. The woman walks
+over to him.
+
+> **Woman** · What did the town say,Doctor?
+>
+> **Dr. Hikari** · I told them I'm sorry.
+>
+> **Dr. Hikari** · ...One lady asked if it could do it again.
+
+Then comes the first line of the game, and it isn't hers this time.
+
+> **The small light** · Go home,Doctor! You promised your boys breakfast.
+>
+> **Woman** · ...That's MY line.
+>
+> **Dr. Hikari** · ...Five more minutes.
+
+So it turns his lamp off, and the room, and the wall. "DOCTOR!!!" shouts the man,
+as he did that night, but nothing shakes. "...Look," says the woman. In the window
+the city goes dark street by street, and with every street more stars come out.
+Two lights stay on, on the dark glass, far apart and in the same slow beat: one
+yellow, one grey.
+
+> **Woman** · UNKNOWN!! Lights ON!
+
+Not one of them. "...I'm going. I'm going."
+
+At 6:00 there's light on the stairs. "Lan! Wake up! It's your dad!" "...Five more
+minutes..." "LAN!!! He's in the KITCHEN!" Downstairs the lamp is on, the pan smokes,
+and for the first time all three of them are in that room in the morning. "It's
+smoking,honey." "...Is it supposed to?"
+
+> **Lan** · ...Is it breakfast?
+>
+> **Dr. Hikari** · ...It is,Lan. Sorry I'm late.
+>
+> **Lan** · ...You're not. I overslept!
+
+Lan had asked that on the first morning, too. The answer was "...Not today,Lan."
+The last picture is the lab with nobody in it. His lamp goes on by itself and stays
+on, and on the dark glass there's the spot.
+
+Then it's day, and nobody rings. "You had FIVE eggs,Lan!" Dad is still by the stove
+for whoever goes down, and the seven people in town who had something to say of the
+first blackout know whose doing the second was. The old lady had her chair out already.
+
+### Tomorrow's Net
+
+The next run begins with the other MegaMan. He says what goes on down there, and
+it's why there's a next run at all, and why no two Nets are the same.
+
+> **MegaMan, the other** · Unknown's way down there,Lan.
+>
+> **MegaMan, the other** · It's building tomorrow's Net.
+>
+> **MegaMan** · All by itself?
+>
+> **MegaMan, the other** · ...Dad says nobody goes down alone.
+>
+> **Lan** · Then we're going,too!
+
+From then on MegaMan says goodbye at an act's last pad, so that it doesn't think he's
+gone. "See you tomorrow,Unknown!" It says so back. On later runs it's the one who
+says so first, at the end of one act in every other run (`layer_story_parts`).
+
+The run after that begins with his last call. "Unknown won't go to sleep." "Why not?"
+"There's something under the bed." "...It hasn't GOT a bed." "That's what I said."
+
+## Which one?
+
+That run ends with the last evening, before its card. Dad's page is open once more,
+and there are four lines on it now.
+
+> Please watch over MegaMan.\
+> If he's lost,bring him home.\
+> When he's home,come home.\
+> Good night.
+
+There's a name in the field, UNKNOWN. The light in the frame gets slower, and the
+page says ASLEEP. He turns his lamp off and goes home. The other MegaMan sits on
+the floor in front of the wall, and the man comes by.
+
+> **Man in the white coat** · ...Is it asleep?
+>
+> **MegaMan, the other** · Shh. ...Yeah.
+
+They look up. On the dark glass are the two lights, the yellow one and the grey
+one.
+
+> **Man in the white coat** · ...Which one?
+
+The story ends on that, and [nobody answers it](unknown-caller.md#what-nobody-knows).
+
 ## What everybody says then
 
 Nothing on a layer has changed but how they take it. The same calls come where
@@ -372,6 +468,12 @@ face on the PET is the small light, on the layers as in the lab.
 | AsterLand's SubChip seller | Between the first evening and the second | "There's a copy of my shop down there!?" "With ME in it!?" "...Is it busy?" |
 | ... | After it has drawn | "A letter came. To the RIGHT house." It's a drawing. "Nice duck!" "That's your father,Lan." No letter goes to the old house any more |
 | The Archiver | After it has drawn, to whoever knows that nobody ever comes for his chips | "SOMEBODY CAME FOR THEM!" "MY LIST SAYS UNKNOWN!" "HE SAID THANKS!" |
+| Yai, in AsterLand | After it has drawn, to whoever has met her there | "An ADDRESS!? That's THREE!" She has caught Dad at two before. "You're COUNTING them!?" "Somebody has to!" |
+| Dad, by the stove | The morning he has made breakfast | "How were they,Lan?" "...Black." "The next ones will be better!" And it has rung to ask whether it was breakfast |
+| Lan's mother | That morning | "I know. I had two." |
+| ... at dinner | The first time he's home for it after that, and the [fifth plate](both-of-them.md#a-fifth-plate) is laid | "...SIX plates!?" "For Unknown,of course." "Your father got you a sitter. To the wrong house." |
+| Chaud | At the end of his next call | "...He came home for breakfast?" "Yeah! He burned the eggs!" "...Lucky you." |
+| Mayl, at the bus stop | After the breakfast | "It said UNKNOWN,so I picked up!" "It asked if I had a minute!" "I said sure!" "...It was so happy it hung up." |
 | MegaMan, at the Nest | After the picture book, once | "What growls down there?" "...The page I keep at the bottom." Whoever has fought the beast asks why it's always at the bottom |
 | Dad, as the Cybeast stirs | From the first evening on | "It's awake! Put it back to sleep!" Until then he thought the beast copied everything |
 
@@ -384,7 +486,8 @@ The night before a Nest belongs to dinner, so no evening falls on it. Where a
 dive has one of these evenings and one of [his calls](both-of-them.md#he-rings)
 to tell, the call waits for the next way home.
 
-START ends each of the scenes, and a quit halfway starts it over. The battle and
+START ends each of the scenes, but for the breakfast's, where it leads from the lab
+to Lan's room first. A quit halfway starts a scene over. The battle and
 its words can't be skipped as one, but A and B page them as they do any
 guardian's.
 
@@ -395,13 +498,16 @@ as [the other scenes](base-camp.md#built-and-checked) are, and `camp_words.c` ha
 their words. `camp_door.c` hangs the pages on their threads and lets them go.
 `camp_drawing.c` has each drawing as a list of strokes. Its pen's way is worked out
 a picture a frame before any of it shows, and it's the same each time.
+`camp_kitchen.c` is the lamp over the stove and what comes out of the pan. The stars
+come out in `camp_wall.c`, a share of the city's windows at a time.
 `boss_caller.c` is the last fight on top of [the guardian's own
 staging](bosses/sequence.md). `layer_story.c` says which call a layer has,
 `call_words.c` what it is. How far a profile is told is asked in `src/core/story.h`, so that the
 people in town and the Net's own lines can go by it.
 
 `--dev story=18`, `19` and `20` rehearse the evenings from `--scene town`, `21`
-the morning, `22` the door and `23` the drawing.
+the morning, `22` the door, `23` the drawing, `24` the breakfast and `25` the last
+evening.
 `storytold=` and `storynoted=` put a run wherever a call needs it
 ([the switches](../devtools/dev-menu.md#the-storys-scenes)).
 
@@ -413,12 +519,14 @@ after it, the last fight with a quit in the middle of its words and one before
 its prize, a loss to it and the act it has come up by then, a legend in its
 place, the door, and its name. `tests/scenarios/what_it_drew.py` ends runs with the
 drawing, a lost one and a won one, with START through it, and plays what's said of
-it later. `tests/test_core.c` checks that what Dad writes
+it later. `tests/scenarios/is_it_breakfast.py` plays the breakfast from the lab to
+Dad by the stove, with START through it as well, the two calls after it, the last
+evening, and what the others have to say. `tests/test_core.c` checks that what Dad writes
 fits its page, that his last sentence has no end until he writes it, and that
 the voice has said nothing new.
 
 ## What comes next
 
-Whoever stops playing here has an ending. It's home, somebody told it so, and they
-know why it waved. A breakfast that's still owed, and what's in that corner, are
-[the rest of the story](unknown-caller.md#still-to-build).
+Whoever stops playing here has an ending. It's home, it has a name, and he was home
+for breakfast. What's in that corner is
+[the rest of the story](unknown-caller.md#still-to-build), and nobody will explain it.

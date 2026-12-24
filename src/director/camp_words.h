@@ -44,6 +44,10 @@ enum CampLine {
 	SAY_AT_THE_DOOR, SAY_LIKE_THAT_NIGHT, SAY_CUTTING_IT, SAY_LEAVE_OPEN, SAY_SORRY_LATE, SAY_I_HEAR_YOU, SAY_ITS_GOOD, SAY_YOUR_LAMP,
 	/* ... and what it draws of that first night */
 	SAY_IT_DRAWS, SAY_WAS_ASLEEP, SAY_OLD_HOUSE, SAY_ADDRESS, SAY_THAT_WAS_YOU, SAY_IT_IS_SIR, SAY_MINES_MINE, SAY_SHUT_THE_DOOR, SAY_IS_THAT_IT, SAY_NOT_UNKNOWN,
+	/* ... and that night once more, with another end, and the morning after it; */
+	SAY_THE_TOWN, SAY_HER_LINE, SAY_LOOK, SAY_LIGHTS_ON, SAY_IM_GOING, SAY_IN_THE_KITCHEN, SAY_IM_UP, SAY_ITS_SMOKING, SAY_IS_IT_BREAKFAST, SAY_IT_IS, SAY_OVERSLEPT,
+	/* ... and the last of it */
+	SAY_ASLEEP, SAY_WHICH_ONE,
 	/* before each friend's job: Roll, GutsMan, Glide, Mick's Navi, Tab's (friends.h's order) */
 	SAY_FOR_ROLL, SAY_FOR_GUTS, SAY_FOR_GLIDE, SAY_FOR_MICK, SAY_FOR_TAB,
 	CAMP_LINES
@@ -59,7 +63,8 @@ enum CampRead {
 	READ_NAME, READ_ENDING, READ_SIGNAL, READ_LOST, READ_NO_END, READ_UNKNOWN, READ_ITS_NAME,
 	READ_NEW, READ_NAME_OF, READ_TELL, READ_LISTENS, READ_THINKS, READ_STARTS,   /* (the page he was at that night, */
 	READ_WATCH, READ_BRING, READ_THIRD,   /* and what he wrote on it: '|' its next line; */
-	READ_REST, READ_DONE, READ_FIVE,   /* the end of the third, much later) */
+	READ_REST, READ_DONE, READ_FIVE,   /* the end of the third, much later; */
+	READ_NIGHT, READ_ASLEEP,   /* and one more, the last) */
 	READ_STARTED, READ_BY,
 	READ_THE, READ_ENDLESS,   /* (in the letters of capitals.c) */
 	READ_SKIP,

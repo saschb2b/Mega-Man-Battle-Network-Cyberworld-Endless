@@ -1,7 +1,7 @@
 ---
 type: Feature
 title: "12. Lan's mother"
-description: "Lan's mother in his house (`src/world/mom.c`, `src/director/home_mom.c`): her chores at each hour of the run's day, how she and Lan keep out of each other's way, what she says asked and unasked, the night his father is home for dinner, with a fifth plate once two MegaMen are home, and her husband's keynote, which she was at."
+description: "Lan's mother in his house (`src/world/mom.c`, `src/director/home_mom.c`): her chores at each hour of the run's day, how she and Lan keep out of each other's way, what she says asked and unasked, the night his father is home for dinner, with a fifth plate and later a sixth, the one morning he has made breakfast, and her husband's keynote, which she was at."
 tags: [world, home, voice, town]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T00:45:00Z }
 sources:
@@ -38,6 +38,7 @@ has been at something for a while. Come in twice and it is something else.
 | Afternoon | The shopping list at the fridge, the shoe rack, her own picture, which won't hang straight, the TV |
 | Evening | The stove, the counter, the front door in case it is her husband, the fridge |
 | Night | [Dinner](#the-night-he-is-home), behind the counter |
+| One morning | The dishes and the garden's door. [He is at the stove](#the-morning-he-is-home) |
 
 BN6 drew her standing and walking and nothing else. So her hands are her
 steps: at the stove she shifts between pan and oven, along the TV she
@@ -114,8 +115,19 @@ for it.
 
 The first such night is the same for everybody. Later ones differ, and in
 December he came for the cake. The first after [the other MegaMan has come
-home](../../game/both-of-them.md#a-fifth-plate) has five plates. Asked again, she has a word for the two who
+home](../../game/both-of-them.md#a-fifth-plate) has five plates, and one after [that
+morning](#the-morning-he-is-home) six. Asked again, she has a word for the two who
 leave in the morning, and he would like to measure his dinner.
+
+## The morning he is home
+
+Once in the story he gets home for the breakfast he [owed
+them](../../game/unknown.md#is-it-breakfast), and makes it. The scene ends in this
+kitchen: Lan on the stool, Dad at the stove, the pan smoking. It borrows her and
+him from the house as they are and brings a Lan of its own
+(`mom_scene_set`), since the player's stands where the scene began. Lan's room
+comes next, by day, and whoever goes down finds the two of them still there.
+She had two of the eggs. He asks how they were.
 
 ## Her husband's keynote
 
@@ -147,7 +159,8 @@ moment and starts the talk. So her lines can name what she is doing now.
 
 What a visit has said (`V`) goes with the act, so Lan back from a [trip to
 an older area](going-back.md) does not hear it all again. The profile keeps
-two bits: told of the keynote, dined with him.
+a bit for each thing said once (`Profile.mom`): told of the keynote, dined with him,
+the fifth plate and the sixth, and three about what nobody has a name for.
 
 The state says `mom fridge busy at 72 -62`, `momasked`, `dad home` and
 `tv keynote` ([Scenarios](../../devtools/scenarios.md)). A new chore needs

@@ -1,5 +1,5 @@
 /* Lan's mother in his house, and his father at its table on a run's last
- * night (docs/world/home/mom.md): BN6's own characters as its own NPCs,
+ * night and one morning (docs/world/home/mom.md): BN6's own characters as its own NPCs,
  * whose scripts the engine moves between frames. She has chores about the
  * house, others at each hour of the run's day, and walks from one to the
  * next. What they say is the director's (src/director/home_mom.c), which
@@ -24,10 +24,11 @@ typedef enum {
 	MOM_CHORES
 } MomChore;
 
-enum { MOM_MORNING, MOM_AFTERNOON, MOM_EVENING, MOM_NIGHT, MOM_HOURS };
+enum { MOM_MORNING, MOM_AFTERNOON, MOM_EVENING, MOM_NIGHT, MOM_BREAKFAST /* the one morning he is home: he has made it */, MOM_HOURS };
 
 /* The house as Lan finds it from now on: the hour (his father home at
- * night: said before mom_indoors), and whether she watches the keynote. */
+ * night, and for breakfast: said before mom_indoors), and whether she
+ * watches the keynote. */
 void mom_day(int hour, bool watching);
 /* Them among the people of map (group, number), where that is the house. */
 void mom_indoors(NpcList *npcs, int group, int number);
@@ -35,6 +36,10 @@ void mom_indoors(NpcList *npcs, int group, int number);
 void mom_frame(bool spoken_with);
 /* Lan is elsewhere: she goes about it anew when he comes in. */
 void mom_away(void);
+/* That breakfast is a scene (camp.h): one of them, or a Lan of its own, at
+ * world (x, y), `z` above the floor, as animation `anim` until told again. */
+enum MomCast { MOM_HERSELF, MOM_HUSBAND, MOM_SON };
+void mom_scene_set(int who, int x, int y, int z, int anim);
 
 /* What she is at or on her way to, and whether she walks; where she is. */
 MomChore mom_chore(bool *walks);

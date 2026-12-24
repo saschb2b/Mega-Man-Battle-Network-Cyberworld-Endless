@@ -4,6 +4,7 @@
 
 #include <stdio.h>
 
+#include "camp.h"
 #include "director_duel.h"
 #include "director_state.h"
 #include "pacing.h"
@@ -25,7 +26,12 @@ static const char *challenge(void) {
 	}
 }
 
-const char *duel_call_words(void) {
+/* Somebody's father was home for breakfast (docs/game/unknown-caller.md),
+ * and Chaud has heard of it: once, at the end of what he rings about */
+static bool heard_of_breakfast(void) { return story_told(CAMP_BREAKFAST) && !story_noted(NOTE_LUCKY); }
+void duel_called(void) { if (heard_of_breakfast()) camp_story_note(NOTE_LUCKY); }
+
+static const char *call_words(void) {
 	static char call[400];
 	if (layer_objs_duel_later)
 		return pacing_act(run.depth) == 0
@@ -48,6 +54,12 @@ const char *duel_call_words(void) {
 	snprintf(call, sizeof call, "@C %s|@C %s%s|@L %s", opening, test, stake,
 		layer_objs_duel_rung == 2 ? "Finally!" : "Hey,MegaMan! Hear that!?");
 	return call;
+}
+
+const char *duel_call_words(void) {
+	static char both[520];
+	snprintf(both, sizeof both, "%s%s", call_words(), heard_of_breakfast() ? "|@C ...He came home for breakfast?|@L Yeah! He burned the eggs!|@C ...Lucky you." : "");
+	return both;
 }
 
 /* A rematch can answer the particular loss. A tied clock still belongs

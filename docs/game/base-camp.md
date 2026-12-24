@@ -139,6 +139,8 @@ after an act, after its end. Nothing of a dive waits for one.
 | **Five in the morning** | The dive after them begins | Lan asleep, two of one name on the line, and Dad who says so at once. [What stands there](unknown.md#it-stands-there) |
 | **The door** | Home from [the last fight](unknown.md#the-last-fight) | The first night once more, and this time nobody cuts the line. [How he ends his sentence](unknown.md#the-door) |
 | **What it drew** | The end of the run it got its name on, lost or won | Lan has come up to the lab. [The first night once more](unknown.md#what-it-drew), in crooked lines, and a corner nobody drew in |
+| **Is it breakfast?** | The run after they know [what the hand was](unknown.md#what-the-hand-was) begins | The game's first picture once more, and this time he goes. [Lan's kitchen](unknown.md#is-it-breakfast) with all three of them in it |
+| **Which one?** | The end of the run after the next | A night at the lab, and [the story's last question](unknown.md#which-one) |
 | **Before a friend's job** | Home, once a friend is trusted with it | [Below](#the-friends) |
 
 The hours are the [town's own](../world/home/time-of-day.md). The bay
@@ -305,7 +307,8 @@ they were standing on a minute ago.
 | The week's net, a typed seed | Nothing. Someone may be racing it |
 
 START ends a scene's part and never more than that. In the opening it
-goes from the lab to Lan's room and from there to the dive. In the ending
+goes from the lab to Lan's room and from there to the dive, and so it does
+where [he goes home](unknown.md#is-it-breakfast) after all. In the ending
 it goes to the run's card, and the first time on to what comes after the
 card. Looked back on, the card is followed by the title at once. A fifth
 win costs a few presses.
@@ -352,7 +355,9 @@ his desk, so there was nothing under it. Here that side is finished: its
 drawers go on to an end of their own, and his coffee stands on it. So does
 a lamp of our own drawing. From the evening on it's the light he sits in,
 and when the power goes it goes, too. A last sheet joins what he's pinned up
-once [somebody has drawn it](unknown.md#what-it-drew). It's
+once [somebody has drawn it](unknown.md#what-it-drew). The city's windows are lit
+one by one, so that they can go out a street at a time, and there's a star behind
+many of them. It's
 built in `src/map/sci_lab.c`, its format in [the real world's maps](../rom/world.md).
 
 The crew are BN6's: a man in a white coat, a woman, and one of SciLab's

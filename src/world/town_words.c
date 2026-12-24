@@ -98,7 +98,7 @@ const char *town_folk_words(int cat, int sprite, const char *place_line) {
 	int biome = 0, navi = town_news_guardian(&biome);
 	/* (the night the Net was copied, all of them the morning after it, and
 	 * one the whole of that first run: she looked up) */
-	bool still = town_call == TOWN_CALL_MORNING || (sprite == OLD_LADY && profile.story && !profile.runs);
+	bool still = town_call == TOWN_CALL_MORNING || town_call == TOWN_CALL_FED || (sprite == OLD_LADY && profile.story && !profile.runs);
 	const char *of_the_night = still ? town_morning_folk(cat, sprite) : NULL;
 	if (of_the_night) return of_the_night;
 	if (cat == 7 && sprite == NEWS_PROG) return news_words(w, sizeof w, navi, biome);

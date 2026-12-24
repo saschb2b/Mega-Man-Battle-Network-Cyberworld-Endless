@@ -8,6 +8,7 @@
 #include "camp_drawing.h"
 #include "camp_stage.h"
 #include "director.h"
+#include "director_echo.h"
 #include "director_home.h"
 #include "duty.h"
 #include "flags.h"
@@ -96,6 +97,13 @@ void camp_story_left(void) {
 
 /* ---- a run's start ---- */
 
+/* Its steps come one a dive: whether this one has had none so far */
+static bool no_step_yet(void) { return profile.story_dive != run.seed; }
+
+/* The breakfast he promised them that night, on the dive after they have
+ * seen what the raised hand was */
+static bool feeds(void) { return camp_story_noted(NOTE_WAVED) && !told(CAMP_BREAKFAST); }
+
 bool camp_story_start(void) {
 	if (rehearsed()) return camp_begin(director_dev_story, CAMP_TO_ROOM, CAMP_AT_ONCE);
 	if (!on()) return false;
@@ -103,16 +111,27 @@ bool camp_story_start(void) {
 	 * told here, before the next) */
 	if (profile.story_now == CAMP_ENDING && !told(CAMP_ENDING)) return camp_begin(CAMP_ENDING, CAMP_TO_ROOM, CAMP_AT_ONCE);
 	if (!told(CAMP_OPENING)) return camp_begin(CAMP_OPENING, CAMP_TO_ROOM, CAMP_AT_ONCE);
-	return told(CAMP_RISES) && !told(CAMP_STOPPED) && profile.story_dive != run.seed && camp_begin(CAMP_STOPPED, CAMP_TO_ROOM, CAMP_AT_ONCE);
+	int scene = !no_step_yet() ? CAMP_NONE : told(CAMP_RISES) && !told(CAMP_STOPPED) ? CAMP_STOPPED : feeds() ? CAMP_BREAKFAST : CAMP_NONE;
+	return scene && camp_begin(scene, CAMP_TO_ROOM, CAMP_AT_ONCE);
 }
 
 /* Whether whoever waits down there has come up again since the last dive:
  * not on the one that began with it standing there */
 static bool comes_closer(void) {
-	return told(CAMP_STOPPED) && !camp_story_noted(NOTE_MET) && profile.story_dive != run.seed && story_stands_on() > FIRST_ACT && story_closer() < STORY_ACTS_CLOSER;
+	return told(CAMP_STOPPED) && !camp_story_noted(NOTE_MET) && no_step_yet() && story_stands_on() > FIRST_ACT && story_closer() < STORY_ACTS_CLOSER;
+}
+
+/* Once it has drawn that night: what they make of it, the breakfast, and
+ * the other MegaMan's two calls about it, one of them a dive */
+static int after_it_drew(void) {
+	if (!told(CAMP_DREW) || !no_step_yet()) return TOWN_CALL_NONE;
+	if (!camp_story_noted(NOTE_WAVED)) return TOWN_CALL_WAVED;
+	if (feeds()) return TOWN_CALL_FED;
+	return !camp_story_noted(NOTE_GOING) ? TOWN_CALL_GOING : !camp_story_noted(NOTE_BED) ? TOWN_CALL_BED : TOWN_CALL_NONE;
 }
 
 int camp_story_call(void) {
+	if (rehearsed() && director_dev_story == CAMP_BREAKFAST) return TOWN_CALL_FED;
 	if (!on()) return TOWN_CALL_NONE;
 	/* (asked before the opening begins, and whoever has dived already only
 	 * looks back on that night) */
@@ -124,7 +143,8 @@ int camp_story_call(void) {
 		profile_save();
 		return TOWN_CALL_CLOSER;
 	}
-	if (told(CAMP_DREW) && !camp_story_noted(NOTE_WAVED) && profile.story_dive != run.seed) return TOWN_CALL_WAVED;
+	int of_it = after_it_drew();
+	if (of_it) return of_it;
 	if (run.mode != RUN_ENDLESS) return TOWN_CALL_NONE;
 	/* (whoever has heard him wait down there knows whose voice it is) */
 	if (told(CAMP_ENDING) && !told(CAMP_CALLING) && !other_home() && !(profile.story & DEEPER_HEARD)) return TOWN_CALL_DEEPER;
@@ -134,8 +154,12 @@ int camp_story_call(void) {
 bool camp_story_more_to_say(void) { return run_beast_start() && !(profile.beast & BEAST_TAUGHT); }
 
 void camp_story_called(int call) {
+	int note = call == TOWN_CALL_WAVED ? NOTE_WAVED : call == TOWN_CALL_GOING ? NOTE_GOING : call == TOWN_CALL_BED ? NOTE_BED : 0;
 	if (call == TOWN_CALL_SCARED) camp_story_note(NOTE_SAID_SO);
-	if (call == TOWN_CALL_WAVED) camp_story_note(NOTE_WAVED);
+	if (note && !rehearsed()) {
+		profile.story_dive = run.seed;
+		camp_story_note(note);
+	}
 	if (call != TOWN_CALL_DEEPER && call != TOWN_CALL_SOMEONE) return;
 	profile.story |= call == TOWN_CALL_DEEPER ? DEEPER_HEARD : 1u << CALLED;
 	profile_save();
@@ -174,8 +198,12 @@ static int friend_due(void) {
 }
 
 bool camp_story_door(void) { return on() && camp_story_noted(NOTE_MET) && !told(CAMP_DOOR); }
-/* ... and once it has a name, it draws, at the end of whichever dive is next to end */
-static bool draws(void) { return camp_story_noted(NOTE_NAMED) && !told(CAMP_DREW); }
+/* ... and at the end of whichever dive is next to end, once it has a name,
+ * it draws; and once there was something under its bed, it's asleep */
+static int at_an_end(void) {
+	if (camp_story_noted(NOTE_NAMED) && !told(CAMP_DREW)) return CAMP_DREW;
+	return camp_story_noted(NOTE_BED) && !told(CAMP_SHH) ? CAMP_SHH : CAMP_NONE;
+}
 
 /* The next scene of the story this homecoming has the hour for: the other
  * MegaMan's first evening at the lab before anything else, then Lan at his
@@ -244,8 +272,8 @@ static int fall_scene(void) {
 	if (!told(CAMP_ENDING) && !told(CAMP_FELL) && its_place() && !other_home()) return CAMP_FELL;
 	if (run.mode == RUN_ENDLESS && knows_him() && !other_home() && !told(CAMP_CALLING)) return CAMP_CALLING;
 	if (camp_story_door()) return CAMP_DOOR;
-	if (draws()) return CAMP_DREW;
-	return run.depth <= FIRST_ACT ? later_due() : CAMP_NONE;
+	int scene = at_an_end();
+	return scene || run.depth > FIRST_ACT ? scene : later_due();
 }
 
 bool camp_story_fell(void) { return (fell = fall_scene()) != CAMP_NONE; }
@@ -257,14 +285,15 @@ void director_camp_booted(void) {
 }
 
 /* Every short net won ends there, the first time as it happens and then
- * looked back on (START leaves it for the run's card), but for the one time
+ * looked back on (START leaves it for the run's card), but for the times
  * the lab has something else to show. A run begun before
  * the opening was told goes on without: the ending would be the first its
  * player sees of the camp. */
 bool camp_story_ends(void) { return on() && run.mode == RUN_SHORT && told(CAMP_OPENING); }
 
 bool camp_story_won(void) {
-	if (!camp_story_ends() || !camp_begin(told(CAMP_ENDING) && draws() ? CAMP_DREW : CAMP_ENDING, CAMP_TO_TITLE, CAMP_BY_EXIT)) return false;
+	int scene = told(CAMP_ENDING) ? at_an_end() : CAMP_NONE;
+	if (!camp_story_ends() || !camp_begin(scene ? scene : CAMP_ENDING, CAMP_TO_TITLE, CAMP_BY_EXIT)) return false;
 	/* (what it opened is what the scene tells, and the next setup starts on it) */
 	meta_endless_unsaid();
 	if (profile.setup_new & SETUP_NEW_NET) profile.last_net = RUN_ENDLESS;
@@ -275,10 +304,11 @@ bool camp_story_won(void) {
 /* ---- for a headless run's state ---- */
 
 void camp_describe(FILE *f) {
-	static const char *const places[] = { [AT_LAB] = "lab", [AT_NEST] = "nest", [AT_DARK] = "dark", [AT_HOME] = "home" };
+	static const char *const places[] = { [AT_LAB] = "lab", [AT_NEST] = "nest", [AT_DARK] = "dark", [AT_HOME] = "home", [AT_HOUSE] = "house" };
 	static const char *const shots[] = { [SHOT_NONE] = "none", [SHOT_AIMS] = "aims", [SHOT_FIRES] = "fires", [SHOT_FALLS] = "falls" };
 	fprintf(f, "storytold %x\nstorynoted %x\nstorynow %d\nstorycount %d\nstorycall %d\ncampmorning %d\ncamp %d\n", (unsigned)profile.story, (unsigned)profile.story_more,
 		profile.story_now, profile.story_count, town_call, camp.morning, camp.scene);
+	layer_story_describe(f);
 	if (camp_playing()) fprintf(f, "campbeat %d\ncampplace %s\ncampcount %d\ncampline %d\ncampblack %d\ncampback %s\ncampcard %s\ncampshot %s\n", camp.beat, places[camp.place], camp_count_shown(),
 		camp.chat ? camp.line : -1, camp.black, camp.past ? "yes" : "no", !camp.result ? "none" : camp.runs_on ? "runs-on" : "up", shots[camp.shot]);
 	if (camp_playing() && (camp.scene == CAMP_RISES || camp.scene == CAMP_DOOR)) fprintf(f, "campdeep %d\n", camp_deep_shown());

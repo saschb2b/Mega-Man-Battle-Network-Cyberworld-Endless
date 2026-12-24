@@ -185,6 +185,17 @@ static const char *closer_call(void) {
 static const char waved_call[] = "@M Lan... Before that fight,it raised its hand.|@M ...I think it was WAVING.|@L ...And we HIT it.|"
 	"@E It liked that. That's how you two say hello.|@L ...Then let's go say HELLO!!";
 
+/* The morning he made breakfast; and what the other MegaMan has to say of it
+ * on the two dives after that, before anybody else is up (story.h) */
+static const char *after_that_night(void) {
+	switch (town_call) {
+	case TOWN_CALL_FED: return "@M You had FIVE eggs,Lan!|@L Dad made them!|@M ...They were black.|@L Best breakfast EVER! Let's go!";
+	case TOWN_CALL_GOING: return "@E Unknown's way down there,Lan.|@E It's building tomorrow's Net.|@M All by itself?|@E ...Dad says nobody goes down alone.|@L Then we're going,too!";
+	case TOWN_CALL_BED: return "@E Lan? Unknown won't go to sleep.|@L Why not?|@E There's something under the bed.|@M ...It hasn't GOT a bed.|@E That's what I said.";
+	default: return NULL;
+	}
+}
+
 /* Dad's call about the Endless Net on the first dive ever, where no base
  * camp told of it. A first dive is the short net, its Nest at the bottom
  * (docs/game/progression/structure.md); the endless net's words, a Net that
@@ -249,12 +260,13 @@ const char *town_intro(const char *arrival) {
 		"@D The Net's changed again. Be careful!|@L Got it,Dad!";
 	static const char *const nest_new = "@D You two brought the Nest down,Lan.|@D+ It's made you a new one!|@L Alright! Let's go see it!";
 	static const char *const nest_seen = "@D Lan,you two reached the Nest before.|@D But it's all changed again. Be careful!|@L Got it,Dad!";
-	bool someone = town_call == TOWN_CALL_SOMEONE || town_call == TOWN_CALL_WAITS, called = town_call != TOWN_CALL_WAITS && town_call != TOWN_CALL_WAVED;
-	const char *words;
+	const char *of_that_night = after_that_night(), *words;
+	bool someone = town_call == TOWN_CALL_SOMEONE || town_call == TOWN_CALL_WAITS, called = town_call != TOWN_CALL_WAITS && town_call != TOWN_CALL_WAVED && !of_that_night;
 	if (town_call == TOWN_CALL_DEEPER) words = deeper_call;
 	else if (town_call == TOWN_CALL_SCARED) words = scared_call;
 	else if (town_call == TOWN_CALL_CLOSER) words = closer_call();
 	else if (town_call == TOWN_CALL_WAVED) words = waved_call;
+	else if (of_that_night) words = of_that_night;
 	else if (someone) words = someone_calls();
 	else if (!profile.seen_intro) words = first_call();
 	else if (profile.nest_clears > 0 && profile.runs % 2) words = profile.short_wins <= 0 ? nest_seen : story_told(CAMP_DOOR) ? nest_new : nest_down;
@@ -311,11 +323,26 @@ static const struct { int cat, sprite; const char *words; } folk_morning[] = {
 	{ 5, 0x2D, "Phew! What a night at the lab...|Your dad's still up there,Lan!" },
 };
 
+/* ... and the morning after they were turned off once more, for the stars:
+ * the same people, who know by now who it was */
+static const char *const door_breakfast = "@L Dad's slippers are gone!|@M He's wearing them,Lan!";
+static const struct { int cat, sprite; const char *words; } folk_breakfast[] = {
+	{ 7, 0x0F, "NET NEWS! NET NEWS!|LAST NIGHT'S BLACKOUT WAS A PRESENT!" },
+	{ 5, 0x34, "Hey,Lan! No class today!|The school bell still works... Aww,man!" },
+	{ 5, 0x36, "Did you hear?|It ASKED before it turned the lights off!" },
+	{ 5, 0x2E, "I didn't jack in at all last night!|We were all up on the roof!" },
+	{ 5, 0x38, "It asked first,Lan!|So I put my lights out myself!" },
+	{ 5, 0x39, "My,my... I had my chair out already." },
+	{ 5, 0x2D, "Phew! What a night at the lab...|Your dad left before I did,Lan!" },
+};
+
 const char *town_morning_folk(int cat, int sprite) {
+	bool fed = town_call == TOWN_CALL_FED;
 	for (unsigned i = 0; i < sizeof folk_morning / sizeof *folk_morning; ++i)
-		if (folk_morning[i].cat == cat && folk_morning[i].sprite == sprite) return folk_morning[i].words;
+		if (folk_morning[i].cat == cat && folk_morning[i].sprite == sprite) return fed ? folk_breakfast[i].words : folk_morning[i].words;
 	return NULL;
 }
+_Static_assert(sizeof folk_breakfast == sizeof folk_morning, "the same people on both mornings, in the same order");
 
 #define FOLK(list) list, (int)(sizeof list / sizeof *list)
 
@@ -330,11 +357,12 @@ const TownLines *town_lines_of(int style) {
 	static const char *checks[16];
 	static TownLines today;
 	const TownLines *t = &town_lines[style >= 0 && style < TOWN_LINES ? style : 0];
-	bool december = run_season() == SEASON_DECEMBER, morning = town_call == TOWN_CALL_MORNING;
-	if (t != &town_lines[0] || !(december || morning)) return t;
+	const char *door = town_call == TOWN_CALL_MORNING ? door_morning : town_call == TOWN_CALL_FED ? door_breakfast : NULL;
+	bool december = run_season() == SEASON_DECEMBER;
+	if (t != &town_lines[0] || !(december || door)) return t;
 	today = *t;
 	for (int n = 0; n < 16; ++n) checks[n] = december && central_december[n] ? central_december[n] : t->checks[n];
-	if (morning) checks[0] = door_morning;
+	if (door) checks[0] = door;
 	today.checks = checks;
 	return &today;
 }

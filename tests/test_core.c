@@ -1477,8 +1477,18 @@ static void test_seasons(void) {
 		const char *said = town_morning_folk(up[k].cat, up[k].sprite);
 		CHECK(said, "%d:%02x speaks of the night the lights went out", up[k].cat, up[k].sprite);
 		check_talk("the town on the morning after the opening", said);
+		/* (and the second time, for the stars, the same seven know whose doing it was) */
+		town_call = TOWN_CALL_FED;
+		const char *since = town_morning_folk(up[k].cat, up[k].sprite);
+		CHECK(since && strcmp(since, said), "%d:%02x says of the second night what it said of the first", up[k].cat, up[k].sprite);
+		check_talk("the town on the morning he made breakfast", since);
+		town_call = TOWN_CALL_MORNING;
 	}
 	CHECK(!town_morning_folk(5, 0x2C), "whoever slept through it says what they always say");
+	town_call = TOWN_CALL_FED;
+	CHECK(strstr(town_lines_of(0)->checks[0], "slippers"), "his door does not know that he is home: \"%s\"", town_lines_of(0)->checks[0]);
+	check_talk("his door on the morning he made breakfast", town_lines_of(0)->checks[0]);
+	town_call = TOWN_CALL_MORNING;
 	run.extras_off = 0;
 	t = town_lines_of(0);
 	CHECK(strstr(t->checks[0], "pancakes") && t->checks[9] == town_lines[0].checks[9], "... and out of the season over the town's own");
@@ -2625,6 +2635,13 @@ static void test_after_the_door(void) {
 	town_call = TOWN_CALL_WAVED;
 	check_breath("MegaMan on what that raised hand was", town_intro(NULL));
 	CHECK(strstr(town_intro(NULL), "@M Lan... Before"), "somebody else has seen what that hand was: \"%s\"", town_intro(NULL));
+	static const struct { int call; const char *first; } since[] = {
+		{ TOWN_CALL_FED, "@M You had FIVE eggs" }, { TOWN_CALL_GOING, "@E Unknown's way down there" }, { TOWN_CALL_BED, "@E Lan? Unknown won't" } };
+	for (size_t i = 0; i < sizeof since / sizeof *since; ++i) {
+		town_call = since[i].call;
+		check_breath("as a dive begins, the breakfast and after", town_intro(NULL));
+		CHECK(strstr(town_intro(NULL), since[i].first), "call %d is another's: \"%s\"", since[i].call, town_intro(NULL));
+	}
 	town_call = TOWN_CALL_NONE;
 	profile.nest_clears = 1, profile.short_wins = 1, profile.runs = 5, profile.seen_intro = true;
 	for (int told = 0; told < 2; ++told) {
@@ -2687,6 +2704,14 @@ static void test_camp_words(void) {
 	check_breath("a babysitter", call_sitter_words());
 	check_breath("its name", call_name_words());
 	check_breath("what was after him as he fell", call_caught_words());
+	/* (the first words of the game, and it is the one who tells him now; and a good-bye it has from MegaMan) */
+	size_t hers = strlen(camp_line(SAY_PROMISED));
+	CHECK(!strncmp(camp_line(SAY_HER_LINE) + 3, camp_line(SAY_PROMISED) + 3, hers - 3) && camp_line(SAY_HER_LINE)[hers] == '|',
+		"nobody has said what it tells him at 4:12: \"%s\"", camp_line(SAY_HER_LINE));
+	CHECK(!strcmp(strrchr(camp_line(SAY_HER_LINE), '@'), camp_line(SAY_FIVE_MINUTES)), "he asks for something else the second time: \"%s\"", camp_line(SAY_HER_LINE));
+	for (int first = 0; first < 2; ++first) check_breath("at an act's last pad", call_tomorrow_words(first));
+	CHECK(strstr(call_tomorrow_words(true), "@M See you tomorrow,Unknown!") && strstr(call_tomorrow_words(true), "@V See you tomorrow!"),
+		"it says good-bye before MegaMan has: \"%s\"", call_tomorrow_words(true));
 	/* (what it draws of the first night, and the answer it gave the man at the door then) */
 	CHECK(!strcmp(camp_line(SAY_IT_IS_SIR) + 3, camp_line(SAY_I_AM) + 3), "nobody has said what it says to the man: \"%s\"", camp_line(SAY_IT_IS_SIR));
 	test_after_the_door();

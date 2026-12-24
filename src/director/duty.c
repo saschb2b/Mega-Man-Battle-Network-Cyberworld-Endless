@@ -1,6 +1,7 @@
 /* duty.h: who is on, and what they remember. */
 #include "duty.h"
 
+#include "camp.h"
 #include "director.h"
 #include "director_state.h"
 #include "flags.h"
@@ -217,8 +218,22 @@ const char *friend_dive_news(int who) {
 	return F.duty[who].news && jobs[who] && jobs[who]->news ? jobs[who]->news() : NULL;
 }
 
+/* (whoever nobody knows gave two of them something to say, and that comes
+ * before a job's: docs/game/unknown-caller.md) */
+static int of_unknown(int who) {
+	int note = who == FRIEND_ROLL && story_told(CAMP_BREAKFAST) ? NOTE_PICKED_UP : who == FRIEND_GLIDE && story_told(CAMP_DREW) ? NOTE_COUNTED : 0;
+	return note && camp_story_on() && !story_noted(note) ? note : 0;
+}
+
 const char *friend_dive_word(int who) {
+	if (of_unknown(who)) return friend_unknown_words(who);
 	return F.duty[who].word && jobs[who] && jobs[who]->town ? jobs[who]->town() : NULL;
+}
+
+void friend_dive_said(int who) {
+	int note = of_unknown(who);
+	if (note) camp_story_note(note);
+	else F.duty[who].word = 0;
 }
 
 void duty_describe(const Patrol *p, FILE *f) {

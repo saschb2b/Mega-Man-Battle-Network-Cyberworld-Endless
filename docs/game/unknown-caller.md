@@ -670,7 +670,7 @@ he knows it. The game never says which.
   From that night? / @E There's a floor under me. And one under that. / @E ...It
   wasn't after me. It was CATCHING me.
 
-**F. "Is it breakfast?"** Before dive 6, where the opening stood. 4:12 A.M. The
+**F. "Is it breakfast?"** (built) Before dive 6, where the opening stood. 4:12 A.M. The
 game's first picture again: the room, his back, his keys, the city in the window.
 It's the opening's mirror, so it may be longer than the others.
 ```
@@ -682,12 +682,17 @@ It's the opening's mirror, so it may be longer than the others.
 @D+ ...Five more minutes.
    [His lamp goes out. Then the city in the window, street by street. No rumble. The stars come out, more and more of them.
     On the dark wall two small lights stay on, the yellow one and the grey one.]
+@S DOCTOR!!!
+@F ...Look.
 @F UNKNOWN!! Lights ON!   [The stars stay.]
 @D+ ...I'm going. I'm going.   [He takes his coat. 6:00 A.M., Lan's room, dark, and light from downstairs.]
 @M Lan! Wake up! It's your dad!
 @Z ...Five more minutes...
 @M LAN!!! He's in the KITCHEN!
-@L! I'M UP!! ...Is it breakfast?
+@L! I'M UP!!   [The kitchen, all three of them. The pan smokes.]
+@O It's smoking,honey.
+@D? ...Is it supposed to?
+@L ...Is it breakfast?
 @D+ ...It is,Lan. Sorry I'm late.
 @L ...You're not. I overslept!   [Then the lab, empty. The lamp goes on by itself and stays on. On the dark glass: the spot.]
 ```
@@ -697,14 +702,14 @@ night is what they'll tell their children about. And one thing isn't over.
 blackout, the old lady. And he says sorry to the one who was waiting for it
 longest.
 
-- **Call 11**, as dive 7 begins. *Pays:* C's last box, and why the runs go on. @E
-  It's building tomorrow's. Way down there. / @M All by itself? / @E ...Dad says
-  nobody goes down alone. / @L Then we're going,too!
-- **Call 12**, as dive 8 begins. @E Lan? It won't go to sleep. / @L Why not? / @E
+- **Call 11** (built), as dive 7 begins. *Pays:* C's last box, and why the runs go on. @E
+  Unknown's way down there,Lan. / @E It's building tomorrow's Net. / @M All by
+  itself? / @E ...Dad says nobody goes down alone. / @L Then we're going,too!
+- **Call 12** (built), as dive 8 begins. @E Lan? Unknown won't go to sleep. / @L Why not? / @E
   There's something under the bed. / @M ...It hasn't GOT a bed. / @E That's what I
   said.
 
-**Y. "Shh."** Once, after that dive's end. The lab at night. The second MegaMan
+**Y. "Shh."** (built) Once, after that dive's end. The lab at night. The second MegaMan
 sits on the floor before the wall, the man comes by with his coat on. On Dad's
 page there's a fourth line: "Good night." The story's last words, and they belong
 to the spot.
@@ -723,15 +728,16 @@ who patches you up says "UNKNOWN SENT ME!", and the wall prints UNKNOWN.EXE besi
 light, as it has MEGAMAN.EXE beside the other two. After E the crooked drawing hangs in
 the lab beside the perfect map.
 
-Still to come: at an act's last pad it says "See you tomorrow!" now and then. At home there's a sixth plate.
-"Who's the sixth plate for?" "For Unknown,of course."
+After F (built) MegaMan says goodbye to it at an act's last pad, and now and then it says so
+first: "See you tomorrow!" At home there's a sixth plate. "...SIX plates!?" "For Unknown,of
+course."
 
 ### For whoever talks to people
 
 Nobody needs these. They're for the second look. The two people the player only
 hears of again on the Net: a lost Navi, once D is told, as GutsMan has it from him
 (built): "Some little light showed him the way!" And Chaud, the next time he's on the
-line after F: @C He came home
+line after F (built): @C ...He came home
 for breakfast? / @L Yeah! He burned the eggs! / @C ...Lucky you.
 - **The Archiver, once, before he opens his file, after call 1.** I FILE CHIPS FOR
   DIVE GIFTS! / BUT NOBODY COMES FOR THEM! / @L Then where'd MINE come from? / NOT
@@ -747,14 +753,14 @@ for breakfast? / @L Yeah! He burned the eggs! / @C ...Lucky you.
   know. I asked if you'd washed your hands. / @O You said yes right away.
 - **After E** (built). @O A letter came. To the RIGHT house. / @L It's a drawing! Nice duck! /
   @O That's your father,Lan.
-- **After F, on a night Dad is home for dinner.** @O So your father got you a sitter.
+- **After F, on a night Dad is home for dinner** (built). @O Your father got you a sitter.
   / @O To the wrong house. / @D? ...... / @O Eat your steak,dear.
 - **In town.** After A, the SubChip seller in AsterLand (built): There's a copy of my
-  shop down there!? / With ME in it!? / ...Is it busy? After E, Yai, who had caught him at two: @A An ADDRESS!?
-  That's THREE! After F, Mayl: @Y It said UNKNOWN,so I picked up! / It asked if I had a
-  minute! / I said sure. / ...It was so happy it hung up. The old lady, who said "I've
+  shop down there!? / With ME in it!? / ...Is it busy? After E, Yai, who had caught him at two (built): @A An ADDRESS!?
+  That's THREE! After F, Mayl (built): @Y It said UNKNOWN,so I picked up! / It asked if I had a
+  minute! / I said sure! / ...It was so happy it hung up. The morning of F, the old lady, who said "I've
   never seen so many stars!" all through the first run: "I had my chair out already."
-  And whoever stands next to her: "It asked first! So I put my lights out myself!"
+  And whoever stands next to her: "It asked first! So I put my lights out myself!" (built)
 
 Not the program: whoever hangs up in the friends' scene ("He hung up again!" is a lost
 Navi) and the echo between the two radio relays.

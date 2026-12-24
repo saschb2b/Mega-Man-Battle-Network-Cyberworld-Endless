@@ -12,6 +12,7 @@
 #include "npc.h"
 
 enum { PEOPLE = 6, MOM = 0x06, DAD = 0x05 };   /* BN6's list of its people, and theirs in it */
+enum { WALKERS = 5, LAN = 0x20, OFF_STAGE = -2000 };   /* ... and that of who walks about the town, with him in it; a place no camera sees */
 enum { WALKS = 8 };                            /* a facing's walk is its standing animation + WALKS */
 enum { STRIDE = 8, SHUFFLE = 5 };              /* 16ths of a unit a frame: BN6's own for her in a scene is 8, strolling 6 */
 enum { NARROW = 4, WIDE = 8 };                 /* how wide she is to walk into: walking, BN6's own; standing, wide enough to speak to from any side, and to get past in the kitchen */
@@ -30,6 +31,7 @@ enum { LOOP = 9, LOOP_BYTES = 11, AGAIN = LOOP + LOOP_BYTES + 3, BYTES = AGAIN +
 typedef struct {
 	uint32_t at;          /* the script, 0 none */
 	int x, y;             /* 16ths of a world unit */
+	int z;                /* ... and over the floor in whole ones */
 	int anim, wide;
 	uint8_t written[LOOP_BYTES];
 } Body;
@@ -38,6 +40,7 @@ static void put_body(Body *b) {
 	uint8_t s[LOOP_BYTES] = { 0x0A, (uint8_t)b->wide, 0x16, (uint8_t)b->anim, 0x14 };
 	put16(s + 5, (uint16_t)(b->x >> 4));
 	put16(s + 7, (uint16_t)(b->y >> 4));
+	put16(s + 9, (uint16_t)b->z);
 	if (!memcmp(s, b->written, sizeof s)) return;
 	memcpy(b->written, s, sizeof s);
 	emu_write_data(b->at + LOOP, s, sizeof s);
@@ -120,12 +123,15 @@ static const struct { uint8_t n, chore[AN_HOUR], from[2]; } hours[MOM_HOURS] = {
 	[MOM_AFTERNOON] = { 4, { MOM_FRIDGE, MOM_SHOES, MOM_PICTURE, MOM_TV }, { 0, 1 } },
 	[MOM_EVENING] = { 4, { MOM_STOVE, MOM_COUNTER, MOM_DOOR, MOM_FRIDGE }, { 0, 2 } },
 	[MOM_NIGHT] = { 2, { MOM_DINNER, MOM_STOVE }, { 0, 0 } },
+	[MOM_BREAKFAST] = { 2, { MOM_SINK, MOM_WINDOW }, { 0, 1 } },   /* (he is where she would walk to any other) */
 };
 
 /* ---- her ---- */
 
 static struct {
 	Body mom, dad;
+	uint32_t son_at;               /* the scene's Lan: where his animation is written, 0 none of him, */
+	int son;                       /* ... and his place among the map's people */
 	int hour;
 	bool watching, here;
 	int seen;                      /* frames Lan has been in the house */
@@ -149,7 +155,24 @@ void mom_indoors(NpcList *npcs, int group, int number) {
 	M.came[0] = M.came[1] = 0;
 	M.mom.at = M.dad.at = 0;
 	make_body(&M.mom, npcs, MOM, MOM_FLAG, corners[PREP].x, corners[PREP].y, 5);
-	if (M.hour == MOM_NIGHT) make_body(&M.dad, npcs, DAD, DAD_FLAG, DAD_X, DAD_Y, 1);
+	if (M.hour == MOM_NIGHT || M.hour == MOM_BREAKFAST) make_body(&M.dad, npcs, DAD, DAD_FLAG, DAD_X, DAD_Y, 1);
+	M.son_at = 0;
+	if (M.hour != MOM_BREAKFAST || npcs->n >= 16 || !npc_need_sprite(npcs, WALKERS, LAN)) return;
+	uint32_t at = npc_live(WALKERS, LAN, OFF_STAGE, OFF_STAGE, 0, 3, &M.son_at);
+	M.son = npcs->n;
+	if (at) npcs->script[npcs->n++] = at;
+	else M.son_at = 0;
+}
+
+void mom_scene_set(int who, int x, int y, int z, int anim) {
+	if (who == MOM_SON && M.son_at) npc_set_down(M.son, M.son_at, x, y, z, anim);
+	Body *b = who == MOM_HERSELF ? &M.mom : who == MOM_HUSBAND ? &M.dad : NULL;
+	if (!b || !b->at) return;
+	b->x = 16 * x;
+	b->y = 16 * y;
+	b->z = z;
+	b->anim = anim;
+	put_body(b);
 }
 
 bool mom_husband_home(void) { return M.dad.at != 0; }
@@ -305,6 +328,10 @@ static void arrive(void) {
 	M.mom.y = 16 * (corners[M.corner].y + s.dy);
 	M.mom.anim = s.face;
 	M.mom.wide = NARROW;
+	/* (a scene may have had them elsewhere) */
+	M.dad.x = 16 * DAD_X;
+	M.dad.y = 16 * DAD_Y;
+	M.mom.z = M.dad.z = 0;
 }
 
 void mom_away(void) { M.here = false; }

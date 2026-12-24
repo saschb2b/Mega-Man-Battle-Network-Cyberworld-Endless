@@ -1,9 +1,10 @@
 /* The base camp's scenes about the caller nobody knows, once the other
  * MegaMan is home (camp.h; docs/game/unknown-caller.md): what Dr. Hikari
  * was typing the night it began; everywhere MegaMan has ever been; that it
- * comes up, and stops, and waits; and the night it began once more, with
- * another end. Only the people in them are ever wrong: the pictures show it
- * as it is. */
+ * comes up, and stops, and waits; the night it began once more, with
+ * another end; what it draws of that; and the breakfast that night was
+ * about. Only the people in them are ever wrong: the pictures show it as it
+ * is. */
 #include "camp_stage.h"
 
 #include <stddef.h>
@@ -203,11 +204,8 @@ static const CampBeat rises[] = {
 static const CampBeat stopped[] = {
 	{ CB_ROOM, 3 },
 	{ CB_HOME },
-	{ CB_PAN, BED_X, BED_Y, 0 },
-	{ CB_SONG, CAMP_HUSH },
-	{ CB_HOUR, READ_FIVE },
-	{ CB_LIGHT, 100 },
-	{ CB_WAIT, 130 },
+	AT_HIS_BED(READ_FIVE),
+	{ CB_LIGHT, 100 }, { CB_WAIT, 130 },
 	/* (it lights up without a sound: this one is not for Lan) */
 	{ CB_RING, PET_ON }, { CB_WAIT, 50 },
 	{ CB_SAY, SAY_IS_LAN_UP }, { CB_WAIT, 50 },
@@ -397,12 +395,142 @@ static const CampBeat drew[] = {
 	{ CB_TURN, HIM, WALL },
 	{ CB_WAIT, 60 },
 	{ CB_SAY, SAY_NOT_UNKNOWN },
+	IT_ENDS(150, 80),
+};
+
+/* The game's first picture and its first words, and it has those by heart.
+ * He doesn't go for them this time either: so it turns everything off, as it
+ * has heard what they all said to that. Then a morning like Lan's first one,
+ * with somebody in the kitchen. */
+static const CampBeat breakfast[] = {
+	{ CB_ROOM, 3 },
+	AT_HIS_DESK, ON_HIS_STAND,
+	{ CB_CAST, WOMAN, PANE_X, WITH_HIM_Y }, { CB_TURN, WOMAN, WALL },
+	{ CB_CAST, MAN, AT_IT_X, AT_IT_Y }, { CB_TURN, MAN, WALL },
+	{ CB_CAST, CLERK, GLOBE_X, GLOBE_Y }, { CB_TURN, CLERK, WALL },
+	{ CB_PAN, BAY_X, BAY_Y, 0 },
+	{ CB_SONG, CAMP_HUSH },
+	{ CB_WALL, WALL_NOW, WHOLE },
+	{ CB_TYPE, DAD, LONG },
+	{ CB_HOUR, READ_FIRST_HOUR },
+	{ CB_LIGHT, 70 }, { CB_WAIT, 90 },
+	SHE_GOES_TO_HIM(190),
+	{ CB_SAY, SAY_THE_TOWN }, { CB_WAIT, 150 },
+	{ CB_SAY, SAY_HER_LINE }, { CB_WAIT, 60 },
+
+	/* it leaves his lamp, and takes the rest with it */
+	{ CB_SOUND, BN6_SOUND_CURSOR },
+	{ CB_LAMP, 0, 10 }, { CB_WAIT, 30 },
+	{ CB_TYPE, DAD, 0 },
+	{ CB_WALL, WALL_NIGHT },
+	{ CB_CUT, 190, 70 }, { CB_WAIT, 50 },
+	{ CB_TURN, DAD, RIGHT }, { CB_TURN, WOMAN, RIGHT }, { CB_WAIT, 30 },
+	{ CB_SAY, SAY_DOCTOR },
+	{ CB_WAIT, 40 },
+	{ CB_SAY, SAY_LOOK },
+	{ CB_WALK, CLERK, PANE_X - 14, PANE_Y }, { CB_RUN, WOMAN, ROUND_X + 30, ROUND_Y + 13 }, { CB_ON, WOMAN, PANE_X, WITH_HIM_Y },
+	{ CB_SONG, CAMP_HOPE },
+	{ CB_PAN, BAY_X, BAY_Y, 170 },
+	{ CB_WAIT, 60 },
+	{ CB_CITY, 256, 330 },
+	{ CB_THERE },
+	{ CB_TURN, WOMAN, WALL }, { CB_TURN, CLERK, WALL },
+	{ CB_WAIT, 420 },
+	{ CB_HOP, WOMAN },
+	{ CB_SAY, SAY_LIGHTS_ON },
+	/* (not one of them) */
+	{ CB_WAIT, 170 },
+	{ CB_RUN, DAD, ROUND_X, ROUND_Y }, { CB_ON, DAD, BEHIND_X, BEHIND_Y },
+	{ CB_PAN, VIEW_X, VIEW_Y, 130 }, { CB_WAIT, 130 }, { CB_THERE },
+	{ CB_TURN, DAD, WALL }, { CB_TURN, MAN, LEFT },
+	{ CB_WAIT, 110 },
+	{ CB_SAY, SAY_IM_GOING }, { CB_WAIT, 20 },
+	{ CB_WALK, DAD, PAST_STAND_X, PAST_STAND_Y }, { CB_ON, DAD, FROM_THERE_X, FROM_THERE_Y }, { CB_ON, DAD, AWAY_X, AWAY_Y },
+	{ CB_FADE, 200 },
 	{ CB_WAIT, 150 },
+	{ CB_DARK, 60 },
+	{ CB_WAIT, 30 },
+
+	/* nobody rings: he is downstairs */
+	{ CB_HOME, 1 },
+	AT_HIS_BED(READ_SIX),
+	{ CB_LIGHT, 110 }, { CB_WAIT, 120 },
+	{ CB_RING, PET_ON }, { CB_WAIT, 40 },
+	{ CB_SAY, SAY_WAKE_UP },
+	{ CB_LAN, LAN_HIDES }, { CB_WAIT, 50 },
+	{ CB_SAY, SAY_FIVE_MORE }, { CB_WAIT, 30 },
+	{ CB_SHAKE, 12, 2 }, { CB_LAN, LAN_UP },
+	{ CB_SAY, SAY_IN_THE_KITCHEN }, { CB_WAIT, 20 },
+	{ CB_SAY, SAY_IM_UP },
+	HE_GETS_UP,
+	{ CB_SOUND, BN6_SOUND_STEPS },
+	{ CB_DARK, 24 },
+
+	{ CB_HOUSE },
+	{ CB_CAST, DAD, STOVE_X, STOVE_Y }, { CB_TURN, DAD, RIGHT },
+	{ CB_CAST, MOTHER, SINK_X, SINK_Y }, { CB_TURN, MOTHER, OUT },
+	{ CB_ROWS, 1 },
+	{ CB_LIGHT, 40 },
+	{ CB_WAIT, 60 },
+	{ CB_SAY, SAY_ITS_SMOKING }, { CB_WAIT, 20 },
+	{ CB_SOUND, BN6_SOUND_STEPS },
+	{ CB_CAST, LAN, STAIRS_X, STAIRS_Y - 20 }, { CB_RUN, LAN, STAIRS_X, STAIRS_Y }, { CB_ON, LAN, BY_BAR_X, BY_BAR_Y },
+	{ CB_THERE },
+	{ CB_TURN, LAN, RIGHT }, { CB_TURN, MOTHER, LEFT },
+	{ CB_WAIT, 90 },
+	{ CB_SAY, SAY_IS_IT_BREAKFAST }, { CB_WAIT, 40 },
+	{ CB_TURN, DAD, LEFT }, { CB_WAIT, 24 },
+	{ CB_SAY, SAY_IT_IS }, { CB_WAIT, 30 },
+	{ CB_SAY, SAY_OVERSLEPT },
+	{ CB_RUN, LAN, STOOL_X, STOOL_Y }, { CB_THERE },
+	{ CB_TURN, LAN, ON_A_STOOL },
+	{ CB_ROWS, 2 }, { CB_WAIT, 50 },
+	{ CB_HOP, DAD }, { CB_TURN, DAD, RIGHT },
+	{ CB_WAIT, 160 },
+	{ CB_FADE, 160 },
+	{ CB_WAIT, 60 },
 	{ CB_DARK, 80 },
-	{ CB_END },
+
+	/* and nobody at the lab, but for what lives there */
+	{ CB_ROOM, 3 },
+	THE_STAND, { CB_TURN, STAND, POD_DARK }, { CB_CAST, DUMMY, POD_X, POD_Y }, { CB_TURN, DUMMY, 0 },
+	THE_LAB_AT_NIGHT,
+	{ CB_LIGHT, 70 }, { CB_WAIT, 90 },
+	{ CB_SOUND, BN6_SOUND_CURSOR }, { CB_LAMP, 1, 10 }, { CB_WAIT, 130 },
+	{ CB_PAN, VIEW_X, VIEW_Y, 260 },
+	IT_ENDS(480, 110),
+};
+
+/* The last line on his page, and he goes home. Then the two who are still up
+ * look at the wall, and one of them asks what no one can tell. */
+enum { SITS_X = 24, SITS_Y = 27, SITS = 0x41, FROM_WORK_X = -70, PASSES_Y = 40, TURNS_X = -20, STOPS_X = 1, STOPS_Y = 23 };
+static const CampBeat asleep[] = {
+	{ CB_ROOM, 3 },
+	AT_HIS_DESK,
+	THE_STAND, { CB_TURN, STAND, POD_DARK },
+	{ CB_CAST, HIM, SITS_X, SITS_Y }, { CB_TURN, HIM, SITS },
+	THE_LAB_AT_NIGHT,
+	{ CB_LIGHT, 80 }, { CB_WAIT, 60 },
+	{ CB_SOUND, BN6_SOUND_APPEAR },
+	{ CB_PAGE, PAGE_TYPED },
+	{ CB_ROWS, TYPED_NIGHT }, { CB_WAIT, 330 },
+	{ CB_PAGE, PAGE_NONE }, { CB_WAIT, 40 },
+	{ CB_SOUND, BN6_SOUND_CURSOR },
+	{ CB_LAMP, 0, 40 }, { CB_WAIT, 70 },
+	{ CB_WALK, DAD, BY_X, BY_Y }, { CB_ON, DAD, DOOR_X, DOOR_Y }, { CB_WAIT, 110 },
+	{ CB_SONG, CAMP_HOPE },
+	{ CB_PAN, VIEW_X, VIEW_Y, 200 }, { CB_WAIT, 230 },
+	{ CB_CAST, MAN, FROM_WORK_X, PASSES_Y }, { CB_WALK, MAN, TURNS_X, PASSES_Y }, { CB_ON, MAN, STOPS_X, STOPS_Y }, { CB_THERE },
+	{ CB_WAIT, 30 },
+	{ CB_TURN, MAN, WALL }, { CB_WAIT, 50 },
+	{ CB_SAY, SAY_ASLEEP },
+	{ CB_WAIT, 200 },
+	{ CB_SAY, SAY_WHICH_ONE },
+	{ CB_FADE, 200 },
+	IT_ENDS(220, 120),
 };
 
 const CampBeat *camp_unknown_beats(int scene) {
-	static const CampBeat *const of[] = { typed, album, rises, stopped, door, drew };
-	return scene >= CAMP_TYPED && scene <= CAMP_DREW ? of[scene - CAMP_TYPED] : NULL;
+	static const CampBeat *const of[] = { typed, album, rises, stopped, door, drew, breakfast, asleep };
+	return scene >= CAMP_TYPED && scene <= CAMP_SHH ? of[scene - CAMP_TYPED] : NULL;
 }

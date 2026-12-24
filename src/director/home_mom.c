@@ -44,12 +44,17 @@ static int upstairs, downstairs, ran;             /* frames he is free there; an
 static Hers reads;                                /* what BN6 has him look at */
 static bool read_out, told_off;                   /* its words are up; she has told him not to run, once a session */
 
+/* The hour in the house: the run's, but for the morning he has made breakfast */
+static int hour(void) { return town_call == TOWN_CALL_FED ? MOM_BREAKFAST : home_hour(); }
+/* ... and whether they are all at the table tonight */
+static bool dinner(void) { return mom_husband_home() && hour() == MOM_NIGHT; }
+
 /* Her husband's keynote watched and not yet talked over */
 static bool news(void) { return keynote_seen() && !(profile.mom & MOM_TOLD); }
 
 /* It is on till Lan has heard of it and leaves; and in the evenings from then on, while she waits for him */
 bool home_mom_records(void) {
-	return keynote_seen() && house_tape_kept() && (V.recorded || !(profile.mom & MOM_TOLD) || home_hour() == MOM_EVENING);
+	return keynote_seen() && house_tape_kept() && (V.recorded || !(profile.mom & MOM_TOLD) || hour() == MOM_EVENING);
 }
 
 void home_mom_visit(void) {
@@ -60,16 +65,17 @@ void home_mom_visit(void) {
 	}
 	upstairs = downstairs = ran = 0;
 	reads = NOTHING;
-	mom_day(home_hour(), news());
+	mom_day(hour(), news());
 }
 
 static MomKnows knows(void) {
 	int biome, navi = town_news_guardian(&biome);
-	return (MomKnows){ .hour = home_hour(), .runs = (int)profile.runs, .won = profile.last_won != 0, .december = run_season() == SEASON_DECEMBER,
+	return (MomKnows){ .hour = hour(), .runs = (int)profile.runs, .won = profile.last_won != 0, .december = run_season() == SEASON_DECEMBER,
 		.guardian = navi ? guardian(navi)->name : NULL, .beaten = run.bosses_beaten,
 		.seen = keynote_seen(), .mailed = keynote_offered() > 0, .recorded = V.recorded, .call = town_call,
 		.five = other_home() && !(profile.mom & MOM_FIVE), .copies = story_told(CAMP_ALBUM) && !(profile.mom & MOM_COPIES),
-		.rang = story_told(CAMP_RISES) && !(profile.mom & MOM_RANG), .letter = story_told(CAMP_DREW) && !(profile.mom & MOM_LETTER), .moved = story_told(CAMP_DREW) };
+		.rang = story_told(CAMP_RISES) && !(profile.mom & MOM_RANG), .letter = story_told(CAMP_DREW) && !(profile.mom & MOM_LETTER), .moved = story_told(CAMP_DREW),
+		.six = story_told(CAMP_BREAKFAST) && !(profile.mom & MOM_SIX) };
 }
 
 static bool say(const char *words) { return talk_start(words, FACE_MOM); }
@@ -101,7 +107,7 @@ static bool tell(void) {
 	if (!speak_up(mom_keynote)) return false;
 	V.recorded = house_tape_kept();
 	once(MOM_TOLD);
-	mom_day(home_hour(), false);
+	mom_day(hour(), false);
 	return true;
 }
 
@@ -109,10 +115,11 @@ static bool tell(void) {
 static void answer(bool husband) {
 	MomKnows m = knows();
 	if (!husband && news()) { tell(); return; }
-	if (mom_husband_home()) {
+	if (husband && !dinner()) { say(mom_breakfast_words(V.husband++)); return; }
+	if (dinner()) {
 		if (!V.dinner) {
 			V.dinner = say(mom_dinner_words(&m, !(profile.mom & MOM_DINED)));
-			if (V.dinner) once(m.five ? MOM_DINED | MOM_FIVE : MOM_DINED);
+			if (V.dinner) once(m.five ? MOM_DINED | MOM_FIVE : m.six ? MOM_DINED | MOM_SIX : MOM_DINED);
 		} else if (husband) say(mom_husband_words(V.husband++));
 		else say(mom_late_words(V.late++));
 		return;
@@ -150,7 +157,7 @@ static int near_enough(void) {
 static void call(void) {
 	if (V.called || ++upstairs < CALLS || !(D.home || D.intro_said)) return;
 	if (news()) V.called = say(mom_calls);
-	else if (mom_husband_home() && !V.dinner) V.called = say(mom_dinner_calls);
+	else if (dinner() && !V.dinner) V.called = say(mom_dinner_calls);
 }
 
 /* What BN6 told him of her fridge or her pan is read: she has heard him at it */
@@ -212,7 +219,7 @@ void home_mom_frame(void) {
 	bool may_speak = !save_slot_weekly();
 	if (at != HOME_PLACE_HOUSE) {
 		mom_away();
-		mom_day(home_hour(), news());
+		mom_day(hour(), news());
 		downstairs = ran = 0;
 		if (at != HOME_PLACE_ROOM) upstairs = 0;
 		else if (may_speak && free_field()) call();
@@ -233,5 +240,5 @@ void home_mom_describe(FILE *f) {
 	mom_place(&x, &y);
 	fprintf(f, "mom %s %s at %d %d\nmomasked %d told %d dined %d\n", names[at], walks ? "walks" : "busy", x, y, V.asked,
 		(profile.mom & MOM_TOLD) != 0, (profile.mom & MOM_DINED) != 0);
-	fprintf(f, "momfive %d\nmomheard %d\ndad %s\ntv %s\n", (profile.mom & MOM_FIVE) != 0, profile.mom & (MOM_COPIES | MOM_RANG | MOM_LETTER), mom_husband_home() ? "home" : "out", home_mom_records() ? "keynote" : "opening");
+	fprintf(f, "momfive %d\nmomheard %d\ndad %s\ntv %s\n", (profile.mom & MOM_FIVE) != 0, profile.mom & (MOM_COPIES | MOM_RANG | MOM_LETTER | MOM_SIX), mom_husband_home() ? "home" : "out", home_mom_records() ? "keynote" : "opening");
 }

@@ -9,7 +9,7 @@
 
 /* What she knows as she speaks. */
 typedef struct {
-	int hour;                /* MOM_MORNING to MOM_NIGHT */
+	int hour;                /* MOM_MORNING to MOM_BREAKFAST */
 	int runs;                /* the dives that ended before this one: which of her words come round */
 	bool won;                /* ... and the last of them brought the Nest down */
 	bool december;
@@ -20,6 +20,7 @@ typedef struct {
 	int call;                /* his father's, where the base camp's story has one (town.h's TOWN_CALL_*) */
 	bool five;               /* the other MegaMan is at the lab (other_mega.h), and she has not laid his plate yet */
 	bool copies, rang;       /* and of what calls down there (docs/game/unknown-caller.md): they have seen all it copied; it has rung at the lab, and it rang her, too; each till she has said so */
+	bool six;                /* it has a name and a home, and she has not laid its plate yet */
 	bool letter, moved;      /* ... and it has drawn them the house they lived in: one of those came to this one, till she has said so; and Dad has the address */
 } MomKnows;
 
@@ -34,6 +35,8 @@ const char *mom_walking_words(int nth);
 const char *mom_dinner_words(const MomKnows *m, bool first);
 const char *mom_late_words(int nth);
 const char *mom_husband_words(int nth);
+/* ... and he on the one morning he has made breakfast */
+const char *mom_breakfast_words(int nth);
 
 /* Unasked: his keynote watched, up the stairs and then face to face; the
  * table laid; Lan running about; at her fridge, at her pan. */

@@ -95,7 +95,8 @@ static const char nest_down[] = "@O Your father called from the lab!|@O He was s
 static const char *const calls[] = {
 	[TOWN_CALL_MORNING] = "@O I heard you're up,Lan.|@L ...You heard that?|@O The whole street heard that.",
 	[TOWN_CALL_HOME] = "@O Your father called. He says you're fine.|@L We ARE fine,Mom!|@O Then why did he call?",
-	[TOWN_CALL_DEEPER] = "@O Your father's dinner is still on the table.|@L He said to start without him.|@O It's breakfast time,Lan." };
+	[TOWN_CALL_DEEPER] = "@O Your father's dinner is still on the table.|@L He said to start without him.|@O It's breakfast time,Lan.",
+	[TOWN_CALL_FED] = "@O Your father made breakfast.|@L He burned the eggs!|@O I know. I had two." };
 
 /* Before the mail of his keynote, which was last week, and once it is there and nobody watched it */
 static const char mirror_line[] = "@O Your father practiced a speech all week.|@O In front of the bathroom mirror.|@L Was it any good?|@O The mirror liked it.";
@@ -144,6 +145,9 @@ static const char four_plates[] = "@O There you are,Lan! It's steak!|@D I made i
 	"@L Who's the fourth plate for?|@O For MegaMan,of course.|@M ...Thanks,Mom.";
 static const char five_plates[] = "@O There you are,Lan! It's steak!|@D I made it home for dinner!|@L ...Five plates?|@O Your father said BOTH of them.|"
 	"@M He's still up at the lab,Mom...|@O Then your father can carry it up there.|@D ...Yes,dear.";
+/* (the last to come home has a place, too, and he hears of what he did) */
+static const char six_plates[] = "@L ...SIX plates!?|@O For Unknown,of course.|@O Your father got you a sitter.|@O To the wrong house.|"
+	"@D? ......|@O Eat your steak,dear.";
 static const char *const dinner_lines[] = {
 	"@L Dad!? What happened?|@D Nothing! I just came home!|@O I put it on the calendar.",
 	"@L Dad! You're home!|@D I was in the neighborhood.|@L You LIVE here!",
@@ -156,8 +160,15 @@ static const char *const husband_lines[] = {
 	"@D This is delicious!|@D I want to measure it.|@O Eat it,honey.",
 	"@D My PET's right here,just in case.|@O Not at the table.|@D ...Yes,dear." };
 
+/* The morning he is home, too, asked how they were */
+static const char *const breakfast_lines[] = {
+	"@D+ How were they,Lan?|@L ...Black.|@D The next ones will be better!",
+	"@D+ Unknown just called. \"Is it breakfast?\"|@L What did you say?|@D+ ...\"It is.\"" };
+const char *mom_breakfast_words(int nth) { return breakfast_lines[nth % 2]; }
+
 const char *mom_dinner_words(const MomKnows *m, bool first) {
 	if (m->five) return five_plates;
+	if (m->six) return six_plates;
 	if (first) return four_plates;
 	return m->december ? cake_dinner : dinner_lines[m->runs % (int)(sizeof dinner_lines / sizeof *dinner_lines)];
 }

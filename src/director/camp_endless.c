@@ -238,10 +238,8 @@ static const CampBeat he_is_home[] = {
 	{ CB_SAY, SAY_REMEMBERS }, { CB_WAIT, 40 },
 	{ CB_SAY, SAY_THAT_BATTLE }, { CB_WAIT, 50 },
 	{ CB_TURN, DAD, OUT },
-	{ CB_SAY, SAY_SINCE_WHEN },
-	{ CB_WAIT, 20 },
-	{ CB_SAY, SAY_SAY_SO },
-	{ CB_WAIT, 60 },
+	{ CB_SAY, SAY_SINCE_WHEN }, { CB_WAIT, 20 },
+	{ CB_SAY, SAY_SAY_SO }, { CB_WAIT, 60 },
 
 	/* and then he would know */
 	{ CB_TURN, DAD, WALL },

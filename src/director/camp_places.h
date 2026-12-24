@@ -40,15 +40,28 @@ enum { AT_IT_X = 24, AT_IT_Y = 12, KEYS_X = -20, KEYS_Y = 14, HIS_KEYS_X = 5, HI
 #define BEHIND_THEM  { CB_CAST, DAD, NEAR_X, NEAR_Y }, { CB_TURN, DAD, WALL }
 #define HE_COMES     { CB_RUN, DAD, ROUND_X, ROUND_Y }, { CB_ON, DAD, NEAR_X, NEAR_Y }, { CB_SOUND, BN6_SOUND_STEPS }
 #define TO_HIS_PHONE TO_DESK, { CB_WAIT, 60 }, { CB_SETTLE, CORNER_X, CORNER_Y }, { CB_THERE }, { CB_TURN, DAD, OUT }
+/* The woman goes to him there, and we with her; and that corner with nobody
+ * at work but whoever its lamp is on for */
+#define SHE_GOES_TO_HIM(frames) { CB_WALK, WOMAN, BY_X, BY_Y }, { CB_FOLLOW, WOMAN }, { CB_WAIT, (frames) }, { CB_SETTLE, CORNER_X, CORNER_Y }, \
+	{ CB_THERE }, { CB_TURN, WOMAN, LEFT }, { CB_WAIT, 24 }
+#define THE_LAB_AT_NIGHT { CB_PAN, CORNER_X, CORNER_Y, 0 }, { CB_SONG, CAMP_HUSH }, { CB_WALL, WALL_NIGHT }, { CB_CUT, LIGHTS_OUT }
+/* How a scene ends: so long after its last word, and so slowly */
+#define IT_ENDS(after, dark) { CB_WAIT, (after) }, { CB_DARK, (dark) }, { CB_END }
 
 /* Lan's room, his bed beside its window: the camera on it, on him at the
  * window, and at his PC */
 enum { BED_X = 2, BED_Y = 46, BY_WINDOW_X = 22, BY_WINDOW_Y = 22, BY_PC_X = -9, BY_PC_Y = 15 };
-/* Two of his mornings: he is out of bed, and the sun with him; and then the
- * run goes on beside it */
+/* Mornings of his: he is asleep; he is out of bed, and the sun with him; and
+ * then the run goes on beside it */
+#define AT_HIS_BED(hour) { CB_PAN, BED_X, BED_Y, 0 }, { CB_SONG, CAMP_HUSH }, { CB_HOUR, (hour) }
 #define HE_GETS_UP   { CB_SONG, SONG_HOME }, { CB_DAWN, 256, 240 }, { CB_WAIT, 24 }, { CB_LAN, LAN_JUMPS }, { CB_RING, PET_DARK }, \
 	{ CB_WAIT, LAN_JUMP + 4 }, { CB_LAN, LAN_LISTENS }
 #define INTO_THE_DAY { CB_LAN, LAN_HERE }, { CB_PAN, CAMP_BESIDE_X, CAMP_BESIDE_Y, 50 }, { CB_WAIT, 50 }, { CB_END }
+
+/* The kitchen of the house, in its own places (mom.h): the stove with the
+ * pan on it, the sink, the foot of the stairs, and the bar with its stools
+ * between them. Lan's animation for one that is as high as those. */
+enum { STOVE_X = 74, STOVE_Y = -84, SINK_X = 68, SINK_Y = -104, STAIRS_X = 14, STAIRS_Y = -100, BY_BAR_X = 16, BY_BAR_Y = -84, STOOL_X = 29, STOOL_Y = -94, ON_A_STOOL = 30 };
 
 /* His stand, between the globe and the sofas, in the picture with the
  * display; where he steps off it, and where Dr. Hikari waits for him. Its

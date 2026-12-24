@@ -185,7 +185,7 @@ static bool after_dive(int who) {
 	static const int face[FRIEND_COUNT] = { FACE_MAYL, FACE_DEX, FACE_YAI, FACE_MICK, FACE_CLERK };
 	const char *line = friend_dive_word(who);
 	if (!line || !talk_start(line, face[who])) return false;
-	F.duty[who].word = 0;
+	friend_dive_said(who);
 	remember();
 	return true;
 }

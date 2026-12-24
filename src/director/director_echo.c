@@ -196,7 +196,9 @@ void echo_update(void) {
 	int who = talk_busy() && run.side_kind == LAYER_NORMAL ? talk_voice() : 0;
 	E.strange = who == 'V';
 	E.copied = who != 0;
-	if (!E.here || D.warping || D.area_card || cinema_busy() || boss_cinematic() || lib_on()) return;
+	if (D.warping || D.area_card || cinema_busy() || boss_cinematic() || lib_on()) return;
+	layer_story_parts();
+	if (!E.here) return;
 	transmission();
 	if (call_due()) answer();
 	way_home();
