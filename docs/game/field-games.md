@@ -1,9 +1,9 @@
 ---
 type: Design
 title: "Games for a layer's floor"
-description: "Each area of a run plays the game BN6 plays on its maps, whenever a run comes through it (the owner's go of 23 December 2026): which area plays what, the rules all of them keep, the Undernet's lookouts, Green's kitchen and Robot Control's firestorm as built, the trick each Link Navi's Cross adds, the others as refined and what was cut."
+description: "Each area of a run plays the game BN6 plays on its maps, whenever a run comes through it (the owner's go of 23 December 2026): which area plays what, the rules all of them keep, the Undernet's lookouts, Green's kitchen, Robot Control's firestorm and Sky's patrols in the dark as built, the trick each Link Navi's Cross adds, the others as refined and what was cut."
 tags: [game, design, events, world, story]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T21:14:54Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T23:11:33Z }
 sources:
   - id: brief
     resource: "Owner's request of 23 December 2026 for enrichments, mechanics, stories, chains or lore around the doodads the three ROMs still hold, and the go on the proposals the same day"
@@ -23,6 +23,9 @@ sources:
   - id: fire
     resource: "build/host/cyberworld --headless --net-biome 11 --atlas games:games:300, and the autopilot through the same 20 layers with the game and without, 23 December 2026"
     title: "600 layers of Robot Control built, their cubes counted, and the battles there"
+  - id: dark
+    resource: "build/host/cyberworld --headless --net-biome 2 --atlas games:games:200, and the autopilot through the same 40 layers with the game and without, 24 December 2026"
+    title: "400 layers of Sky built, their rounds, batteries and switches counted, and the battles there"
 ---
 
 # Games for a layer's floor
@@ -52,7 +55,7 @@ who picks Sky over Green at the fork picks the dark over the vegetables.
 | Undernet, and every fork's Undernet | Get past the lookouts, or don't | EraseMan's class | **Built** |
 | Green and its homepage | Cut a vegetable against the clock, six keys, and eat it | SlashMan's class | **Built** |
 | Robot Control | Read the embers, get behind a steel cube before the fire comes | Robot Control Comp | **Built** |
-| Sky | Dodge Navis on their rounds, in the light and then without it | ElecMan's class | Next |
+| Sky | Dodge Navis on their rounds, in the light and then without it | ElecMan's class | **Built** |
 | Aquarium | Bring a lost Mr. Prog past the sharks | Aquarium Comp | Refined |
 | Mr. Weather | Rain, and seven colours to collect on the way | Mr. Weather Comp | Refined |
 | Central and Seaside from the second cycle on | Clear the spirits the beast left, with five strikes | The last chapter | Refined |
@@ -79,9 +82,14 @@ What all of them keep to:
 - **The ROUTE screen says it.** The Undernet's row reads
   "Lookouts,better data". Green and Robot Control have no room left in
   theirs, so MegaMan has it on his nose or under his feet:
-  "Sniff,sniff... Fresh veggies!?", "Ouch! This pad's hot,Lan!" At home,
-  where a way is a whole act, the line under its name is the game:
-  "Lookouts", "Fresh veggies", "Firestorm".
+  "Sniff,sniff... Fresh veggies!?", "Ouch! This pad's hot,Lan!" Sky's he
+  hears or doesn't see: "Footsteps... There's a patrol!", "It's
+  pitch-black in there,Lan!" At home, where a way is a whole act, the
+  line under its name is the game: "Lookouts", "Fresh veggies",
+  "Firestorm", "HeelNavi patrols".
+- **Nobody comes while you read the map.** Stand still with it open and
+  every lookout, storm and patrol waits. Walk on under it and they don't.
+  It isn't a cloak.
 - **One switch**, Area games among [the extras](meta/extras.md).
 
 None on [the week's dive](../online/shared-dive.md). A crew shares its
@@ -253,24 +261,77 @@ are and where he is. And BN6's embers lie in the tile layer that holds
 the upper half of our floors, so the engine draws the same sparks over
 the frame (`src/director/embers_draw.c`, [the record](../rom/field-games.md)).
 
+## Lights out
+
+**HeelNavis walk their rounds in Sky, a lantern in hand.** Nothing else
+attacks there. On an act's first layer you see them come. On its second
+the power goes out, two steps after you arrive, and all you have is the
+light MegaMan carries.
+
+- **A round is a line there and back, or a box**, five panels at most
+  or four by three, laid where the most walking is. Three of them on a
+  first layer, four on a second. Where one walks along with you there is
+  always floor beside him, so you can let him by.
+- **He has whoever he touches**, and doesn't look ahead. His round is
+  the whole puzzle, and it's the same every time. He goes two thirds of
+  MegaMan's walk on a first layer and his walk on a second. Running beats
+  both.
+- **Run into him from behind** and he's the one surprised, with a column
+  of his ground yours, like [a lookout](#the-undernets-lookouts). With a
+  SneakRun every meeting is one from behind.
+- **From the front it's an even battle**, and in the dark it costs you a
+  size of light, of five. You arrive with three. The last one stays.
+- **A cyberbattery fills it, and the second one brings the power back**,
+  for good. They lie a few steps off the way, one in each half of the
+  layer.
+- **A floor switch lights everything** for as long as MegaMan stands on
+  it. It's on the way itself. Stand, look round, remember, walk.
+
+BN6 draws one circle round MegaMan and black round that, and I played it
+that way first. Walking into a Navi you couldn't have seen isn't a
+mistake, it's luck. **So whatever you decide about shines**: the
+lanterns, the batteries, the switches, the pads, everybody who sells or
+heals. A lantern coming round a corner in the dark is the best picture
+this page has made so far.
+
+What doesn't shine is the Mystery Data. The arrow for the way on stays
+and so does the map, which only keeps what your light has touched. The
+dark costs you what lies off the way and never the way itself.
+
+Does it replace something? The autopilot dodges nobody and walked
+straight to the exit of the same forty layers. First layers cost it 1.75
+battles, 1.25 without the game, and dark ones 1.90 and 1.40. That is the
+worst a layer does to you, and every Navi you let pass comes off it. I
+had four rounds on the first layers too. They came to 2.45, so one went.
+
+### Where they walk
+
+Over 200 runs, 400 layers of Sky: three rounds on most first layers (171
+of 200, the rest have two), four on most dark ones. They cover 30 panels
+in a hundred of the way. The dark layers all had their two batteries, and
+190 two switches. The other ten are too small for a second one worth
+standing on. No round goes over the arrival, a talker's side, a stair or a
+pad, and no two touch.
+
+### The rules under it
+
+`src/net/net_blackout.c` lays the rounds, the batteries and the switches
+from the layer's seed, over the same count of the layer's walking the
+lookouts go by (`src/net/net_traffic.c`). BN6 writes a round as a short
+list, walk this far, wait, start over, so one follows any floor. Its own
+map objects walk it, are picked up and are stood on
+(`src/layer/blackout.c`), and its gauge in the corner, a bulb and five
+cells, tells the light. Who is beaten, what was taken and whether the
+power is back stand in its event flags.
+
+The dark is ours (`src/director/blackout_draw.c`), because BN6's knows
+one circle. It lies over the world and under the text, HP and gauge, it
+breaks up and fades to white with BN6's own picture on the way into a
+battle, and it works over [depth lighting](../engine/voxel.md) and the
+3DS's two eyes. An act dressed as one of BN4's or BN5's areas has its
+rounds and its dark too, wherever Sky stands in for it.
+
 ## The next ones
-
-### Lights out (Sky)
-
-HeelNavis walk their rounds up here, and as on the Undernet they are the
-only battles. On an act's first layer you see them come. On its second
-the power is out, and MegaMan walks in a circle of light two panels wide
-each way. A Navi he runs into is the layer's next battle and costs him a
-size of light, of five. BN6's own price.
-
-A cyberbattery off the way brings the light back up, and the last of
-them the power, for good. The arrow for the way on stays, and so does
-the map on SELECT, so the dark costs you what lies off the way and never
-the way itself.
-
-BN6 writes a round as a short list, walk this far, wait, start over, so
-one can follow any floor. This is the game that could be only slow. It
-gets played before it stays.
 
 ### Bring one back (Aquarium)
 
@@ -326,7 +387,7 @@ play every game. Having the Cross adds a trick.
 | Lookouts | EraseCross | DustCross | A beside one deletes him. No shout, no battle, no pay |
 | Vegetables | SlashCross | TomahawkCross | Half as long again on the clock |
 | Firestorm | HeatCross | SpoutCross | Walks through the fire |
-| The dark | ElecCross | | His light never shrinks. With Sky |
+| The dark | ElecCross | TenguCross | The light is whole from the start and stays so |
 | The train | ChargeCross | | The engine glows in half the time. With the train |
 
 Now the guardian you picked at a fork changes what you can do on the
@@ -344,8 +405,8 @@ From the cook: "OH! SLASHCROSS! TAKE YOUR TIME,CHEF!"
 
 Falzar's Navis come from the other cartridge, which isn't in the
 project. Here each stands beside the one who does the same work: an axe
-chops too, water is the end of a fire, and somebody has to take out the
-trash.
+chops too, water is the end of a fire, a tengu is at home up in the sky,
+and somebody has to take out the trash.
 
 `src/layer/cross_tricks.c` is the table, by the Crosses the run holds
 right now, spares on the Forms screen among them. A lookout deleted this
@@ -416,6 +477,9 @@ areas.
   report](../devtools/atlas.md) says what they cover, the run log says
   how many fights a layer had.
 - **More rules than decisions.** One game a layer, and only in its area.
+- **The dark is only slow.** That's why so much of it shines, why the
+  light begins at three of five and why two batteries end it. If it still
+  drags, how wide it begins is one number (`BLACKOUT_FIRST`).
 - **A way that lies.** The row names the game. Never what's behind it.
 
 ## The calls
@@ -431,7 +495,7 @@ ended on:
 2. The haunted net and the other areas' games. Yes, by area.
 3. The train. A way on, after the areas.
 4. A Cross as its Navi's class. Yes, a trick and never a key. **Built**
-   for the three areas that have their game.
+   for the four areas that have their game.
 5. What follows you, for the rest of a cycle. With the haunted net.
 6. The mirror. After the areas. What its fight pays is still open.
 7. The two babies. Cut by the owner's own measure, above.
@@ -442,4 +506,8 @@ Recovery Mr. Prog's patch, a third of max HP each, and its homepage has
 them too. The storm's three warnings, a twentieth of max HP for a burn,
 and a cube that is always the answer. Home's ROUTE rows name each area's
 game, and leave out what every way there has. Falzar's Crosses share
-the tricks of Gregar's.
+the tricks of Gregar's. In Sky no random battles, three rounds and then
+four, a light that begins at three, two batteries for the power, and what
+shines. And
+for all of them, that nobody comes while MegaMan stands and reads the
+map.

@@ -3,7 +3,7 @@ type: Feature
 title: "The week's net"
 description: "The week's net (issue #127): each server's weekly seed (`week.py`), a dive in a save slot of its own from a standard profile (`src/core/weekly.c`), the portal's offer, WEEK_POST and the Board's reported depths, and each dive's start fingerprinted and held to the week's standard (protocol v34)."
 tags: [online]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:09:14Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T22:34:00Z }
 ---
 
 # The week's net
@@ -43,24 +43,25 @@ Through the game-design skill:
 What the proposal left open, decided the same way:
 
 1. **What a dive shares with the normal runs.** Nothing that changes
-   what a run is or how strong it starts, but for the
-   [virus partner](../game/virus-partner.md#kept-across-runs) and its
-   BtlrCard, which come along as they are. A dive starts from a *standard
+   what a run is or how strong it starts. A dive starts from a *standard
    profile*, made from the player's at its start: his settings and what
    he has been told (MegaMan's tips are not said twice; [Voice](../voice/rules.md), a
    button is named once), and none of what runs earned: no threat rungs,
    folders, Cross starts or BeastOut opened, no Spins, programs found or
    compression codes kept, no rival's clearance, no title marks (the
    Secret Area's master follows them, `run_new`, so marks would make
-   another net), no records. Anything the dive earns stays in its own
-   profile and is let go at the next dive: the critique's "no opportunity
-   cost" and "power creep" both stay out, and the comparison stays fair.
-   Its end opens nothing (`meta_run_quiet`) and counts in no record of
-   the normal runs. Nor does a dive trade: on one, Trade Central's clerk
-   says "DIVERS DON'T TRADE! SAME NET,SAME CHIPS FOR ALL!", MegaMan's
-   board offer is taken down and an offer that comes in is called off
-   unheard of (`trade_central.c`), so every dive plays the standard
-   setup's chips and no swap can land in the other slot.
+   another net), no BtlrCard, no records. The Virus Den and its partners
+   came along until the owner's call of 23 December 2026, which [closed
+   the den on a dive](../game/virus-partner.md#closed-on-a-weekly-dive).
+   Anything the dive earns stays in its own profile and is let go at the
+   next dive: the critique's "no opportunity cost" and "power creep" both
+   stay out, and the comparison stays fair. Its end opens nothing
+   (`meta_run_quiet`) and counts in no record of the normal runs. Nor does
+   a dive trade: on one, Trade Central's clerk says "DIVERS DON'T TRADE!
+   SAME NET,SAME CHIPS FOR ALL!", MegaMan's board offer is taken down and
+   an offer that comes in is called off unheard of (`trade_central.c`), so
+   every dive plays the standard setup's chips and no swap can land in the
+   other slot.
 2. **How an unfinished dive goes on.** The owner's call of 21 December
    2026 keeps the direct return from issue #759 for a dive played last.
    CONTINUE names its layer (Weekly L3) and resumes at its checkpoint.
@@ -224,14 +225,13 @@ this is, and the few that speak say it once.
 
 | Where | A run of your own | The week's dive |
 | --- | --- | --- |
-| The portal, a page before a player's first dive | | YOUR OWN NET WAITS. ALL FINDS STAY DOWN THERE! |
+| The portal, a page before a player's first dive | | YOUR OWN NET WAITS. ALL FINDS STAY DOWN THERE! With a Virus Den: YOUR NET AND DEN WAIT. |
 | The first layer's card, again on each CONTINUE of a dive | Act 1, the area, its motto | The area, Weekly Dive, "What you find here stays here" |
 | The first words | the area's | "So this is the Deep Net!" and "Then our own net can wait!"; from the second week on, that this one is new |
 | The map's corner, the PET's PLACE, the second screen | Layer 4 | Deep Net 4 |
 | A save, the quit prompt | Run saved | Dive saved |
-| The Virus Battler, handing over the BtlrCard | YOURS FOR GOOD! | ONLY FOR THIS DIVE! |
-| The Virus Den: its band, a virus moving in, a form's switch | | THIS DIVE |
-| Grow, before chips are spent on a virus | KEPT ACROSS RUNS | THIS DIVE ONLY |
+| The Virus Battler, handing over the BtlrCard | YOURS FOR GOOD! | ONLY FOR THIS DIVE! To a player with a card of their own he lends his, after MegaMan's "It's at home with our viruses!" |
+| The Virus Den | A ring in Lan's HP leads there. Grow says KEPT ACROSS RUNS before chips are spent | Closed, and no partner comes along |
 | Home after the first act | "Let's catch our breath." | "Quick break,then back to the Deep Net!" |
 | CONTINUE, RUNS, SAVES | 01 L4 | Weekly L4; RUNS adds "Apart from your own runs" |
 | The end | RESULT | WEEKLY DIVE, and on RECORDS "Finds stay in the Deep Net. CONTINUE is your own run." |
@@ -244,19 +244,23 @@ this is, and the few that speak say it once.
   light (`LOOK_WEEK`).
 - **No press more.** The portal's page comes once in a player's life
   (`weekly_told`, `weekly.sav`; a No leaves it for the next time) and also
-  to players who dived before there was one. The card keeps to the week's
-  first dive ([The way in](shared-dive.md#the-way-in-22-november-2026)). A
-  second dive of the week is still three presses from the portal to
-  walking, and names itself by its labels alone.
+  to players who dived before there was one. Somebody who has a Virus Den
+  by a later dive hears it once more, with the den in it. The card keeps
+  to the week's first dive ([The way
+  in](shared-dive.md#the-way-in-22-november-2026)). A second dive of the
+  week is still three presses from the portal to walking, and names itself
+  by its labels alone.
 - **Left out:** a mark over the whole picture (the
   [Data Capsule](../game/data-capsule.md) has the top centre, and the
   map's corner already names the place), a second question at the portal,
   and MegaMan reminding Lan along the way.
 
 `python3 tools/cw.py play NAME --start '--scene dive --seed 7'` begins a
-dive without its server, `--run-depth N` further down. `weekly-dive`
-holds the names against those of a run and a virus won on a dive to the
-dive, `online-week/rule-until-the-first-yes` the portal's page.
+dive without its server, `--run-depth N` further down, and `--dev
+viruses=1` has a den at home for it to leave there. `weekly-dive`
+holds the names against those of a run, a virus won on a dive to the
+dive and the den and its partner to home,
+`online-week/rule-until-the-first-yes` the portal's page.
 
 `tests/test_backup.c` holds the slot carried and put back byte for byte
 in a `.cwsave`, its names (and none else) taken; `tests/test_online.c`

@@ -181,6 +181,7 @@ MANY = {
             ('until', 'chat=open', 900),
             ('repeat', YES, 'copy=fighting', 30),
             ('until', 'turn>=1', 1200),
+            ('expect', 'bustingby=boss'),
             *OK,
             ('do', WIN),
             ('repeat', WIN_AGAIN, 'doing=map', 12),

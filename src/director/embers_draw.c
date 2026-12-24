@@ -8,7 +8,6 @@
 #include "bn6.h"
 #include "bn6_field_games.h"
 #include "bytes.h"
-#include "director.h"
 #include "director_state.h"
 #include "emu.h"
 #include "firestorm.h"
@@ -21,7 +20,6 @@
 
 enum { SPARKS = 32, TILE = 8, TILE_BYTES = 32, TILES = 6, LOOKS = 8, LOOK_FRAMES = 10 };
 enum { FIRST = 0xD260 };          /* the screen entry of the first tile, the empty one */
-enum { HP_W = 46, HP_H = 17 };    /* MegaMan's HP, in the corner */
 
 /* as the last frame left them, for the drawing: it reads nothing of the game's */
 static struct {
@@ -36,16 +34,7 @@ void area_embers_update(void) {
 	air.u = emu_read16(GBA_BG1HOFS);
 	air.v = emu_read16(GBA_BG1VOFS);
 	air.frame = D.frame;
-}
-
-/* Whether the frame shows the world at a pixel, by the core's layer tags
- * (emu_picture.c); a core without them has the HP's corner alone */
-static bool world(int x, int y) {
-#ifndef CW_GPSP
-	unsigned of = emu_video()[y * EMU_W + x] >> 24;
-	if ((of & 0x08) && !(of >> 4 & 3)) return false;
-#endif
-	return x >= HP_W || y >= HP_H;
+	if (air.e.strength) area_world_see();
 }
 
 static uint32_t mix(uint32_t under, uint32_t over, int strength) {
@@ -57,25 +46,30 @@ static uint32_t mix(uint32_t under, uint32_t over, int strength) {
 	return out;
 }
 
-void director_embers(uint8_t *hud) {
+void area_embers_draw(uint8_t *hud) {
 	if (!air.e.strength || air.frame != D.frame) return;
 	PictureInk *px = emu_picture_inks();
 	const uint8_t *look = R.data + rom_off(get32(R.data + rom_off(BN6_EMBERS_LOOKS) + 4 * (uint32_t)(air.e.flown / LOOK_FRAMES % LOOKS)));
 	const uint8_t *tiles = R.data + rom_off(BN6_EMBERS_TILES);
 	uint32_t colour[16];
 	for (int i = 0; i < 16; ++i) colour[i] = gba_shown(get16(R.data + rom_off(BN6_EMBERS_COLOURS) + 2 * i));
+	area_world_find(false, false);
 	/* (a wind that rises: BN6 speeds them up as they go) */
 	int gone = air.e.flown + air.e.flown * air.e.flown / 80, u = air.e.right * gone - air.u, v = air.e.down * gone / 2 - air.v;
 	for (int k = 0; k < SPARKS * SPARKS; ++k) {
 		int tile = get16(look + 2 * k) - FIRST;
 		if (tile <= 0 || tile >= TILES || (LEAN_FEW_SPARKS && (k ^ k / SPARKS) & 1)) continue;
 		int left = ((k % SPARKS * TILE + u + TILE) & 255) - TILE, top = ((k / SPARKS * TILE + v + TILE) & 255) - TILE;
-		for (int i = 0; i < TILE * TILE; ++i) {
-			int x = left + i % TILE, y = top + i / TILE, at = y * EMU_W + x;
-			int c = tiles[tile * TILE_BYTES + i / 2] >> (i & 1) * 4 & 15;
-			if (!c || (unsigned)x >= EMU_W || (unsigned)y >= EMU_H || !world(x, y)) continue;
-			px[at] = picture_ink(mix(picture_colour(px[at]), colour[c], air.e.strength));
-			if (hud) hud[at] = 1;
+		int from = left < 0 ? 0 : left, to = left + TILE > EMU_W ? EMU_W : left + TILE;
+		for (int y = top < 0 ? 0 : top; from < to && y < top + TILE && y < EMU_H; ++y) {
+			uint8_t over[TILE];
+			area_world_row(y, from, to, over);
+			for (int x = from; x < to; ++x) {
+				int i = (y - top) * TILE + x - left, c = tiles[tile * TILE_BYTES + i / 2] >> (i & 1) * 4 & 15, at = y * EMU_W + x;
+				if (!c || over[x - from]) continue;
+				px[at] = picture_ink(mix(picture_colour(px[at]), colour[c], air.e.strength));
+				if (hud) hud[at] = 1;
+			}
 		}
 	}
 }

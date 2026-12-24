@@ -24,8 +24,10 @@ void area_storm_update(void) {
 	else if (burning) director_crew_steps_reset();
 	burning = on;
 	area_embers_update();
-	int i = on || !area_free() || D.map_shown ? -1 : firestorm_near();
+	int i = on || !area_free() ? -1 : firestorm_near();
 	if (i < 0) return;
+	/* (he may have walked here under the map, and sees it come) */
+	D.map_open = D.map_shown = false;
 	/* (what he feels first, on an act's first layer: the floor does the rest) */
 	if (!flag_get(FIRESTORM_SAID_FLAG) && talk_start(firestorm_words(run.layer_seed, cross_trick(GAME_FIRESTORM)), FACE_MEGAMAN)) {
 		flag_set(FIRESTORM_SAID_FLAG);

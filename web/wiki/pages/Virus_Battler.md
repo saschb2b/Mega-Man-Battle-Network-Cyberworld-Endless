@@ -28,7 +28,7 @@ He takes the end of a side path, off the way, as BN6's Battlers stand, and he we
 
 ## The card
 
-The first Battler gives MegaMan the BtlrCard with Mettaur and Gunner. Winning an ordinary battle against a new Rare or Rare 2 family adds it to the card for good. On a dive of the week's [[DeepNet]] it is for that dive alone, and he says so as he hands the card over. All 27 families can fight in a series, join [[#Practice|practice]] or move into the [[Virus_Den]], where MegaMan can raise one to fight beside him.
+The first Battler gives MegaMan the BtlrCard with Mettaur and Gunner. Winning an ordinary battle against a new Rare or Rare 2 family adds it to the card for good. On a dive of the week's [[DeepNet]] he lends his own card instead, with the same two on it, for that dive alone. Yours stays at home with your viruses. All 27 families can fight in a series, join [[#Practice|practice]] or move into the [[Virus_Den]], where MegaMan can raise one to fight beside him.
 
 Virus Data comes only from those Rares, met in a run's ordinary battles; the Battler's own rounds add none. Rare viruses come in battles from act 3 on, in about three battles in a hundred ([[Viruses]]).
 

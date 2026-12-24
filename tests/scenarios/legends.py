@@ -48,6 +48,7 @@ MANY = {
             ('expect', 'guardian~NebulaGrey'),
             ('expect', 'guardianhp=2500'),
             ('expect', 'guardianfought~version 1'),
+            ('expect', 'bustingby=boss'),
         ]),
     'soul-bn4-metlsoul-by-kind': dict(
         GUARDS="A SOUL BN4 run's act 1 guardian GroundMan, of the Break kind, beaten: his data pays MetlSoul, the Break kind's BN4 Soul.",

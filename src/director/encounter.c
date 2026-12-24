@@ -152,6 +152,19 @@ void emu_encounter_drop(void) { crew_held = false; }
 
 void emu_encounter_roll_next(void) { roll_next = true; }
 
+/* A battle's options: a random battle's, which MegaMan may run from unless
+ * it is held (BN6's story bosses hold him, its roaming SP Navis do not). A
+ * Navi makes it a boss's, as in BN6: its busting level then goes by a
+ * boss's times, 30, 40 and 50 seconds, not a virus battle's 5, 12 and 36,
+ * by which a guardian beaten cleanly in 20 was a 7 (docs/rom/battle.md, The
+ * busting level) */
+static uint32_t record_options(const Encounter *e) {
+	uint32_t options = e->held ? BN6_OPTIONS_RANDOM & ~BN6_OPTION_RUN : BN6_OPTIONS_RANDOM;
+	for (int i = 0; i < e->nfoes && i < MAX_FOES; ++i)
+		if (e->foes[i].kind == FOE_NAVI) options |= BN6_OPTION_BOSS;
+	return options;
+}
+
 static void set_record(const Encounter *e, int backdrop) {
 	uint8_t list[4 * (MAX_FOES + 1 + MAX_FIELD_OBJS) + 1], *p = list;
 	int next = slot ^ 1;
@@ -223,10 +236,7 @@ static void set_record(const Encounter *e, int backdrop) {
 	 * bn6f sub_8026F1A: where (max HP + 4) / 5 is more the escape is sure,
 	 * so 0 lets him leave at the first try) */
 	uint8_t s[16] = { (uint8_t)e->field, (uint8_t)(e->leave ? 0 : BN6_ESCAPE_WEIGHT), (uint8_t)song, 0x00, (uint8_t)bg, 0x00, (uint8_t)(e->sides ? e->sides : BN6_SIDES_PLAIN), 0x00 };
-	/* (bit 0x20 of the options lets MegaMan run, bn6f 0x08026EC8: the
-	 * story's bosses clear it, the random battles and BN6's roaming SP
-	 * Navis set it; docs/rom/) */
-	put32(s + 8, e->held ? 0x000049C2 : 0x000049E2);
+	put32(s + BN6_SETTINGS_OPTIONS, record_options(e));
 	put32(s + 12, settings + 0x20);
 	emu_write(settings, s, sizeof s);
 	record = settings;
@@ -286,6 +296,8 @@ static void lean_row(int id) {
 	if (!row) return;
 	for (uint32_t k = 0; k < 20; ++k) {
 		uint16_t v = enemy_drop(id, (int)k);
+		/* (a guardian with no row in his own game, DarkMegaMan, pays as the others do) */
+		if (boss_on && v == REWARD_NONE) hook_write16(row + 2 * k, boss_zenny());
 		if (!reward_is_chip(v)) continue;
 		int chip = (int)reward_chip_id(v), code = (int)reward_chip_code(v);
 		bool navi = chip_family(chip) == CHIP_FAMILY_NAVI || xguardian_navi_chip(chip);   /* (BN5's Navi chips by the registry: their families BN5's) */

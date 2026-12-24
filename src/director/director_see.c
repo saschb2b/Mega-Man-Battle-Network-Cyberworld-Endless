@@ -247,6 +247,7 @@ void director_see(void) {
 	see_locks();
 	see_bug_note();
 	lib_see();
+	area_dark_see();
 	feel_game_frame();
 }
 

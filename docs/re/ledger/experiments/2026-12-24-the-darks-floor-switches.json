@@ -1,0 +1,8 @@
+{
+  "feature": "The games BN6 plays on its maps",
+  "date": "2026-12-24",
+  "name": "The floor switches of ElecMan's dark",
+  "result": "Sky Area 1 and 2 stand three each. The class' enter call hands a list of its own (0x08144854, one for each map) to 0x08003570, the routine that stands a map's objects, with map-object handler 0x23. The lights come on while MegaMan stands on one and go out as he steps off, on BN6's own floor and on a run's.",
+  "meaning": "The first audit said no map stands one. It had searched the maps' lists of objects and the direct calls to the spawn, and this list is neither. A search for what a map stands has to follow the calls its enter script makes.",
+  "link": "../rom/field-games.md"
+}

@@ -3,7 +3,7 @@ type: Design
 title: "The structure"
 description: "The progression structure: depth decides difficulty, the short and endless nets, per-act HP and damage targets, how battles, BN5's records, areas and guardians are chosen, the battle floor, growth, risk the player chooses, the Cybeast, later cycles."
 tags: [game, progression]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:06:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T23:11:33Z }
 ---
 
 # The structure
@@ -138,9 +138,10 @@ battle:
   Over seeds 1-12 that was 1 layer of 92.
 - Not on a guardian's layer (his battle is its own), a dark layer's board
   (its battles are the board's), a trip back (the player's errand home),
-  or where BN6's random battles are off: the Undernet's, whose lookouts
-  start its battles ([the lookouts](../field-games.md#the-undernets-lookouts),
-  23 December 2026). That layer can be crossed without one.
+  or where BN6's random battles are off: the Undernet's and Sky's, whose
+  HeelNavis start the battles there ([the lookouts](../field-games.md#the-undernets-lookouts),
+  [the patrols](../field-games.md#lights-out), 23 December 2026). Those
+  layers can be crossed without one.
 
 The battles are the roll's as ever, so the first act keeps its gentler
 openings (the run's first two battles and the first layer after each

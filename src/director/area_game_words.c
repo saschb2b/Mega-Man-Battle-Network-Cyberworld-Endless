@@ -41,3 +41,19 @@ const char *firestorm_words(uint32_t seed, const char *cross) {
 	};
 	return words[(seed >> 7) % (sizeof words / sizeof *words)];
 }
+
+const char *patrol_arrival(void) { return "@M HeelNavis on patrol,Lan!|@L Get behind 'em,MegaMan!"; }
+
+const char *power_out_words(uint32_t seed, const char *cross) {
+	static char mine[160];
+	static const char *const dark[] = { "@M Lan! The lights went out!", "@M Whoa! I can't see a thing!", "@M Lan!? It's pitch-black in here!" };
+	static const char *const find[] = { "@L Find some cyberbatteries!", "@L Look around for cyberbatteries!", "@L Then we need cyberbatteries!" };
+	int k = (int)((seed >> 7) % 3);
+	if (cross) snprintf(mine, sizeof mine, "%s|@L Not for %s! Light it up!", dark[k], cross);
+	else snprintf(mine, sizeof mine, "%s|%s", dark[k], find[k]);
+	return mine;
+}
+
+const char *power_back_words(uint32_t seed) {
+	return seed >> 7 & 1 ? "@M The power's back on!|@L Alright! Nice work,MegaMan!" : "@M I can see again,Lan!|@L Alright! Lights on,let's go!";
+}

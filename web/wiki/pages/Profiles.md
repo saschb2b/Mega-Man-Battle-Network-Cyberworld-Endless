@@ -61,7 +61,7 @@ MegaMan explains a thing of the run's own once (what Reg memory is for, a DarkCh
 
 ## The week's net
 
-A dive of the week's [[DeepNet]] plays in a save slot of its own, with a standard profile made from the player's: the settings, what MegaMan has already said and the viruses of the [[Virus_Den]] come along, and nothing else a run has earned does. What the dive earns stays out of the profile in turn.
+A dive of the week's [[DeepNet]] plays in a save slot of its own, with a standard profile made from the player's: the settings and what MegaMan has already said come along, and nothing a run has earned does. What the dive earns stays out of the profile in turn.
 
 ## Moving it
 
