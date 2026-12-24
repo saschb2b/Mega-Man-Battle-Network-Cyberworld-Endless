@@ -1,5 +1,6 @@
 /* The base camp's scenes from the endless net on (camp.h), a beat a line:
- * the second signal, where it stops, and who comes home; and the friends. */
+ * the second signal, where it stops, and who comes home; something on the
+ * glass; and the friends. */
 #include "camp_stage.h"
 
 #include <stddef.h>
@@ -55,9 +56,56 @@ static const CampBeat one_moves[] = {
 	{ CB_TURN, DAD, WALL },
 	{ CB_WAIT, 120 },
 	{ CB_SAY, SAY_LOOKING },
-	{ CB_WAIT, 80 },
+	/* (there has been a small one over him all the while) */
+	{ CB_WAIT, 70 },
+	{ CB_SAY, SAY_LOOKS_FOR_HIM },
+	{ CB_WAIT, 110 },
 	{ CB_DARK, 50 },
 	{ CB_END },
+};
+
+/* The man at the spot, which is there as long as nobody asks what it is.
+ * One after the other they have looked enough, he last; and in the blink
+ * in which nobody does, it grows. */
+enum { AT_SPOT_X = 34, AT_SPOT_Y = -6, A_GOOD_LOOK = 230, A_BLINK = 16 };
+static const CampBeat dust[] = {
+	{ CB_ROOM, CAMP_NOW },
+	AT_WORK,
+	BEHIND_THEM,
+	ON_HIS_STAND,
+	THE_VIEW,
+	{ CB_CAST, MAN, AT_SPOT_X, AT_SPOT_Y }, { CB_TURN, MAN, WALL },
+	{ CB_SONG, CAMP_HUSH },
+	{ CB_WALL, WALL_NOW, WHOLE },
+	{ CB_TYPE, MAN, LONG, 1 },
+	{ CB_LIGHT, 50 },
+	{ CB_WAIT, 110 },
+	{ CB_SAY, SAY_COME_OFF },
+	{ CB_WAIT, 90 },
+	{ CB_TYPE, MAN, 0 },
+	{ CB_WAIT, 20 },
+	{ CB_TURN, MAN, OUT },
+	{ CB_SAY, SAY_NEW_GLASS },
+	{ CB_WAIT, 16 },
+	{ CB_SAY, SAY_DUST },
+	{ CB_TURN, MAN, WALL },
+	{ CB_WAIT, 16 },
+	{ CB_TURN, WOMAN, RIGHT },
+	{ CB_TURN, CLERK, LEFT },
+	{ CB_WAIT, A_GOOD_LOOK },
+	{ CB_TURN, WOMAN, WALL }, { CB_TYPE, WOMAN, 110 },
+	{ CB_WAIT, 50 },
+	{ CB_TURN, CLERK, WALL },
+	{ CB_WAIT, 34 },
+	{ CB_WALK, DAD, BEHIND_X, BEHIND_Y },
+	{ CB_THERE },
+	{ CB_TURN, MAN, LEFT },
+	{ CB_WAIT, A_BLINK / 2 },
+	{ CB_GROWS },
+	{ CB_WAIT, A_BLINK },
+	{ CB_TURN, MAN, WALL }, { CB_WAIT, 70 },
+	{ CB_SAY, SAY_BIGGER }, { CB_WAIT, 130 },
+	{ CB_DARK, 60 }, { CB_END },
 };
 
 /* MegaMan deleted in the endless net: his backup, as on any night, and
@@ -75,20 +123,23 @@ static const CampBeat calling[] = {
 	{ CB_SOUND, BN6_SOUND_BEEP },
 	{ CB_HOP, WOMAN },
 	{ CB_SAY, SAY_ALREADY },
-	{ CB_TYPE, MAN, LONG },
+	/* (nobody there has touched a key) */
 	HE_COMES,
-	{ CB_WAIT, 60 },
+	{ CB_WAIT, 40 },
 	{ CB_WALL, WALL_BACK },
 	{ CB_SOUND, BN6_SOUND_LOG_IN },
-	{ CB_TYPE, MAN, 0 },
 	{ CB_ALARM, 0 },
+	{ CB_WAIT, 50 },
+	{ CB_TURN, WOMAN, RIGHT },
+	{ CB_SAY, SAY_WHO_STARTED },
+	{ CB_TURN, MAN, LEFT },
+	{ CB_WAIT, 60 },
 	{ CB_THERE },
 	{ CB_TURN, DAD, WALL },
 	{ CB_WAIT, 60 },
 	{ CB_TURN, MAN, OUT },
 	{ CB_SAY, SAY_HOME_SAFE },
-	{ CB_SONG, CAMP_HUSH },
-	{ CB_TURN, DAD, HIKARI_PANTS },
+	{ CB_SONG, CAMP_HUSH }, { CB_TURN, DAD, HIKARI_PANTS },
 	{ CB_WAIT, 60 },
 
 	/* and the other one? */
@@ -96,8 +147,7 @@ static const CampBeat calling[] = {
 	{ CB_WAIT, 80 },
 	{ CB_SOUND, BN6_SOUND_PING },
 	{ CB_WAIT, 40 },
-	{ CB_TURN, WOMAN, OUT },
-	{ CB_TURN, DAD, WALL },
+	{ CB_TURN, WOMAN, OUT }, { CB_TURN, DAD, WALL },
 	{ CB_SAY, SAY_STANDS },
 	{ CB_TURN, MAN, WALL },
 	{ CB_WALK, DAD, HIS_KEYS_X, HIS_KEYS_Y },
@@ -127,6 +177,8 @@ static const CampBeat calling[] = {
 	{ CB_WAIT, 60 },
 	{ CB_END },
 };
+
+#define A_LETTER { CB_SOUND, BN6_SOUND_TYPE }, { CB_WAIT, CAMP_LETTER_FRAMES }
 
 /* Brought home by a dive: a body for him, a name he has already, and what
  * they all want to know */
@@ -175,17 +227,21 @@ static const CampBeat he_is_home[] = {
 	{ CB_TURN, HIM, BN6_OW_ANIM_KNEEL },
 	{ CB_SOUND, BN6_SOUND_FALL },
 	{ CB_SHAKE, 12, 2 },
-	{ CB_HOP, MAN },
-	{ CB_HOP, WOMAN },
-	{ CB_SAY, SAY_HEAVY },
+	{ CB_HOP, MAN }, { CB_HOP, WOMAN },
+	{ CB_SAY, SAY_HEAVY }, { CB_WAIT, 20 },
+	{ CB_TURN, HIM, LEFT }, { CB_WAIT, 40 },
+	{ CB_SAY, SAY_HIS_NAME }, { CB_WAIT, 40 },
+	{ CB_SONG, CAMP_HOPE }, { CB_SAY, SAY_STILL_DAD },
+	{ CB_WAIT, 70 },
+
+	/* what he is, once and in his own words; and Lan is still on the line */
+	{ CB_SAY, SAY_REMEMBERS }, { CB_WAIT, 40 },
+	{ CB_SAY, SAY_THAT_BATTLE }, { CB_WAIT, 50 },
+	{ CB_TURN, DAD, OUT },
+	{ CB_SAY, SAY_SINCE_WHEN },
 	{ CB_WAIT, 20 },
-	{ CB_TURN, HIM, LEFT },
-	{ CB_WAIT, 40 },
-	{ CB_SAY, SAY_HIS_NAME },
-	{ CB_WAIT, 40 },
-	{ CB_SONG, CAMP_HOPE },
-	{ CB_SAY, SAY_STILL_DAD },
-	{ CB_WAIT, 90 },
+	{ CB_SAY, SAY_SAY_SO },
+	{ CB_WAIT, 60 },
 
 	/* and then he would know */
 	{ CB_TURN, DAD, WALL },
@@ -195,8 +251,11 @@ static const CampBeat he_is_home[] = {
 	{ CB_FADE, 90 },
 	{ CB_WAIT, 60 },
 	{ CB_SAY, SAY_LOOKED },
+	/* (all of them look at it now, and it gets the only name the glass has) */
 	{ CB_WALL, WALL_NOBODY },
-	{ CB_WAIT, 330 },
+	{ CB_WAIT, CAMP_UNKNOWN_FROM },
+	A_LETTER, A_LETTER, A_LETTER, A_LETTER, A_LETTER, A_LETTER, A_LETTER,
+	{ CB_WAIT, 130 },
 	{ CB_DARK, 60 },
 	{ CB_END },
 };
@@ -234,9 +293,9 @@ FOR_FRIEND(for_mick, SAY_FOR_MICK);
 FOR_FRIEND(for_tab, SAY_FOR_TAB);
 
 const CampBeat *camp_endless_beats(int scene) {
-	static const CampBeat *const of[CAMP_SCENES] = {
+	static const CampBeat *const of[CAMP_TYPED] = {
 		[CAMP_TWO_SIGNALS] = two_signals, [CAMP_ONE_MOVES] = one_moves, [CAMP_CALLING] = calling,
-		[CAMP_FOR_FRIEND] = for_roll, for_guts, for_glide, for_mick, for_tab, [CAMP_HE_IS_HOME] = he_is_home,
+		[CAMP_FOR_FRIEND] = for_roll, for_guts, for_glide, for_mick, for_tab, [CAMP_HE_IS_HOME] = he_is_home, [CAMP_DUST] = dust,
 	};
-	return scene > CAMP_NONE && scene < CAMP_SCENES ? of[scene] : NULL;
+	return scene >= CAMP_TYPED ? camp_unknown_beats(scene) : scene > CAMP_NONE ? of[scene] : NULL;
 }

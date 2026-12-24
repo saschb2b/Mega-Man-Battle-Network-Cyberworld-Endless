@@ -3,7 +3,7 @@ type: Design
 title: "Both of them"
 description: "The other MegaMan comes home: he waits where the last endless run was lost, HP or no HP decides how he's met, he lands behind MegaMan at Lan's HP, lives at Dad's lab and rings now and then, and from that day whoever calls down there isn't him."
 tags: [game, design, story, friends, home]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:36:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T00:00:00Z }
 sources:
   - id: brief
     resource: "Owner's question of 23 December 2026 on the night crew's last line: with both coming home there are two MegaMen at the end, so what comes of it? Good as a hook, but the story can't end there and it mustn't go to waste"
@@ -45,7 +45,7 @@ the same one.
 | --- | --- |
 | The short net's end, on the Nest's floor | "...Lan? Can you hear me?" |
 | [Where the last endless run was lost](progression/structure.md#the-fight-he-lost) | "Lan! I've only got 12 HP left!" |
-| In a guardian's place, [as DarkMegaMan](progression/structure.md#the-voice-the-core-kept), if he got no HP | "The core kept what was left of me." |
+| In a guardian's place, [as DarkMegaMan](progression/structure.md#the-voice-the-core-kept), if he got no HP | "...I was gone. Then I wasn't." |
 | [Layer 20](progression/structure.md#the-last-command) | "How long have you been waiting!?" "...Since you went home." |
 | Layer 38 | "...Both of us?" |
 
@@ -76,8 +76,9 @@ run lost in its first act shows the lab [the second signal](base-camp.md#what-is
 for the first time.
 
 Dad is on the phone as the next run begins. "Someone's calling. From layer
-4." "That's where we lost!" "You'll know him. Bring him home." After that
-it's MegaMan who says how deep.
+4." "That's where we lost!" "Who is it,Dad?" "...It's you,MegaMan." After
+that it's MegaMan who says how deep. Before the first endless run Dad had
+only heard a voice, and wasn't sure whose.
 
 "Both" used to be said on the night before the endless net's Nest, and few
 get there: of 43 endless runs that ended in October 2026 three ended at its
@@ -102,6 +103,8 @@ than the guardian whose place he takes. And he has counted.
 > **MegaMan, the other** · You didn't send me any HP.
 >
 > **Lan** · ...No.
+>
+> **MegaMan, the other** · ...I was so angry,Lan.
 >
 > **MegaMan, the other** · But you came back.
 
@@ -129,9 +132,9 @@ This time a second beam comes down on the blue pad, behind MegaMan.
 >
 > **Lan** · I don't have to!
 
-Dad said so on the first night: Lan won't have to ask. Then he takes the
-other one along as well. "Lan,you've only got one PET!" "I've got two
-hands!"
+Dad said so on the first night: Lan won't have to ask. "Go on,then. I'll
+wait here," says the other one, and Lan takes him along as well.
+"Lan,you've only got one PET!" "I've got two hands!"
 
 ## A body
 
@@ -151,6 +154,17 @@ somebody has to ask.
 > **Woman** · And the other one?
 >
 > **Dr. Hikari** · ...MegaMan.
+
+Then Dad asks him what he remembers, and he says once what he is.
+
+> **MegaMan, the other** · Everything he does.
+>
+> **MegaMan, the other** · Then I was falling. For a long time.
+>
+> **MegaMan, the other** · And then the battle you lost was all around me.
+
+Lan is still on the line. "...Since WHEN did you know,Dad!?" "...Since the
+Nest." "Next time just SAY so!" Dad says he will.
 
 From then on he's in the lab's scenes, on the CopyBot's stand beside Dad's
 desk. In a dive nothing changes. One MegaMan stands at Lan's side, and
@@ -178,11 +192,13 @@ it's Lan who has to.
 
 The second call is about the one evening they don't share. The two are the
 same up to MegaMan's fall. One was home a moment later. The other still had
-the hit to come.
+the hit to come, and it hadn't looked like one to him.
 
 > **MegaMan** · What's the last thing you remember?
 >
-> **MegaMan, the other** · That last hit. ...And then?
+> **MegaMan, the other** · He raised his hand,so I waved back.
+>
+> **MegaMan, the other** · ...It hurt. And then?
 >
 > **MegaMan** · ...Then I was home.
 >
@@ -211,7 +227,9 @@ the words he had there. He hears it, up at the lab.
 >
 > **MegaMan, the other** · ...Lan? I'm at the lab.
 >
-> **MegaMan** · Then who's that!?
+> **Lan** · Then who's calling!?
+>
+> **MegaMan** · ...It just says UNKNOWN.
 
 Everything he was out on the layers is somebody else's from then on: the
 call from the loss, the figure that walks along on layers 20 to 22, the
@@ -228,7 +246,12 @@ last page keeps it until the box has closed.
 >
 > **The voice** · ......
 
-Nobody says who it is, because nobody knows.
+Nobody says who it is, because nobody knows. It uses the words he had there
+and no others. Later it calls [from other layers, too](unknown.md#on-the-way-down),
+with words of somebody else's.
+
+One day they do know, and then [they answer it](unknown.md#what-everybody-says-then).
+It says and does the same as ever.
 
 ## What it leaves alone
 
@@ -266,9 +289,11 @@ there.
 ## What comes next
 
 "...Nobody. I looked," he says on his first evening, and a long way down on
-the wall there's a small light. [The whole story](unknown-caller.md) goes on
-from there: who that is, what it wants, and what the two of them have to do
-with it.
+the wall there's a small light. The two signals above it have a name beside
+them, so the wall gives this one the name it has for such cases: UNKNOWN.
+His first call from the lab opens the next part, [three evenings, what calls
+in between, and who stands at the lab's door in the end](unknown.md). [The whole story](unknown-caller.md) has who
+that is, what it wants, and what the two of them have to do with it.
 
 Lan sees the lab only in scenes. Walking about in it was left out for now
 ([the owner's answer](unknown-caller.md) of 23 December 2026).

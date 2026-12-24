@@ -84,6 +84,7 @@
 #include "glitch_words.h"
 #include "super_boss.h"
 #include "home_words.h"
+#include "call_words.h"
 #include "camp.h"
 #include "camp_words.h"
 #include "xpeople.h"
@@ -110,6 +111,7 @@
 #include "flags.h"
 #include "mapslot.h"
 #include "text.h"
+#include "story.h"
 #include "town.h"
 #include "town_lines.h"
 #include "townmath.h"
@@ -199,6 +201,9 @@ bool camp_story_asks(void) { return promised_him; }
 static bool scenes_told;
 bool camp_story_told(int scene) { return scenes_told && scene; }
 void camp_story_asked(void) { promised_him = false; }
+/* (... and whether the lab waits for who went ahead of them) */
+static bool went_ahead;
+bool camp_story_door(void) { return went_ahead; }
 /* Two dark forks when enabled, to test that the radio roll keeps off them. */
 bool run_dark_act(int act) { return run_extra(EXTRA_LIBERATION) && (act == 2 || act == 3); }
 static uint32_t rng_s = 1;
@@ -2508,6 +2513,10 @@ static void test_home_words(void) {
 	CHECK(strlen(asks) > 9 && !strcmp(asks + strlen(asks) - 9, "@M ...Me."), "MegaMan's question ends what is said at home: %s", asks);
 	home_words_said();
 	CHECK(!strstr(home_words("TomahawkMan", 3, true, true), "...Me."), "MegaMan asks once");
+	went_ahead = true;
+	check_talk("home after the last fight", home_words("TomahawkMan", 3, true, true));
+	CHECK(!strstr(home_words("TomahawkMan", 3, true, true), "TomahawkMan"), "nobody was beaten there: \"%s\"", home_words("TomahawkMan", 3, true, true));
+	went_ahead = false;
 	for (int b = 0; b < BIOME_COUNT; ++b) {
 		check_talk("a special route's portal", home_port_words(b, 0, b == BIOME_UNDERNET, false, true, 0));
 		check_talk("a special route's portal, a guardian known", home_port_words(b, 3, false, false, true, 0));
@@ -2523,9 +2532,10 @@ static void test_home_words(void) {
 static void check_breath(const char *what, const char *s) {
 	check_talk(what, s);
 	int words = 0, most = 0;
-	for (const char *p = s; *p; ++p) {
+	char before = ' ';   /* (a box can begin without a mark: its first word is one) */
+	for (const char *p = s; *p; before = *p++) {
 		if (*p == '|' || *p == '@') words = 0;
-		else if (isalnum((unsigned char)*p) && !isalnum((unsigned char)p[-1]) && p[-1] != '\'' && p[-1] != '@' && ++words > most) most = words;
+		else if (isalnum((unsigned char)*p) && !isalnum((unsigned char)before) && before != '\'' && before != '@' && ++words > most) most = words;
 		CHECK(*p != ',' || p[1] != ' ', "%s: BN6 has no space after a comma: \"%s\"", what, s);
 	}
 	CHECK(most <= 12, "%s: %d words in one breath: \"%s\"", what, most, s);
@@ -2556,11 +2566,53 @@ static void test_layer_flags(void) {
 	}
 }
 
+/* The acts it has come up, a dive each: never past the first; and what
+ * the Net and the town say once it has been at the lab's door. */
+static void test_after_the_door(void) {
+	Profile before = profile;
+	profile.story_more = 0;
+	for (int mode = RUN_ENDLESS; ; mode = RUN_SHORT) {
+		run.mode = (uint8_t)mode;
+		profile.story_more = 1u << NOTE_SCARED;
+		int acts = mode == RUN_SHORT ? 2 : 3;
+		for (int k = 0; k < 5; ++k, story_comes_closer()) {
+			int act = acts - (k < STORY_ACTS_CLOSER ? k : STORY_ACTS_CLOSER);
+			CHECK(story_stands_on() == 3 * (act < 1 ? 1 : act), "%d dives on it stands on %d", k, story_stands_on());
+		}
+		CHECK(story_noted(NOTE_SCARED) && !story_noted(NOTE_SITTER) && story_closer() == STORY_ACTS_CLOSER, "another note of the story is gone");
+		if (mode == RUN_SHORT) break;
+	}
+	town_call = TOWN_CALL_CLOSER;
+	check_breath("Dad's call that it has come up", town_intro(NULL));
+	CHECK(strstr(town_intro(NULL), "layer 3."), "his call names another layer: \"%s\"", town_intro(NULL));
+	town_call = TOWN_CALL_WAVED;
+	check_breath("MegaMan on what that raised hand was", town_intro(NULL));
+	CHECK(strstr(town_intro(NULL), "@M Lan... Before"), "somebody else has seen what that hand was: \"%s\"", town_intro(NULL));
+	town_call = TOWN_CALL_NONE;
+	profile.nest_clears = 1, profile.short_wins = 1, profile.runs = 5, profile.seen_intro = true;
+	for (int told = 0; told < 2; ++told) {
+		story_dev_told = told << CAMP_DOOR;
+		story_dev_noted = told << NOTE_NAMED;
+		int up = 0;
+		for (int i = 0; i < 12; ++i) {
+			check_talk("a Navi on the first layers", npc_line(1, i));
+			up += strstr(npc_line(1, i), "SOMEBODY") != NULL;
+		}
+		CHECK((up > 0) == told, "%d Navis of 12 heard that somebody came up, %s it did", up, told ? "after" : "before");
+		check_breath("Dad's call after a Nest", town_intro(NULL));
+		CHECK((strstr(town_intro(NULL), "still awake") == NULL) == told, "what is still awake down there, %s the door: \"%s\"", told ? "after" : "before", town_intro(NULL));
+	}
+	story_dev_told = story_dev_noted = 0;
+	profile = before;
+}
+
 static void test_camp_words(void) {
 	Run was = run;
 	uint8_t heard = profile.heard;
-	for (int k = 0; k < 8; ++k) {
+	uint32_t runs = profile.runs;
+	for (int k = 0; k < 16; ++k) {
 		run.mode = k & 1 ? RUN_ENDLESS : RUN_SHORT;
+		profile.runs = k & 8 ? 5 : 0;   /* (the backup has been run before, or never) */
 		run.extras_off = (uint16_t)((k & 1 ? (unsigned)SEASON_DECEMBER : 0u) << RUN_SEASON_SHIFT);
 		profile.heard = k & 2 ? HEARD_CHAUD : 0;
 		scenes_told = k & 4;
@@ -2574,8 +2626,40 @@ static void test_camp_words(void) {
 	}
 	for (int i = 0; i < CAMP_READS; ++i) CHECK(camp_word(i)[0], "the lab's screens: word %d is there", i);
 	for (int i = 0; i < CAMP_FILES; ++i) CHECK(camp_file(i)[0], "the closed files: name %d is there", i);
+	/* (a line of that page has room for 28 of the PET's letters: one ran out over its edge once) */
+	for (int i = READ_WATCH; i <= READ_THIRD; ++i) CHECK(strcspn(camp_word(i), "|") <= 28, "what he tells it: \"%s\" runs over the page", camp_word(i));
+	CHECK(camp_word(READ_THIRD)[strlen(camp_word(READ_THIRD)) - 1] == ',', "his last sentence has an end");
+	/* (that night told again is that night's words, and so is what it says) */
+	char again[160];
+	snprintf(again, sizeof again, "%s|%s", camp_line(SAY_PROMISED), camp_line(SAY_FIVE_MINUTES));
+	CHECK(!strcmp(again, camp_line(SAY_BREAKFAST)), "the night it began is told in other words the second time");
+	CHECK(strstr(camp_line(SAY_HES_OUT), camp_line(SAY_SCARE_ME) + 3), "nobody has said what it says at the lab");
+	CHECK(strstr(call_your_dad_words(false, false), camp_line(SAY_WAKE_UP) + 3), "nobody has said what it wakes Lan with");
+	CHECK(!strncmp(strstr(camp_line(SAY_IS_HE_THERE), "Hi,Dad!"), call_dinner_words() + 3, 36), "nobody has said what it says of dinner");
+	for (int k = 0; k < 4; ++k) check_breath("the call that is not his dad's", call_your_dad_words(k & 1, k & 2));
+	check_breath("the call about dinner", call_dinner_words());
+	for (int beast = 0; beast < 2; ++beast) check_breath("the page at the bottom", bottom_page_words(beast));
+	/* (the last fight: it says the first two boxes of the game, and gets the answer its first evening home had) */
+	CHECK(!strncmp(caller_tells_words(0, false) + 3, camp_line(SAY_PROMISED) + 3, strlen(camp_line(SAY_PROMISED)) - 3) &&
+		strstr(caller_tells_words(0, false), camp_line(SAY_FIVE_MINUTES) + 3), "nobody has said what it says in the arena: \"%s\"", caller_tells_words(0, false));
+	CHECK(!strcmp(strrchr(camp_line(SAY_YOUR_LAMP), '|') + 1, camp_line(SAY_LOOKED)), "nobody has said that nobody left the lamp on");
+	CHECK(!strcmp(camp_line(SAY_ITS_GOOD) + 3, camp_line(SAY_GOOD) + 4), "its last word is another than his dad's: \"%s\"", camp_line(SAY_ITS_GOOD));
+	for (int k = 0; k < 6; ++k) check_breath("what it says in the arena", caller_tells_words(k / 2, k & 1));
+	for (int met = 0; met < 2; ++met) check_breath("as it meets them", caller_meets_words("Mr.Match", met));
+	for (int depth = 3; depth <= 9; depth += 3) check_breath("the layer it stands on", caller_there_words(depth));
+	check_breath("a babysitter", call_sitter_words());
+	check_breath("its name", call_name_words());
+	check_breath("what was after him as he fell", call_caught_words());
+	/* (what it draws of the first night, and the answer it gave the man at the door then) */
+	CHECK(!strcmp(camp_line(SAY_IT_IS_SIR) + 3, camp_line(SAY_I_AM) + 3), "nobody has said what it says to the man: \"%s\"", camp_line(SAY_IT_IS_SIR));
+	test_after_the_door();
+	/* (between two dives: Lan's call about the gift, and the Archiver, who sent none) */
+	for (int gift = 0; gift < 2; ++gift) check_breath("the call about the gift", call_thanks_words(gift));
+	check_breath("the Archiver, asked about it", home_filed_words);
+	check_breath("the Archiver, somebody been there", home_fetched_words);
 	run = was;
 	profile.heard = heard;
+	profile.runs = runs;
 	scenes_told = false;
 }
 

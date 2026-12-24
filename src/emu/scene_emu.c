@@ -417,6 +417,7 @@ static void update(void) {
 /* The engine's own drawing over the game's picture, each part timed */
 static void overlays_draw(void) {
 	TIMED("patrol", director_draw_patrol());   /* (they stand on the layer's floor, under every card and note) */
+	TIMED("pad", director_draw_leave_light());
 	TIMED("cinema", cinema_draw());
 	TIMED("camp", director_draw_camp());
 	TIMED("request clear", director_draw_request_clear());

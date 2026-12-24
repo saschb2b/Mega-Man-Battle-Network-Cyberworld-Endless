@@ -18,6 +18,8 @@ const char home_rebuild_words[] = "@M Lan... The Net's rebuilding.|@L Then we di
 
 const char *home_words(const char *beaten, int ways, bool sealed, bool route) {
 	static char words[400];
+	/* (whoever went ahead by the exit pad has passed here, and the lab is next) */
+	if (camp_story_door()) return "@M ...It's not here,Lan.|@L Then where'd it go?";
 	const char *who = beaten ? beaten : "The guardian";
 	int act = (run.depth - 1) % CYCLE_LAYERS / 3;   /* (acts cleared in this cycle, the Nest's 0) */
 	if (act == 0)
@@ -159,6 +161,11 @@ const char *home_keeper_words(bool manual) {
 	return manual ? "I'M THE ARCHIVER!\nBRING ME SPARE CHIPS\nFOR DIVE GIFTS!" :
 		"I'M THE ARCHIVER!\nI FILE SPARE CHIPS\nFOR DIVE GIFTS!";
 }
+
+/* (after Lan has thanked his dad for a gift: home_calls.c) */
+const char home_filed_words[] = "I FILE CHIPS FOR DIVE GIFTS!|BUT NOBODY COMES FOR THEM!|@L Then where'd MINE come from?|NOT ONE'S MISSING!";
+/* ... and once it has a name, and draws */
+const char home_fetched_words[] = "SOMEBODY CAME FOR THEM!|MY LIST SAYS UNKNOWN!|HE SAID THANKS!";
 
 const char *home_hp_words(bool taught) {
 	if (taught) return "@M Let's see how far we get this time,Lan!";
