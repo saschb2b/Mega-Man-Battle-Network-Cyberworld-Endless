@@ -11,6 +11,9 @@ drawn there over whole frames of the game at 4x; and its music, an
 original piece played through tools/trailer_music.py's model of the Game
 Boy Advance's sound. None of Capcom's sound is in any. This file is what
 they share: the footage's capture, a scene's frames and the encoding.
+A cinematic cut (.claude/skills/trailer/cinematic.md) names its own FPS and
+SIZE, 60 and 1920 x 1080, films with tools/trailers/cinema_takes.py, and
+gets a copy at that size beside the three.
 
     python3 build.py host && python3 tools/trailer.py [VERSION] [--keep] [--footage] [--frames A,B,...]
 
@@ -76,11 +79,11 @@ def capture(name, args, env, script, first, last, mounts=None):
 
 
 def capture_all(scenes, keep, bn6_only=()):
-    """Every scene's footage, eight runs at once; those in `bn6_only` with
-    BN6's ROM alone, as most players have it."""
+    """Every scene's footage, two runs at once (AGENTS.md: the machine is
+    somebody's); those in `bn6_only` with BN6's ROM alone."""
     todo = [n for n in scenes if not (keep and os.path.isdir(os.path.join(WORK, n))
                                       and os.listdir(os.path.join(WORK, n)))]
-    gate = threading.Semaphore(8)
+    gate = threading.Semaphore(2)
     bn6 = build.docs_rom_mounts()
 
     def run(name):
@@ -133,25 +136,37 @@ def shot(scene, i):
 
 # ---- the video ----
 
-def encode(out, poster, label, render_poster=None):
+def encode(out, poster, label, render_poster=None, fps=FPS, size=(W, H)):
     """The frames and music.wav in WORK into `out`/trailer.mp4 and .webm;
-    frame `poster` as trailer.png, and with a play button labelled `label`
-    as trailer-play.png."""
+    frame `poster` (or the picture it draws) as trailer.png, and with a play
+    button labelled `label` as trailer-play.png. Frames of another `fps` and `size` than the clip's
+    are brought to them, and kept as they are in review.mp4, to watch."""
     os.makedirs(out, exist_ok=True)
     rel, dest = os.path.relpath(WORK, ROOT), os.path.relpath(out, ROOT)
-    common = ['-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', f'/src/{rel}/frames/%05d.png',
+    source = ['-y', '-loglevel', 'error', '-framerate', str(fps), '-i', f'/src/{rel}/frames/%05d.png',
               '-i', f'/src/{rel}/music.wav', '-shortest']
+    large = (fps, tuple(size)) != (FPS, (W, H))
+    common = source + (['-vf', f'fps={FPS},scale={W}:{H}:flags=lanczos'] if large else [])
     jobs = [common + ['-c:v', 'libx264', '-crf', '27', '-preset', 'slow', '-maxrate', '3M', '-bufsize', '6M', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k',
                       '-movflags', '+faststart', f'/src/{dest}/trailer.mp4'],
             common + ['-c:v', 'libvpx-vp9', '-b:v', '2M', '-crf', '38', '-row-mt', '1', '-pix_fmt', 'yuv420p', '-c:a', 'libopus',
                       '-b:a', '128k', f'/src/{dest}/trailer.webm'],
             # (YouTube's 4K master from the lossless frames, for tools/trailer_youtube.py)
-            trailer_youtube.frames_job(f'/src/{rel}', f'/src/{rel}/youtube.mp4')]
+            trailer_youtube.frames_job(f'/src/{rel}', f'/src/{rel}/youtube.mp4', fps, 3840 // size[0])]
+    if large:
+        jobs.insert(0, source + ['-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '320k',
+                                 '-movflags', '+faststart', f'/src/{rel}/review.mp4'])
     for i, args in enumerate(jobs):
         if subprocess.call(['docker', 'run', '--rm', '--name', f'cw-trailer-{os.getpid()}-{i}', '-u', in_docker.user(), '--entrypoint', 'ffmpeg',
                             '-v', f'{ROOT}:/src', build.FFMPEG_IMAGE, *args]) != 0:
             sys.exit('ffmpeg failed')
-    Image.open(os.path.join(WORK, 'frames', f'{poster:05d}.png')).save(os.path.join(out, 'trailer.png'), optimize=True)
+    posters(out, poster, label, render_poster)
+
+
+def posters(out, poster, label, render_poster=None):
+    """The two stills beside the clip."""
+    still = poster() if callable(poster) else Image.open(os.path.join(WORK, 'frames', f'{poster:05d}.png'))
+    (still if still.size == (W, H) else still.resize((W, H), Image.LANCZOS)).save(os.path.join(out, 'trailer.png'), optimize=True)
     play_poster(out, label, render_poster)
 
 
@@ -198,7 +213,7 @@ def main():
     if only is not None:
         return
     out = OUT if cut.VERSION == trailers.CURRENT else os.path.join(WORK, 'out')
-    encode(out, cut.POSTER, cut.PLAY_LABEL, getattr(cut, 'PLAY_POSTER', None))
+    encode(out, cut.POSTER, cut.PLAY_LABEL, getattr(cut, 'PLAY_POSTER', None), getattr(cut, 'FPS', FPS), getattr(cut, 'SIZE', (W, H)))
     print(f'wrote {os.path.relpath(out, ROOT)}/trailer.mp4, .webm, .png and -play.png')
 
 

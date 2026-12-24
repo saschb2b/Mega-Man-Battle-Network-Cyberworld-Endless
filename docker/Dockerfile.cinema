@@ -1,0 +1,13 @@
+# A cinematic trailer's music (tools/trailer_orchestra.py, a piece with an
+# ORCHESTRA): the same soundfont as Dockerfile.music's, Debian's FluidR3 GM
+# (fluid-soundfont-gm, Frank Wen's, under the MIT license), played whole by
+# FluidSynth, 48 kHz in float, where the other image plays its samples as a
+# GBA would, 8-bit at 13379 Hz; numpy mixes the parts, their hall and our own
+# sounds. The soundfont and the synthesizer live in the image only, never in
+# git. Built by trailer_orchestra.py as cyberworld-cinema when it is missing.
+FROM debian:trixie
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    python3 python3-numpy fluidsynth fluid-soundfont-gm \
+ && rm -rf /var/lib/apt/lists/*
+ENV CW_SOUNDFONT=/usr/share/sounds/sf2/FluidR3_GM.sf2

@@ -50,20 +50,27 @@ TAGS = ['Cyberworld Endless', 'Mega Man Battle Network', 'Mega Man Battle Networ
 # GOP of half the frame rate; the picture whole at three times its size, and
 # capped at 20 Mbit/s, above what YouTube streams in 4K (a trailer's
 # scanlines and flashes ran to 50 uncapped, kept from nobody)
-VIDEO = ['-vf', 'scale=iw*3:ih*3:flags=neighbor,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18',
-         '-maxrate', '20M', '-bufsize', '40M',
-         '-profile:v', 'high', '-bf', '2', '-g', '15', '-flags', '+cgop', '-r', '30', '-movflags', '+faststart']
+def video(fps=30, times=3):
+    """ffmpeg's arguments for a picture `times` its size at `fps` frames a
+    second (a cinematic trailer's are 1920 x 1080 at 60, twice the bitrate)."""
+    rate = 20 * fps // 30
+    return ['-vf', f'scale=iw*{times}:ih*{times}:flags=neighbor,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18',
+            '-maxrate', f'{rate}M', '-bufsize', f'{2 * rate}M',
+            '-profile:v', 'high', '-bf', '2', '-g', str(fps // 2), '-flags', '+cgop', '-r', str(fps), '-movflags', '+faststart']
+
+
+VIDEO = video()
 
 
 def name(version):
     return f'cyberworld-endless-{version}-trailer'
 
 
-def frames_job(work, dest):
+def frames_job(work, dest, fps=30, times=3):
     """ffmpeg's arguments for a master from a render's frames and music.wav
-    (paths under /src, the tree's mount): tools/trailer.py's third job."""
-    return ['-y', '-loglevel', 'error', '-framerate', '30', '-i', f'{work}/frames/%05d.png', '-i', f'{work}/music.wav',
-            '-shortest', *VIDEO, '-c:a', 'aac', '-b:a', '384k', '-ar', '48000', dest]
+    (paths under /src, the tree's mount): tools/trailer.py's last job."""
+    return ['-y', '-loglevel', 'error', '-framerate', str(fps), '-i', f'{work}/frames/%05d.png', '-i', f'{work}/music.wav',
+            '-shortest', *video(fps, times), '-c:a', 'aac', '-b:a', '384k', '-ar', '48000', dest]
 
 
 def ffmpeg(args, tag):
@@ -141,11 +148,13 @@ def describe(version):
     if len(title) > 100:
         title = f'Cyberworld Endless {version} Trailer'
     note = hook(version, 'YOUTUBE_NOTE')
+    three = tuple(int(n) for n in version.split('.')) >= (0, 30, 0)       # (from then on it starts with all three)
     lines = [
         f'{tagline} {para}' + (f' {note}' if note else ''),
         '',
-        f'Cyberworld Endless {version}{f", released {date}" if date else ""}: a roguelike that runs Mega Man Battle Network 6 '
-        'from your own ROM. Every shot is the game running; the music is original, written for this trailer.',
+        f'Cyberworld Endless {version}{f", released {date}" if date else ""}: a roguelike that runs Mega Man Battle Network '
+        + ('6, 5 and 4 from your own ROMs. ' if three else '6 from your own ROM. ')
+        + 'Every shot is the game running; the music is original, written for this trailer.',
         '',
         f'Play in the browser: {SITE}play/',
         f'Download (PC, handhelds, phones, consoles): {SITE}download/',
@@ -157,7 +166,9 @@ def describe(version):
         "The game is free. A coffee helps me pay for the Net Square's server and the tools I use for each update.",
         COFFEE,
         '',
-        'You need your own ROM: Mega Man Battle Network 6: Cybeast Gregar (USA). No download contains Capcom data.',
+        ('You need your own ROMs, each the USA or the Japanese release: Mega Man Battle Network 6: Cybeast Gregar, 5: Double Team DS, and '
+         '4: Red Sun or Blue Moon.' if three else 'You need your own ROM: Mega Man Battle Network 6: Cybeast Gregar (USA).')
+        + ' No download contains Capcom data.',
         'Mega Man Battle Network is © Capcom. This project is not affiliated with or endorsed by Capcom.',
         '',
         '#MegaManBattleNetwork #roguelike #indiegame',
