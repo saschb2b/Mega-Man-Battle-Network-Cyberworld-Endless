@@ -3,7 +3,7 @@ type: Design
 title: "Base camp"
 description: "Dr. Hikari's night crew at SciLab, seen between Lan's dives: the night the Net was copied, why he calls his two boys, what he watches while they're down there, and a short net whose end opens the endless one."
 tags: [game, design, story, friends, home]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T13:31:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T21:04:00Z }
 sources:
   - resource: "Owner's request of 22 December 2026 for Dr. Hikari at work before the first dive, his call to Lan, his calls to Lan's friends as the dives go on, and a short net that ends on a cliffhanger"
     author: human:saschb2b

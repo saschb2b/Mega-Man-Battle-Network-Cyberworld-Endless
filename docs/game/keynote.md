@@ -3,7 +3,7 @@ type: Design
 title: "SciLab's keynote"
 description: "The show that introduces what the game adds to BN6's PET (`src/director/keynote_show.c`): a mail from SciLab once a player's first run is over, a hall of our own played by BN6's own characters, who gets it and how often, its scenes, and how the run is kept meanwhile."
 tags: [game, pet, home, onboarding]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:20:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T21:04:00Z }
 sources:
   - resource: src/director/keynote_show.h
   - resource: src/director/keynote_script.c

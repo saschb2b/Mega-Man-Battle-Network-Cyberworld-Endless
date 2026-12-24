@@ -3,7 +3,7 @@ type: Tool
 title: "tools/play.py: a game kept for a playtest"
 description: "`tools/play.py`: one game kept per NAME under `.build/play` for a playtest, replayed from its seed and history, a pinned build, and the dev steps (place, flags, stuck, foes, xrecord, status, battle, sig, keynote, second, dump)."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T02:24:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T21:04:00Z }
 ---
 
 # tools/play.py: a game kept for a playtest
