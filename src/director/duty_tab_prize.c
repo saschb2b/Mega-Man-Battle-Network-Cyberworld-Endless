@@ -5,7 +5,7 @@
 
 #include "bn6.h"
 #include "chip_pool.h"
-#include "chip_power.h"
+#include "chip_worth.h"
 #include "data.h"
 #include "director_state.h"
 #include "economy.h"
@@ -33,13 +33,12 @@ static int choice(const TabPrize *z, bool hits, short *out) {
 		bool had = chip_pool_tier(all[i]) != GOOD_TIER || !loot_folder_code(all[i], true) || loot_folder_full(all[i]);
 		for (int k = 0; k < z->n; ++k) had |= z->chip[k] == all[i];
 		if (had) continue;
-		/* (by the number on its card: a Recov200 has none and helps) */
-		if ((chip_power_fresh(all[i]) > 0) == hits) out[m++] = all[i];
+		if (chip_attacks(all[i]) == hits) out[m++] = all[i];
 	}
 	return m;
 }
 
-/* One to hit with, the hardest of three, then one that helps, then any */
+/* One to hit with, one that helps, then one more to hit with: each the most useful of three (chip_worth.h) */
 static void find(TabPrize *z, uint32_t *h) {
 	short from[POOL];
 	bool hits = z->n != 1;
@@ -47,9 +46,9 @@ static void find(TabPrize *z, uint32_t *h) {
 	if (!n) n = choice(z, !hits, from);
 	if (!n) return;
 	int best = from[roll(h) % (uint32_t)n];
-	for (int i = 0; i < 2 && !z->n; ++i) {
+	for (int i = 0; i < 2; ++i) {
 		int other = from[roll(h) % (uint32_t)n];
-		if (chip_power_fresh(other) > chip_power_fresh(best)) best = other;
+		if (chip_worth(other) > chip_worth(best)) best = other;
 	}
 	char code = loot_folder_code(best, true);
 	z->code[z->n] = code == '*' ? CHIP_CODE_STAR : code - 'A';

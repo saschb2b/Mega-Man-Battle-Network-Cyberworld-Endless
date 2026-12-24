@@ -105,6 +105,13 @@ Lan's friends come along.
   three chips, and you pick one of the four. From the third act on a
   guardian's offer often looks ahead: AirShoes when the next area is full
   of holes, FlotShoe before the Undernet's poison.
+- **What a Server offers.** Its three chips used to be the ones that hit
+  hardest, so two Servers in three had nothing that helps: no FullCust, no
+  AreaGrab, no Invisibl. Some even held a Navi's DS chip from BN5, which
+  does nothing until MegaMan has used a DarkChip in the same battle. Now
+  one of them attacks, one helps and the third can be either, and each is
+  there for how useful it is, not for its number. Tab's rescue boxes go by
+  the same rule.
 - **Your viruses are yours to keep.** The Virus Den and everything you
   raise in it stay with you from run to run. They always have, but nothing
   told you. The Virus Battler says so now when he hands you the card, and

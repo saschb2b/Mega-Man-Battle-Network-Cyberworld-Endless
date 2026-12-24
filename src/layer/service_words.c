@@ -223,12 +223,13 @@ static void challenge_ask(TextArchive *t, ScriptsChoice c, int no) {
 static char letter(int code) { return code == 26 ? '*' : (char)('A' + code); }
 
 /* What it pays, each by name: "a good chip" left a playtester guessing
- * whether the risk was worth it */
+ * whether the risk was worth it. (a line each: with no space after a comma
+ * the box turned between a chip and its code, "EraseMan" and "*,Invisibl") */
 static void server_holds(char *out, size_t n, const ScriptsVault *v) {
 	char program[ROM_NAME] = "";
 	if (v->program) program_name(v->program, program, sizeof program);
-	snprintf(out, n, "It holds %s %c,%s %c%s%s %c%s%s!", v->name[0], letter(v->code[0]), v->name[1], letter(v->code[1]),
-		*program ? "," : " and ", v->name[2], letter(v->code[2]), *program ? " and " : "", program);
+	snprintf(out, n, "It holds %s %c,\n%s %c%s%s %c%s%s!", v->name[0], letter(v->code[0]), v->name[1], letter(v->code[1]),
+		*program ? ",\n" : "\nand ", v->name[2], letter(v->code[2]), *program ? "\nand " : "", program);
 }
 
 int ta_challenge(TextArchive *t, ScriptsChoice c, int won_flag, int pick, const ScriptsVault *v, const char *navi) {

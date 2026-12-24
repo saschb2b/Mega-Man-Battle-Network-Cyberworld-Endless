@@ -30,6 +30,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "chip_entry.h"
 #include "chip_pool.h"
 #include "chips.h"
 #include "data.h"
@@ -37,17 +38,16 @@
 #include "emu.h"
 #include "game.h"
 #include "guardians.h"
-#include "jobs.h"
 #include "layer_objs.h"
 #include "liberation_board.h"
 #include "loot.h"
 #include "loot_souls.h"
-#include "net.h"
 #include "navicust.h"
 #include "netmap.h"
 #include "pacing.h"
 #include "rom.h"
 #include "run.h"
+#include "server_chips.h"
 #include "xguardian.h"
 
 #define RUNS_MAX ECON_RUNS_MAX
@@ -334,23 +334,13 @@ static void layer_dealer(LayerTally *t, int depth, int biome) {
 	}
 }
 
-/* A Server's prize: a pick of three, each the hardest hitting of four two
- * layers deeper (layer_objs.c, install_server, without its folder and
- * stock checks); good where one of the three is */
+/* A Server's prize, a pick of three (server_chips.c) without its layer's
+ * dealer; good where one of the three is */
 static void layer_server(LayerTally *t, int depth) {
+	ServerChip chips[SERVER_CHIPS];
+	server_chips(depth, NULL, 0, chips);
 	bool good = false;
-	for (int k = 0; k < 3; ++k) {
-		int best = -1, power = -1;
-		for (int r = 0; r < 4; ++r) {
-			char code;
-			int id = roll_chip(depth + 2, 4, &code);
-			ChipInfo ci;
-			chip_info(id, &ci);
-			int p = chip_direct(id) ? ci.power : 0;
-			if (p > power) { power = p; best = id; }
-		}
-		good |= best > 0 && econ_chip_good(chip_pool_tier(best));
-	}
+	for (int k = 0; k < SERVER_CHIPS; ++k) good |= chips[k].id > 0 && econ_chip_good(chip_pool_tier(chips[k].id));
 	t->servers += 1;
 	t->server_good += good;
 }
@@ -404,7 +394,7 @@ static void act_jobs(LayerTally *t, int depth) {
 /* The run's folder: BN6's starting one, its codes as each layer reads them */
 static void start_folder(void) {
 	uint16_t folder[30];
-	for (int i = 0; i < 30; ++i) folder[i] = rom_u16(START_FOLDER + 2u * (uint32_t)i);
+	for (int i = 0; i < 30; ++i) folder[i] = chip_entry_from9(rom_u16(START_FOLDER + 2u * (uint32_t)i));
 	loot_folder_codes(folder, 30, run.codes);
 	loot_folder_counts(folder, 30);
 	loot_soul_souls(souls_held);

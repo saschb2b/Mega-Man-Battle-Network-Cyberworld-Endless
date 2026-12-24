@@ -1354,7 +1354,7 @@ guardian. A run meets two at most, one a fork, and the short net none.
 | Chip Trader | Three chips in, one out |
 | BugFrag Trader | The game's BugFrag trades |
 | Recovery Mr. Prog | Restores HP. In Green he has two vegetables instead: press A in front of one and then the six keys it shows, before the clock runs out. Every key you get heals MegaMan a little, all six a third of his HP. SlashCross and TomahawkCross have longer |
-| Server | A strong virus signal: an optional harder battle that pays your pick of three better chips or a NaviCust program, named before you fight. From the fourth act it may hold an SP Navi. Never on the first layer |
+| Server | A strong virus signal: an optional harder battle that pays your pick of a chip that attacks, one that helps, one of either kind or a NaviCust program, named before you fight. From the fourth act it may hold an SP Navi. Never on the first layer |
 | Golden gate | Three ScrtData open the Secret Area in Undernet Zero; once it has been cleared, Bass waits behind it |
 | Sealed gate | From the third act: sealed with a Navi's code, which deleting him twice as a guardian earns, in any runs. Once earned, every such gate opens to his SP, whose chip is the prize |
 | Collector's vault | From the second act: its lock opens for a Library of 30 chips (60 in act 3, 90 later), and it holds three rare chips, one to take |

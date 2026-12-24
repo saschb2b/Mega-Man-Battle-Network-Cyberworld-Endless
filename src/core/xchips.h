@@ -27,6 +27,11 @@ int xchips_run_chip(int x);
  * registry's where it holds him and the chip plays (BN5's ROM read), 0
  * otherwise (docs/game/liberation/building/par-prize.md) */
 int xchips_darkloid_chip(int ai, int version);
+/* True for a chip of BN5's own that BN5 lets out only while MegaMan is dark
+ * (its record's gate: BlakWing, a Navi's DS chip), which in a run is the
+ * rest of a battle he used a DarkChip of BN5's in (soulmood.h). Used at any
+ * other time it does nothing. */
+bool xchips_for_dark(int id);
 /* BN6's standard chips whose namesake in BN5 is of kind `kind` (its chip
  * records' BN5_CHIP_KIND), their ids into `out`, in BN6's order; how many */
 int xchips_kind(int kind, uint16_t *out, int max);

@@ -51,6 +51,7 @@
 #include "shop.h"
 #include "test_backup.h"
 #include "test_chip_power.h"
+#include "test_chip_worth.h"
 #include "test_discord.h"
 #include "test_frame_pace.h"
 #include "test_rom_file.h"
@@ -10938,6 +10939,7 @@ int main(int argc, char **argv) {
 	failures += test_duty_tab();
 	failures += test_programs();
 	failures += test_chip_power();
+	failures += test_chip_worth();
 	failures += test_cartridge();
 	failures += test_games(&kit, &test_weekly);
 	failures += test_ds_song();

@@ -19,11 +19,11 @@
 #include "meta.h"
 #include "navicust.h"
 #include "netmap.h"
-#include "npc.h"
 #include "npc_lines.h"
 #include "rivals.h"
 #include "rush.h"
 #include "save.h"
+#include "server_chips.h"
 #include "trader.h"
 #include "xguardian.h"
 
@@ -608,48 +608,17 @@ static void install_vendor(Install *in, Talker *tk) {
 }
 
 /* A Server: a win pays a pick of one chip from three, or a program
- * (docs/game/core-loop.md, Phase 2), well past Mystery Data, each chip the
- * hardest hitting of four from
- * where the Net Dealer finds his picks, two layers deeper (a WhiCapsl, a
- * FireBrn1 for 120 HP, then an M-Cannon beside his DolThdr2 were poor
- * prizes for the risk); the three, named in its offer, into in->server */
+ * (docs/game/core-loop.md, Phase 2), well past Mystery Data
+ * (server_chips.c); the three, named in its offer, into in->server */
 static void install_server(Install *in, Talker *tk) {
 	tk->cat = 7; tk->sprite = SPR_SERVER;
 	ScriptsVault *v = &in->server;
 	memset(v, 0, sizeof *v);
-	for (int k = 0; k < 3; ++k) {
-		char code = '*';
-		int chip = -1, best_power = -1;
-		bool best_fits = false, best_new = false;
-		ChipInfo ci;
-		for (int tries = 0; tries < 4 || (chip <= 0 && tries < 12); ++tries) {
-			char c = '*';
-			int id = roll_chip(run.depth + 2, 4, &c);
-			bool again = id <= 0;
-			for (int j = 0; j < k; ++j) again |= v->chip[j] == id;
-			if (again) continue;
-			chip_info(id, &ci);
-			int power = chip_direct(id) ? ci.power : 0;   /* (a MchnSwrd's 200 needs a paralysed enemy) */
-			/* (one the folder can play first, in its codes or *: a Blade
-			 * folder's won HeatManEX H; and first of all one the layer's
-			 * Net Dealer doesn't sell, from the same pool: a playtester
-			 * won a third MoonBld A beside the two he had just bought) */
-			bool fits = loot_folder_code(id, true) != 0, fresh = true;
-			for (int s = 0; s < in->nstock; ++s) fresh &= !(in->stock[s].kind == 2 && in->stock[s].id == id);
-			if (chip <= 0 || (fresh && !best_new) || (fresh == best_new && ((fits && !best_fits) || (fits == best_fits && power > best_power)))) {
-				best_power = power; best_fits = fits; best_new = fresh; chip = id; code = c;
-			}
-		}
-		if (chip <= 0) chip = roll_chip(run.depth + 2, 4, &code);
-		chip_info(chip, &ci);
-		/* (in the folder's code, or its * where it has none of them, for
-		 * any folder: an M-Cannon R went with nothing a playtester
-		 * carried) */
-		char fit = loot_folder_code(chip, true);
-		if (fit) code = fit;
-		else if (strchr(ci.codes, '*')) code = '*';
-		vault_chip(v, k, chip, code);
-		if (emu_debug_on()) fprintf(stderr, "server: pick %d %s %c\n", k, ci.name, code);
+	ServerChip chips[SERVER_CHIPS];
+	server_chips(run.depth, in->stock, in->nstock, chips);
+	for (int k = 0; k < SERVER_CHIPS; ++k) {
+		vault_chip(v, k, chips[k].id, chips[k].code);
+		if (emu_debug_on()) fprintf(stderr, "server: pick %d %s %c\n", k, v->name[k], chips[k].code);
 	}
 	layer_program_server(v, in->out->programs, in->out->nprograms);
 	in->out->challenge_reward = ta_server_pick(in->text, LAYER_SERVER_TAKEN_FLAG, v);

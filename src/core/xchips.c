@@ -133,6 +133,13 @@ int xchips_darkloid_chip(int ai, int version) {
 	return 0;
 }
 
+bool xchips_for_dark(int id) {
+	enum { WHILE_NOT_DARK = 1 };   /* (0 at any time, any other only while dark) */
+	const XChipReg *r = xreg_at(id);
+	const uint8_t *d = XR[XROM_BN5_DS_US].data;
+	return r && xreg_own(r) && d && d[BN5_CHIP_RECORDS + BN6_CHIP_RECORD_SIZE * (uint32_t)r->bn5 + BN5_CHIP_DARK_GATE] > WHILE_NOT_DARK;
+}
+
 /* BN6's chip `id`'s four codes as its record holds them (0-25 A-Z, 26 *,
  * 0xFF none: the All * helper's aside, which the battle's results apply
  * as they lean, encounter.c) */
