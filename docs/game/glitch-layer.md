@@ -344,16 +344,21 @@ JudgeMan's own) finish within about 70 frames; ElecMan's two rods and
 TomahawkMan's 0x41 are still objects of the field, with HP or none, and
 spawn nothing. HeatMan, SlashMan, ChargeMan, SpoutMan, GroundMan,
 DustMan, ProtoMan, BlastMan, CircusMan, JudgeMan, Colonel and AI 17 left
-nothing bound (EraseMan was not taken off: his deleting beam ended the
-run first, god mode or not).
+nothing bound. EraseMan was not taken off then: his deleting beam ended
+the run first, god mode or not. Held and shot by MegaMan's own buster (24
+December 2026) he leaves one: an object of the fourth kind, the effects',
+that sends three ghosts over the field every 120 to 180 frames until the
+battle's end, 1,400 frames on under the next form still. With the fourth
+kind read as well, no other of BN6's Navis leaves one at work (ProtoMan
+fell in none of 60 tries behind his shield).
 
 The call, with the game-design skill: the copy is a boss in phases,
 each form a new read, so the player reads the form on the field, and an
 attack whose source has gone from the field is a telegraph that lies.
 **What a form owns ends with it; what it already let fly finishes.** As
 a form's dying begins, the third kind's objects bound to it (their
-RelatedObject1Ptr) are ended as the battle's end ends them, each by its
-own destroy (`src/emu/battle_swap.c`; [BN6's Navis](../rom/navis.md), A
+RelatedObject1Ptr) and EraseMan's ghosts' caller are ended as the
+battle's end ends them, each by its own destroy (`src/emu/battle_swap.c`; [BN6's Navis](../rom/navis.md), A
 form's own objects); shots in flight cross the field once and are gone
 before or while the next form arrives, which MegaMan sees and can dodge
 (the arrival never stops him), the glitch's seam; rods and stones stay

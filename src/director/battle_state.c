@@ -106,7 +106,8 @@ void battle_state_describe(FILE *f) {
 	if (D.battler || D.lab) return;
 	if (main_mode() != BN6_MODE_GAME || emu_read8(BN6_GAMESTATE) != BN6_SUB_BATTLE) {
 		/* (on the map: the battle before, once one was fought) */
-		if (on_map() && emu_read8(BN6_BATTLE_RESULT)) fprintf(f, "lastbattle %s\n", result());
+		if (on_map() && emu_read8(BN6_BATTLE_RESULT))
+			fprintf(f, "lastbattle %s\nlastlevel %d\nlasttime %d\n", result(), battle_clock_level(), battle_clock_time());
 		return;
 	}
 	int phase = emu_read8(BN6_BATTLE_PHASE);

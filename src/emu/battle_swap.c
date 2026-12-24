@@ -27,11 +27,12 @@
  * TenguMan's three 0x47, ElementMan's 0x90, the first three spawning or
  * striking on their own clock and ending only at the battle's end, where
  * each update sets its own CurState to the destroy (bn6f t3_0x36_80CAB68's
- * sub_80CAB90). Left so, the form taken
+ * sub_80CAB90); EraseMan with one of the fourth kind that is built so too,
+ * his ghosts' caller (BN6_T4_GHOST_CALLER). Left so, the form taken
  * off fought on under the next (issue #733: DiveMan's torpedoes under
  * JudgeMan). As its dying begins they are ended as the battle's end ends
  * them, their CurState BN6_STATE_DESTROYED, each by its own destroy; its
- * attacks bound to no one finish their flight (docs/game/glitch-layer.md,
+ * attacks not bound to it finish their flight (docs/game/glitch-layer.md,
  * A form's leftovers).
  *
  * Every hook here reads `S.armed` first and does nothing without it; they
@@ -81,7 +82,7 @@ static struct {
 	bool sprite_call;          /* the call under way is the next form's sprite's, its spawn after it */
 	int sprited;               /* the last form whose sprite was put in the cache (a retried spawn puts it there once) */
 	uint32_t kept[4], kept_r5, kept_lr;   /* r0-r3, r5 and lr as the battle's frame met them */
-	uint32_t bound[BOUND_MAX], bound_parent;   /* the third kind's objects bound to the last form taken off, and that form */
+	uint32_t bound[BOUND_MAX], bound_parent;   /* the objects bound to the last form taken off, and that form */
 	uint8_t bound_type[BOUND_MAX];
 	int nbound;
 } S;
@@ -119,26 +120,35 @@ static void mosaic(uint32_t o, int size) {
 	hook_write16(render + BN6_RENDER_MOSAIC, (uint16_t)((m & 0x00FF) | (uint32_t)(size & 15) * 0x1100u));
 }
 
-/* a third-kind object in play bound to `form` (its RelatedObject1Ptr), not yet being destroyed */
+/* an object of a battle's in play bound to `form` (its RelatedObject1Ptr), not yet being destroyed */
 static bool bound_to(uint32_t o, uint32_t form) {
 	return (hook_read8(o + BN6_T1_IN_PLAY) & 1) && hook_read32(o + BN6_T1_PARENT) == form && hook_read8(o + BN6_T1_STATE) != BN6_STATE_DESTROYED;
 }
 
-/* A form taken off: the third kind's objects bound to it ended by their own
- * destroy, as the battle's end ends them (CurState BN6_STATE_DESTROYED: each
- * kind's state table runs its destroy the next frame) */
+/* one of them ended by its own destroy, as the battle's end ends it (CurState
+ * BN6_STATE_DESTROYED: each kind's state table runs its destroy the next frame) */
+static void end_one(uint32_t o, const char *kind, uint32_t slot) {
+	uint8_t type = hook_read8(o + BN6_T1_TYPE);
+	if (S.nbound < BOUND_MAX) {
+		S.bound[S.nbound] = o;
+		S.bound_type[S.nbound++] = type;
+	}
+	if (emu_debug_on()) fprintf(stderr, "swap: form %d's object of the %s kind %02X (slot %u) ended with it\n", S.cur + 1, kind, type, (unsigned)slot);
+	hook_write32(o + BN6_T1_STATE, BN6_STATE_DESTROYED);
+}
+
+/* A form taken off: the third kind's objects bound to it ended, and of the
+ * fourth kind (effects, each over by itself) the one that attacks on */
 static void end_bound(uint32_t form) {
 	S.nbound = 0;
 	S.bound_parent = form;
 	for (uint32_t k = 0; k < BN6_T3_COUNT; ++k) {
 		uint32_t o = BN6_T3_OBJECTS + k * BN6_T1_SIZE;
-		if (!bound_to(o, form)) continue;
-		if (S.nbound < BOUND_MAX) {
-			S.bound[S.nbound] = o;
-			S.bound_type[S.nbound++] = hook_read8(o + BN6_T1_TYPE);
-		}
-		if (emu_debug_on()) fprintf(stderr, "swap: form %d's object of the third kind %02X (slot %u) ended with it\n", S.cur + 1, hook_read8(o + BN6_T1_TYPE), (unsigned)k);
-		hook_write32(o + BN6_T1_STATE, BN6_STATE_DESTROYED);
+		if (bound_to(o, form)) end_one(o, "third", k);
+	}
+	for (uint32_t k = 0; k < BN6_T4_COUNT; ++k) {
+		uint32_t o = BN6_T4_OBJECTS + k * BN6_T4_SIZE;
+		if (bound_to(o, form) && hook_read8(o + BN6_T1_TYPE) == BN6_T4_GHOST_CALLER) end_one(o, "fourth", k);
 	}
 }
 

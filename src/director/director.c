@@ -438,6 +438,7 @@ static void battle_update(void) {
 		D.souls_used = 0;
 		D.foe_ground = -1;
 		tally_battle_start();
+		battle_clock_start();
 		defeat_battle_start();
 		home_jobs_battle_start();
 		echo_battle_start();
@@ -446,11 +447,11 @@ static void battle_update(void) {
 	if (sub == BN6_SUB_BATTLE) {
 		runlog_fought();
 		tally_battle_frame();
+		battle_clock_frame();
 		defeat_battle_frame();
 		boss_battle_frame();
 		lib_battle_frame();
 		patrol_battle_frame();
-		home_jobs_battle_frame();
 		D.souls_used |= emu_battle_souls();   /* (the run log's unisons) */
 		D.foe_ground = folder_foe_ground();
 	}
@@ -492,10 +493,10 @@ static void after_battle(void) {
 	if (!D.challenge && !boss_fighting()) echo_battle_end(won);
 	partner_end_battle(won, boss_fighting());
 	runlog_battle_souls(D.souls_used);
-	runlog_battle_end(won, (int)emu_read32(BN6_BATTLE_TIMER));
+	runlog_battle_end(won, battle_clock_time(), battle_clock_level());
 	folder_milestone_battle(won, D.foe_ground);
 	/* (a request's battles: a guardian's counts for none) */
-	if (!boss_fighting()) home_jobs_battle_end(won, emu_read16(BN6_NAVI_HP), -1);
+	if (!boss_fighting()) home_jobs_battle_end(won, emu_read16(BN6_NAVI_HP));
 	bug_pay_battle(won);
 	if (emu_debug_on() && won) {
 		uint16_t r = emu_read16(BN6_BATTLE_REWARD);

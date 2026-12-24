@@ -159,12 +159,12 @@ static void act_battle_start(const Encounter *e, const char *kind) {
 }
 
 /* (the battle over: won, left, or MegaMan deleted in it, neither) */
-static void act_battle_end(bool won, bool left) {
+static void act_battle_end(bool won, bool left, int level) {
 	if (!counted) return;
 	int max = megaman_max(), lost = counted_hp - (won || left ? megaman_hp() : 0);
 	counted->won += won;
 	counted->left += left;
-	if (won) counted->bust += emu_read8(BN6_BATTLE_BUSTING);
+	if (won) counted->bust += (uint16_t)level;
 	if (max > 0 && lost > 0) counted->hp_lost += (uint32_t)(lost * 100 / max);
 	counted = NULL;
 }
@@ -268,16 +268,15 @@ static void count_reward(bool guardian) {
 	if (guardian) analytics_count_chip(e, true, act1);
 }
 
-void runlog_battle_end(bool won, int frames) {
+void runlog_battle_end(bool won, int frames, int level) {
 	if (!L.open) return;
 	if (won) count_reward(L.guardian != 0);
-	act_battle_end(won, !won);
+	act_battle_end(won, !won, level);
 	L.open = false;
 	/* (a win's busting level and the reward it picked, BN6's encoding:
 	 * the battle drops in docs/game/economy/) */
 	if (won)
-		snprintf(L.line + L.len, sizeof L.line - (size_t)L.len, " -> won hp %d bust %d reward %04x", megaman_hp(), emu_read8(BN6_BATTLE_BUSTING),
-			emu_read16(BN6_BATTLE_REWARD));
+		snprintf(L.line + L.len, sizeof L.line - (size_t)L.len, " -> won hp %d bust %d reward %04x", megaman_hp(), level, emu_read16(BN6_BATTLE_REWARD));
 	else snprintf(L.line + L.len, sizeof L.line - (size_t)L.len, " -> left hp %d", megaman_hp());
 	append(L.line);
 	guardian_over(won ? ANALYTICS_WON : ANALYTICS_LEFT, frames);
@@ -303,7 +302,7 @@ void runlog_run_end(bool won) {
 		snprintf(L.line + L.len, sizeof L.line - (size_t)L.len, " -> deleted");
 		append(L.line);
 		if (!won) guardian_over(ANALYTICS_LOST, 0);
-		act_battle_end(false, false);
+		act_battle_end(false, false, 0);
 	}
 	act_over(won);
 	char line[320];   /* (the choices' line, its counts at their widest, is 273) */

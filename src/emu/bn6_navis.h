@@ -149,6 +149,9 @@ enum { BN6_GREGAR_LIFT = 14, BN6_GREGAR_HOWL = 11 };
                                              battle's first frame, it spawns his torpedoes (0x37) until the battle's end, where its update
                                              sets its own CurState to BN6_STATE_DESTROYED (Falzar's t3_0x36_80CAB68); the swap ends it with
                                              him (battle_swap.c, issue #733; docs/rom/navis.md, A form's own objects) */
+#define BN6_T4_GHOST_CALLER   0x88        /* the fourth kind's type of EraseMan's ghosts' caller (0x080EACD4): bound to him the same way from the
+                                             battle's first frame, it sends three ghosts (the third kind's 0x65, bound to it) every 120 to 180
+                                             frames until the battle's end */
 #define BN6_T1_PHASE          0x0A        /* CurPhase, u8: a state's phase (the dying's 0, then 4) */
 #define BN6_T1_PHASE_INIT     0x0B        /* PhaseInitialized, u8: not 0 once its phase began */
 #define BN6_T1_TIMER          0x20        /* Timer, u16 */
