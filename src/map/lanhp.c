@@ -69,8 +69,8 @@ static const int portal_entry[LANHP_PORTALS] = { 2, 5, 4, 3, 6 };
 
 /* The sparring HeelNavi (docs/world/level-design/virus-battler.md, Practice
  * at home; issue #921): BN6's own BtlrCard seller's look (list 6's 0x43,
- * a HeelNavi), on the practice floor; there while the profile holds the card,
- * his words an archive of their own, which the director writes */
+ * a HeelNavi), on the practice floor; there while the player has a card of
+ * their own, his words an archive of their own, which the director writes */
 #define SPAR_FACE 3        /* +y: towards the room */
 #define SPAR_SPRITE 0x43
 #define SPAR_TEXT 1536

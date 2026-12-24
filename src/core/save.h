@@ -165,10 +165,9 @@ typedef struct {
 	 * older net's Navis fight our way now, to a profile told they fought
 	 * the old way (issue #82, the guest core gone from runs) */
 	uint8_t soul_form_taught, navis_ours_told;
-	/* the Virus Battler (docs/world/level-design/virus-battler.md): the
-	 * BtlrCard held (BTLR_*), given by the first Battler met, and the
-	 * virus families' data on it, a bit per AI index (BN6's flag
-	 * BN6_FLAG_VIRUS_DATA + AI each, set in every run's game from here) */
+	/* the Virus Battler (docs/world/level-design/virus-battler.md): the BtlrCard
+	 * (BTLR_CARD_*) the first Battler met gives, and the virus families' data on it,
+	 * a bit per AI index (BN6's flag BN6_FLAG_VIRUS_DATA + AI, set in every run's game) */
 	uint8_t btlr_card;
 	uint32_t btlr_data;
 	/* the designed folders' milestones reached in any run (FEAT_*,
@@ -312,7 +311,8 @@ typedef struct {
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };
 enum { MOM_TOLD = 1, MOM_DINED = 2, MOM_FIVE = 4, MOM_COPIES = 8, MOM_RANG = 16 };   /* Profile.mom: of her husband's keynote, which Lan has seen; the night all of them had dinner, and with a fifth plate; who copies everything he sees; that he rang her, which he didn't */
-enum { BTLR_CARD_HELD = 1, BTLR_CARD_TOLD = 2 /* a run's end or the setup has said that a partner can be brought (meta.c's open_partner) */ };
+enum { BTLR_CARD_HELD = 1, BTLR_CARD_TOLD = 2 /* a run's end or the setup has said that a partner can be brought (meta.c's open_partner) */,
+	BTLR_CARD_LENT = 4 /* a Battler's own on a weekly dive, for his series alone (partner_card) */, BTLR_CARD_HOME = 8 /* a dive's profile: the player's own waits at home */ };
 enum { HEARD_CHAUD = 1, HEARD_DEALER = 2, HEARD_FIRST_DIVE = 4, HEARD_SPAR = 8 /* the sparring HeelNavi in Lan's HP, spar.c */,
 	HEARD_ARCHIVE = 16 /* the archive Mr.Prog in Lan's HP, archive_prog.c */, HEARD_REALOP = 32 /* Dad's Link Relay call, relay.c */,
 	HEARD_BASS = 64 /* Lan answered Bass in his own voice, at the stone */, HEARD_KEPT = 0x80 /* the byte is kept: a profile of before is judged once */ };

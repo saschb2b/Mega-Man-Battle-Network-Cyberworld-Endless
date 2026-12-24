@@ -3,7 +3,7 @@ type: Tool
 title: "Dev menu: shorter test runs"
 description: "Select+R opens the dev menu in battle or on the net (can't die, one-hit enemies, speed, next layer), and `--dev` sets those switches and many with no menu entry (`fragile`, `dark`, `souls=MASK`, `folder=ID`, `hp=N`)."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:55:31Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T22:34:00Z }
 ---
 
 # Dev menu: shorter test runs
@@ -209,7 +209,8 @@ which stays in its own area; -1 none anywhere,
 `viruses=MASK` (the profile's BtlrCard held with the families of the
 mask's bits, a bit per AI index 1-29, beside Mettaur and Gunner:
 `viruses=0x10000` puts ErthDrgn on it, whose V1 with Mettaur wins Battler
-1's series; [The Virus Battler](../world/level-design/virus-battler.md)), and `mapall` (the layer's map whole,
+1's series; [The Virus Battler](../world/level-design/virus-battler.md); with `--scene
+dive` it is the card left at home), and `mapall` (the layer's map whole,
 as if every panel were seen: a capture of the map and its way, as
 `tools/before_after.py` compares two builds' with it), and `xcontrol`
 (the control family installed as the core starts: BN6's own Mettaur

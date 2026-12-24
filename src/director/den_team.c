@@ -90,7 +90,7 @@ void den_team_draw(int x, int y) {
 	char name[32], line[128];
 	enemy_name(partner_id(den.ai, PET_V1), name, sizeof name);
 	snprintf(line, sizeof line, "VIRUS PET CHIP  MEGA %dMB", partner_mb(form));
-	den_screen(x, y, line);
+	look_screen(x, y, CORE_W, CORE_H, line);
 	SDL_Rect r = look_window(x + 7, y + 17, 146, 88, 14, false);
 	snprintf(line, sizeof line, "%s  %s", name, partner_rank(form));
 	look_text(x + 80, y + 20, line, LOOK_PAGE, LOOK_EDGE_LO, TEXT_CENTER);

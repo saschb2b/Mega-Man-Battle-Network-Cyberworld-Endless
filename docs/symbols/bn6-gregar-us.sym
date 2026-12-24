@@ -314,6 +314,7 @@
 0203CE2C BN6_BATTLE_FORM
 0203CED0 BN6_CROSS_RECORD
 0203CFE0 BN6_T3_OBJECTS
+0203EAE0 side_counts
 0203EAEA BN6_RARE_PENDING
 0203EB50 BN6_HP_PLATES
 0203F4A0 side_0
@@ -544,7 +545,11 @@
 0800AB46 navis_engine_twins
 0800ABBA research_pair
 0800ABC6 another_effect
+0800AC20 busting_level
+0800ADDC busting_level.times
+0800AE00 busting_level.points
 0800AF32 BN6_HAND_POWER_END
+0800AF84 busting_level_2
 0800AFC2 bn5_chips_code.panel_data
 0800AFDA bn4_moloko_block
 0800B010 chip_registry_2

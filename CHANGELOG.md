@@ -105,6 +105,11 @@ Lan's friends come along.
   Dive saved. When it's over, RECORDS points you back to your own run, which
   waited the whole time. SAVES shows an unfinished dive, too. Thanks to
   OuidStax for asking where the garden went.
+- **Everyone starts a weekly dive alike.** Your Virus Den and your partners
+  stay home now. A raised partner gave you a head start on the Board, and a
+  virus you raised down there was gone with the dive. The Virus Battler lends
+  you a card of his own for his battles, with Mettaur and Gunner on it. A dive
+  you have already begun keeps its partner until it ends.
 - **98 Emblems.** The Navi Log had 59 and now covers the whole game, with
   pages for guardians, rival Navis, side trips, the Virus Den and Lan's
   friends. Beat a guardian in a Cross, end a fight in Full Synchro, pay
@@ -128,6 +133,11 @@ Lan's friends come along.
   and two ran into the name. Bass's emblem marks the endless net's Nest and
   ProtoMan a win on threat 10: the two had each other's picture. Thanks to
   Pink5G.
+- **An S against a boss.** Guardians and every other Navi were ranked by
+  the times BN6 has for viruses. HeatMan beaten in 20 seconds without a hit
+  was a 7, and an S was close to impossible. They go by BN6's own times for
+  bosses now. DarkMegaMan could pay 9216 zenny for a fast win and pays like
+  the other Darkloids now. Thanks to HUB3180 and IronSour.
 - **Look around a Liberation board.** Holding L let Lan talk about jacking
   out and left the camera stuck. It moves the view now, as in BN5, and the
   two empty panels show BN5's keys and phases again. Thanks to

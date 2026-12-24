@@ -9,6 +9,7 @@
 #include "online_text.h"
 #include "online_trade.h"
 #include "online_week.h"
+#include "partner.h"
 #include "script_kit.h"
 #include "text.h"
 #include "weekly.h"
@@ -126,7 +127,7 @@ static void ask(TextArchive *t, const char *words) {
 	ta_script(t);
 	bool first = true;
 	if (*words) ta_pages(t, words, FACE_NONE, &first);
-	if (!weekly_told()) ta_pages(t, square_week_rule(), FACE_NONE, &first);
+	if (!weekly_told()) ta_pages(t, square_week_rule(partner_card()), FACE_NONE, &first);
 	ta_ask_in(t, FACE_NONE, square_week_question(dive_pack_heard(), dive_pack_now()->total), 1, !first, first_of_week());
 	ta_flag_set(t, SQUARE_DIVE_FLAG);
 	ta_end(t);

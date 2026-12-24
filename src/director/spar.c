@@ -1,13 +1,13 @@
 /* The sparring HeelNavi in Lan's HP (docs/world/level-design/virus-battler.md,
- * Practice at home; issue #921): there once the profile holds the
- * BtlrCard. Talked to, he opens a screen of ours over the held game (BN6
- * has none for it): the five Battlers' series a page each, their rounds
- * a row each, and A fights the round under the cursor, BN6's own record
- * in battle mode 6, inside a snapshot of the game (lab_battle_record), so
- * nothing of it stays: no stake, no pot, no prize. The round over, the
- * screen is back with his word and the round's mark, the cursor on the
- * next round after a win. Its picture in spar_draw.c, its words in
- * spar_words.c. */
+ * Practice at home; issue #921): there once the player has a BtlrCard of
+ * their own (partner_card). Talked to, he opens a screen of ours over the
+ * held game (BN6 has none for it): the five Battlers' series a page each,
+ * their rounds a row each, and A fights the round under the cursor, BN6's
+ * own record in battle mode 6, inside a snapshot of the game
+ * (lab_battle_record), so nothing of it stays: no stake, no pot, no prize.
+ * The round over, the screen is back with his word and the round's mark,
+ * the cursor on the next round after a win. Its picture in spar_draw.c,
+ * its words in spar_words.c. */
 #include "director_home.h"
 
 #include <stdio.h>
@@ -15,7 +15,6 @@
 
 #include "battler.h"
 #include "bn6.h"
-#include "btlr_card.h"
 #include "debug.h"
 #include "director.h"
 #include "director_battler.h"
@@ -24,6 +23,7 @@
 #include "flags.h"
 #include "lab_battle.h"
 #include "lanhp.h"
+#include "partner.h"
 #include "save.h"
 #include "spar_state.h"
 #include "spar_words.h"
@@ -57,7 +57,7 @@ void home_spar_visit(void) {
 		for (int r = 0; r < battler_rounds(k + 1) && r < SPAR_ROUNDS_MOST; ++r)
 			if (!battler_names(k + 1, r, SS.pair[k][r], sizeof SS.pair[k][r])) snprintf(SS.pair[k][r], sizeof SS.pair[k][r], "?");
 	flag_clear(SPAR_OPEN_FLAG);
-	if (card_held()) flag_clear(LANHP_SPAR_GONE_FLAG);
+	if (partner_card()) flag_clear(LANHP_SPAR_GONE_FLAG);
 	else flag_set(LANHP_SPAR_GONE_FLAG);
 	words();
 }

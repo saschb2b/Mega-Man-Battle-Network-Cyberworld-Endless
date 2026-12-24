@@ -43,7 +43,7 @@ void card_to_game(void) {
 uint32_t card_from_game(void) {
 	bool given = false;
 	if (!card_held() && flag_get(BATTLER_TOLD_FLAG)) {
-		profile.btlr_card |= BTLR_CARD_HELD;
+		profile.btlr_card |= save_slot_weekly() ? BTLR_CARD_HELD | BTLR_CARD_LENT : BTLR_CARD_HELD;
 		profile.btlr_data |= 1u << AI_METTAUR | 1u << AI_GUNNER;
 		given = true;
 	}
