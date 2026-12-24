@@ -526,14 +526,21 @@ bool camp_frame(void) {
 	return true;
 }
 
+static uint32_t down;   /* a scene's last frame's keys, those of them still held */
+
 uint32_t camp_keys(uint32_t keys) {
-	static uint32_t last;
-	uint32_t pressed = keys & ~last;
-	last = keys;
+	uint32_t pressed = keys & ~down;
+	down = keys;
 	if (!camp.here || !camp.begun || camp.result) return 0;   /* (the run's card reads its own) */
 	if (pressed & KEY_START) camp.skip = true;
 	else if (pressed & ~(uint32_t)(KEY_A | KEY_B)) camp.hint = HINT_FRAMES;
 	return keys & ~(uint32_t)KEY_START;
+}
+
+uint32_t camp_keys_after(uint32_t keys) {
+	down &= keys;
+	/* (off the map the black after a scene stays: the PET stood open under it, and only B brought the picture back) */
+	return keys & ~((down & KEY_START) | (camp.black ? KEY_START | KEY_R : 0));
 }
 
 /* The black after a scene: held till the game stands on the next map (Lan's

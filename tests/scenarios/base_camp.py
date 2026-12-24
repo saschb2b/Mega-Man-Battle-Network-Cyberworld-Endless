@@ -149,6 +149,15 @@ MANY = {
             ('expect', "place=Lan's Room"),
             ('expect', 'chat=closed'),
         ]),
+    'opening-skipped-fast': dict(
+        GUARDS="START again before Lan's room is up from the black, and held on: it ends the scene and doesn't open the PET under the black. The next one does.",
+        NEEDS=NEEDS, START=ROOM, STEPS=[
+            ('until', f'camp={OPENING}', 600),
+            ('do', 'wait 60; press START; wait 30; hold START 40; wait 60'),
+            ('expect', 'camp=0'), ('expect', 'screen=town'),
+            FREE,
+            ('do', 'press START; wait 40'), ('expect', 'screen=pet'),
+        ]),
     'opening-from-the-title': dict(
         GUARDS="NEW GAME on a fresh profile, its first setup jacked in: the lab, then Lan's room, as from any other start. SciLab's mail of its "
                "keynote stays quiet till MegaMan has greeted Lan's HP.",
