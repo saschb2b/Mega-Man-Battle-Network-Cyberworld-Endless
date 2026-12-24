@@ -237,8 +237,9 @@ static void dab(uint32_t *to, int x, int y, uint32_t c) {
 }
 
 static void lines(uint32_t *to, int k, bool large) {
-	int n = steps(k, k == at_picture() ? camp.row_t : MOST);
-	bool now = k == at_picture() && n < made.n[k] && k < PICTURES - 1;
+	bool newest = k >= 0 && k == at_picture();
+	int n = steps(k, newest ? camp.row_t : MOST);
+	bool now = newest && k < PICTURES - 1 && n < made.n[k];
 	for (int i = 0; i < n; ++i) {
 		const Step *s = &made.step[k][i];
 		if (s->is == IN_AIR) continue;
