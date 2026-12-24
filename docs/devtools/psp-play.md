@@ -112,6 +112,13 @@ and its patch, and again when one of them changes. There is one core in it, so
 no NetBattle, no Arena and no second game in Options runs there. The times and
 the memory are PPSSPP's to tell.
 
+Not every scenario can pass there. One fails that needs a second core, a fight's
+clip, a picture drawn by a thread of its own or a layer of BN6's switched off.
+So does one that names the card or the reward BN6 rolls on mGBA: its dice turn
+every frame, and a fight begins some frames sooner or later here. Play what
+failed on the core from before the change, too. What fails on both isn't the
+change's.
+
 What the first rounds found and what became of it is in
 [The PSP and the DS, measured](../engine/emulation/psp-and-ds.md) and
 [Profiling](profiling.md). A real PSP is still the last word.
