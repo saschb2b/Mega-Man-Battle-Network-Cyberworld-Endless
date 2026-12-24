@@ -12,6 +12,7 @@ static const struct { int navi; const char *name; } tricks[GAME_KINDS][2] = {
 	[GAME_LOOKOUTS] = { { 4, "EraseCross" }, { 10, "DustCross" } },
 	[GAME_KITCHEN] = { { 3, "SlashCross" }, { 7, "TomahawkCross" } },
 	[GAME_FIRESTORM] = { { 1, "HeatCross" }, { 6, "SpoutCross" } },
+	[GAME_BLACKOUT] = { { 2, "ElecCross" }, { 8, "TenguCross" } },
 };
 
 const char *cross_trick(int game) {

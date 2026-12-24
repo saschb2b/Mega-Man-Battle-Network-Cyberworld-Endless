@@ -13,9 +13,9 @@ trip back) holds LAYER_BAND random battles, NONE marking one without; an
 act whose guardian's layer was left holds ACT_MOST at most, its guardian's
 layer's own battles among them (its least the floor of its layers, one a
 layer: a dark layer's board has its own battles and no floor, nor has a
-layer the Undernet's lookouts watch, docs/game/field-games.md). Needs the
-ROM (local only) and build/host. Prints how many were past their band, and
-exits 0."""
+layer the Undernet's lookouts watch or Sky's patrols walk,
+docs/game/field-games.md). Needs the ROM (local only) and build/host.
+Prints how many were past their band, and exits 0."""
 import argparse
 import os
 import re
@@ -29,7 +29,7 @@ WORK = os.path.join(ROOT, '.build', 'battle_floor')
 ROM_DIR = os.environ.get('CYBERWORLD_ROM_DIR', os.path.expanduser('~/.cache/mmbn-ref/roms'))
 LAYER_BAND = (1, 3)   # random battles on a layer without a guardian: the floor, and BN6's walk's most
 ACT_MOST = 6          # ... in an act, its layers' together (BN5's End Area's eight in two, OVER)
-LINE = re.compile(r'depth (\d+) area (\d+) act (\d+) (\S+)( dark)? left battles (\d+)( guardian| lookouts)?')
+LINE = re.compile(r'depth (\d+) area (\d+) act (\d+) (\S+)( dark)? left battles (\d+)( guardian| lookouts| blackout)?')
 
 
 def seeds_of(spec):
@@ -69,7 +69,7 @@ def report(runs):
             if not m:
                 continue
             depth, a, kind, n = int(m.group(1)), int(m.group(3)), m.group(4) + (m.group(5) or ''), int(m.group(6))
-            guardian, sneaked = m.group(7) == ' guardian', m.group(7) == ' lookouts'
+            guardian, sneaked = m.group(7) == ' guardian', m.group(7) in (' lookouts', ' blackout')
             mark = ''
             if kind in ('layer', 'undernet', 'secret') and not guardian:
                 mark = past(n, LAYER_BAND) if n or not sneaked else ''

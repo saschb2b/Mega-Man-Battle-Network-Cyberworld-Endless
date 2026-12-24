@@ -1275,6 +1275,7 @@ static uint32_t set_pieces_hash(uint32_t h) {
 		const GameSpot *p = &layer.game.spot[i];
 		h = mix(mix(mix(h, p->x), p->y), p->dir);
 		for (int d = 0; d < 4; ++d) h = mix(h, p->reach[d]);
+		if (p->what) h = mix(h, p->what);
 	}
 	return h;
 }

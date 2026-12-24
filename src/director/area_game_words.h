@@ -13,5 +13,10 @@ const char *lookout_shout(uint32_t seed);
 const char *lookout_arrival(int act, const char *cross);
 /* ... and as the first firestorm of an act comes, by the layer's seed */
 const char *firestorm_words(uint32_t seed, const char *cross);
+/* ... on arriving where Sky's Navis walk their rounds; as the power goes
+ * out on a layer, and as it is back, by its seed */
+const char *patrol_arrival(void);
+const char *power_out_words(uint32_t seed, const char *cross);
+const char *power_back_words(uint32_t seed);
 
 #endif

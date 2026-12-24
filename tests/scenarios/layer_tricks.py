@@ -1,12 +1,14 @@
 """His Cross is his class (docs/game/field-games.md): a Cross the run holds
 adds its Navi's way to the area's game. EraseCross deletes a lookout with an
-A, TomahawkCross has longer to chop, SpoutCross walks through the fire. Any
-other Cross plays it as everybody does."""
+A, TomahawkCross has longer to chop, SpoutCross walks through the fire,
+ElecCross keeps its light in the dark. Any other Cross plays it as everybody
+does."""
 
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from layer_blackout import DARK, MET  # noqa: E402
 from layer_firestorm import ARRIVE, OVER, SAID  # noqa: E402
 from layer_kitchen import begin, cut  # noqa: E402
 from layer_lookouts import WIN  # noqa: E402
@@ -62,5 +64,14 @@ MANY = {
             ('expect', 'areagame=firestorm'), ('expect', 'trick=SpoutCross'),
             ('do', 'by cube1'), *SAID, *OVER,
             ('expect', 'hp=200/200'), ('expect', 'held=none'), ('expect', 'doing=map'),
+        ]),
+    'elec-cross': dict(
+        GUARDS='The power goes and his light is whole, on the gauge too, and a meeting takes none of it.',
+        START=holding(2, 2, dev='quiet,god'),
+        STEPS=[
+            *DARK,
+            ('expect', 'trick=ElecCross'), ('expect', 'light=5'),
+            *MET, ('repeat', 'press A; wait 30', 'screen=battle', 20), ('expect', 'battle=patrol'), *WIN,
+            ('expect', 'light=5'), ('expect', 'power=out'), ('expect', 'walkersgone=1'),
         ]),
 }
