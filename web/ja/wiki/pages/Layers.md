@@ -101,5 +101,5 @@ SELECTを短く押すと、マップを開いたまま歩けます。長押し�
 ![SELECTで開いたスカイエリアのマップと進む道](shots/minimap-sky.png)
 ![ロックマンがレイヤーにあるものを感じ取る](shots/sense.png)
 ![レイヤーのチップトレーダー。トレードのあと](shots/trader-after-trade.png)
-![サーバーが持っているもの、チップ3枚とプログラム1つを告げる](shots/server-names.png)
+![サーバーが持っているものは、戦う前にわかる](shots/server-names.png)
 ![グリッチレイヤーの途切れた回路をたどってコピーのもとへ](clips/glitch-29.gif)

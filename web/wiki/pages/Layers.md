@@ -101,5 +101,5 @@ Every layer without a guardian has at least one random battle. Where BN6's roll 
 ![The path across Sky Area on the SELECT map](shots/minimap-sky.png)
 ![MegaMan senses what a layer holds](shots/sense.png)
 ![A Chip Trader on a layer, after a trade](shots/trader-after-trade.png)
-![A Server names what it holds: three chips and a program](shots/server-names.png)
+![What a Server holds, named before the fight](shots/server-names.png)
 ![The broken circuit leads to the copy on a Glitch layer](clips/glitch-29.gif)
