@@ -3,7 +3,7 @@ type: Status
 title: "Status"
 description: "How the built progression differs from the first proposal: SP Navis in Servers from act 4, guardian draws and per-act bands, what is not built, and fixes on the way (Colonel as navi 18)."
 tags: [game, progression]
-generated: { by: claude-code/unrecorded, at: 2026-09-29T00:21:26Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T00:57:51Z }
 ---
 
 # Status

@@ -3,7 +3,7 @@ type: Research
 title: "What Hades does, and what was taken"
 description: "What was taken from Hades' boss staging: safe antechamber, locked arena, the music's drop, intro lines by history, title card, log-out, Guardian Data, area-clear card, `rivals.sav`; changing arenas and extra phases left out."
 tags: [game, bosses]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-15T19:00:34Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T00:57:51Z }
 ---
 
 # What Hades does, and what was taken

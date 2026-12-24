@@ -1916,6 +1916,7 @@
 080EA0BA bn5_claim_spawn2
 080EA908 time_freeze_object
 080EAAC4 time_freeze_dark_invis
+080EACD4 form_own_objects
 080EADD2 finalgun_5
 080EAF46 virus_families_moved.reader
 080EAF64 BN6_ICE_SIZES_REF

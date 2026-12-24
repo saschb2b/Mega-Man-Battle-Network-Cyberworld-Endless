@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-6
-at: 2026-12-24T00:57:51Z
-* **Update**: game/progression/structure.md, game/progression/status.md (act 2's six guardians, three held to 700 HP), game/meta/forms-screen.md, game/meta/design.md (all ten Crosses' strengths, first in the Forms box), game/bosses/hades.md (a guardian names Falzar's Crosses, a Soul left out), devtools/scenarios.md (guardianform), code/tests.md (the guardians' and the swap's scenarios).

@@ -1,6 +1,8 @@
 # The knowledge base's log
 
 ## 2026-12-24
+* **Update**: game/progression/structure.md, game/progression/status.md (act 2's six guardians, three held to 700 HP), game/meta/forms-screen.md, game/meta/design.md (all ten Crosses' strengths, first in the Forms box), game/bosses/hades.md (a guardian names Falzar's Crosses, a Soul left out), devtools/scenarios.md (guardianform), code/tests.md (the guardians' and the swap's scenarios).
+* **Update**: game/glitch-layer.md (EraseMan's ghosts end with him at the swap), rom/navis.md (their caller, the fourth kind's 0x88), rom/battle.md (the Graveyard's map data lies over the battle's time and Busting Level), devtools/scenarios.md (lastlevel, lasttime), code/director.md (battle_clock.c).
 * **Update**: game/unknown.md (what it draws at the end of the run it got its name on, the corner it leaves empty, what its raised hand was, what was after the other MegaMan as he fell, a letter and the Archiver).
 * **Update**: game/unknown-caller.md (built up to call 10), game/base-camp.md (one more scene, a sheet on the lab's wall), world/home/mom.md (a letter to the right house).
 * **Update**: code/director.md (camp_drawing.c), code/tests.md (what_it_drew.py), devtools/dev-menu.md and devtools/scenarios.md (scene 23, `storynoted` 2000 to 8000, `storycall` 8, `momheard` 32, `campdraws`, `campdrawn`).
