@@ -241,6 +241,9 @@ Lan's friends come along.
   He takes the step to his PC and jacks in from there, too.
 - **The PSP's chat box in town.** It went orange in the evening and dark
   blue at night along with the street. It stays white at any hour now.
+- **Tab's arcade cabinet.** After your third knockout in the Energy
+  Converter, jewels could fall right through an empty column. Clear the
+  whole board and nothing ever landed again. Now they land.
 - **EraseMan's ghosts.** The Navi in a Glitch layer turns into another one
   mid-battle. When he stopped being EraseMan, the ghosts kept coming. They
   stop with him now.
