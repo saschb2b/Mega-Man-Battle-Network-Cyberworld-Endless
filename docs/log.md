@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-24
+* **Update**: game/base-camp.md (START and R after a scene wait for the picture).
 * **Update**: devtools/controller.md (`--pad raw` and `keyboard`, the part of a keyboard that Linux takes for a joystick and the game no longer reads).
 * **Update**: game/netcafe.md (the Energy Converter's rain gets faster with every third knockout, and an empty column catches what falls on it).
 * **Update**: engine/emulation/psp-and-ds.md (a read past the memory: what a GBA's bus holds, and the scenes at the lab that stood still on a PSP), devtools/psp-play.md (the PSP's core on a computer, a tenth session at the lab), engine/emulation/small-handhelds.md, devtools/index.md and code/tools.md (ten sessions), devtools/npc-anims.md (who checks the lab's people), devtools/scenarios.md (`campposes`), project/agent-guide.md (the host built on gpSP by `build.py`).
