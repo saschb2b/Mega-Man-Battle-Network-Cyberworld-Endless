@@ -10,9 +10,11 @@
 #include <string.h>
 
 #include "camp.h"
+#include "camp_screens.h"
 #include "camp_words.h"
 #include "controls_prompt.h"
 #include "director.h"
+#include "dream_land.h"
 #include "game.h"
 #include "gfx.h"
 #include "pet_look.h"
@@ -307,9 +309,12 @@ static void card(void) {
 }
 
 /* START's prompt: as a scene lights up, and as a player looks for the way
- * on. The terminal's pages leave it no room. */
+ * on. The terminal's pages leave it no room, and in Dream Land there is
+ * nothing to skip. */
 enum { PROMPT_Y = 5 };
-static bool prompted(void) { return camp.hint > 0 && !camp.skip && camp.page == PAGE_NONE && (camp.black < 256 || camp.card_len); }
+static bool prompted(void) {
+	return camp.hint > 0 && !camp.skip && camp.page == PAGE_NONE && camp.shot != SHOT_DREAMS && (camp.black < 256 || camp.card_len);
+}
 
 int director_camp_hint(void) { return camp_playing() && prompted() ? PROMPT_Y + CONTROL_KEY_H : 0; }
 
@@ -350,6 +355,7 @@ void director_draw_camp(void) {
 	if (here) {
 		page();
 		camp_draw_copy();
+		if (camp.shot == SHOT_DREAMS) dream_land_draw();
 		if (camp.page == PAGE_NONE) hour();
 	}
 	veil(here && !camp.begun ? 256 : camp.black);

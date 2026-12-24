@@ -10,6 +10,7 @@
 #include <stdlib.h>
 
 #include "camp.h"
+#include "camp_screens.h"
 #include "camp_words.h"
 #include "emu.h"
 #include "gfx.h"

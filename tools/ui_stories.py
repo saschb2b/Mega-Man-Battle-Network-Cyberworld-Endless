@@ -72,6 +72,7 @@ def stories():
     bench = scenario('programs_workshop').MANY['what-fits']
     server = scenario('programs_found').MANY['server-program']
     boss = scenario('battle_guardian')
+    dream = scenario('dream_land')
     board = scenario('liberation_board')
     setup = hp.ARRIVED + hp.PANEL + [('until', 'wayready=yes', 200)]
     opening = gift.MANY['reroll']['START']
@@ -116,6 +117,9 @@ def stories():
         Story('spar', 'Practice rounds', spar.HOME + ' --dev viruses=0x10000', 'screen=spar', spar.ARRIVED + spar.SCREEN + ['wait 36']),
         Story('operator', 'Real-Op · chip dock', operator.START, 'opbattle=active',
               operator.ARRIVE + operator.FIELD + operator.BATTLE, 12, 3),
+        Story('dream-name', 'Dream Land · its name', dream.FIRST_RUN, 'dreamname=up', ['wait 150'], 14, 8),
+        Story('dream', 'Dream Land · the third of six', dream.FIRST_RUN, 'dreamat=3', dream.NAMED_IT + ['press RIGHT; wait 60; press RIGHT; wait 27'], 14, 6),
+        Story('dream-own', 'Dream Land · its own lines', dream.straight_to(dream.DREW_IT), 'dreamat=2', dream.NAMED_IT + ['press RIGHT; wait 27'], 14, 6),
         Story('lab', 'Battle Lab', lab.HOME, 'lab~builder', lab.ARRIVED + lab.KEEPER + ['wait 30']),
         Story('net-tag', 'NetCafe · Net Tag', cafe.ROLL, 'tag~guard', cafe.TAG + ['press A'], 12, 4),
         Story('guts-quake', 'NetCafe · Guts Quake', cafe.HOME, 'quake~hits 0 dodge', cafe.QUAKE + ['hold A 1; wait 117; hold LEFT 1'], 16, 6),

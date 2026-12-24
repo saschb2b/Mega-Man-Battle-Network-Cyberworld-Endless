@@ -1,7 +1,7 @@
 ---
 type: Tool
 title: "The PSP's build played in PPSSPP"
-description: "`tools/psp_play.py` plays the PSP's EBOOT in PPSSPP held to a PSP's 51 MB: eleven scripted sessions, each judged by its frames, its heap and what SDL refused, with a sheet of pictures and a profile by function."
+description: "`tools/psp_play.py` plays the PSP's EBOOT in PPSSPP held to a PSP's 51 MB: twelve scripted sessions, each judged by its frames, its heap and what SDL refused, with a sheet of pictures and a profile by function."
 tags: [devtools, platforms, performance]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T12:21:00Z }
 ---
@@ -35,6 +35,7 @@ a PSP gives, where PPSSPP's own 56 hid that the game no longer fitted.
 | `dark` | 75 | A liberation board |
 | `story` | 215 | The [story's opening](../game/base-camp.md) in the lab and in Lan's room, the way into the Net, the first layer |
 | `lab` | 90 | [A night at the lab](../game/unknown.md) with everybody in it, and the great display over the whole picture |
+| `dream` | 90 | [Dream Land](../game/dream-land.md) with everything told: along the row, four dreams and out of it |
 | `pet` | 60 | The PET's pages |
 | `again` | 60 | A second start on one memory stick, after 30 seconds on a layer: CONTINUE from the title |
 

@@ -5,6 +5,9 @@
 #include <stdio.h>
 
 #include "camp.h"
+#include "camp_dreamt.h"
+#include "dream_land.h"
+#include "dream_words.h"
 #include "run.h"
 #include "save.h"
 #include "season.h"
@@ -60,7 +63,7 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_CHAUD] = "@D? Chaud? It's Dr.Hikari.|" "@C ...ProtoMan's already on his way.|" "@D? Don't tell Lan I asked.|" "@C I wasn't going to.",
 
 	[SAY_GO_HOME] = "@F Go home,Doctor. I'll call you.|" "@D+ ...Five more minutes.",
-	/* (his first word that very morning, on a run that has come this far in a day: camp_line) */
+	/* (on a run that has come this far in a day it was that morning: first_time) */
 	[SAY_YESTERDAY] = "@F You said that yesterday.",
 	[SAY_ONE_NIGHT] = "@D? It copied a whole area in one night...",
 	[SAY_ALL_DAY] = "@D? This one's taken it all day.",
@@ -118,7 +121,8 @@ static const char *const said[CAMP_LINES] = {
 
 	[SAY_ALREADY] = "@F He's down,Doctor!|" "@D! The backup!|" "@S It's already running!",
 	[SAY_WHO_STARTED] = "@F ...Who started it?",
-	/* (SAY_STANDS by whether they have seen the second signal: camp_line) */
+	/* (or it is the first they see of a second signal: first_time) */
+	[SAY_STANDS] = "@F Doctor. The other one's stopped walking.|" "@S That's where MegaMan fell!",
 	[SAY_WHAT_FOR] = "@S What's he doing there?",
 	[SAY_CALLING] = "@D? ...Calling.",
 	/* (the question Lan never has to ask: SAY_WONT_ASK) */
@@ -233,32 +237,41 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_OTHER_SLEEVE] = "@S The OTHER one!!",
 };
 
-/* The call to Chaud goes by whether Lan has heard from him yet, and what
- * the lab sees of the other MegaMan, and of the count, by whether it has
- * before. The Nest is as far down as the run's; and Lan's first look out
- * of the window in December is the scene's, where it stands for the town's
- * first words (docs/game/seasons/december.md) */
+/* What is only said the first time: of a backup nobody has needed yet, and
+ * of a signal and a number nobody at the lab has seen before. NULL: `said`
+ * has it */
+static const char *first_time(int line) {
+	switch (line) {
+	case SAY_YESTERDAY: return camp_never_fell() ? "@F You said that this morning." : NULL;
+	case SAY_BACKUP: return camp_never_fell() ? "@D? Is MegaMan's backup ready?|@S Ready! ...We've never tried it." : NULL;
+	case SAY_GONE: return camp_never_fell() ? "@F MegaMan's signal is gone!!|@D! Run the backup!!|@S It's never been used!|@D! RUN IT!!" : NULL;
+	case SAY_MOVED: return camp_knew(CAMP_FIRST_HOME) ? NULL : "@F Doctor... That wasn't there before he fell.";
+	case SAY_STANDS: return camp_knew(CAMP_TWO_SIGNALS) ? NULL : "@F Doctor! There's a second signal!|@S It's MegaMan,too!|@F ...It's right where he fell.";
+	default: return NULL;
+	}
+}
+
+/* The call to Chaud goes by whether Lan has heard from him yet, and the
+ * Nest is as far down as the run's; and Lan's first look out of the window
+ * in December is the scene's, where it stands for the town's first words
+ * (docs/game/seasons/december.md) */
 const char *camp_line(int line) {
 	static char words[160];
+	const char *first = first_time(line);
+	if (first) return first;
 	if ((line == SAY_CAME_OFF || line == SAY_OTHER_SLEEVE) && !camp_story_clean()) return NULL;
+	if (line == SAY_MUMBLES) return dream_mumble(dream_land_last());
+	if (line == SAY_TOLD_BY) return dream_land_last() && camp_story_told_by() ? dream_told_by : NULL;
 	if (line == SAY_REACH_IT) {
 		snprintf(words, sizeof words, "@D? We can see %d layers down. It has a Nest there.|@D? I need you two to reach it.",
-			run.mode == RUN_SHORT ? SHORT_LAYERS : CYCLE_LAYERS);
+			run.mode == RUN_SHORT || camp_dreamt() ? SHORT_LAYERS : CYCLE_LAYERS);
 		return words;
 	}
-	if (line == SAY_STANDS) return camp_story_told(CAMP_TWO_SIGNALS) ? "@F Doctor. The other one's stopped walking.|@S That's where MegaMan fell!"
-		: "@F Doctor! There's a second signal!|@S It's MegaMan,too!|@F ...It's right where he fell.";
 	if (line == SAY_IT_STANDS) {
 		snprintf(words, sizeof words, "@D? Something came up last night,Lan.|@D? It's on layer %d.|@L What's it doing?|@D? ...Standing there. Like it's waiting.",
-			story_stands_on());
+			camp_stands_on());
 		return words;
 	}
-	if (line == SAY_YESTERDAY && !profile.runs) return "@F You said that this morning.";
-	/* (a backup nobody has needed yet: MegaMan's first deletion ends the first run there is) */
-	if (line == SAY_BACKUP && !profile.runs) return "@D? Is MegaMan's backup ready?|@S Ready! ...We've never tried it.";
-	if (line == SAY_GONE && profile.runs <= 1) return "@F MegaMan's signal is gone!!|@D! Run the backup!!|@S It's never been used!|@D! RUN IT!!";
-	/* (nobody at the lab has seen that number before) */
-	if (line == SAY_MOVED && !camp_story_told(CAMP_FIRST_HOME)) return "@F Doctor... That wasn't there before he fell.";
 	if (line == SAY_FROM_PC && run_season() == SEASON_DECEMBER) return "@L Whoa! MegaMan,it's snowing!|@M Hehe. To your PC,before you catch a cold!";
 	if (line == SAY_CHAUD && (profile.heard & HEARD_CHAUD))
 		return "@D? Chaud? How's he doing down there?|@C ...He talks too much.|@D+ Is that good?|@C ...It's not bad.";
@@ -275,7 +288,7 @@ static const char *const read[CAMP_READS] = {
 	[READ_REST] = "come home.", [READ_DONE] = "DONE", [READ_FIVE] = "5:00 A.M.",
 	[READ_NIGHT] = "|Good night.", [READ_ASLEEP] = "ASLEEP",
 	[READ_STARTED] = "BACKUP", [READ_BY] = "STARTED BY",
-	[READ_NO_END] = "--", [READ_UNKNOWN] = "UNKNOWN", [READ_ITS_NAME] = "UNKNOWN.EXE", [READ_THE] = "THE", [READ_ENDLESS] = "ENDLESS NET", [READ_SKIP] = "SKIP", [READ_CAMP] = "Dad's lab",
+	[READ_NO_END] = "--", [READ_UNKNOWN] = "UNKNOWN", [READ_ITS_NAME] = "UNKNOWN.EXE", [READ_THE] = "THE", [READ_ENDLESS] = "ENDLESS NET", [READ_SKIP] = "SKIP", [READ_CAMP] = "Dad's lab", [READ_DREAMS] = "Dream Land",
 };
 
 const char *camp_word(int word) {

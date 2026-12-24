@@ -526,6 +526,7 @@ TEST_SRCS := tests/test_core.c tests/test_backup.c tests/test_rom_file.c tests/t
 	tests/test_ds_song.c src/audio/ds_song.c src/audio/ds_seq.c src/audio/ds_channel.c src/audio/ds_spu.c src/audio/ds_out.c src/audio/ds_effects.c src/audio/ds_follow.c \
 	tests/test_discord.c src/discord/discord_activity.c src/discord/discord_text.c \
 	tests/test_keynote.c src/director/keynote_words.c tests/test_mom.c src/director/mom_words.c tests/test_other.c src/director/other_words.c src/director/echo_words.c src/director/echo_face.c src/director/call_words.c \
+	tests/test_dream.c src/director/dream_words.c src/director/dream_scenes.c src/director/camp_scenes.c src/director/camp_endless.c src/director/camp_unknown.c \
 	tests/test_emblems.c src/core/emblem_text.c \
 	tests/test_update.c src/update/update_manifest.c src/update/update_sha256.c src/update/update_swap.c src/update/update_port.c \
 	tests/test_transfer_code.c src/online/transfer_box.c third_party/monocypher/monocypher.c \

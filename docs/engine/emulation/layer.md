@@ -224,11 +224,11 @@ that one is held and `0x146A` that the held one was settled, which the
 askers' scripts set and the director keeps as each visit's places are
 installed, [5. Jobs (the Request BBS)](../../world/home/jobs.md); `0x146C` that the town holds nothing
 more for this visit, which the director keeps every frame at home and
-which sends Lan's HP's courier and his mark off, piece 2; `0x146F` the
-Yes of a link's question in Lan's HP (a trip back's or a way on's), which the director clears
-before it asks and acts on as the talk closes, and `0x1470`-`0x1471`
-set while Lan's HP's link on the left and down front is no way back,
-which sends their way-back marks off, piece 2; `0x1472` that the
+which sends Lan's HP's courier and his mark off, piece 2; `0x1470` the
+Yes to a nap at Lan's bed ([Dream Land](../../game/dream-land.md), `NAP_FLAG` in `home_bed.c`), which the director clears
+before it asks and reads as the talk closes (`0x146F` and `0x1471` are free
+again: with it they were Lan's HP's links', until its ways became one
+ROUTE screen); `0x1472` that the
 courier has been heard, which his words set and which sends his burst
 off, piece 2; `0x146B` that this visit's order was
 made at AsterLand's counter, piece 6, and `0x14F4` that its list can order

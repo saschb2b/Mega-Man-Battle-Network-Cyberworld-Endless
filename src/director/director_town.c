@@ -309,7 +309,7 @@ void home_update(void) {
 	home_hold();
 	home_talk();
 	home_saves();
-	if (camp_tonight()) return;
+	if (camp_tonight() || home_bed_frame()) return;
 	home_calls_frame();
 	link_portal();
 	portal_taken();

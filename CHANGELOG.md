@@ -19,6 +19,9 @@ Lan's friends come along.
 - **The Short Net's end.** It closes with a scene now, your results in the
   middle of it, and you'll see why there's an Endless Net under it. It
   plays after every Short Net you win, so you haven't missed it.
+- **Dream Land.** Lan can take a nap now. Press A at his bed and he dreams
+  the scenes you've seen so far, one Mettaur a dream. Watch any of them
+  again, as often as you like. It takes no time.
 - **The other MegaMan.** He remembers you now. He waits on the layer your
   last Endless Net run was lost on, and whether you send him HP or not, a
   run can bring him home. Dad will tell you where to look. Once he lives at
