@@ -19,7 +19,7 @@ infobox:
 
 ## What can be traded
 
-A **spare** is a copy of a chip beyond those in the run's [[Folder|folders]]. Every spare in the Pack trades, BN5's and BN4's chips like BN6's, as long as the chip plays in a run already: one of BN4's whose code is not moved yet never shows on the list.
+A **spare** is a copy of a chip beyond those in the run's [[Folder|folders]]. Every spare in the Pack trades, BN5's and BN4's chips like BN6's. Only the BugChain the Square lends for [[NetBattles]] never shows on the list.
 
 A trade is one chip for one chip. There is no zenny in it and no price, so nothing can be bought, and a trade changes what a folder can hold, not how strong MegaMan is.
 

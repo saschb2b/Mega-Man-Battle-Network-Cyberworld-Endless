@@ -74,7 +74,6 @@ What lasts beyond the run is his record. Deleting him twice as a guardian, in an
 
 - He has no weak element. The Net Dealer says so and stocks a hard hitter; where the act's viruses share a weakness, he names that too.
 - He is one of the six Navis a [[Battles|Server]] can hold at SP from act 4, and his Navi chip is one of the three in the Navi [[Starting_folders|starting folder]].
-- Where BN4's [[Roll]] guards, her Guardian Data leaves CircusMan's chip: a summoner's for a summoner.
 
 ## History
 

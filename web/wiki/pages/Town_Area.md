@@ -27,7 +27,7 @@ Older nets in the EXTRAS of the run's setup switches the other games' areas off.
 
 ## Layers
 
-The layers are drawn in the tiles of BN4's Town Area 1 and 3: pale cyan walkways a panel wide in blue rims, and Town Area 3's blue-framed squares as its pads. Its maps lay no floor wider than a walkway but those squares, so every room is drawn as one and the way is kept one panel wide. The way to the exit is drawn in its yellow roads. Layouts and set pieces are [[Seaside_Area]]'s. The act's card reads "The net between the towns".
+The layers are drawn in the tiles of BN4's Town Area 1 and 3: pale cyan walkways a panel wide in blue rims, and Town Area 3's blue-framed squares as its pads. Its maps lay no floor wider than a walkway but those squares, so every room is drawn as one and the way is kept one panel wide. The way to the exit is drawn in its yellow roads. The run's seed can pick Town Area 4 instead, whose blue rings are joined by connectors. Layouts and set pieces are [[Seaside_Area]]'s. The act's card reads "The net between the towns".
 
 ## Set pieces
 
@@ -39,10 +39,11 @@ The random battles are BN6's, those of Seaside Area: BN4's own battle records ar
 
 ## Guardians
 
-In about half the runs it dresses (a coin of its own per area), a Navi BN4's net sets here guards it: FireMan or Roll. His Guardian Data holds his Navi chip, or a BN6 kin's while his own does not play yet, and a power by the run's [[Forms|form]], his own Soul in SOUL BN4. In the other runs the [[Guardians|guardian]] is one of Seaside Area's BN6 Navis.
+In about half the runs it dresses (a coin of its own per area), a Navi BN4's net sets here guards it: FireMan or Roll. His Guardian Data holds his own Navi chip and a power by the run's [[Forms|form]], his own Soul in SOUL BN4. In the other runs the [[Guardians|guardian]] is one of Seaside Area's BN6 Navis.
 
 ## History
 
 - {{v|0.20.0}}: BN4's five areas join the runs, in their own tiles, music and battle backgrounds.
 - {{v|0.21.0}}: BN4's Navis guard its areas in half the runs.
 - {{v|0.28.0}}: parallel streets, framed squares and diamonds on wide platforms.
+- {{v|0.29.0}}: Town Area 4's look joins, and FireMan and Roll leave Navi chips of their own.

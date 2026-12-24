@@ -50,7 +50,7 @@ Afterwards a result card shows WIN or LOSE, the HP each side has left, the chips
 
 Both players start the game with all three [[ROMs]], so both can use the chips and Souls in either folder.
 
-A chip of BN4's whose code is not yet moved sits out of the deck on both sides, as it does in a run.
+The Square lends each player one BugChain `*`, a chip of BN4's that no run gives. It copies the bugs of your NaviCust to your opponent, and DarkNeo needs it ([[Program_Advances#Battle_Network_4]]). Put it back in the Pack before you go home, or your folders go back to how they were without it.
 
 Before a battle begins the two games compare what they built, and during it they compare the battle every second. If the two PETs see the battle apart, it stops for both with a communication error and no result.
 
@@ -124,6 +124,7 @@ Anyone else in the channel on a supported device can watch a NetBattle from the 
 - {{v|0.24.0}}: a NetBattle rides out a dropped link; each MegaMan fights in his player's colours.
 - {{v|0.25.0}}: each player's own delay, down to none; a NetBattle's keys over UDP beside the WebSocket. Game and server both need the new version.
 - {{v|0.28.0}}: chips in a carried folder appear correctly on the Custom screen again.
+- {{v|0.29.0}}: the Square lends a BugChain.
 
 ## Gallery
 

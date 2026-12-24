@@ -40,21 +40,21 @@ A tap takes a row, a tab or an arrow. The game holds still under the screen.
 
 - **A page is its game's own Library**: its standard chips, Megas and Gigas in that game's order, each with the number its game's Library gives it. A StdChip page lists every slot, a number not yet filled as `??`; the Mega and Giga pages list the filled alone, as BN6's tabs do.
 - **A chip two games share fills its place on both.** Cannon is one chip in a run, and BN5's 001 Cannon and BN4's 001 Cannon are ticked by it.
-- **A page counts only what a run can hand out.** A chip that does not play yet is not listed and not counted, so every count shown can be reached. The numbers are the game's own: a gap in them shows where chips are still to come, and the count grows as chips come to play.
+- **A page counts only what a run can hand out.** A chip that no run gives is not listed and not counted, so every count shown can be reached. The numbers are the game's own, and a gap in them is such a chip: BN4's BugChain, say, which the [[Net_Square]] only lends.
 - **A class whole turns its count gold**, and a game whose three classes are whole turns its tag's count gold.
 - **Without a game's ROM its page keeps its slots and its count.** A chip that game alone has reads as a placeholder (`BN5-12`) until the ROM is back.
 
-Never listed: Program Advances (BN6's P.A. Memo went with its Library screen), [[DarkChips]], and chips cut from a release.
+Never listed: Program Advances (BN6's P.A. Memo went with its Library screen), the twelve [[DarkChips]], and chips cut from a release. BN4's numbered dark chips and both games' DS Navi chips have their places and count.
 
 ### The pages' sizes
 
-As measured for {{v|0.21.0}}; the BN5 and BN4 pages have grown since as their chips came to play.
+As of {{v|0.29.0}}, when the last of BN5's and BN4's chips joined their pages.
 
 | Page | StdChip | MegaChip | GigaChip | All |
 | --- | ---: | ---: | ---: | ---: |
-| BN6 | 200 | 39 | 10 | 249 |
-| BN5 (Double Team DS) | 180 | 75 | 4 | 259 |
-| BN4 (either US edition) | 160 of its 186 | 26 of its 79 | 4 of its 9 | 190 |
+| BN6 | 200 | 39 | 8 | 247 |
+| BN5 (Double Team DS) | 180 | 81 | 10 | 271 |
+| BN4 (either edition) | 186 | 79 | 9 | 274 |
 
 ### The numbers
 
@@ -87,6 +87,7 @@ On a [[Second_screen|second screen]] the chip under the cursor shows as a card t
 - {{v|0.3.0}}: the Library kept across runs, vaults, the COMP marks.
 - {{v|0.11.0}}: the Library's card on the second screen.
 - {{v|0.21.0}}: a page per game, in the screen of the project's own.
+- {{v|0.29.0}}: BN4's page is whole, with 274 chips.
 
 ## Gallery
 

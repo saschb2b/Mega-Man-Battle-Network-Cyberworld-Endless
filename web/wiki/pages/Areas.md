@@ -1,11 +1,11 @@
 ---
 title: Areas
-summary: The 30 areas whose style a layer of a run can take, 19 of Battle Network 6's, 6 of Battle Network 5's and 5 of Battle Network 4's, with the acts each comes in, its music and its guardians.
+summary: The 44 areas whose style a layer of a run can take, 19 of Battle Network 6's, 6 of Battle Network 5's and 19 of Battle Network 4's, with the acts each comes in, its music and its guardians.
 categories: Areas
-sources: docs/releases/v0.28.0.md, docs/world/level-design/overview.md, docs/world/level-design/generator.md, docs/world/level-design/identity.md, docs/world/level-design/arrivals.md, docs/world/level-design/props.md, docs/world/level-design/heights.md, docs/world/level-design/set-pieces.md, docs/game/progression/structure.md, docs/multirom/one-net.md, docs/multirom/bn4.md, docs/GUIDE.md, src/core/pacing.c, src/core/run.c, src/core/rom.c, src/net/net_layouts.c
+sources: docs/releases/v0.29.0.md, docs/releases/v0.28.0.md, docs/world/level-design/overview.md, docs/world/level-design/generator.md, docs/world/level-design/identity.md, docs/world/level-design/bn4-homepages.md, docs/world/level-design/arrivals.md, docs/world/level-design/props.md, docs/world/level-design/heights.md, docs/world/level-design/set-pieces.md, docs/game/progression/structure.md, docs/multirom/one-net.md, docs/multirom/bn4.md, docs/GUIDE.md, src/core/pacing.c, src/core/run.c, src/core/rom.c, src/net/net_layouts.c
 redirects: Area, Net_areas
 ---
-**Areas** are the styles a [[Layers|layer]] of the net is built in: every layer of a [[Run|run]] takes the tiles, layouts, battles, music and guardians of one of the original games' net areas. There are 30: 19 of Battle Network 6's (8 net areas, 11 comps and homepages), and with the other games' ROMs read, 6 of [[Battle_Network_5|Battle Network 5]]'s and 5 of [[Battle_Network_4|Battle Network 4]]'s, which stand in for the BN6 areas they resemble.
+**Areas** are the styles a [[Layers|layer]] of the net is built in: every layer of a [[Run|run]] takes the tiles, layouts, battles, music and guardians of one of the original games' net areas. There are 44: 19 of Battle Network 6's (8 net areas, 11 comps and homepages), and with the other games' ROMs read, 6 of [[Battle_Network_5|Battle Network 5]]'s and 19 of [[Battle_Network_4|Battle Network 4]]'s (6 net areas, 13 comps and homepages), which stand in for the BN6 areas they resemble.
 
 ![A layer in the style of Sky Area](clips/sky.gif)
 
@@ -97,6 +97,25 @@ With *Mega Man Battle Network 4: Red Sun or Blue Moon* beside the BN6 ROM, BN4's
 | [[Net_countries|Net countries]] | [[Sky_Area]] | 3, 4 | Green floor in red and yellow rims, cream platforms | BN4's The Net | ThunderMan, WindMan |
 | [[Undernet_(BN4)|Undernet]] | [[Undernet]] | 5; side layers | Orange cushion paths, steel-framed plates; horns | BN4's Undernet | SearchMan, JunkMan |
 
+Since {{v|0.29.0}} BN4's comps, its homepages and Black Earth stand in too, by the same coin. Where two share a place, the seed picks one. They take the BN6 area's battles, bystanders and guardians. Judge Tree Comp and Aquarium Comp stay BN6's in every run.
+
+| Area | Stands in for | Acts | Its card | Music |
+| --- | --- | --- | --- | --- |
+| Panel Comp | [[RoboDog_Comp]], [[Lab_Comps]] | 1 to 3 | Green paths in golden panels | BN4's The Net |
+| ToyRobo Comp | [[Robot_Control_Comp]] | 2, 3 | Inside the park's robots | ToyRobo Comp |
+| Dracky Comp | [[Robot_Control_Comp]] | 2, 3 | The park after dark | Dracky Comp |
+| ElecTower Comp | [[Mr._Weather_Comp]] | 3, 4 | The tower's live wires | ElecTower Comp |
+| Meteor Comp | [[CopyBot's_Comp]] | 3, 4 | The net in outer space | Meteor Comp |
+| Pink HP | [[Aquarium_HP]] | 2, 3 | Four rings round a garden | BN4's The Net |
+| Arrow HP | [[Aquarium_HP]] | 2, 3 | Three arrows out | BN4's The Net |
+| Lime HP | [[Green_HP]] | 2, 3 | A long walk in green | BN4's The Net |
+| Grid HP | [[Green_HP]] | 2, 3 | A garden of squares | BN4's The Net |
+| Amber HP | [[Sky_HP]] | 2, 3 | A staircase in gold | BN4's The Net |
+| Ring HP | [[Sky_HP]] | 2, 3 | Five rings in violet | BN4's The Net |
+| Aqua HP | [[ACDC_HP]] | 3, 4 | A sea of little crests | BN4's The Net |
+| Gold HP | [[ACDC_HP]] | 3, 4 | A circuit in gold | BN4's The Net |
+| Black Earth | [[Graveyard]] | 6 | Beyond the old Undernet | BN4's Undernet |
+
 Older nets in the EXTRAS of a run's setup switches both games' areas off.
 
 ## History
@@ -107,10 +126,12 @@ Older nets in the EXTRAS of a run's setup switches both games' areas off.
 - {{v|0.11.0}}: a signature room on every layer, and an act's three layers kept apart.
 - {{v|0.20.0}}: BN4's five areas.
 - {{v|0.28.0}}: generated paths and landmarks now reflect the area, from the Judge Tree to the nested circuits of SciLab.
+- {{v|0.29.0}}: BN4's comps, homepages and Black Earth.
 
 ## Gallery
 
 ![Mr. Weather Comp](clips/weather.gif)
 ![BN5's ACDC Area](clips/acdc-bn5.gif)
 ![Three first layers in BN4's tiles: ACDC Area, Town Area and the net of far countries](shots/bn4-areas.png)
+![BN4's ToyRobo Comp](shots/toyrobo-29.png)
 ![The Undernet](shots/undernet.png)

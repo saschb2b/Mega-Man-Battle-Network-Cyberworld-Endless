@@ -73,7 +73,6 @@ What lasts beyond the run is his record. Deleting him twice as a guardian, in an
 
 - With ElecCross held he joins a [[Liberation_Missions|Liberation Mission]]'s team with the command MagnetBarrier.
 - Once he has fallen as a guardian in any run, a run can start in ElecCross ([[Crosses#Starting_in_a_Cross]]).
-- Where BN4's [[ThunderMan]] guards, his Guardian Data leaves ElecMan's chip.
 
 ## History
 

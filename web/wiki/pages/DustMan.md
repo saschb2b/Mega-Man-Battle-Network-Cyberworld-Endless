@@ -74,7 +74,6 @@ What lasts beyond the run is his record. Deleting him twice as a guardian, in an
 ## Notes
 
 - His weakness is on BN6's second wheel: Cursor chips hit him twice as hard.
-- Where BN4's [[JunkMan]] guards, his Guardian Data leaves DustMan's chip: scrap for scrap.
 
 ## History
 

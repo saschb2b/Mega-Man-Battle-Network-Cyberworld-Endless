@@ -77,7 +77,7 @@ What lasts beyond the run is his record. Deleting him twice as a guardian, in an
 
 - Deleting him, an Aqua guardian, opens the Storm [[Starting_folders|starting folder]].
 - A [[Glitch_layer|glitch layer]]'s copy can stand in his shape.
-- The Japanese games call him AquaMan; Battle Network 4's [[AquaMan]] is a guardian of his own here, and where he guards he leaves SpoutMan's chip.
+- The Japanese games call him AquaMan; Battle Network 4's [[AquaMan]] is a guardian of his own here, with a chip of his own.
 
 ## History
 

@@ -8,7 +8,7 @@ caption: A layer of the Graveyard
 infobox:
   Game: Battle Network 6
   Acts: 6 of the [[Endless_Net|endless net]]
-  May come as: [[Nebula_Area]]
+  May come as: [[Nebula_Area]], [[Areas#Battle_Network_4|BN4's Black Earth]]
   Needs: The BN6 ROM alone
   Layouts: Slabs, Web
   Set pieces: Purple Mystery Data, Link Navi obstacles
@@ -42,7 +42,7 @@ As BN6's Graveyard does, it keeps nearly all its data behind the obstacles, so t
 
 The random battles are the area's own in BN6, with its battlefields: its panels and, where BN6 set them, rocks and cubes. How hard they are is the act's doing, not the area's: each formation comes at the highest virus version that keeps it inside the act's band ([[Battles]]). One battle a layer is the act's signature family instead, which can be another game's ([[Encounter_groups]]).
 
-With BN5's ROM read, its layers can come as [[Nebula_Area|BN5's Nebula Area]] instead.
+With the other games' ROMs read, its layers can come as [[Nebula_Area|BN5's Nebula Area]] or [[Areas#Battle_Network_4|BN4's Black Earth]] instead.
 
 ## Guardians
 
@@ -55,3 +55,4 @@ The guardian fights at EX where that fits the act's band (1200 to 2000 HP). With
 - {{v|0.1.0}}: the area is in the first version.
 - {{v|0.6.0}}: its slabs' edges run straight.
 - {{v|0.11.0}}: each layer gets its signature room, and the monument stands on every layer.
+- {{v|0.29.0}}: its layers can come as BN4's Black Earth.

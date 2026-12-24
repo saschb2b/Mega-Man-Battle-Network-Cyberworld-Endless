@@ -1,6 +1,6 @@
 ---
 title: Viruses
-summary: The virus families a run's random battles draw on, 29 of BN6's, 25 of Battle Network 5's and 11 of Battle Network 4's, with the act each can join and what its own reward row pays.
+summary: The virus families a run's random battles draw on, 29 of BN6's, 25 of Battle Network 5's and 17 of Battle Network 4's, with the act each can join and what its own reward row pays.
 categories: Viruses
 sources: docs/game/virus-partner.md, docs/GUIDE.md, docs/game/progression/bn6-data.md, docs/game/progression/encounter-groups.md, docs/game/progression/encounter-groups-measured.md, docs/multirom/families.md, docs/multirom/status.md, src/core/group_pool.c, src/core/loot.c, src/emu/xvirus_bn5.c, src/emu/xvirus_bn4.c
 redirects: Virus, Virus_families
@@ -9,13 +9,13 @@ image: shots/bn5-viruses.png
 caption: Battle Network 5's viruses in a BN6 battle
 infobox:
   Kind: Class page
-  Families: 65 with every ROM read
+  Families: 71 with every ROM read
   BN6: 29
   BN5: 25
-  BN4: 11, nine of them fought on their own
+  BN4: 17, fifteen of them fought on their own
   Engine: BN6's, for every one of them
 ---
-**Viruses** are the foes of a [[Run|run]]'s random [[Battles|battles]]. They are the original games' own: BN6's 29 families, and with [[Battle_Network_5|Battle Network 5]]'s or [[Battle_Network_4|Battle Network 4]]'s ROM beside BN6's, 25 and 11 more, each moved into BN6's battle engine so that every [[Crosses|Cross]], [[Chips|chip]] and [[Souls|Soul]] of the run works against it.
+**Viruses** are the foes of a [[Run|run]]'s random [[Battles|battles]]. They are the original games' own: BN6's 29 families, and with [[Battle_Network_5|Battle Network 5]]'s or [[Battle_Network_4|Battle Network 4]]'s ROM beside BN6's, 25 and 17 more, each moved into BN6's battle engine so that every [[Crosses|Cross]], [[Chips|chip]] and [[Souls|Soul]] of the run works against it.
 
 A family's own data (its HP, its attacks, its versions' names) is its game's; [The Rockman EXE Zone's wiki](https://www.therockmanexezone.com/wiki/) has it. This page says when a run meets a family and what it pays.
 
@@ -36,8 +36,8 @@ That gives each act this many families to draw on:
 | --- | --- | --- | --- | --- |
 | BN6 alone | 11 | 15 | 22 | 27 |
 | BN6 and BN5 | 25 | 31 | 44 | 51 |
-| BN6 and BN4 | 19 | 23 | 31 | 36 |
-| All three | 33 | 39 | 53 | 60 |
+| BN6 and BN4 | 24 | 28 | 37 | 42 |
+| All three | 38 | 44 | 59 | 66 |
 
 Five families are left out of these acts: those their games bind to special panels or keep for a place the acts do not reach, and the two of BN4's that only a Navi summons.
 
@@ -45,7 +45,7 @@ Five families are left out of these acts: those their games bind to special pane
 
 A random battle pays as BN6 pays: the Busting Level picks an entry from the reward row of one of the viruses fought, a chip, zenny or HP. Every family keeps its own game's row, wherever it is met.
 
-In a battle built around an act's signature, the pick is handed the signature alone, at the version fought. So a signature from another area or another game opens a row the area's own battles never pay from. Where a row names a chip that does not play in BN6's battles yet, the battle pays 200 zenny in its place ([[Chips#Other_games'_chips]]).
+In a battle built around an act's signature, the pick is handed the signature alone, at the version fought. So a signature from another area or another game opens a row the area's own battles never pay from. Where a row names a dark chip, the battle pays 200 zenny in its place ([[Chips#Other_games'_chips]]).
 
 The tables below give, of the ten entries a healthy MegaMan draws from, how many are chips, at a family's first and at its top version.
 
@@ -136,7 +136,7 @@ All 25 of Team Colonel's families that were moved. On a layer one of BN5's areas
 
 ## Battle Network 4
 
-Nine of BN4's families fight on their own. BN4's areas keep BN6's battles, so its families come as an act's signature or partner, in BN6's areas and in BN5's too. MegaMan names them as the older Net's the first time.
+Fifteen of BN4's families fight on their own. BN4's areas keep BN6's battles, so its families come as an act's signature or partner, in BN6's areas and in BN5's too. MegaMan names them as the older Net's the first time.
 
 | Family | Element | Its game sets it on | Chips in ten, V1 to top |
 | --- | --- | --- | --- |
@@ -144,17 +144,24 @@ Nine of BN4's families fight on their own. BN4's areas keep BN6's battles, so it
 | Spikey | Fire | The surface | 5 to 2 |
 | Shrimpy | Aqua | The surface | 5 to 3 |
 | Walla | None | The surface | 3 to 2 |
-| Elmperor | None | The Undernet | None that plays yet: zenny and HP |
-| CirKill | None | The surface | None that plays yet: zenny and HP |
+| Elmperor | None | The Undernet | 3 to 4 |
+| CirKill | None | The surface | 2 |
 | VolGear | Fire | The surface | 2 |
 | Kilby | Wood | The surface | 3 to 2 |
 | MagTect | Elec | The surface | 3 to 2 |
+| Spidy | Wood | The Undernet | 4 |
+| Boomer | None | The surface | 4 to 3 |
+| Dharma | None | The surface | 4 to 2 |
+| Weather | None | The surface | 3 to 4 |
+| Moloko | None | The surface | 2 |
+| Gaia | None | The surface | 2 |
 | Mettaur, Melody | None | Summoned by a Navi alone | Never an act's signature |
 
 ## History
 
 - {{v|0.12.0}}: Battle Network 5's families fight in BN6's engine.
 - {{v|0.21.0}}: every act has its virus, named on its card, and its battles pay from that family's row; Battle Network 4's nine families join the acts.
+- {{v|0.29.0}}: six more of Battle Network 4's: Spidy, Boomer, Dharma, Weather, Moloko and Gaia.
 
 ## Gallery
 

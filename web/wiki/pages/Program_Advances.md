@@ -1,6 +1,6 @@
 ---
 title: Program Advances
-summary: Which Program Advances form on the Custom screen in a run: all of BN6's, fourteen of Battle Network 5's and seventeen of Battle Network 4's with their ROMs.
+summary: Which Program Advances form on the Custom screen in a run: all of BN6's, fourteen of Battle Network 5's and all nineteen of Battle Network 4's with their ROMs.
 categories: Chips
 sources: docs/GUIDE.md, docs/multirom/chip-registry.md, docs/multirom/chips-code.md, docs/multirom/bn4-chips.md, src/core/xchips_pas.c, src/core/xchips_pas_bn4.c, src/core/xchips_registry.c, src/core/xchips_registry_bn4.c, CHANGELOG.md
 redirects: Program_Advance, PA
@@ -10,7 +10,7 @@ infobox:
   Kind: Class page
   BN6: All of its own
   BN5: 14 of 20 form; one more with All *
-  BN4: 17 of 19 form
+  BN4: All 19, DarkNeo in a NetBattle alone
   Formed on: BN6's own Custom screen
 ---
 **Program Advances** form in a [[Run|run]] as they do in BN6: pick the chips of a recipe in order on the Custom screen and they become one attack. BN6's own list is whole, and with [[Battle_Network_5|Battle Network 5]]'s or [[Battle_Network_4|Battle Network 4]]'s ROM beside BN6's, that game's recipes are added to BN6's list, so its advances form on the same screen from [[Chips|chips]] the run hands out.
@@ -31,7 +31,7 @@ Nothing about a Program Advance is changed, but a run changes how often one come
 | --- | --- | --- | --- |
 | Battle Network 6 | BN6's own list | All | None; CrosOver needs BN5's ROM (below) |
 | Battle Network 5 | 20 | 14 | 5, and PileDrvr outside All \* |
-| Battle Network 4 | 19 | 17 | 2 |
+| Battle Network 4 | 19 | 18 | None; DarkNeo forms in a NetBattle alone |
 
 ### Battle Network 6
 
@@ -57,15 +57,16 @@ A chip that BN5 and BN6 both have by name is BN6's chip with BN6's codes, which 
 
 ### Battle Network 4
 
-Seventeen form, each from three of one chip in codes in a row, as in Red Sun: HeatSprd (three HeatShot, three Heat-V or three HeatSide, or one of each), BubSprd (the same with Bubbler, Bub-V and BublSide), FlmCros1 to 3 (FlmLine), PitRng1 to 3 (Boomer), BstFang1 to 3 (TwnFng), PitHoky1 to 3 (AirHoc) and MagShok1 to 3 (MagBolt).
+Eighteen form in a run. Seventeen take three of one chip in codes in a row, as in Red Sun: HeatSprd (three HeatShot, three Heat-V or three HeatSide, or one of each), BubSprd (the same with Bubbler, Bub-V and BublSide), FlmCros1 to 3 (FlmLine), PitRng1 to 3 (Boomer), BstFang1 to 3 (TwnFng), PitHoky1 to 3 (AirHoc) and MagShok1 to 3 (MagBolt). P.Driver takes GunSol1, GunSol2 and GunSol3, all in G.
 
-Two do not: DarkNeo, a dark chip's advance ([[DarkChips#Battle_Network_4]]), and P.Driver, whose code is not in BN6's engine yet.
+DarkNeo, a dark chip's advance ([[DarkChips#Battle_Network_4]]), takes DrkLine `*`, BugChain `*` and Bass or BassAnly in F. No run gives BugChain. The [[Net_Square]] lends one for its [[NetBattles]], so DarkNeo forms there alone.
 
 ## History
 
 - {{v|0.12.0}}: Battle Network 5's Program Advances form on BN6's Custom screen.
 - {{v|0.21.0}}: seventeen of Battle Network 4's; CrosOver from a run's Django chips.
 - {{v|0.24.0}}: the Z-Canon folder rebuilt around three advances.
+- {{v|0.29.0}}: Battle Network 4's last two, P.Driver and, in a NetBattle, DarkNeo.
 
 ## Gallery
 

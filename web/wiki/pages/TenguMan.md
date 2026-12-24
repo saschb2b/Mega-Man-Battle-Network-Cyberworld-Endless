@@ -76,7 +76,6 @@ What lasts beyond the run is his record. Deleting him twice as a guardian, in an
 ## Notes
 
 - His weakness is on BN6's second wheel, and the Net Dealer stocks a sword against him.
-- Where BN4's [[WindMan]] guards, his Guardian Data leaves TenguMan's chip.
 
 ## History
 
