@@ -25,14 +25,17 @@ void fork_text_middle(char *out, size_t n, unsigned holds);
  * door, docs/game/tournament.md, and changes no row) */
 void fork_text_guardian(char *out, size_t n, const char *name);
 /* A risked layer: what it is and pays (the Undernet's, a dark layer's and
- * its name, the Glitch layer's), and what taking it gives up, the act's
- * second layer's dealer and heal */
+ * its name, the Glitch layer's, Crosstalk's), ChargeMan's train and where
+ * it goes, and what taking either gives up, the act's second layer's
+ * dealer and heal */
 const char *fork_text_undernet(void);
 const char *fork_text_dark(void);
 const char *fork_text_dark_name(void);
 const char *fork_text_glitch(void);
 const char *fork_text_radio(void);
 const char *fork_text_air(void);
+const char *fork_text_train(void);
+const char *fork_text_ride(void);
 const char *fork_text_stake(unsigned holds);
 const char *fork_text_sealed(void);
 const char *fork_text_sealed_side(void);

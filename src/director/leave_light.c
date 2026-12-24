@@ -68,6 +68,8 @@ void leave_light_frame(void) {
 	if (black) ++L.dark;
 }
 
+bool leave_light_shows(void) { return L.on && L.found; }
+
 const char *leave_light_is(void) {
 	return !L.on || !L.found || L.t < L.out ? "none" : L.t < L.there ? "comes" : L.dark <= DROPS ? "there" : "drops";
 }

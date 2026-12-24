@@ -51,6 +51,14 @@ const char *fork_words(unsigned holds, bool dark, int where) {
 	return pad ? "@M It's quiet,Lan." : NULL;
 }
 
+const char *fork_train_words(void) {
+	static char words[120];
+	const char *cross = cross_trick(TRICK_TRAIN);
+	if (!cross) return "@M That whistle... ChargeMan's train!|@M Wait,we get to drive it!?";
+	snprintf(words, sizeof words, "@M ChargeMan's train! %s time!", cross);
+	return words;
+}
+
 const char *fork_radio_words(void) {
 	return "Lan...? Did you just call me?";
 }

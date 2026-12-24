@@ -645,7 +645,7 @@ static int gap_layers, gap_panels, teleport_layers, teleport_islands, block_laye
 static bool talker_near(int x, int y, int reach) {
 	for (int i = 0; i < layer.nobj; ++i) {
 		int t = layer.obj[i].type;
-		if (t == OBJ_WARP_IN || t == OBJ_EXIT || t == OBJ_MYSTERY || t == OBJ_RETURN) continue;
+		if (t == OBJ_WARP_IN || t == OBJ_EXIT || t == OBJ_MYSTERY || t == OBJ_RETURN || (t == OBJ_TRAIN && !layer.obj[i].solid)) continue;
 		if (abs((int)layer.obj[i].x - x) <= reach && abs((int)layer.obj[i].y - y) <= reach) return true;
 	}
 	return false;
@@ -10966,6 +10966,7 @@ int main(int argc, char **argv) {
 	failures += test_chip_worth();
 	failures += test_cartridge();
 	failures += test_games(&kit, &test_weekly);
+	failures += test_train(&kit);
 	failures += test_ds_song();
 	failures += test_discord();
 	failures += test_keynote(check_talk);

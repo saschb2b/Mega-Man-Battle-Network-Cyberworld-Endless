@@ -114,7 +114,9 @@ dark layers by the batteries and switches they have. A field of
 EvilSpirits it plays twice, by the strikes it was made from and by the
 biggest strike each time, and says how many each clears. Its spirits are
 drawn by the way a strong one looks and `r` for a red one, the panels it
-is struck from by number. With `--net-biome N` it builds that area's
+is struck from by number. Of ChargeMan's stops it counts, by area, the
+exits he has, those where his board stands alone and those with no place
+for it. With `--net-biome N` it builds that area's
 alone, the first two layers of its act for each seed and the two above
 each net's Nest.
 

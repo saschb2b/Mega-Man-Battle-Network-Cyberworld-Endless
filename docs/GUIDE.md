@@ -1130,6 +1130,16 @@ offers one, or the run's Glitch layer ("???", and the exit pad itself
 glitches where one waits).
 The cursor never starts on the risked row.
 
+Once a cycle ChargeMan waits at one of these pads, by the departure
+board of his train, and the ROUTE screen has a third row: **Rescue
+train**. It takes you past the act's second layer and everything on it,
+straight to the guardian's, if you can drive. Up and down change tracks.
+Pick up every Mr. Prog and keep clear of the rocks, or hold A until the
+engine glows and let go to ram them. Each one left behind and each crash
+turns a face red. They pay by the faces still green when you arrive, and
+the fourth red one ends the ride on the layer you meant to skip. With
+ChargeCross the engine glows in half the time.
+
 The Undernet has no random battles. HeelNavis stand watch there, each
 with one stretch of the walk he looks along and away from again. The
 bracket on the floor is his look. Stay in it too long and he comes at
@@ -1455,9 +1465,10 @@ begun in December has snow falling on Central Town, frozen battlefields
 in the Net, Dad's holiday mail and gift, the town's people in a
 holiday mood, and with BN4's ROM ColdMan among the deep acts' guardians),
 and Area games (the Undernet's lookouts, Green's vegetables, Robot
-Control's fire, Sky's patrols and the EvilSpirits above a Nest; off, the
-Undernet and Sky have random battles, Green a Recovery Mr. Prog's patch
-and the others a quiet floor, like any other area). A run keeps what it was started with, counts for
+Control's fire, Sky's patrols, the EvilSpirits above a Nest and
+ChargeMan's train; off, the Undernet and Sky have random battles, Green a
+Recovery Mr. Prog's patch and the others a quiet floor, like any other
+area, and no train stops). A run keeps what it was started with, counts for
 everything, and its summary names what was off.
 
 **What does the Chip Archive take?** Mr.Prog introduces himself on

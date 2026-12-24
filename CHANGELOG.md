@@ -45,6 +45,12 @@ Lan's friends come along.
   Link Navi's Cross has a trick for his area: with EraseCross one press of A
   gets rid of a lookout. The ROUTE screen says what waits, and Area games
   under EXTRAS turns it all off.
+- **ChargeMan's train.** Once a cycle he waits at an exit pad, the real
+  one, with BN6's train. It skips the act's next layer and stops at the
+  guardian's, and you drive: three tracks, stranded Mr. Progs to pick up,
+  hold A and let go to ram what's in the way. They pay you by how happy
+  they are. Four angry ones and you walk. The course is another one on
+  every run.
 - **Japanese cartridges.** Rockman EXE 6 Gregar, EXE 5 DS Twin Leaders and
   EXE 4 Red Sun or Blue Moon work together or mixed with the USA ones. A
   seed gives the same run on every set. The games speak Japanese, while

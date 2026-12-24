@@ -66,10 +66,20 @@ In the runs that tell [the story](../../game/base-camp.md#what-nobody-mentions)
 a small light comes to the empty pad during the fade, stands on it in the
 black while the next layer is made, and drops out of the picture before the
 next one comes up. It's drawn over the game's picture and waits for nothing,
-so the way takes the same number of frames with it and without.
+so the way takes the same number of frames with it and without. Only the
+train below waits for it, some fifteen frames, or it would come up over the
+light still standing there.
+
+[ChargeMan's train](../../game/field-games.md#the-train) runs in that same
+dark. BN6's ride is a main mode of its own that clears the map, so once the
+screen has shown the pad's black the warp's count is held, the mode set to
+the ride and left alone until its last fade is black. Then the mode is the
+map's again, the next layer is made and the warp goes on
+(`src/layer/train.c`). A checkpoint is saved on the pad before it, so a quit
+on the way has the ways up again.
 
 What leaving does to the run (its depth, what the layer left had found and
-earned) is done there too, not on the pad. A quit during the fade runs the
+earned) is done there too, not on the pad (`director_next.c`). A quit during the fade runs the
 game on through it, as below; on the way home, where the run's last save is
 kept, it does not. A warp that ends with no layer made is forgotten and
 MegaMan has the map back.
@@ -80,7 +90,7 @@ comes as MegaMan is let go. Counted from the making it came a third of a
 second later, and Chaud called him back from his first steps.
 
 In the state, `leaving` is `fade` from the pad to the black (`home` where
-the way leads home), `made` until he has arrived, else `no`, and `fade` how
+the way leads home), `ride` on the train, `made` until he has arrived, else `no`, and `fade` how
 much of the picture BN6's fade has taken:
 `tests/scenarios/next_layer_in_the_dark.py` holds the making to `fade 100%`.
 

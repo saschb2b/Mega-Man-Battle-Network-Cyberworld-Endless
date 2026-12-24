@@ -64,16 +64,17 @@ _Static_assert(sizeof(ActNote) == 148 && offsetof(ActNote, gift_rerolled) == 144
 	offsetof(ActNote, unknown) == 20 && offsetof(ActNote, heard) == 24 && offsetof(ActNote, where) == 28 &&
 	offsetof(ActNote, battles) == 32 && offsetof(ActNote, capped) == 36, "Act save layout changed");
 _Static_assert(sizeof(int) == 4 && sizeof D.layer_tiles == 4 && sizeof D.seen == 4096, "Layer save layout changed");
-enum { SAVED_START = 1, SAVED_HERE, SAVED_DATA, SAVED_LEFT, SAVED_DOOR, SAVED_HOME, SAVED_HOME_HERE, SAVED_TALK, SAVED_PET };   /* the checkpoint's place (ActNote's where; 0 a note from before) */
+enum { SAVED_START = 1, SAVED_HERE, SAVED_DATA, SAVED_LEFT, SAVED_DOOR, SAVED_HOME, SAVED_HOME_HERE, SAVED_TALK, SAVED_PET, SAVED_RIDE };   /* the checkpoint's place (ActNote's where; 0 a note from before) */
 static bool suspending;   /* the checkpoint being saved is a quit's, where MegaMan stands */
 static int before;        /* ... or the set held back before a talk or the PET opened: its place (SAVED_TALK, SAVED_PET) */
+static int door;          /* ... or the arena's door's, or the train's: SAVED_DOOR, SAVED_RIDE */
 static ActNote act_note, held_note;
 static bool act_note_ok;
 
 static void act_note_save(void) {
 	/* (an act already continued without one has no whole count to keep) */
 	ActNote an = { run.seed, (run.depth - 1) / 3, D.act_viruses, D.act_frames, D.dealer_act, D.act_resumed, D.heard_act,
-		before ? before : suspending ? SAVED_LEFT : D.town ? (D.checkpoint_here ? SAVED_HOME_HERE : SAVED_HOME) : D.checkpoint_door ? SAVED_DOOR : D.checkpoint_here ? SAVED_HERE :
+		before ? before : suspending ? SAVED_LEFT : D.town ? (D.checkpoint_here ? SAVED_HOME_HERE : SAVED_HOME) : door ? door : D.checkpoint_here ? SAVED_HERE :
 		D.checkpoint_data ? SAVED_DATA : SAVED_START, D.battles, D.home_hp_capped, { 0 }, D.echo, D.gift_rerolled };
 	if (D.town && D.home) an.archive = home_archive_report();
 	if (before) held_note = an;
@@ -86,7 +87,7 @@ static bool home_note(ActNote *an, uint32_t seed, int depth) {
 }
 
 static const char *const from[] = { NULL, "From the layer's start", "From where you saved", "From the Guardian Data", "From where you left off",
-	"From the arena's door", "From Lan's HP", "From where you saved", "From before that talk", "From before the PET" };
+	"From the arena's door", "From Lan's HP", "From where you saved", "From before that talk", "From before the PET", "From before the ride" };
 
 /* The title reads the same checkpoint note as CONTINUE, without changing
  * the director's copy. Old saves may predate the note. */
@@ -96,7 +97,7 @@ const char *director_saved_place(uint32_t seed, int depth, bool *home, int *area
 	if (!save_read_blob_upto("run.act", ACT_NOTE_MAGIC, &an, sizeof an) ||
 		an.seed != seed || an.act != (depth - 1) / 3) return NULL;
 	*home = an.where == SAVED_HOME || an.where == SAVED_HOME_HERE;
-	return an.where >= SAVED_START && an.where <= SAVED_PET ? from[an.where] : NULL;
+	return an.where >= SAVED_START && an.where <= SAVED_RIDE ? from[an.where] : NULL;
 }
 
 /* Quitting at home can go back to the arrival checkpoint. Keep the
@@ -134,7 +135,7 @@ static void resume_note(bool restarted) {
 	 * it, starts again: "From where you left off" over the layer's start
 	 * misled a playtester, session 67) */
 	if (restarted) say(CAPSULE_PLAIN, from[SAVED_START], 240);
-	else if (act_note_ok && act_note.where >= SAVED_START && act_note.where <= SAVED_PET) say(CAPSULE_PLAIN, from[act_note.where], 240);
+	else if (act_note_ok && act_note.where >= SAVED_START && act_note.where <= SAVED_RIDE) say(CAPSULE_PLAIN, from[act_note.where], 240);
 	/* (already at the arena's door: MegaMan said his "just ahead" line before the save) */
 	if (!restarted && act_note_ok && act_note.where == SAVED_DOOR) D.last_stop_told = true;
 }
@@ -307,19 +308,28 @@ bool director_save_here(void) {
 	return true;
 }
 
-/* The arena's door (the owner's: bigger RPGs save before a boss): the run
- * saved on the last frame MegaMan is free before the guardian's staging,
- * so a quit in the fight goes on from the door with the HP he walked in
- * with, where it went back to the layer's start before (a playtester's
- * free retry, session 64) */
-void arena_door_save(void) {
-	if (!hold_save_ok() || D.warping) return;
-	D.checkpoint_door = true;
+/* The run saved on the last frame MegaMan is free before what no quit can
+ * keep: `place` SAVED_DOOR or SAVED_RIDE, `where` as the quit prompt says it */
+static bool door_save(int place, const char *where) {
+	if (!hold_save_ok() || D.warping) return false;
+	door = place;
 	save_checkpoint();
-	D.checkpoint_door = false;
-	D.saved_at = "at the arena's door";
-	cinema_saved(66);   /* in the lower bar, clear by the login beam */
+	door = 0;
+	D.saved_at = where;
+	return true;
 }
+
+/* The arena's door (the owner's: bigger RPGs save before a boss): a quit
+ * in the fight goes on from the door with the HP he walked in with, where
+ * it went back to the layer's start before (a playtester's free retry,
+ * session 64) */
+void arena_door_save(void) {
+	if (door_save(SAVED_DOOR, "at the arena's door")) cinema_saved(66);   /* in the lower bar, clear by the login beam */
+}
+
+/* The exit pad as the train is boarded: a quit in the ride goes on from
+ * there, the ROUTE panel up again */
+void ride_save(void) { door_save(SAVED_RIDE, "before the ride"); }
 
 /* (the PET's Save says so in its own box, pet.c; the others on the
  * capsule) */
@@ -494,7 +504,7 @@ bool director_resume(void) {
 	held_forget();
 	/* (a checkpoint resumed is saved already: a save asked for before it,
 	 * on the map a Net Square visit left, would write the new map's state) */
-	D.checkpoint = D.checkpoint_here = D.checkpoint_data = D.checkpoint_door = false;
+	D.checkpoint = D.checkpoint_here = D.checkpoint_data = false;
 	D.home_save_due = pet_said = false;
 	off_board_load();
 	forget_heard();

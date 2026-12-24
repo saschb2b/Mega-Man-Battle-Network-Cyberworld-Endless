@@ -14,6 +14,7 @@
 #include "net_blackout.h"
 #include "net_gen.h"
 #include "net_games.h"
+#include "net_station.h"
 #include "net_spirits.h"
 #include "netmap.h"
 #include "rom.h"
@@ -182,11 +183,28 @@ static void left(const LayerGame *made, int side) {
 	}
 }
 
+/* ChargeMan's stops (net_station.c), by the area: how many exits have his
+ * train, how many of them no place for him, and what the map's build left
+ * of the others: he off the floor, or floor under his board */
+static struct { int exits, alone, without, off; } stops[NET_AREAS + XAREAS_MAX];
+
+static void count_stop(FILE *out, uint32_t seed, int depth, int side, int tiles) {
+	if (!ng_station_npcs(depth, side)) return;
+	const NetObj *he = NULL;
+	for (int i = 0; i < layer.nobj; ++i) if (layer.obj[i].type == OBJ_TRAIN) he = &layer.obj[i];
+	++stops[tiles].exits;
+	stops[tiles].without += !he;
+	stops[tiles].alone += he && !he->solid;
+	const Room *m = &layer.rooms[layer.exit_room];
+	if (!he) fprintf(out, "no stop: seed %08x depth %d area %d, exit room %dx%d, %d NPCs\n", (unsigned)seed, depth, tiles, m->w, m->h, layer_npcs());
+	else stops[tiles].off += !ng_floor_cell((int)he->x, (int)he->y) || !ng_void_cell((int)he->x - ((he->param & 1) == FACES_X), (int)he->y - ((he->param & 1) == FACES_Y));
+}
+
 static void one_layer(FILE *out, uint32_t seed, int depth, int side, int net) {
 	run_new(seed);
 	run.mode = (uint8_t)net;
 	int biome = side == LAYER_UNDERNET ? BIOME_UNDERNET : director_debug_biome >= 0 ? director_debug_biome : biome_for_depth(depth), game = layer_game(depth, biome, side);
-	if (!game) return;
+	if (!game && !ng_station_npcs(depth, side)) return;
 	run.depth = depth;
 	run.biome = biome;
 	run.side_kind = side;
@@ -196,8 +214,10 @@ static void one_layer(FILE *out, uint32_t seed, int depth, int side, int net) {
 	netmap_kit(tiles, &kit);
 	layer_generate(layer_seed, depth, biome, side, &kit);
 	LayerGame made = layer.game;
-	tallies[game][side != LAYER_NORMAL].without += !made.kind;
+	if (game) tallies[game][side != LAYER_NORMAL].without += !made.kind;
 	if (!netmap_build_layer(tiles, layer_seed)) { fprintf(out, "seed %08x depth %d: no map\n", (unsigned)seed, depth); return; }
+	count_stop(out, seed, depth, side, tiles);
+	if (!game) return;
 	left(&made, side);
 	count(out, seed, depth, side);
 }
@@ -247,6 +267,8 @@ int games_census_run(const char *dir, int runs) {
 			off += t->off;
 		}
 	report_own(out);
+	for (int a = 0; a < NET_AREAS + XAREAS_MAX; ++a)
+		if (stops[a].exits) fprintf(out, "the train's stops, area %d: %d exits, %d his board alone, %d without a place, %d changed by the map's build\n", a, stops[a].exits, stops[a].alone, stops[a].without, stops[a].off);
 	fclose(out);
 	printf("the areas' games in %s%s\n", path, off ? ", a piece stands off the floor" : "");
 	return off > 0;

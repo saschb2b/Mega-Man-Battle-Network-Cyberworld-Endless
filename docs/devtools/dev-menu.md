@@ -206,7 +206,9 @@ names where he stands: `battler K at X Y`, for `place`), and
 Undernet's lookouts, 2 Green's vegetables, 3 Robot Control's fire,
 which stays in its own area, 4 Sky's patrols and its dark, 5 the
 EvilSpirits above a Nest; -1 none anywhere,
-[an area plays its own game](../game/field-games.md)), and
+[an area plays its own game](../game/field-games.md)), and `train=1`
+([ChargeMan's train](../game/field-games.md#the-train) at every exit it can
+stop at, layers 4, 7, 10, 13 and 16 of a cycle; -1 at none), and
 `viruses=MASK` (the profile's BtlrCard held with the families of the
 mask's bits, a bit per AI index 1-29, beside Mettaur and Gunner:
 `viruses=0x10000` puts ErthDrgn on it, whose V1 with Mettaur wins Battler

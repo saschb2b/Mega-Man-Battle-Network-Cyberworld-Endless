@@ -45,7 +45,8 @@ typedef enum {
 	OBJ_COPY,        /* the copy at a Glitch layer's heart, fought in its forms (docs/game/glitch-layer.md) */
 	OBJ_TOURNEY,     /* a tournament's Mr.Prog, off the way: three Navis in a row for its champion's prize (docs/game/tournament.md) */
 	OBJ_RELAY,       /* Dad's SciLab Link Relay Mr.Prog, off the way: Operation Battle trial (docs/game/real-op.md) */
-	OBJ_KINDS
+	OBJ_TRAIN,       /* ChargeMan by the board of his train (net_station.c); param: the way he faces, FACES_*, | TRAIN_BOARD_ALONE */
+	OBJ_KINDS, TRAIN_BOARD_ALONE = 2
 } ObjType;
 
 typedef struct {

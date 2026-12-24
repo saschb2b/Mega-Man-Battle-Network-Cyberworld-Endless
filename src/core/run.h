@@ -256,6 +256,18 @@ bool run_glitch_at(int depth);
 extern bool run_debug_glitch;
 /* The one eligible first layer in a cycle, before checking Wi-Fi. */
 bool run_crosstalk_at(int depth);
+/* Whether ChargeMan's train stops at the exit of the run's layer at `depth`
+ * (docs/game/field-games.md, The train), a way on beside the act's others:
+ * once a cycle, at an act's first layer from the second act, by the seed;
+ * never where the Glitch layer's way or a stray signal's is. (dev:
+ * run_debug_train, 1 at every such exit, -1 at none). Due there with the
+ * areas' games off too, whose switch it goes by */
+bool run_train_at(int depth);
+bool run_train_due(int depth);
+extern int run_debug_train;
+/* ... and how hard a course it runs from there: 0, 1, and 2 from the
+ * second cycle on */
+int run_train_tier(int depth);
 /* Whether the run's layer at `depth` (a normal layer's) holds a
  * tournament (docs/game/tournament.md): an event off the way, entered at
  * its Mr.Prog or left alone, as the rival's duel is. Rare: an act's first

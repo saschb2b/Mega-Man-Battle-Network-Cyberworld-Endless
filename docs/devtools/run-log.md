@@ -43,7 +43,9 @@ left battles 0 guardian g12`): a layer without a battle shows, which
 in that game's name (`left battles 2 lookouts`, `blackout` in Sky,
 [an area plays its own game](../game/field-games.md)), its battles
 `lookout` where one saw MegaMan, `patrol` where one ran into him on his
-round and `ambush` where MegaMan got to him.
+round and `ambush` where MegaMan got to him. A ride on
+[ChargeMan's train](../game/field-games.md#the-train) has a line of its own
+after its layer's, `train arrived faces 3` or `train threw off faces 0`.
 A last
 line gives where the run ended (`run over`, or `run won`) and its
 economy's counts: the chips found and the good among them, the Mystery

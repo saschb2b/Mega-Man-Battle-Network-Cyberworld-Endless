@@ -13,6 +13,7 @@
 #include "scripts.h"
 #include "shop.h"
 #include "tourney_objs.h"
+#include "train_stop.h"
 
 /* A Navi gate's code: its Navi deleted this many times as a guardian, in
  * any runs (rivals.sav). */

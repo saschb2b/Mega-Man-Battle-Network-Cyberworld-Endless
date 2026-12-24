@@ -139,7 +139,6 @@ typedef struct {
 	bool pet_refreshed;    /* the layer's PET words, items and mail made (once on the map: a warp's frames go by unseen) */
 	bool checkpoint_data;  /* the checkpoint due is the Guardian Data's ... */
 	bool checkpoint_here;  /* ... or the PET's Save's, where MegaMan stands */
-	bool checkpoint_door;  /* the checkpoint being saved is the arena's door's */
 	const char *saved_at;  /* where the run was last saved ("at home"), for the quit prompt */
 	int lost_to;           /* the guardian MegaMan was deleted by, 0 none */
 	bool nest_cleared;     /* the Nest's guardian fell; the profile counts it at the checkpoint */

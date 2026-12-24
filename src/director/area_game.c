@@ -20,6 +20,7 @@
 #include "map_bodies.h"
 #include "net.h"
 #include "spirits.h"
+#include "train.h"
 
 #define GRACE 120   /* frames nothing of a game's is on MegaMan as he comes onto the map, from a battle or a CONTINUE, wherever he stands */
 
@@ -27,11 +28,14 @@ static const char *fight;   /* the battle the game has started, as the run log n
 static int grace;
 static bool reads;          /* MegaMan stands, the map open before him */
 
-bool area_game_install(int group, int number) {
+bool area_game_install(int group, int number, int backdrop) {
 	/* (a cube is a wall: nothing meets it) */
 	bool met = layer.game.kind == GAME_LOOKOUTS || layer.game.kind == GAME_KITCHEN;
 	map_bodies_near_only(met ? group : -1, number);
-	return lookouts_install(group, number) && kitchen_install(group, number) && firestorm_install(group, number) && blackout_install(group, number) && spirits_install(group, number);
+	bool ok = lookouts_install(group, number) && kitchen_install(group, number) && firestorm_install(group, number) && blackout_install(group, number) && spirits_install(group, number);
+	/* (last: the way on that a layer can do without) */
+	if (ok) train_install(group, number, backdrop);
+	return ok;
 }
 
 void area_game_begin(void) {
@@ -100,6 +104,7 @@ void area_game_describe(FILE *f) {
 	if (layer.game.kind == GAME_FIRESTORM) firestorm_describe(f);
 	if (layer.game.kind == GAME_BLACKOUT) blackout_describe(f);
 	if (layer.game.kind == GAME_SPIRITS) area_spirits_describe(f);
+	train_describe(f);
 }
 
 void director_area_picture(uint8_t *hud) {

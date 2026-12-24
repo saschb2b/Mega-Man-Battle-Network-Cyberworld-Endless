@@ -8,7 +8,8 @@ generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T21:12:57Z }
 
 # The rival: Chaud and ProtoMan
 
-A run's guardians are the Nest's copies. One Navi on the net is not: the
+A run's guardians are the Nest's copies. [ChargeMan at his
+train](field-games.md#the-train) isn't one, and neither is the
 real ProtoMan, with Chaud behind him, who hears Lan is diving the
 Cyberworld and wants to see how good he is. He does not fight MegaMan at
 first. He races him, on BN6's own verb: busting viruses, timed by BN6's own
