@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-24
+* **Update**: GUIDE.md (BN4's fifteen virus families by name, its comps, homepages and Black Earth in the areas' places, and a tournament's prize as the final's own Navi chip; the wiki's BN4 pages say the same as of 0.29.0, in both languages).
 * **Update**: game/unknown.md (the breakfast he owed them, tomorrow's Net and a goodbye at an act's last pad, the last evening and its question, what Chaud, Mayl, Yai and Lan's parents say of it).
 * **Update**: game/unknown-caller.md (built up to its last scene), game/base-camp.md (two more scenes, the stars behind the city's windows), world/home/mom.md (the morning he is home, a sixth plate).
 * **Update**: code/director.md (camp_kitchen.c), code/tests.md (is_it_breakfast.py), devtools/dev-menu.md and devtools/scenarios.md (scenes 24 and 25, `storynoted` 10000 to 200000, `storycall` 9 to 11, `momheard` 64, `campplace=house`).

@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-6
-at: 2026-12-24T10:07:00Z
-* **Update**: GUIDE.md (BN4's fifteen virus families by name, its comps, homepages and Black Earth in the areas' places, and a tournament's prize as the final's own Navi chip; the wiki's BN4 pages say the same as of 0.29.0, in both languages).
