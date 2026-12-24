@@ -130,7 +130,7 @@ Lan's friends come along.
   another sound could swallow it. No extra ROM needed. If you like the
   GBA's versions of the songs better, drop your Team Colonel or Team
   ProtoMan on the ROMs screen as well, and Options' Audio lets you switch.
-  Thanks to xBluePoisonx for asking.
+  Thanks to xBluePoisonx and Hominghead for asking.
 - **Your title marks, whole and in BN6's colours.** They stand in one row
   above the logo. Before, their colours were wrong, some had lost a corner
   and two ran into the name. Bass's emblem marks the endless net's Nest and
