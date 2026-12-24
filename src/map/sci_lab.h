@@ -16,9 +16,10 @@ enum { SCI_LAB_W = 592, SCI_LAB_H = 480 };
 enum { SCI_LAB_GLASS_X = 218, SCI_LAB_GLASS_Y = 202, SCI_LAB_GLASS_W = 99, SCI_LAB_GLASS_H = 42 };
 
 /* The real-world map (group, number) of BN6 made the lab at `hour`
- * (0 morning to 3 night): the sky in its window is of that hour. False,
- * and the map as it was, where one of the games cannot be read. */
-bool sci_lab_install(int group, int number, int hour);
+ * (0 morning to 3 night): the sky in its window is of that hour. `drawn`:
+ * with the sheet by the chart that all of them are on. False, and the map
+ * as it was, where one of the games cannot be read. */
+bool sci_lab_install(int group, int number, int hour, bool drawn);
 
 /* What the room's colours (RGB555) are in the dark: no two kinds share one */
 enum SciLabLight {
@@ -29,6 +30,7 @@ enum SciLabLight {
 	SCI_LAB_STAR,
 	SCI_LAB_TOWN,    /* a window of the city's, someone up behind it */
 	SCI_LAB_TEXT,    /* what his screen says */
+	SCI_LAB_BULB,    /* his lamp's, on or not */
 };
 int sci_lab_light(uint16_t colour);
 

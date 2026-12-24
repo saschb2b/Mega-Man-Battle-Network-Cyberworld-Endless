@@ -61,6 +61,9 @@ bool home_other_greets(void);
 void home_other_frame(void);
 bool home_other_face(void);   /* (he is the one who speaks: his face in the light of director_echo.h's echo_face_ink) */
 void home_other_describe(FILE *f);
+/* A call of the story's between two dives (home_calls.c), made as MegaMan
+ * nears the pink pad: a frame at Lan's HP. */
+void home_calls_frame(void);
 uint32_t home_den_keys(uint32_t keys, bool a, bool l, bool r);
 void home_den_describe(FILE *f);
 
@@ -167,6 +170,7 @@ void home_spar_describe(FILE *f);
  * Absent from the week's net. */
 void home_archive_visit(void);
 bool home_archive_greet(bool taught);
+bool home_archive_tells(void);   /* once Lan has asked where his gift came from, before the file opens: true where he does */
 bool home_archive_pan(void);
 void home_archive_end_pan(void);
 /* Once after an act, before the home checkpoint. Only news is restored

@@ -3,7 +3,7 @@ type: Design
 title: "The chip archive"
 description: "Filing every code of a spare chip completes its kind for good, lets the Archiver match dive gifts to the starting folder and opens copies for Archive Battles."
 tags: [game, meta, home, chips]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:19:49Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:20:00Z }
 sources:
   - id: issue-1015
     resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/1015"
@@ -71,6 +71,10 @@ is the idea refined through the game-design skill and built.
   been sent (Cannon: four, A, B, C and \*; a chip of one code, one). It
   stays archived in every run after. Every chip a run can hold counts:
   standard, Mega and Giga, BN6's and the older games' alike.
+- **Who sends them.** Not he. Once Lan has [thanked his dad for a
+  gift](../base-camp.md#the-mrprog-on-layer-1) the Archiver says it, one time,
+  before his file opens: nobody comes for his chips, and not one is missing.
+  A chip out of the file has FROM THE ARCHIVE on its card for the same reason.
 - **The gift.** On the first layer, dive support offers two HPMemory,
   a chip or a NaviCust program. The [gift screen](../reward-pick.md)
   shows the whole pack and offers a single reroll on personal dives.

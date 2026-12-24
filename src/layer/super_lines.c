@@ -12,6 +12,7 @@
 #include "net.h"
 #include "run.h"
 #include "save.h"
+#include "story.h"
 #include "super_boss.h"
 
 /* (a meeting without a result, the run left or lost elsewhere, is no
@@ -57,6 +58,10 @@ static const char *bass_meeting(int version, const Rival *r) {
 }
 
 static const char *beast_meeting(const Rival *r) {
+	/* (what he takes it for, until he knows better: docs/game/unknown-caller.md) */
+	if (!fought(r) && story_told(CAMP_TYPED))
+		return "@B GRRRAAAAH!!|@M L-Lan... It's a Cybeast!|@L Gregar!? But the beast's in you!|@M The Net copied it... from the beast in me!|"
+			"@D Lan,MegaMan! It's Dad!|@D It's awake! Put it back to sleep!";
 	if (!fought(r))
 		return "@B GRRRAAAAH!!|@M L-Lan... It's a Cybeast!|@L Gregar!? But the beast's in you!|@M The Net copied it... from the beast in me!|"
 			"@D Lan,MegaMan! It's Dad!|@D That beast's what's been copying everything!|@D Delete it,you two!";

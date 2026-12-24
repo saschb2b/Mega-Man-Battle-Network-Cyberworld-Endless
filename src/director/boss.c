@@ -193,6 +193,7 @@ void boss_party_dev(int n, int hp_per, int steps) {
 
 void boss_begin_layer(uint32_t archive, const GuardianStage *g) {
 	ambush_reset();
+	caller_begin(g);
 	boss_stage_frame(ARENA_OFF, 0);
 	B.archive = archive;
 	B.g = *g;
@@ -314,7 +315,7 @@ static void fight_begin(void) {
 	Encounter e = moved ? xguardian_encounter(B.foe, version) : make_boss(run.depth, run.biome, B.foe);
 	if (!moved) e.foes[0].version = party_version(e.foes[0].version, BN6_VERSIONS);
 	/* (BN5's last boss to its Final Battle, his story records' song, where it is copied in: docs/multirom/music.md) */
-	if (guardian_nebula_grey(B.foe)) e.song = guardian_nebula_grey_song;
+	if (guardian_nebula_grey(B.foe) || (caller_here() && guardian_nebula_grey_song)) e.song = guardian_nebula_grey_song;
 	emu_encounters_hold(false);
 	/* (no running from a guardian, as from BN6's story bosses: a
 	 * playtester ran from CircusMan at 5 HP, healed beside the arena and
@@ -355,6 +356,16 @@ static void enter_update(void) {
 	if (grand ? grand_enter(B.t, there) : boss_stage_enter(B.t, there)) to(B_TITLE);
 }
 
+/* His last word read: a guardian logs out, BN6's beam beside him (a
+ * super boss's fall boss_grand.c's); no flash, which BN6 never gives a
+ * Navi's log-out */
+static void last_word_done(void) {
+	cinema_input(CINEMA_HOLD);
+	cinema_letterbox(true);
+	if (!super_grand(B.g.navi)) flag_set(LAYER_BOSS_GONE_FLAG);
+	to(B_LOGOUT);
+}
+
 /* Back on the map after the battle: bars and silence, then his last word.
  * The game starts the map's theme a frame after the battle, over a hush
  * run before it: the hush runs while a song plays (BN6_MUSIC_STATUS read
@@ -370,6 +381,8 @@ static void after_update(void) {
 		if (music_on()) run_script(B.g.hush);
 		return;
 	}
+	/* (nobody's last word: the body goes, and what was in it stays, boss_caller.c) */
+	if (caller_here()) { last_word_done(); return; }
 	cinema_letterbox(false);
 	cinema_input(CINEMA_LINES);
 	if (!ambush_active()) run_script(B.g.defeat);
@@ -377,22 +390,12 @@ static void after_update(void) {
 	to(B_LAST_WORD);
 }
 
-/* His last word read: a guardian logs out, BN6's beam beside him (a
- * super boss's fall boss_grand.c's); no flash, which BN6 never gives a
- * Navi's log-out */
-static void last_word_done(void) {
-	cinema_input(CINEMA_HOLD);
-	cinema_letterbox(true);
-	if (!super_grand(B.g.navi)) flag_set(LAYER_BOSS_GONE_FLAG);
-	to(B_LOGOUT);
-}
-
 /* He logs out; a beat after, what he leaves behind shows, and MegaMan goes
  * to take it, the area's theme back (after the Cybeast the Net stays
  * quiet) */
 static void logout_update(void) {
 	bool grand = super_grand(B.g.navi);
-	if (grand ? !grand_fall(B.t) : B.t < (ambush_active() ? AMBUSH_RELEASE : SEAL_DATA)) return;
+	if (caller_here() ? !caller_farewell() : grand ? !grand_fall(B.t) : B.t < (ambush_active() ? AMBUSH_RELEASE : SEAL_DATA)) return;
 	flag_set(LAYER_REWARD_FLAG);
 	to(B_DROP);
 }
@@ -414,8 +417,9 @@ static void title_done(void) {
 	/* the bars make way for the chat box */
 	cinema_letterbox(false);
 	cinema_input(CINEMA_LINES);
-	if (!ambush_active()) run_script(B.g.intro);
-	else if (!ambush_speak(false)) return;
+	bool stranger = ambush_active();
+	if (caller_here() ? !caller_speak() : stranger && !ambush_speak(false)) return;
+	if (!stranger && !caller_here()) run_script(B.g.intro);
 	to(B_TALK);
 }
 
@@ -454,7 +458,7 @@ static void stage_update(void) {
 	switch (B.state) {
 	case B_ENTER: boss_stage_frame(ARENA_SEAL, B.t); break;
 	case B_TITLE: boss_stage_frame(ARENA_TITLE, B.t); break;
-	case B_TALK: boss_stage_frame(guardian_battle_body(B.g.navi) || ambush_active() ? ARENA_TITLE : ARENA_OFF, B.t); break;
+	case B_TALK: boss_stage_frame(guardian_battle_body(B.g.navi) || ambush_active() || caller_here() ? ARENA_TITLE : ARENA_OFF, B.t); break;
 	case B_AFTER: boss_stage_frame(ARENA_AFTER, B.t); break;
 	case B_LAST_WORD: boss_stage_frame(ARENA_AFTER, SEAL_SILENCE); break;
 	case B_LOGOUT: boss_stage_frame(ARENA_FALL, B.t); break;
@@ -596,6 +600,7 @@ void boss_battle_over(bool won) {
 
 void boss_lost(void) {
 	if (B.state != B_FIGHT) return;
+	caller_lost();
 	friends_result(B.foe, B.practice_version, RIVAL_NAVI_WON);
 	remember(RIVAL_NAVI_WON, B.g_hp, B.g_max);
 }

@@ -20,8 +20,9 @@ from new_game_reaches_the_net import STEPS as NEW_GAME  # noqa: E402
 NEEDS = ('bn4', 'bn5')
 ROOM = 'CYBERWORLD_STATE_POS=1 --scene town --seed 2 --dev story=99'
 OPENING, FIRST_HOME, LATE, LAST_NIGHT, FELL, ENDING, TWO_SIGNALS = range(1, 8)
-FOR_GUTS = 11
+FOR_GUTS, WINDOW, DUST = 11, 16, 17
 PROMISED, ASKED = 29, 30   # (no scenes: what Lan promised the other MegaMan, and MegaMan's question about it)
+GIFT, PATCHED, THANKED, FILED = range(4)   # (storynoted=, a bit each by enum CampNote)
 FREE = ('until', 'held=none', 900)
 
 
@@ -54,8 +55,9 @@ def nest(*before):
     return f'CYBERWORLD_AUTOPILOT=weak --scene emu --seed 3 --run-depth 10 --setup short --dev quiet,story=99,storytold={told(*before)}'
 
 
-def visit(scene, depth, *before, setup='short', guards):
-    """The scene of a homecoming: once, and MegaMan left where he came home."""
+def visit(scene, depth, *before, setup='short', through=(), leaves=0, guards):
+    """The scene of a homecoming: once, and MegaMan left where he came home. `through`: what is seen on the way,
+    `leaves`: another scene told with it."""
     return dict(GUARDS=guards + ', told once, and MegaMan is in the HP after it as he came home.', NEEDS=NEEDS,
                 START=home(depth, *before, setup=setup), STEPS=[
         ('until', 'exitpad=open', 9000),
@@ -64,8 +66,9 @@ def visit(scene, depth, *before, setup='short', guards):
         ('expect', 'campplace=lab'),
         ('expect', 'campback=no'),
         ('expect', f'storynow={scene}'),
+        *through,
         paged('camp=0'),
-        ('expect', f'storytold={1 << scene:x}'),
+        ('expect', f'storytold={1 << scene | leaves:x}'),
         ('expect', 'storynow=0'),
         ('until', 'where=town', 900),
         ('until', "place=Lan's HP", 900),
@@ -94,6 +97,17 @@ THE_END = [
     ('expect', 'marks=080'),
 ]
 TO_LAN = [('repeat', 'press START; wait 60', 'camp=0', 4), ('until', "place=Lan's Room", 600), FREE]
+
+# (the Mr.Prog by the first layer's arrival, his first offer, and on to the second layer)
+TAKES_THE_GIFT = [
+    ('do', 'wait 150'),
+    ('repeat', 'press A; wait 30', 'screen=reward-pick', 40),
+    ('repeat', 'wait 30', 'pickready=yes'),
+    ('do', 'press A; wait 30'),
+    ('repeat', 'press A; wait 30', 'chat=closed', 20),
+    ('do', 'by exit'),
+    ('until', 'layer=2', 600),
+]
 
 MANY = {
     'opening': dict(
@@ -231,10 +245,61 @@ MANY = {
             ('expect', 'storytold=2'),
         ]),
     'home-after-an-act': visit(FIRST_HOME, 3, OPENING, guards="The first act won: the second area goes out"),
-    'home-in-the-evening': visit(LATE, 6, OPENING, FIRST_HOME, guards='Home in the evening: Dr. Hikari alone, his two calls'),
-    'home-the-night-before-the-nest': visit(LAST_NIGHT, 9, OPENING, FIRST_HOME, LATE, guards='The night before the Nest: the third time he asks'),
+    'home-in-the-evening': visit(LATE, 6, OPENING, FIRST_HOME, through=[paged('campplace=home')], leaves=told(WINDOW),
+                                 guards='Home in the evening: Dr. Hikari alone, his two calls, and Lan at his window'),
+    'home-the-night-before-the-nest': visit(
+        LAST_NIGHT, 9, OPENING, FIRST_HOME, LATE, through=[
+            ('repeat', 'press A; wait 6', 'campcount=98', 400), ('repeat', 'wait 6', 'campcount=97', 12)] * 2,
+        guards='The night before the Nest: the third time he asks, the number stirring each time the backup is tried'),
+    'the-window-alone': dict(
+        GUARDS="A profile whose evening ended at the lab, before the window was there, sees Lan at it on its next evening, once.",
+        NEEDS=NEEDS, START=in_the_hp(2, OPENING, FIRST_HOME, LATE), STEPS=[
+            ('repeat', 'mash A 60', f'camp={WINDOW}', 20),
+            ('until', 'campplace=home', 300),
+            paged('camp=0', 60),
+            ('until', "place=Lan's HP", 900), FREE,
+            ('expect', f'storytold={told(WINDOW):x}'),
+        ]),
+    'thanks-for-the-gift': dict(
+        GUARDS="Lan thanks his dad for the Mr.Prog with the gift, once, as MegaMan nears the pink pad; the pad then takes him on. The Archiver, "
+               "asked, has his say before his file opens, once.",
+        NEEDS=NEEDS, START=in_the_hp(1, OPENING, FIRST_HOME) + f',storynoted={told(GIFT)}', STEPS=[
+            ('repeat', 'mash A 60', 'held=none', 20),
+            ('expect', 'storynoted=0'),              # (the state's are the profile's own)
+            ('do', 'place 210 0 1; wait 20'), ('expect', 'chat=closed'),
+            ('do', 'hold UP+RIGHT 45'), ('until', 'chat=open', 60),
+            ('expect', f'storynoted={told(THANKED):x}'),
+            ('expect', 'leaving=no'),
+            paged('chat=closed', 30), FREE,
+            ('do', 'place -144 84 3; wait 20; press A; wait 65'),
+            ('expect', 'chat=open'), ('expect', 'screen!=archive'),
+            ('expect', f'storynoted={told(THANKED, FILED):x}'),
+            ('repeat', 'press A; wait 24', 'screen=archive', 20),
+            ('do', 'press B; wait 30'), FREE,
+            ('do', 'press A; wait 65'), ('expect', 'screen=archive'),
+            ('do', 'press B; wait 30'), FREE,
+            ('do', 'place 250 0 1; wait 20; hold UP+RIGHT 40'), ('until', 'leaving!=no|ways=up', 300), ('expect', 'chat=closed'),
+        ]),
+    'the-gift-is-noted': dict(
+        GUARDS="The first layer's Mr.Prog had a gift for MegaMan: noted as he leaves that layer, for the call home, and not in a run that tells "
+               "no story.",
+        NEEDS=NEEDS, START='--scene emu --seed 3 --dev quiet', STEPS=TAKES_THE_GIFT + [
+            ('expect', 'storynoted=0'),
+            ('restart', f'--scene emu --seed 3 --dev quiet,story=99,storytold={told(OPENING)}'),
+        ] + TAKES_THE_GIFT + [('expect', f'storynoted={told(GIFT):x}')]),
     'home-from-the-endless-net': visit(TWO_SIGNALS, 3, OPENING, FIRST_HOME, LATE, LAST_NIGHT, FELL, ENDING, setup='endless',
                                        guards="The endless net's first act won: two signals on the wall"),
+    'something-on-the-glass': dict(
+        GUARDS="Once a short net is won, the first way home with nothing else to tell has the man at the spot on the display, once; never on the "
+               "night before a Nest.",
+        NEEDS=NEEDS, START=in_the_hp(3, OPENING, FIRST_HOME, LATE, LAST_NIGHT, FELL, ENDING, WINDOW), STEPS=[
+            ('repeat', 'mash A 60', 'held=none', 20), ('do', 'wait 200'), ('expect', 'camp=0'),
+            ('restart', in_the_hp(1, OPENING, FIRST_HOME, LATE, LAST_NIGHT, FELL, ENDING, WINDOW)),
+            *heard(DUST),
+            ('expect', f'storytold={told(DUST):x}'),
+            ('restart', in_the_hp(1, OPENING, FIRST_HOME, LATE, LAST_NIGHT, FELL, ENDING, WINDOW)),
+            ('repeat', 'mash A 60', 'held=none', 20), ('do', 'wait 200'), ('expect', 'camp=0'),
+        ]),
     'where-will-he-sleep': dict(
         GUARDS="On the endless net's layer 22 Lan promises the other MegaMan to come and get him: the profile keeps it, and MegaMan asks about "
                "him the first time home.",
@@ -277,15 +342,17 @@ MANY = {
             ('expect', 'hour=night'),
             ('expect', 'camp=0'),
             ('expect', 'storytold=0'),
-            ('restart', in_the_hp(2, OPENING, FIRST_HOME, LATE, LAST_NIGHT)),
+            ('restart', in_the_hp(2, OPENING, FIRST_HOME, LATE, LAST_NIGHT, WINDOW)),
             *heard(FOR_GUTS),
             ('expect', f'storytold={1 << FOR_GUTS:x}'),
         ]),
     'fell': dict(
-        GUARDS="MegaMan's first deletion: the camp's side of it, then the run's summary; the second one the summary alone.",
+        GUARDS="MegaMan's first deletion: the camp's side of it, Lan's in the middle, then the run's summary; the second one the summary alone.",
         NEEDS=NEEDS, START=f'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 4 --dev fragile,story=99,storytold={told(OPENING)}', STEPS=[
             ('until', f'camp={FELL}', 14000),
             ('expect', 'campplace=lab'),
+            paged('campplace=home'),                # (the other end of the line, Lan with a dark PET)
+            paged('campplace=lab'),
             paged('title=summary'),
             ('expect', 'ended=deleted'),
             ('restart', f'CYBERWORLD_AUTOPILOT=1 --scene emu --seed 3 --run-depth 4 --dev fragile,story=99,storytold={told(OPENING)}'),

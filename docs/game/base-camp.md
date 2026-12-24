@@ -3,7 +3,7 @@ type: Design
 title: "Base camp"
 description: "Dr. Hikari's night crew at SciLab, seen between Lan's dives: the night the Net was copied, why he calls his two boys, what he watches while they're down there, and a short net whose end opens the endless one."
 tags: [game, design, story, friends, home]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:36:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T00:45:00Z }
 sources:
   - resource: "Owner's request of 22 December 2026 for Dr. Hikari at work before the first dive, his call to Lan, his calls to Lan's friends as the dives go on, and a short net that ends on a cliffhanger"
     author: human:saschb2b
@@ -103,15 +103,15 @@ the first ring.
 
 ## The count
 
-Once an act is won the Net stops being copied and the wall shows a
-number with seven blank letters over it. It's how much of MegaMan the
-Net has. He takes it down there himself, a dive at a time.
+Once an act is won the Net lets go of the second area. The wall shows a
+number then, with seven blank letters over it. It's how much of MegaMan
+the Net has. He takes it down there himself, a dive at a time.
 
 | Seen | On the wall |
 | --- | --- |
 | The first way home | 12% |
 | The evening | 58%, and 61% while Dad stands there |
-| The night before the Nest | 97% |
+| The night before the Nest | 97%. Each time the backup has been tried it's 98 for half a second. Only Dad is looking |
 | A deletion | It jumps: past the last number seen, short of the next. The Net keeps what he had on him |
 | The Nest fallen | 99%, and it stops |
 | Everybody gone home | 100%. **MEGAMAN** |
@@ -124,15 +124,21 @@ after an act, after its end. Nothing of a dive waits for one.
 | Scene | When | What is seen |
 | --- | --- | --- |
 | **The opening** | Before a profile's first dive | The second area, the second Navi, the blackout, the files. Then six in the morning in Lan's room: dark, him in bed, MegaMan shouting from the PET. He's up with "I'M UP!!" and nods off sitting. The sun comes in as Dad says he needs the two of them |
-| **One again** | The first act won | The second area goes out, and the man's Navi is home. Just one of him? Just one! "That's my boys." Then the count, and a call to Chaud that Lan isn't to hear about |
-| **The evening** | Home after act 2 | Dad alone in his corner, sent home twice. He calls home. He'll be late again, and they're both fine. Then he looks at the wall, and calls Mayl |
-| **The night before the Nest** | Home after act 3 | The backup checked for the third time. "What happens at a hundred?" "...Lan'll be there first." Then he [goes home](#what-is-heard-at-home) for dinner |
-| **The signal** | MegaMan's first deletion, before the run's summary | The other end of Game Over: NO SIGNAL, the backup, "He's home! He's safe!", and the count that moved when he fell |
+| **One again** | The first act won | The second area goes out, and the man's Navi is home. Just one of him? Just one! "That's my boys." He says nobody was in there. "...Which one says that?" Then the count, and a call to Chaud that Lan isn't to hear about |
+| **The evening** | Home after act 2 | Dad alone in his corner, sent home twice. He calls home. He'll be late again, and they're both fine. Then he looks at the wall, and calls Mayl. The scene ends at home, where Lan stands [at his window](#at-the-window) |
+| **At the window** | Another evening, for whoever had the last one before it ended there | The window alone |
+| **The night before the Nest** | Home after act 3 | The backup checked for the third time, and the number that stirs. "What happens at a hundred?" "...Lan'll be there first." Then he [goes home](#what-is-heard-at-home) for dinner |
+| **The signal** | MegaMan's first deletion, before the run's summary | The other end of Game Over: NO SIGNAL, and a backup nobody has ever used. Lan with a dark PET in both hands. "...MegaMan?" It lights up. Then the lab again, and the count that moved when he fell |
 | **The short net's end** | Every short net won | [Below](#the-short-nets-end) |
 | **Two signals** | The endless net, an act won | Two of one name on the wall. "Shouldn't you tell them?" |
-| **The second one moves** | The endless net from layer 10 | It isn't running away. "He's looking for someone." |
-| **Where he waits** | MegaMan's first deletion in the endless net, before the run's summary | The backup, as on any night. Then the second signal, which stands on the layer he fell on. He's calling. "Get the backup ready." "...Which one's Lan's?" |
-| **He's home** | The first time home with [the other MegaMan](both-of-them.md) | Both signals at Lan's. A body for him, a name he has already, and Dad's question who's in there |
+| **The second one moves** | The endless net from layer 10 | It isn't running away. "He's looking for someone." There's a small yellow light a layer above it, and it goes where he goes. "...Then what's looking for HIM?" |
+| **Something on the glass** | The short net won, the first way home with nothing else to tell | [Below](#what-nobody-mentions) |
+| **Where he waits** | MegaMan's first deletion in the endless net, before the run's summary | The backup, as on any night, and nobody has touched a key. "...Who started it?" Then the second signal, which stands on the layer he fell on. He's calling. "Get the backup ready." "...Which one's Lan's?" |
+| **He's home** | The first time home with [the other MegaMan](both-of-them.md) | Both signals at Lan's. A body for him, a name he has already, what he remembers, and Dad's question who's in there. "...Nobody. I looked." And on the wall, a long way down, UNKNOWN |
+| **Three more evenings** | Home, one a dive, once the other MegaMan has rung | [Unknown](unknown.md#a-step-a-dive) |
+| **Five in the morning** | The dive after them begins | Lan asleep, two of one name on the line, and Dad who says so at once. [What stands there](unknown.md#it-stands-there) |
+| **The door** | Home from [the last fight](unknown.md#the-last-fight) | The first night once more, and this time nobody cuts the line. [How he ends his sentence](unknown.md#the-door) |
+| **What it drew** | The end of the run it got its name on, lost or won | Lan has come up to the lab. [The first night once more](unknown.md#what-it-drew), in crooked lines, and a corner nobody drew in |
 | **Before a friend's job** | Home, once a friend is trusted with it | [Below](#the-friends) |
 
 The hours are the [town's own](../world/home/time-of-day.md). The bay
@@ -143,13 +149,77 @@ light still in his room and the town until he first comes home. Dad's
 old call isn't said on top of it.
 
 Outside they talk about the night. The plaza's Mr.Prog was switched off
-and wants to know what he missed, an old lady has never seen so many
-stars, and there's a plate of pancakes left for Dad. He'll be home for
-dinner, MegaMan says at the front door.
+and wants to know what he missed, and there's a plate of pancakes left
+for Dad. He'll be home for dinner, MegaMan says at the front door. An old
+lady has never seen so many stars. She goes on about them all through the
+first run.
 
 A few minutes later MegaMan has [SciLab's mail](keynote.md) for him, with
 Dad in a good mood on a stage. It's from last week, he says, so the show
-was before all this. No news rings during a scene.
+was before all this. SciLab still had their old address. No news rings
+during a scene.
+
+## At the window
+
+Lan makes a joke of it every time his father doesn't come home. This is
+the one time we see him wait.
+
+> **MegaMan** · Bed,Lan. Dad's going to be late.
+>
+> **Lan** · I'm not waiting for him!
+>
+> **MegaMan** · ...You're at the window.
+>
+> **Lan** · ...It's a nice window.
+
+It's his own room, dark but for the PET on the headboard and the city in
+the panes, and he has his back to us. It says nothing about the Net.
+Two of the people in this story have told a small lie that day, and both
+of them out of love.
+
+## The Mr.Prog on layer 1
+
+"DR.HIKARI SENT ME!" says the one with [the gift](meta/design.md), on
+every dive now, word for word. A page before, Dad was told that the Net
+copies whoever they send. So Lan thanks him for it, once, on his way from
+his HP into the next act.
+
+> **Lan** · Thanks for the Mr.Prog,Dad!
+>
+> **Dr. Hikari** · The Archiver? Sure!
+>
+> **Lan** · No,the one with the GIFT! On layer 1!
+>
+> **Dr. Hikari** · ......
+>
+> **Dr. Hikari** · ...You're welcome.
+
+Whoever took no gift down there thanks him for the one who patched them
+up. Asked after that, [the Archiver](meta/archive.md) says something of
+his own before he opens his file: nobody has ever come for one of his
+chips, and not one is missing.
+
+## What nobody mentions
+
+Two things are only ever seen.
+
+- **The light on the pad.** MegaMan steps on an exit and is gone. As the
+  picture goes dark a small yellow light comes in from the side and stops
+  on the empty pad. It waits there a moment, then drops after him. It's
+  drawn over the dark the next layer is made in, so it costs the dive no
+  time (`src/director/leave_light.c`). After [the door](unknown.md#the-door)
+  it's there first, and waits beside him.
+- **The spot on the wall.** It's grey, and it stands where the second
+  area went out. It's there in every scene at the lab after that, a
+  little bigger each time. One scene has the man in the white coat at it
+  with his sleeve. He has put in new glass already. "Dust that grows when
+  nobody's looking?" They all look at it for a while, one after the other
+  turns back to their work, and he's the last who looks away. Once, much
+  later, Lan asks [what it is](unknown.md#what-it-drew).
+
+[The whole story](unknown-caller.md) has what the first one is. Nobody
+knows what the second one is, that page says as much, and no code or
+document says more.
 
 ## What is heard at home
 
@@ -162,6 +232,8 @@ he does tell her is how many of them are [coming for dinner](both-of-them.md#a-f
 | The opening | "I heard you're up,Lan." "...You heard that?" "The whole street heard that." |
 | The evening, once he has rung her | "Your father called. He says you're fine." "We ARE fine,Mom!" "Then why did he call?" |
 | The short net's end | "Your father's dinner is still on the table." "He said to start without him." "It's breakfast time,Lan." |
+| Any day | "Another letter went to our old house." "Who still writes there?" "Your father." |
+| Any other day | "Lan? Did you water my plant?" "Yeah! Every hour!" "...Every hour." "You never said when to stop!" |
 
 He's told to go home at four that first morning and again in the evening,
 and says five more minutes each time. The night before the Nest nobody
@@ -228,7 +300,7 @@ they were standing on a minute ago.
 | --- | --- |
 | New | All of it as it happens, each scene once |
 | Has dived before the story was there | The opening once, as "The night it all began...". The rest as it comes |
-| Has been past the endless net's first Nest | The same opening. The scenes at home only in a short net, until its end has been told: they've met the other MegaMan, so in the endless net it would be told backwards. Where he waits they see at their next deletion there |
+| Has been past the endless net's first Nest | The same opening. The scenes at home only in a short net, until its end has been told: they've met the other MegaMan, so in the endless net it would be told backwards. Where he waits they see at their next deletion there. Once he lives at the lab, everything from before him is over |
 | Wins another short net | The ending every time, as "The night it didn't end..." |
 | The week's net, a typed seed | Nothing. Someone may be racing it |
 
@@ -277,7 +349,10 @@ whose stand is red out of Red Sun and blue out of Blue Moon. The city
 outside is ours. It's small and it's lived in, with sofas nobody has sat
 on for a while. In BN5 a machine stands before the short side of
 his desk, so there was nothing under it. Here that side is finished: its
-drawers go on to an end of their own, and his coffee stands on it. It's
+drawers go on to an end of their own, and his coffee stands on it. So does
+a lamp of our own drawing. From the evening on it's the light he sits in,
+and when the power goes it goes, too. A last sheet joins what he's pinned up
+once [somebody has drawn it](unknown.md#what-it-drew). It's
 built in `src/map/sci_lab.c`, its format in [the real world's maps](../rom/world.md).
 
 The crew are BN6's: a man in a white coat, a woman, and one of SciLab's
@@ -317,18 +392,20 @@ that won't fit) is skipped and the run goes on as it did before.
 ## Built and checked
 
 `camp_scenes.c` holds each scene as a list of beats, one a line, those of
-the endless net and the friends are in `camp_endless.c`, and `camp_words.c`
+the endless net and the friends are in `camp_endless.c`, those [after the
+other MegaMan's first call](unknown.md) in `camp_unknown.c`, and `camp_words.c`
 has every word. `--dev story=N` rehearses scene N as a run
 begins and leaves the profile alone, `story=99` tells a headless run the
 story as one of the title's gets it, `storytold=BITS` says what it has
-been told. The [state's words](../devtools/scenarios.md#the-screens-lines)
+been told and `storynoted=BITS` what else has been (both numbered in `src/core/story.h`). The [state's words](../devtools/scenarios.md#the-screens-lines)
 name the scene, its beat, its place and the line in the box.
 
 `tests/scenarios/base_camp.py` plays the opening told, skipped, quit and
-looked back on, the homecomings, the dinner, a friend's scene that waits
-for the next visit, the promise, the deletion, and the ending won once,
-twice, by a veteran, skipped and quit. `tests/test_core.c` checks that
-every line fits its box.
+looked back on, the homecomings, the window alone, the call about the
+gift, the dinner, a friend's scene that waits for the next visit, the
+promise, the deletion, and the ending won once, twice, by a veteran,
+skipped and quit. `tests/test_core.c` checks that every line fits its
+box.
 
 Measured on 23 December 2026 on the development laptop, each scene filmed
 from its first frame to its last:

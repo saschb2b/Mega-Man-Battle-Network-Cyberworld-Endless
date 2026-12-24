@@ -57,6 +57,9 @@ void echo_rift(uint32_t *pixels, int player, int copy, int pulse, int strength, 
 /* The copied voice's face in the chat box, inked in the core's picture
  * once the box is open: `dark` the ambush's colours, `torn` Bass's gold */
 void echo_face_ink(PictureInk *pixels, bool dark, bool torn);
+/* ... and in its place the dark with a small light in it, `t` its clock:
+ * where whoever calls has no face (docs/game/unknown-caller.md) */
+void echo_face_light(PictureInk *pixels, int t);
 /* The other MegaMan standing at (x, y), as the layers' signal shows him */
 typedef struct { struct Sprite *sprite; int pose, frame, alpha, pulse; bool strange; } EchoFigure;   /* (gfx.h's Sprite; `strange`: not him, the light in him another) */
 void echo_figure(const EchoFigure *e, int x, int y);
@@ -66,11 +69,21 @@ void echo_field_leaves(void);
 /* Him in the picture, clear of the chat box */
 bool echo_field_shows(void);
 bool echo_start_arrival(void);
+/* Nobody calls on this layer, and nothing of the last run is on it */
+bool echo_quiet(void);
 void echo_arrival_words(void);
 const char *echo_core_call(void);
 const char *echo_arrival(int beat, const char *front, const char *ground);
 const char *echo_received(const char *front, const char *ground);
 const char *echo_lost(void);
+
+/* The story's own calls on the way (layer_story.c): one due on this layer
+ * becomes its arrival's words; what is said once at the bottom, before the
+ * `beast` there or on the Nest's floor, NULL where it has been; and that
+ * the arrival's words, in D.beat, are begun. */
+void layer_story_due(void);
+const char *layer_story_bottom(bool beast);
+void layer_story_said(void);
 
 bool rescue_saved(void);
 void rescue_begin(void);

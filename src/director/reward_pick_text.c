@@ -31,7 +31,7 @@ const char *reward_pick_final(void) { return "Reroll used"; }
 const char *reward_pick_support(void) { return "DIVE SUPPORT"; }
 const char *reward_pick_question(void) { return "Replace all current gifts?"; }
 const char *reward_pick_answer(bool yes) { return yes ? "Yes" : "No"; }
-const char *reward_pick_source(bool archived) { return archived ? "FROM THE ARCHIVER" : "ARCHIVE EXTRAS"; }
+const char *reward_pick_source(bool archived) { return archived ? "FROM THE ARCHIVE" : "ARCHIVE EXTRAS"; }
 
 void reward_pick_odds(char *out, size_t n, int room) {
 	if (room <= 20) snprintf(out, n, "HP stays at +%d", room);

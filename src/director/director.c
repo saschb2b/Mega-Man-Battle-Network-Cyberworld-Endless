@@ -97,7 +97,7 @@ void director_md_place(int k, int *x, int *y, int *z) {
 }
 int director_trader_kind(void) { return D.active && !D.town ? D.objs.trader_kind : -1; }
 
-int director_guardian_waiting(void) { return D.active && !D.town && D.objs.guardian.navi && !boss_exit_open() ? D.objs.guardian.navi : 0; }
+int director_guardian_waiting(void) { return D.active && !D.town && D.objs.guardian.navi && !boss_exit_open() && !caller_here() ? D.objs.guardian.navi : 0; }
 
 /* The guardian's course, and its door's save the frame he steps in (not
  * before the arrival's card: a CONTINUE at the door showed the act's card
@@ -123,7 +123,7 @@ bool director_on_map(void) { return D.active && on_map(); }
 
 bool director_field_walk(void) { return emu_ready() && on_map(); }
 
-void director_stop(void) { crosstalk_stop(); leave_forget(); D.active = false; }
+void director_stop(void) { crosstalk_stop(); leave_forget(); leave_light(false); D.active = false; }
 
 /* A Yes in a layer's choice: a challenge battle, or into a side layer. */
 static bool act_on_choices(void) {
@@ -708,6 +708,7 @@ static void news_update(void) {
 
 void director_update(void) {
 	emu_debug_depth(run.depth);   /* (CYBERWORLD_EMU_DEBUG's line: debug.h) */
+	leave_light_frame();
 	/* (a test battle's frames are its own: nothing of the director's runs
 	 * in them, and the frame it ends on is the one it was asked on, put
 	 * back: lab_battle.h) */

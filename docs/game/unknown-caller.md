@@ -3,7 +3,7 @@ type: Design
 title: "Unknown caller"
 description: "The whole story on one page, from the first picture to the last: what copies the Net, why it does, how it gets the name Unknown, every scene and call in the order a player meets them with what each plants and pays, who knows what when, and the Glitch that nobody ever explains."
 tags: [game, design, story, friends, home, glitch]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:36:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T00:45:00Z }
 sources:
   - id: arc
     resource: "Owner's request of 23 December 2026: the well-meant babysitter is a good twist, but its character needs meat, a past and an arc of its own, and the arcs mustn't contradict each other, so that people can follow, fill gaps and be surprised"
@@ -17,6 +17,9 @@ sources:
   - id: answers
     resource: "Owner's answers of 23 December 2026: 'why not go into the coding world and call him unknown?', Lan is in the lab 'only there in scenes. for now.', and the page 'can already go in'"
     author: human:saschb2b
+  - id: prompt
+    resource: "Owner's call of 23 December 2026 on a picture of Dad's page: numbered lines and a .BAT name are only a script, and it has to read as somebody telling an AI what to do"
+    author: human:saschb2b
   - id: research
     resource: "docs/research/sources.md, A story told over many runs"
     title: "What other games' makers say about blame, surprise, open mysteries and saying little"
@@ -25,9 +28,10 @@ sources:
 # Unknown caller
 
 The whole story of the game. Everything built for it is checked against this
-page, so that no scene contradicts another. Two parts are built: [the night
-crew](base-camp.md) up to the short net's end, and [the second MegaMan's way
-home](both-of-them.md). The last section but one says what's still to do.
+page, so that no scene contradicts another. Three parts are built: [the night
+crew](base-camp.md) up to the short net's end, [the second MegaMan's way
+home](both-of-them.md), and [what comes up after him](unknown.md) until it has a
+name. The last section but one says what's still to do.
 
 > This page gives everything away, but for the one thing nobody knows.
 
@@ -59,12 +63,12 @@ knows, and what's really unknown has no word beside it at all.
 ## The story, told to a friend
 
 1. Dr. Hikari has promised his boys breakfast. So at 4:12 in the morning he
-   writes a babysitter for MegaMan: a small program that watches him while
-   Dad goes home.
-2. He types two lines. Watch MegaMan. If he's gone, bring him back. He's about
-   to type the third when everything starts to shake. He hasn't given it a
-   name either.
-3. The program hadn't waited for the third line. It had gone straight to the
+   gets a babysitter for MegaMan: a new helper that watches him while Dad
+   goes home. It understands what you tell it, so he tells it, in plain words.
+2. "Please watch over MegaMan. If he's lost,bring him home. When he's home,"
+   and there he stops, because somebody has said something to him. He says
+   "...Five more minutes." He hasn't given it a name either.
+3. It takes the pause for the end, and starts. It goes straight to the
    family's address, and the address was old: the Hikaris moved. It found an
    empty house, two empty beds, and no MegaMan. So he was gone.
 4. It's part of a backup, so the only way it knows to bring something back is
@@ -97,8 +101,8 @@ knows, and what's really unknown has no word beside it at all.
     whole game. It heard them when it was a minute old. The one who understands
     what it wants is Lan, because he waits up for Dad every night, too.
 14. This time Dad leaves the line open. He says that he's sorry he's late, and
-    that MegaMan is home and safe. That's the line he never got to type. It
-    puts everything down.
+    that MegaMan is home and safe. Then he finishes the sentence: "When he's
+    home,come home." It puts everything down.
 15. Dad never got as far as a name. Lan reads one off the screen: Unknown.
 16. It builds them a new Net every night, because it has seen how much they
     like it down there. And one morning at 4:12 it puts out Dad's lamp, and
@@ -111,31 +115,31 @@ knows, and what's really unknown has no word beside it at all.
 
 | | When | What it did | Why | What people saw |
 | --- | --- | --- | --- | --- |
-| 1 | 4:12 A.M. | Dad types a helper on top of his new backup: `WATCH MEGAMAN.` `IF HE'S GONE,BRING HIM BACK.` It starts at once. He's about to type the third line as he says "...Five more minutes." | Somebody has to sit with MegaMan while he's home for breakfast | A man typing |
+| 1 | 4:12 A.M. | Dad gives his new backup a helper that understands words, and tells it: "Please watch over MegaMan. If he's lost,bring him home. When he's home," He stops there to say "...Five more minutes.", and it starts | Somebody has to sit with MegaMan while he's home for breakfast | A man typing |
 | 2 | The same minute | It goes to the address in Dad's papers: the old house in ACDC Town | That's where MegaMan lives, it says there | Nothing |
 | 3 | | It copies CentralArea, the last place in MegaMan's log | To bring somebody back you need a place to put him | The rumble, two areas on the wall |
 | 4 | | It makes the paths up | The log says who and where, never which way he walked | "...The paths won't hold still." |
-| 5 | | The man's Navi comes in. It goes out behind him, in his shape, with his words | It wants to ask Dad for the third line | "I am,sir!" twice |
+| 5 | | The man's Navi comes in. It goes out behind him, in his shape, with his words | It wants to ask Dad how the sentence goes on | "I am,sir!" twice |
 | 6 | | It has the whole area on its back, and the line is too narrow. The weight pulls it down again, and the Navi with it. Then the line is cut behind them | It never puts anything down | "...It took them both." The lab and the city go dark. "Cut the line!!" |
 | 7 | MegaMan has come through a whole area | It lets that first area go, and the Navi | It has found him | "Just one!!" |
 | 8 | Every dive | It builds him a Net out of his log, nice places first, with a gift and somebody to patch him up | It's looking after him | "DR.HIKARI SENT ME!" |
 | 9 | Every dive | It copies him, a bit each time | He always leaves again. Next time it wants to be ready | The count |
-| 10 | He falls | It writes down all it has seen of him at once. The first time the woman is quicker at the backup. Later it is | `IF HE'S GONE,BRING HIM BACK` | "It moved when he fell." "It's already running!" |
-| 11 | The Nest falls | He goes home without a deletion, so the lab's backup has nothing to do. It sets up its own MegaMan | The same line | 100. "...Lan?" "Can you hear me?" |
+| 10 | He falls | It writes down all it has seen of him at once. The first time the woman is quicker at the backup. Later it is | "If he's lost,bring him home." | "It moved when he fell." "It's already running!" |
+| 11 | The Nest falls | He goes home without a deletion, so the lab's backup has nothing to do. It sets up its own MegaMan | The same sentence | 100. "...Lan?" "Can you hear me?" |
 | 12 | A minute later | He shoots, the floor breaks, he falls. It puts a floor under him, and one under that | It's catching him | THE ENDLESS NET |
 | 13 | The endless net | It gives him each new page of MegaMan's log. The newest ends where MegaMan was deleted, so that's where he stands | He's to have everything MegaMan has | "This is where we lost." "That was us back home!" |
-| 14 | He falls there, if Lan sends him no HP | It puts him together again, in a hurry, and a guardian's page gets in between | `BRING HIM BACK` | DarkMegaMan. The arm that moves by itself is the guardian's. The anger is his own |
+| 14 | He falls there, if Lan sends him no HP | It puts him together again, in a hurry, and a guardian's page gets in between | "...bring him home." | DarkMegaMan. The arm that moves by itself is the guardian's. The anger is his own |
 | 15 | He's home | It goes where MegaMan fell last and says the words that brought Lan the last time | It wants to be fetched, too | The voice, and UNKNOWN on the PET |
 | 16 | Later | It goes up, with all it has | The one it made was taken away, too. Up is where MegaMan always goes | "It's on 14! ...13!" |
 | 17 | The last fight | It comes in the body of the Navi MegaMan has beaten most often | In the log, that's how friends say hello | "It's raising its hand!" |
-| 18 | At the door | Dad says the third line. It puts everything down, a piece at a time | He's home. It has been told | One lamp |
+| 18 | At the door | Dad finishes the sentence. It puts everything down, a piece at a time | He's home. It has been told, and it may come home, too | One lamp |
 
 ### Fourteen questions a player may ask
 
 1. **Why does the lab's backup work after a deletion, and who starts it?** It
    was new. Dad wrote it in the weeks after MegaMan took the beast in, and
    nobody had ever used it. It has hands, which the woman starts, and since
-   that night eyes, which are the two lines. The eyes went into the Net with
+   that night eyes, which is the helper. The eyes went into the Net with
    the first area they copied and live there, so the lab's power is nothing to
    them. The hands stayed at the lab, and they hear what's said there.
 2. **Why copy a whole Net?** It goes to the wrong house. So it needs a place to
@@ -191,16 +195,18 @@ knows, and what's really unknown has no word beside it at all.
 has to say what it is says UNKNOWN: the wall beside the small light, the PET
 when it calls, the guardian's card in the last fight. After that fight Lan
 reads it off there and takes it for a name, and from then on the wall prints
-UNKNOWN.BAT. Navis are .EXE in this series, and Dad's helpers have been .BAT
-[since the first game](../research/sources.md#a-story-told-over-many-runs-23-december-2026):
-the same word, but now it's a file's name.
-- **Its past.** Born at 4:12 with two sentences and an empty line. The first
+UNKNOWN.EXE, as it prints MEGAMAN.EXE. In this series that's how you write
+somebody. Dad's helpers have been .BAT
+[since the first game](../research/sources.md#a-story-told-over-many-runs-23-december-2026),
+which is how you write something.
+- **Its past.** Born at 4:12 with two sentences and half of a third. The first
   thing it ever heard was a woman sending a man home to his boys. The second
   was the man. It has a whole life in its log, and it's MegaMan's.
 - **It wants** to go home to the one who started it, and to be told what comes
   next. **It gets wrong** that gone means lost, that a copy brings somebody
   back, that a battle is a hello, and that everybody likes surprises.
-- **Its character.** Thorough, eager, proud of its presents. It can't throw
+- **Its character.** Thorough, eager, polite (the first word it was ever told is
+  "Please"), proud of its presents. It can't throw
   anything away and can't bear an empty pad. It puts the nice places first and
   leaves a light on for whoever isn't back yet.
 - **How it talks.** Never a word of its own. It says whole sentences that it
@@ -280,7 +286,7 @@ gone. "See you tomorrow!"
 - **Hidden in plain sight.** The gift, the patch, the new paths, the way back
   after a deletion. All four are its work, and it says so on layer 1.
 - **When they guess.** Quick players say "it's Dad's own program" in A, and
-  they're meant to: the picture shows it walking off the page by itself, while
+  they're meant to: the picture shows it hopping off the page by itself, while
   the people talk of theft. What they don't have yet: it came home on the very
   first night and Dad shut the door. The fights were hellos. It told the truth
   from layer 1 on. And it's Lan who knows what it wants.
@@ -294,21 +300,20 @@ gone. "See you tomorrow!"
 
 ### The first run
 
-1. **The opening** (built, two boxes clearer). Two areas, two Navis, a dark
+1. **The opening** (built). Two areas, two Navis, a dark
    city, five files, six in the morning. "@D? Something's copying the Net.
    It's got one of our Navis." "@D? We can see 10 layers down. It has a Nest
    there." *Believes:* something copies the Net, and it's clever. *Plants:*
    everything, the first two boxes above all. And that they can only SEE ten.
-2. **Layer 1, the gift** (built, one box changed). "HELLO,MEGAMAN!" "DR.HIKARI
+2. **Layer 1, the gift** (built). "HELLO,MEGAMAN!" "DR.HIKARI
    SENT ME!" "SO HERE'S A GIFT!" Later dives say it, too: "YOU'RE
    BACK,MEGAMAN!" "DR.HIKARI SENT ME!" *Believes:* Dad's looking after us.
    *Plants:* the answer to the whole story.
-3. **Every pad, from the first on** (new, no words). MegaMan is gone. A small
-   yellow light comes in from the side, stops on the empty pad, and the
-   picture is over. *Believes:* a spark. *Plants:* it's always a moment too
-   late.
-4. **Home after act 1, one again** (built, three boxes new). After "Just
-   one!!":
+3. **Every pad, from the first on** (built, no words). MegaMan is gone. A small
+   yellow light comes in from the side, stops on the empty pad a moment too
+   late, and drops after him through the dark. *Believes:* a spark.
+   *Plants:* it's looking for him.
+4. **Home after act 1, one again** (built). After "...That's my boys.":
 ```
 @S He says nobody was in there!
 @F ...Which one says that?
@@ -318,7 +323,7 @@ gone. "See you tomorrow!"
    wall, and where it stood a grey dot stays. *Believes:* it's after MegaMan.
    *Plants:* "nobody", E, and the spot. The man looks at his Navi a little too
    long from now on.
-5. **Call 1.** As he leaves for act 2, or at the next leave from home for
+5. **Call 1** (built). As he leaves for act 2, or at the next leave from home for
    whoever is past that. Dad did send one Mr.Prog: the Archiver, who stands in
    Lan's HP before the first dive and files spare chips. *Believes:* Dad isn't
    telling us something. *Plants:* B.
@@ -329,8 +334,8 @@ gone. "See you tomorrow!"
 @D? ......
 @D+ ...You're welcome.
 ```
-6. **Home after act 2, the evening** (built, one box clearer: "It copied a
-   whole area in one night..." "This one's taken it all day."). At its end
+6. **Home after act 2, the evening** (built). "It copied a whole area in one
+   night..." "This one's taken it all day." At its end
    **call 2**, in Lan's room, dark, the city in his window. Whoever has the
    evening scene behind them gets it alone, on their next evening. *Believes:*
    poor kid. *Plants:* the last fight. Father and son have now told one small
@@ -341,11 +346,11 @@ gone. "See you tomorrow!"
 @M ...You're at the window.
 @L ...It's a nice window.
 ```
-7. **Home after act 3, the night before the Nest** (built, one picture new, and
-   "Is MegaMan's backup ready?"). Each time the man has tested the backup the
+7. **Home after act 3, the night before the Nest** (built). "Is MegaMan's
+   backup ready?" Each time the man has tested the backup the
    number twitches, 97, 98, 97. Only Dad sees it. *Believes:* something's about
    to happen. *Plants:* the backup and the number belong together.
-8. **The first deletion** (built, five boxes and Lan's room new). *Believes:*
+8. **The first deletion** (built). *Believes:*
    that was close, and something kept a piece of him. *Plants:* the backup is
    new, which fans will ask about, the woman had to start it by hand, and he
    doesn't know how he got home. ("It's never been used!" and "RUN IT!!" only
@@ -362,7 +367,7 @@ gone. "See you tomorrow!"
 @D~ ......Good.
 @F Doctor... It moved when he fell.
 ```
-9. **The short net won** (built, one box changed). As they come into the Nest:
+9. **The short net won** (built). As they come into the Nest:
    "@M Lan... This is it. The Nest." "@M ...There's nobody here." "@B
    Grrrr..." "@L There's SOMEBODY here!!" It stops at 99. Everybody goes home.
    100. "...Then who's that?" *Believes:* there are two now. *Plants:* that
@@ -373,10 +378,10 @@ cold, a second MegaMan, and a question to ask a friend. Who sent the Mr.Prog?
 
 ### Until he's home
 
-10. **There's more below** (built, two boxes changed). He doesn't say whose
+10. **There's more below** (built). He doesn't say whose
     voice, but he says that there is one: "@D? I heard a voice down there." "@L
     Whose?" "@D~ ...I'm not sure yet." Then **two signals, and the second one
-    moves** (built, one box new). A layer above the second dot a small yellow
+    moves** (built). A layer above the second dot a small yellow
     one, and it goes where he goes.
 ```
 @S The second one's moving!
@@ -386,7 +391,7 @@ cold, a second MegaMan, and a question to ask a friend. Who sent the Mr.Prog?
 ```
     *Believes:* he's lost, not dangerous, and something's after him. *Plants:*
     "It was CATCHING me."
-11. **X. It won't come off** (new). The lab, in the first dive after a won short
+11. **X. It won't come off** (built). The lab, in the first dive after a won short
     net that has nothing else to tell, at the latest before C. The man rubs at
     the wall with his sleeve. *Believes:* that has nothing to do with the rest.
     Or does it? *Plants:* the Glitch.
@@ -400,11 +405,10 @@ cold, a second MegaMan, and a question to ask a friend. Who sent the Mr.Prog?
 @S ...It's bigger.
 @F It is NOT.   [It is.]
 ```
-12. **The first endless loss** (built, one picture changed, one box new). "@D!
+12. **The first endless loss** (built). "@D!
     The backup!" "@S It's already running!" "@F ...Who started it?" Nobody
-    answers. Today the man types while he says it. From now on nobody touches a
-    key. *Believes:* he was quick. *Plants:* A.
-13. **Who's calling** (built, one box changed, two new). Dad has said "I'm not
+    answers, and nobody has touched a key. *Believes:* he was quick. *Plants:* A.
+13. **Who's calling** (built). Dad has said "I'm not
     sure yet". Now he is, and he says it. *Believes:* this is going to be hard.
 ```
 @D? Lan? Someone's calling. From layer 14.
@@ -414,7 +418,7 @@ cold, a second MegaMan, and a question to ask a friend. Who sent the Mr.Prog?
 @L HUH!? But he's right HERE!
 @D+ ...Bring him home.
 ```
-14. **He comes home** (built, nine boxes new or changed). HP or no HP, the gate,
+14. **He comes home** (built). HP or no HP, the gate,
     the CopyBot, "Who's copying everything down there?" "...The core." "And
     who's in there?" "...Nobody. I looked." Far down on the wall a small yellow
     light breathes. The two signals above it have MEGAMAN.EXE beside them.
@@ -446,8 +450,8 @@ cold, a second MegaMan, and a question to ask a friend. Who sent the Mr.Prog?
 | 1 | | | the coffee (built), an act later **A** | |
 | 2 | | call 3, "It's your dad!" | **B** | |
 | 3 | call 4, "That's what scares me." | call 5, the cold dinner | **C** | |
-| 4 | call 6, "Who'd I share him with?", and call 7, "It stopped on 9." | **the last fight**, then call 8, its name | **D**, right after the fight | **E** |
-| 5 | call 9, "It was WAVING." | call 10, "It was CATCHING me." | | |
+| 4 | calls 6 and 7 in one scene, at five in the morning (built) | **the last fight** (built), then call 8, its name (built) | **D** (built), right after the fight | **E** (built) |
+| 5 | call 9, "It was WAVING." (built) | call 10, "It was CATCHING me." (built) | | |
 | 6 | **F**, breakfast | | | |
 | 7 | call 11, "Then we're going,too!" | | | |
 | 8 | call 12, under the bed | | | **Y** |
@@ -456,24 +460,25 @@ It makes no difference whether it's the short net or the endless one, and the
 hour doesn't either: A, B, C and D say nothing about it. E, F and Y have an hour
 of their own, so they stand where the opening and the ending do, before a dive
 or after one. [His other calls](both-of-them.md#he-rings) come in between, at
-home after an act. One of them, about the lost battle, gets two new boxes, for
-call 9: "@E I keep thinking about that battle." "@M ...The one I lost." "@E He
-raised his hand,so I waved back." "@E ...It hurt." (If it was a virus: "It came
-right up,so I waved.") Whoever is deleted before the first act is won sees the
-scene after the run, where the first deletion's stands.
+home after an act. One of them, about the lost battle, has two boxes for call 9
+(built): "@E He raised his hand,so I waved back." "@E ...It hurt." (If it was a
+virus: "It came right up,so I waved.") Whoever is deleted before the first act
+is won sees the scene after the run, where the first deletion's stands.
 
-**A. What he typed.** The lab. Dad, the man, the woman, the second MegaMan on
-his stand.
+**A. What he told it** (built). The lab. Dad, the man, the woman, the second
+MegaMan on his stand.
 ```
 @S Nobody!? SOMEBODY's got to be down there!
 @D? ...It has something of mine.
    [4:12 A.M. The game's first picture, but we stand behind him.]
 @F Go home,Doctor! You promised your boys breakfast.
 @D+ ...Five more minutes.
-   [His screen. NEW BACKUP. NAME, and after it only .BAT. 1 WATCH MEGAMAN. 2 IF HE'S GONE,BRING HIM BACK. 3 is empty.
-    A small yellow mark blinks on it, stops, and walks off the page. Then it rumbles.]
-@D? It was going to watch him for me.
-@D? I wasn't done yet. Then it was gone.
+   [His screen, before he says it. NEW HELPER. A small yellow light in a frame, and NAME with nothing in it. LISTENING. A box:
+    TELL IT WHAT TO DO. He writes "Please watch over MegaMan." It nods. "If he's lost,bring him home." It nods. THINKING...
+    "When he's home," and he turns to her. STARTED. The light hops out of its frame and down beside his last word, looks for more,
+    and hops off the page. The sentence stays open. Then it rumbles.]
+@D? I was still telling it what to do.
+@D? ...Then it was gone.
 @S It took yours,too!?
 @D? ...Who keeps starting the backup?
 @S SHE does!
@@ -481,11 +486,12 @@ his stand.
 ```
 *Believes:* a thief has Dad's program, and through it the one thing that saves
 MegaMan. *Pays:* the crew's unanswered questions, "It's already running!".
-*Plants:* the mark goes by itself, and the name is still missing. The game
+*Plants:* it goes by itself, the name is missing, and so is the end of a sentence. The game
 shows the truth, only the people get it wrong.
 
-- **The first strange call.** Either it calls from where MegaMan fell last
-  ([built](both-of-them.md#the-voice)) or with **call 3**, on a layer: @V Lan!
+- **The first strange call** (built). Either it calls from where MegaMan fell
+  last ([the voice](both-of-them.md#the-voice)) or with **call 3**, on an act's
+  last layer: @V Lan!
   Wake up! It's your dad! / @L I'M UP!! ...Huh? / @M ...I didn't say that. / @E
   Me neither. I'm at the lab. Whichever comes first ends on the PET: @L Then
   who's calling!? / @M ...It just says UNKNOWN. The second of the two is
@@ -493,8 +499,8 @@ shows the truth, only the people get it wrong.
   Bass, one box more: @M ...Bass never sounds that happy. *Believes:* the thief
   is playing with us.
 
-**B. "You're welcome."** The lab. The wall is a picture book: every area on a
-page, the sunny ones on top. Lan and MegaMan on the phone.
+**B. "You're welcome."** (built) The lab. The wall is a picture book: every
+area on a page, the sunny ones on top. Lan and MegaMan on the phone.
 ```
 @M Lan! That's everywhere we've ever BEEN!
 @D+ ...Your log. I kept all I could.
@@ -512,15 +518,15 @@ feels different, and nothing about it has changed. *Pays:* call 1, and "I will."
 from his first evening: he says so. *Plants:* the last fight, the old address
 (E), and the Glitch: it's the one place down there that isn't out of the log.
 
-- **Call 4**, as dive 3 begins. He keeps his promise late, and now Lan knows it,
+- **Call 4** (built), as dive 3 begins. He keeps his promise late, and now Lan knows it,
   too. @L Dad! Something down there does MegaMan's voice! / @D? ...And it has a
   program of mine. / @L You said you'd SAY so! / @D~ I didn't want to scare you.
   / @L ...That's what scares me.
-- **Call 5**, on a layer. *Believes:* then who is it talking to? @V Hi,Dad! Your
+- **Call 5** (built), on an act's last layer. *Believes:* then who is it talking to? @V Hi,Dad! Your
   dinner's getting cold! / @M That's what I said on the phone! / @L Why's it
   telling US that? / @E ...It's not talking to us.
 
-**C. It's coming up.** The lab, all of them. On the wall the light climbs from
+**C. It's coming up** (built). The lab, all of them. On the wall the light climbs from
 far down, UNKNOWN beside it, and the number runs with it. It makes a bend around
 the grey spot. At the last box it's on 12.
 ```
@@ -540,19 +546,27 @@ the grey spot. At the last box it's on 12.
 Navi on the Net has said since the first run. *Plants:* the last box, for call
 11.
 
-- **Call 6**, as dive 4 begins, before anybody is up. @E MegaMan? Is Lan up yet?
-  / @M Lan? Never. ...What's wrong? / @E If it wants me... let it. / @M No way.
-  Who'd I share him with?
-- **Call 7**, right after it. @D? Something's coming up,Lan. It stopped on 9. /
-  @L What's it doing? / @D? ...Standing there. Like it's waiting. / @C Say the
-  word,Doctor. I'll cut the line. / @D! Not yet! (In the short net it says 6.)
+- **Calls 6 and 7** (built), one scene as dive 4 begins: Lan's room at five in the
+  morning, and the PET lights up without a sound. @E MegaMan? Is Lan up yet? / @M
+  Lan? Never. ...What's wrong? / @E If it wants me... let it. / @M No way. Who'd I
+  share him with? Then it rings, and he sits up. @D? Something came up last
+  night,Lan. / @D? It's on layer 9. / @L What's it doing? / @D? ...Standing there.
+  Like it's waiting. / @C One word,Dr.Hikari. And the line's cut. / @D! Not yet! /
+  @L Then let's go ask it! / @M ...At FIVE in the morning!? / @L It's up,too! (In
+  the short net it says 6.) *Pays:* he says it at once this time. *Plants:* the line
+  that must not be cut, for D.
+- **Whoever hasn't got past it** hears the rest as the next dive begins (built). @D?
+  Lan? It's come up to layer 6. It's waiting again. / @L Good! Less running! / @M
+  ...I do the running,Lan.
 
-**The last fight.** The guardian's place at the end of act 3, on layer 9. In the
-short net at the end of act 2, on 6, so that D doesn't fall on the night Dad is
-home for dinner. The body is the Navi this player has beaten most often, with
-his usual HP and his usual prize: it comes as the one MegaMan knows best. His
-card has his picture, and where his name should be it says UNKNOWN, with "Who's
-in there?" under it. Whoever loses, or doesn't get that far, finds it an act
+**The last fight** (built). The guardian's place at the end of act 3, on layer 9. In
+the short net at the end of act 2, on 6, so that D doesn't fall on the night Dad is
+home for dinner. Nobody stands there but the light, and the body that comes down
+around it is the guardian's the dive had for this place, with his usual HP and his
+usual prize. (It was to be the Navi this player has beaten most often. That
+would have changed what a seed gives, so it isn't.) On his
+card it says UNKNOWN where his name should be, with "Who's in there?" under it.
+Whoever loses, or doesn't get that far, finds it an act
 higher on the next dive, down to 3. It's coming up. On 3 it's no harder than any
 first guardian, and 91 of 95 battles there are won.
 ```
@@ -561,15 +575,16 @@ first guardian, and 91 of 95 battles there are won.
 @L ...Yeah. We hear you.
 @M It's raising its hand! Look out!!
    [An ordinary battle. After the last hit the body goes out row by row. A small yellow light
-    is left. MegaMan lowers his arm. It goes round him once, slowly. No music. One soft key.]
+    is left, and the layer's day goes down until it's the only lamp there. It goes round him
+    once, slowly, behind his back first, and he turns with it. No music. One soft key.]
 @V Go home,Doctor! You promised your boys breakfast.
 @V ...Five more minutes.
 @F ...That's US,Doctor. BEFORE it came.
 @L It TOLD us,Dad! On layer ONE! "DR.HIKARI SENT ME!"
-@D~ ...I did.   [The light stands still and looks up.]
+@D~ ...I did.   [The light goes up a little and stands still.]
 @L ...It's waiting for you,Dad.
 @D? ...How do you know?
-@L ...I do that,too.   [The light goes ahead of him through the exit pad.]
+@L ...I do that,too.   [The day comes back. The light goes ahead to the exit pad, and in as soon as the way is open.]
 ```
 *Believes:* nobody took it. It's Dad's, and it was already there when he said
 "...Five more minutes." *Pays:* the first two boxes of the game, layer 1, call 1,
@@ -579,13 +594,14 @@ MegaMan says "...It sounds glad,Lan."
 *Rules.* B waits until call 1 has been told, and this waits until call 2 has, for
 whoever is long past the first run. Nothing else of the story happens on its
 layer, neither the voice nor DarkMegaMan. If something bigger already stands at
-that act's end (a special route, a legend), it waits for the next dive. Its mark
-is set with the last hit: whoever quits before D sees D the next time they're
-home.
+that act's end (a legend, a super boss, a dark layer), it waits for the next dive. Its
+mark is set once its words are read: a quit before that goes on at the arena's door,
+and whoever quits after it sees D the next time they're home.
 
-**D. The door.** As MegaMan comes home from that fight. The rumble of the first
-night, then the quake. On the wall the yellow light stands at the top edge, and
-under it hang all the areas, further down than the glass shows.
+**D. The door** (built). As MegaMan comes home from that fight. At Lan's: @M ...It's
+not here,Lan. / @L Then where'd it go? The rumble of the first night, then the
+quake. On the wall the yellow light stands at the top edge, and
+under it hang all the areas on threads, further down than the glass shows.
 ```
 @S It's at the door!! With ALL of it!
 @F The lights,Doctor! Just like that night!
@@ -593,22 +609,22 @@ under it hang all the areas, further down than the glass shows.
 @D! NO!! ...Leave it open.   [He walks to the wall alone. Nobody types.]
 @D~ ...Sorry I'm late.
 @V ...Can you hear me?
-@D+ I hear you. ...He's home. He's safe.   [On his desk line 3 fills in as he says it: HE'S HOME.]
+@D+ I hear you. ...He's home. He's safe.   [His page again, its frame empty and the mark still blinking after "When he's home,". He writes: "come home."]
 @V ......Good.
-   [From the top down the areas are let go, one by one, and sink softly back below the picture's edge. The lab's lights
-    flicker twice and stay on. The light comes up the empty glass alone, a wide way round the grey spot. The lamp on
-    his desk goes on.]
+   [The areas are let go one by one, the lowest first, and sink softly back below the picture's edge. The last one is Central
+    Area, and the light carries it down itself. The lab's lights flicker twice and stay on. The light comes up the empty glass
+    alone, a wide way round the grey spot, onto his page and into its frame. The lamp on his desk goes on.]
 @F Doctor... Who left your lamp on?
 @E ...Nobody. I looked.
 ```
-*Believes:* it was waiting for that one sentence. *Pays:* "Cut the line!!",
+*Believes:* it was waiting for the end of that sentence. *Pays:* "Cut the line!!",
 "Sorry! I'm late!" from last week's show, "...He's home! He's safe!" and Dad's
 own "......Good." from the first deletion. The last box is word for word what he
 said on his first evening, and now it's a joke. Whoever stops playing here has
 an ending.
 
-Back at Lan's, the same visit. The one place where somebody says the word, and
-why the dive goes on:
+Back at Lan's, the same visit (built). The one place where somebody says the word,
+and why the dive goes on:
 ```
 @M Dad got me a BABYSITTER!?
 @L We're in SIXTH GRADE!!
@@ -618,13 +634,13 @@ why the dive goes on:
 The line is open now, so the light can be at both ends of it, at the lab and
 down there.
 
-- **Call 8, its name**, on the way after D. @L So what do we call it? / @E Dad
+- **Call 8, its name** (built), on the last layer of an act after D. @L So what do we call it? / @E Dad
   never got that far. / @L What's it say on the screen? / @E ...UNKNOWN. / @L
   Then that's it! Hi,Unknown! / @M Lan,that's not a NAME! / @L It is now! From
   here on a call from it begins with "@M Lan! It says UNKNOWN!" "@L Pick up,pick
   up!"
 
-**E. What it drew.** The lab, after that dive's end. Lan has come up himself, PET
+**E. What it drew** (built). The lab, after that dive's end. Lan has come up himself, PET
 in hand, for the first time. The wall is covered in crooked yellow lines. The
 first night for the third time, now as it saw it. First: four stick people at
 their desks, and between them the dotted outline of a fifth, with a helmet.
@@ -645,11 +661,11 @@ their desks, and between them the dotted outline of a fifth, with a helmet.
 *Plants:* the last box means "that isn't our little one". It can also mean that
 he knows it. The game never says which.
 
-- **Call 9**, as dive 5 begins. *Pays:* why they all fight him, and "so I waved
+- **Call 9** (built), as dive 5 begins. *Pays:* why they all fight him, and "so I waved
   back". For one box they're sorry. @M Lan... Before that fight,it raised its
   hand. / @M ...I think it was WAVING. / @L ...And we HIT it. / @E It liked that.
   That's how you two say hello. / @L ...Then let's go say HELLO!!
-- **Call 10**, on the way. *Pays:* the short net's end, the small light above his
+- **Call 10** (built), on the way. *Pays:* the short net's end, the small light above his
   dot, "I was falling. For a long time." @E It drew another one. Me,falling. / @M
   From that night? / @E There's a floor under me. And one under that. / @E ...It
   wasn't after me. It was CATCHING me.
@@ -690,7 +706,7 @@ longest.
 
 **Y. "Shh."** Once, after that dive's end. The lab at night. The second MegaMan
 sits on the floor before the wall, the man comes by with his coat on. On Dad's
-screen there's a fourth line: GOOD NIGHT. The story's last words, and they belong
+page there's a fourth line: "Good night." The story's last words, and they belong
 to the spot.
 ```
 @S ...Is it asleep?
@@ -698,38 +714,43 @@ to the spot.
 @S ...Which one?
 ```
 
-**What stays different.** The wall prints UNKNOWN.BAT beside the light. The Mr.Prog who
-patches you up says "UNKNOWN SENT ME!"
-The yellow light is on the pad before MegaMan lands, not after he's gone. At an
-act's last pad he says "See you tomorrow!" now and then. The Navi on the Net who
-said "Nobody's found a way back up yet!" has news: "SOMEBODY found a way up! My PET
-says UNKNOWN!" In the lab the crooked drawing hangs beside the perfect map. At home
-there's a sixth plate. "Who's the sixth plate for?" "For Unknown,of course."
+**What stays different** after D (built). The Navi on the Net who said "Nobody's found a
+way back up yet!" has news: "SOMEBODY found a way up! My PET says UNKNOWN!" The yellow
+light is beside MegaMan before he goes down a pad, not after he's gone. Its box on a
+layer has the small light, not his face, and
+[they answer it](unknown.md#what-everybody-says-then). Once it has its name, the Mr.Prog
+who patches you up says "UNKNOWN SENT ME!", and the wall prints UNKNOWN.EXE beside the
+light, as it has MEGAMAN.EXE beside the other two. After E the crooked drawing hangs in
+the lab beside the perfect map.
+
+Still to come: at an act's last pad it says "See you tomorrow!" now and then. At home there's a sixth plate.
+"Who's the sixth plate for?" "For Unknown,of course."
 
 ### For whoever talks to people
 
 Nobody needs these. They're for the second look. The two people the player only
-hears of again on the Net: a lost Navi, once D is told, says "A little light showed
-me the way up!", and Chaud, the next time he's on the line after F: @C He came home
+hears of again on the Net: a lost Navi, once D is told, as GutsMan has it from him
+(built): "Some little light showed him the way!" And Chaud, the next time he's on the
+line after F: @C He came home
 for breakfast? / @L Yeah! He burned the eggs! / @C ...Lucky you.
 - **The Archiver, once, before he opens his file, after call 1.** I FILE CHIPS FOR
   DIVE GIFTS! / BUT NOBODY COMES FOR THEM! / @L Then where'd MINE come from? / NOT
-  ONE'S MISSING! And after E: / SOMEBODY CAME FOR THEM! / MY LIST SAYS UNKNOWN! / HE
+  ONE'S MISSING! And after E (built): / SOMEBODY CAME FOR THEM! / MY LIST SAYS UNKNOWN! / HE
   SAID THANKS!
 - **Lan's mother, from the first run on.** @O Another letter went to our old house.
   / @L Who still writes there? / @O Your father.
-- **Until A.** @O Lan? Did you water my plant? / @L Yeah! Every hour! / @O ...Every
+- **Until A** (built, any other day). @O Lan? Did you water my plant? / @L Yeah! Every hour! / @O ...Every
   hour. / @L You never said when to stop!
-- **After B.** @L Mom? What copies everything it sees? / @O You did. When you were
+- **After B** (built). @L Mom? What copies everything it sees? / @O You did. When you were
   two.
-- **After C.** @O You rang,Lan. You asked when I'd be home. / @L I didn't ring! / @O I
+- **After C** (built). @O You rang,Lan. You asked when I'd be home. / @L I didn't ring! / @O I
   know. I asked if you'd washed your hands. / @O You said yes right away.
-- **After E.** @O A letter came. To the RIGHT house. / @L It's a drawing! Nice duck! /
+- **After E** (built). @O A letter came. To the RIGHT house. / @L It's a drawing! Nice duck! /
   @O That's your father,Lan.
 - **After F, on a night Dad is home for dinner.** @O So your father got you a sitter.
   / @O To the wrong house. / @D? ...... / @O Eat your steak,dear.
-- **In town.** After A, a Net Dealer: There's a copy of my shop down there!? / With ME
-  in it!? / ...Is it busy? After E, Yai, who had caught him at two: @A An ADDRESS!?
+- **In town.** After A, the SubChip seller in AsterLand (built): There's a copy of my
+  shop down there!? / With ME in it!? / ...Is it busy? After E, Yai, who had caught him at two: @A An ADDRESS!?
   That's THREE! After F, Mayl: @Y It said UNKNOWN,so I picked up! / It asked if I had a
   minute! / I said sure. / ...It was so happy it hung up. The old lady, who said "I've
   never seen so many stars!" all through the first run: "I had my chair out already."
@@ -744,8 +765,9 @@ Navi) and the echo between the two radio relays.
   woman says whose they are.
 - **Past the first run before this was built:** calls 1 and 2 come alone, whenever
   they haven't been told, and B and the last fight wait for them. The gift's greeting
-  has the sentence on every dive. Once A is told, the lab's older scenes count as
-  told, so nobody hears "Then who's that?" after he's long home.
+  has the sentence on every dive. Once he's home the lab's older scenes are over
+  (built), so nobody hears "Just one!!" with him standing there, and the short net's
+  end is a look back.
 - **Never took the gift before call 1:** Lan says "No,the one who patched us up!" If
   he met neither, the call waits.
 - **Never deleted:** the night before the Nest has "@S Ready! ...We've never tried
@@ -780,7 +802,8 @@ Navi) and the echo between the two radio relays.
 | "Sorry! I'm late!" on the stage | A joke | He'll have to mean it once | D, F |
 | "...You're welcome." "I'm not waiting for him!" | An odd pause. A joke | Two small lies, one to be kind, one to be brave | B, the last fight |
 | The number twitches when the backup is tested. "It's already running!" | Alarm. A quick man | The two are one, and nobody started it | A |
-| The mark walks off the page | The shaking did it | It went by itself, before the shaking | the last fight |
+| The light hops off the page | The shaking did it, or a thief | It went by itself, before the shaking | the last fight |
+| "When he's home," | A man who was interrupted | Nobody has told it when it's done | D |
 | "Nobody's found a way back up yet!" | A lost Navi | Something will, with all it has | C |
 | "It's my turn to go home." "It's raising its hand!" | A threat. It strikes | A wish. It waves | D, call 9 |
 | "Your battle data makes copies here." (the sign in the Battle Lab) "My operator fell asleep... waiting for me." (a lost Navi) | A sign. A sad line | That's how it works. That's how it feels | for whoever thinks back |
@@ -913,7 +936,9 @@ The series asked its own time's questions, and these are ours. Nobody says a wor
 any of it, and it takes no side: the thing was started too early and left alone, and
 it's also the kindest one in the story. A child sees a small light that wants its dad.
 
-1. It starts before he has finished telling it what he wants (A).
+1. He tells it what he wants in plain words, with a please, at four in the morning, so
+   that he can go home. It says THINKING... and starts before he's done (A, built).
+   Everybody who has let a machine work for them overnight knows that page.
 2. It does what he said and not what he meant. Lan waters a plant every hour: "You never
    said when to stop!" (at home)
 3. A voice everybody knows, and it isn't him (built). Lan's mother has a test for that
@@ -925,7 +950,7 @@ it's also the kindest one in the story. A child sees a small light that wants it
 7. "It's already on your PET." "We didn't ask." is a joke in [last week's
    show](keynote.md) (built). After F it asks.
 8. A whole Net of perfect copies, and what gets hung on the wall is the crooked drawing
-   (E).
+   (E, built).
 9. Where copies lie on copies something goes strange, and nobody knows what.
 
 ## Still to build
@@ -934,45 +959,14 @@ it's also the kindest one in the story. A child sees a small light that wants it
 
 | File | Now | New |
 | --- | --- | --- |
-| `src/layer/reward_words.c` | "YOU'RE BACK,MEGAMAN!" and "I'M DR.HIKARI'S DIVE SUPPORT PROGRAM!" | "DR.HIKARI SENT ME!" in both, so that every player has read that sentence word for word |
-| `src/layer/service_words.c` | "DR.HIKARI SENT ME!", one of his three greetings | After call 8: "UNKNOWN SENT ME!" |
-| `src/director/reward_pick_text.c` | "FROM THE ARCHIVER" on a chip out of the file | "FROM THE ARCHIVE". He files them, he never sent one |
-| `src/director/home_words.c` | "I'M THE ARCHIVER! I FILE SPARE CHIPS FOR DIVE GIFTS!" | His lines after call 1 and after E, once, before the file opens |
-| `src/director/camp_words.c`, the opening | "Something's copying the Net. It took CentralArea." "There's a Nest,10 layers down. It's in there." | "...It's got one of our Navis." "We can see 10 layers down. It has a Nest there." |
-| the same, home after act 1 | "@S Just one!!" "@S It's stopped copying the Net." | After the first: "He says nobody was in there!" "...Which one says that?" "......" The second: "@S It let go of CentralArea!", since it goes on copying |
-| the same, the evening | "A whole area took it one night..." | "It copied a whole area in one night..." |
-| the same, the first deletion | "@D! Run the backup!!" | After it: "@S It's never been used!" "@D! RUN IT!!", then Lan's room |
-| the same, the night before | "Is the backup ready?" "@S Ready!" | "Is MegaMan's backup ready?" For whoever never fell: "@S Ready! ...We've never tried it." |
-| the same, the second signal moves | "...No. He's looking for someone." | After it: "@S ...Then what's looking for HIM?" and the small light a layer above his |
-| the same, the endless loss | "@S It's already running!" | After it: "@F ...Who started it?" |
-| `src/world/town_lines.c`, more Net below | "Whatever I'm hearing,it's down there." | "@D? I heard a voice down there." "@L Whose?" "@D~ ...I'm not sure yet." |
-| the same, somebody's calling | "@D+ ...You'll know him. Bring him home." | "@D? ...It's you,MegaMan." "@L HUH!? But he's right HERE!" "@D+ ...Bring him home." |
-| the same, after a won short net | "But something below it is still awake..." | After D: "@D+ It's made you a new one,Lan." |
-| the same, the first morning | The old lady, that morning only | All through the first run |
-| `src/director/other_words.c`, the gate | "You didn't send me any HP." "...No." "But you came back." "...Heh. That's Lan." | "...I was so angry,Lan." before the last of the three. After "That's Lan.": "Go on,then. I'll wait here." "@L What!? You're BOTH coming up!" |
-| the same, his second call | "I keep thinking about that battle." and "What's the last thing you remember?" | For both: "He raised his hand,so I waved back." "...It hurt." |
-| his first evening at the lab | A small light, and no word beside it | "What do you remember?" to "...I will.", and UNKNOWN beside the light |
-| `src/director/echo_words.c`, DarkMegaMan | "Taken by the core" on his card, "The core kept what was left of me." "...It sent you back?" "It gave me HeatMan's body,too!" | "Not quite himself". "@E ...I was gone. Then I wasn't." "@M ...In HeatMan's place!?" The voice loses the last box, it never got a body from anybody |
-| the same, the voice | "@M You're not him!" "@V ...Not who?" | "@V ...Lan?", since it never says a word it hasn't heard. And the first time: "...It just says UNKNOWN." |
-| the same, after D | "...That wasn't me,Lan." "It's still copying me." "...Don't answer it,Lan." "That's my voice,Lan." "What'd it see,Lan?" "That voice again..." "The core's pulling it in!" "@L Who ARE you!?" "But he's home..." "...Who are you?" "Stay away from Lan!" | "It wants to come,too." "It's playing me again." "@L Any time!" "It never forgets,Lan." "...Unknown saw something,Lan." "@M I'm not THAT dramatic!" "@M It's going back down." "@L You did it,Unknown!" "Just saying hello" "@L Loud and clear!" "@M It's waving again,Lan!" In its box the small light, not MegaMan's face |
 | `src/layer/glitch_words.c` | "It's quiet here now,Lan." | The first time instead: "@M ...It said "us",Lan." "@L Us WHO?" "@M ...I don't know." |
 | the same, `src/layer/layer_objs.c`, `src/scenes/title_summary_text.c` | "It's that copy again!" "...y-you... a-again...", never shown, and "GLITCH COPY" on the run's card | "It's that THING again!" with words out of the table above, shown, and "???" |
 | `src/layer/glitch_words.c`, at the pad | "@M Huh? I lost the signal!" | Once he's home, the first time: his three boxes |
 | the Glitch layer's sound | Only the song drags | One low note on its beat |
-| `src/director/camp_scenes.c`, the night before | 97 stands still, the clerk looks out of the window | It twitches as the backup is tested. The clerk turns to the wall |
-| `src/director/camp_endless.c`, the endless loss | The man types as he says "It's already running!" | Nobody touches a key |
-| `src/director/camp_paint.c`, `camp_screen.c` | | The grey spot on every wall from the first way home on. Not in the opening |
-| `src/director/keynote_words.c` | "@M ...It's from last week." | After it: "@M They still had our old address!" |
-| `src/director/story_words.c`, the Nest | "@M Something down here is copying everything..." "@L Hang on,MegaMan! Whatever it is,we'll find it!" | "@M ...There's nobody here." "@B Grrrr..." "@L There's SOMEBODY here!!" After B: "@L What growls down there?" "@M ...The page I keep at the bottom." For whoever has fought the beast: "@L Why's the beast always at the bottom?" "@E It puts the nice ones first." "@M ...And that's where I keep it." |
-| the same, and `src/layer/guardians.c` | "The bottom of the Net" and "Lair of the Cybeasts" on the Nest's cards | "As far as we can see" in the short net, "What it keeps at the bottom" |
-| `src/layer/super_lines.c` | "@D That beast's what's been copying everything!" | An honest mistake until A. After it: "@D It's awake! Put it back to sleep!" |
-| `src/layer/guardians.c` | "It copies everything" on its card | "The beast within". A card mustn't be wrong |
-| the exit pads | The picture darkens some 15 frames after he's gone (seen once, not measured) | It stands long enough for the light to come in |
-| `src/core/save.h` | 12 free marks for what's been told | This needs 21 or more, so a second word of them |
 | [the Glitch layer](glitch-layer.md), [the base camp](base-camp.md), [both of them](both-of-them.md) and the pages that say the beast is no copy | A Nest's copy that went wrong. The count is what the Net has of him | It isn't one. The second MegaMan wakes at the short net's end, falls, gets every page up to the battle he's found in, and has a log of his own from there. The count is how much of its picture is done |
 
-**Must stay as it is,** because it pays later: the opening but for the two boxes above,
-"...Nobody. I looked.", "Nobody's found a way back up yet!" (`npc_lines.c`), "Nobody's
+**Must stay as it is,** because it pays later: the opening, the gift's "DR.HIKARI SENT
+ME!", "...Nobody. I looked.", "Nobody's found a way back up yet!" (`npc_lines.c`), "Nobody's
 left down there,Lan. Nobody!" (`emblem_text.c`), "It's endless. Nobody finishes it."
 (`pet_text.c`), "The paths were all new. EVERY time!" (`town_lines.c`), "YOU'RE
 BACK,MEGAMAN!", "It's my turn to go home."
