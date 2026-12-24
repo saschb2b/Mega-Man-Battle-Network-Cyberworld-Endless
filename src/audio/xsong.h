@@ -62,13 +62,12 @@ int xsong_slot_holding(uint32_t header);
 uint32_t xsong_pack(int xrom, int song, uint32_t at, uint8_t *out, uint32_t room);
 /* As much of a ROM as a song is read from: `size` of its bytes from bus
  * address `at`, its song table's address, whose it is (XRomId, or a number
- * past those). Extra ROM `xrom` whole: empty where it is not read */
+ * past those) */
 typedef struct {
 	const uint8_t *data;
 	uint32_t at, size, table;
 	int id;
 } XsongPart;
-XsongPart xsong_part(int xrom);
 /* Room songs are laid out in, as it would stand from bus address `at`, and
  * how much of it they took */
 typedef struct {
