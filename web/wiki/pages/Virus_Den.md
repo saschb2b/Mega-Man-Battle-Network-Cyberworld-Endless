@@ -43,7 +43,7 @@ Leave a panel free in MegaMan’s row and play the chip. The partner takes the f
 - **Range 2** is Swordy’s sword, two panels ahead.
 - **Finds foe** reaches a foe wherever it stands.
 
-A miss is tried again for five seconds. The first foe a call deletes earns it one more strike. WindBox deals no damage. It blows for eight seconds, and a foe deleted in its wind counts as its knockout.
+A miss is tried again for five seconds. The first foe a call deletes earns it one more strike. WindBox deals no damage. Its wind moves every foe instead: V1, V3 and Rare blow them to the back column, V2, SP and Rare 2 pull them to the front. A foe deleted in the wind counts as its knockout.
 
 A partner on the field shows its HP and can be hit. Each partner keeps its HP between battles. At zero its chip reads **Resting** and stays out of the draw. Returning to Lan’s HP from a layer heals every partner.
 
@@ -59,6 +59,7 @@ The number on the chip is the whole strike’s, so Gunner’s shots and StarFish
 | Swordy | Range 2, and Finds foe as V3 and Rare 2 | 110 | 130 | 150 | 210 | 160 | 190 |
 | Quaker, HntdCndl, Puffy, ErthDrgn, BombCorn, HonyBmbr, DarkMech, SnakeArm, Cragger | Finds foe | 80 | 110 | 140 | 180 | 140 | 180 |
 | BigHat, Nghtmare | Finds foe | 100 | 130 | 160 | 200 | 160 | 200 |
+| WindBox | Blows, and Pulls as V2, SP and Rare 2 | 6 sec. | 8 sec. | 10 sec. | 12 sec. | 10 sec. | 12 sec. |
 
 ## Evolution
 

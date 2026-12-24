@@ -28,7 +28,6 @@
 enum { SEATS = 4, SLOTS = BN6_T1_COUNT + BN6_T3_COUNT };
 enum {
 	WINDOW = 300,     /* frames of the fight from the call in which a strike may begin */
-	WIND = PET_WIND_SECONDS * 60,   /* ... and in which a WindBox blows */
 	AGAIN = 120,      /* ... at least so many more after the first foe's deletion */
 	SWING = 60,       /* ... the last of them in which it strikes at an empty row */
 	OVERTIME = 200,   /* ... and what a strike begun in the last one may take */
@@ -220,7 +219,7 @@ static void arrived(Field *f, Caller *c, uint32_t o) {
 	c->body = o;
 	c->where = OUT;
 	c->age = c->quiet = 0;
-	c->until = partner_ai(chip) == PET_WINDBOX ? WIND : WINDOW;
+	c->until = partner_ai(chip) == PET_WINDBOX ? (uint16_t)(partner_wind(partner_form(chip)) * 60) : WINDOW;
 	c->hits = 0;
 	c->more = c->twice = c->spent = c->marked = c->stands = c->breaks = c->hurries = false;
 	f->of[slot_of(o)] = (uint8_t)(f->which + 1);

@@ -92,9 +92,12 @@ what it was worth.
 9. **It goes home in white, as it came,** with every part of it, and counts as
    no deletion. Only a pet out of HP explodes.
 
-WindBox takes no HP in BN6 either. It blows for eight seconds, and a foe
-deleted in its wind is its knockout, whoever landed the hit. Its goals in
-Grow say so.
+WindBox takes no HP in BN6 either. Its call is a wind that moves every foe:
+V1, V3 and Rare blow them to the back column, V2, SP and Rare 2 pull them
+to the front, as BN6's do. It lasts six seconds at V1 and two more with each
+form, up to twelve. The card says both, "Blows 6s" or "Pulls 8s". A foe
+deleted in the wind is the pet's knockout, whoever landed the hit, and its
+goals in Grow say so.
 
 ## What a call deals
 
@@ -106,7 +109,7 @@ Grow say so.
 | Swordy | two panels ahead, or the column in front; V3 and Rare 2 any foe | 110 | 130 | 150 | 210 | 160 | 190 |
 | Quaker, HntdCndl, Puffy, ErthDrgn, BombCorn, HonyBmbr, DarkMech, SnakeArm, Cragger | any foe | 80 | 110 | 140 | 180 | 140 | 180 |
 | BigHat, Nghtmare, a while on their way | any foe | 100 | 130 | 160 | 200 | 160 | 200 |
-| WindBox | any foe | wind | wind | wind | wind | wind | wind |
+| WindBox, a wind | every foe | blows 6 s | pulls 8 s | blows 10 s | pulls 12 s | blows 10 s | pulls 12 s |
 
 `src/core/xchips_partner.c` is the table. The card says the reach as BN6's
 own cards do: "Hits row", "Range 2", "Finds foe".
@@ -159,6 +162,8 @@ chip.
   sting for each of HonyBmbr's calls. It was made to be survived by MegaMan.
 - **No second strike at all.** It would have shut Rare 2's feat for every
   family whose attack hits one panel.
+- **One wind for every form.** A WindBox V2 has no more HP than a V1, so the
+  same eight seconds would have made growing it cost MB and bring nothing.
 
 The guardian band ([the core loop](core-loop.md), Phase 2) is still to be
 read from runs with a partner and runs without.
@@ -170,8 +175,9 @@ strike comes at a Sniper held on its panel, and reads the damage off its HP.
 All of them fail on the call 0.29.0 shipped with. It also holds a row family
 to its row, a call to its one extra strike and WindBox to its knockout.
 `test_partner_blows` in `tests/test_core.c` keeps the table in shape: each
-form stronger than the one before it, even shares between a strike's hits,
-nothing past 220, and no family without a number but WindBox.
+form stronger than the one before it (a WindBox's wind longer), even shares
+between a strike's hits, nothing past 220, and no family without a number
+but WindBox.
 
 In a battle the state says `called CHIP out hp N finishes N`, and `home`
 once it has left. With `CYBERWORLD_EMU_DEBUG=1` the log has a line for each

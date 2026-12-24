@@ -994,8 +994,9 @@ in front, strikes once for the power on its chip and goes home. Most
 hit along your row, so line it up like a Cannon. If nobody's there it
 waits a few seconds for someone to step in. The card tells you which:
 **Hits row**, **Range 2** or **Finds foe**. If it deletes a foe it gets
-one more go. WindBox blows for eight seconds instead, and whatever you
-delete in its wind counts as its knockout.
+one more go. WindBox doesn't strike. Its wind blows every foe to the back
+or pulls them to the front, depending on its form, and whatever you delete
+in it counts as its knockout.
 
 Each partner keeps its HP between battles. At zero its chip says
 **Resting** and stays out of the draw. The trip back to Lan's HP

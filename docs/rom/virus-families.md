@@ -123,8 +123,12 @@ virus's own or its AI data's, as the header says.
 *Sends out* is the type of the third kind's object that carries the hit,
 where nothing else is said. *First hit* counts frames from the spawn until a
 Mettaur held still in the virus's row first loses HP, its own AI left alone
-for 1500 frames. Four rows need a word:
+for 1500 frames. Five rows need a word:
 
+- A WindBox's only step, `0x0810E480` (`BN6_WINDBOX_BLOWS`), spawns a wind of
+  the kind its version's lowest bit gives. V1, V3 and Rare blow every foe to
+  the back column, V2, SP and Rare 2 pull them to the front, a Mettaur and a
+  held Sniper alike, for as long as it stands.
 - A BigHat's bomb falls three columns ahead of it in its own row
   (`0x08112A3C`), wherever its foe is.
 - A HonyBmbr lets its bees out once it is struck: `0x08113D1E`, its frame's

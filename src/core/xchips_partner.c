@@ -53,3 +53,8 @@ PartnerBlow partner_blow(int ai, int form) {
 	const Family *f = &family[ai];
 	return (PartnerBlow){ f->power[form], f->hits[form], f->reach[form] };
 }
+
+int partner_wind(int form) {
+	static const uint8_t seconds[PARTNER_FORMS] = { 6, 8, 10, 12, 10, 12 };
+	return form >= 0 && form < PARTNER_FORMS ? seconds[form] : 0;
+}

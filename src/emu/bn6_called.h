@@ -47,6 +47,9 @@
 #define BN6_HIT_FLINCHES      0x01        /* BN6_COLL_SETUP_ARG: the struck flinches, */
 #define BN6_HIT_FLASHES       0x02        /* ... and flashes after it, unharmed (BN6_COLL_FLASH) */
 
+#define BN6_WINDBOX_BLOWS     0x0810E480u /* a WindBox's first step: its wind (BN6_WIND_SPAWN) of the kind its version's lowest bit gives, 0 away from
+                                             it (V1, V3, Rare), 1 towards it (V2, SP, Rare2). It has no other */
+
 /* What a family's decision reads, in its AI data */
 #define BN6_AI_STEP           0x80        /* u8 the step it runs next, four apart (BN6_AI_NAVI_STATE, a Navi's) */
 #define BN6_AI_STEP_AT        0x82        /* u16 where in it */

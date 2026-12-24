@@ -7658,6 +7658,10 @@ static void test_pet_card(void) {
 	chips_call(id, 1, 0, 150);
 	chips_desc_lines(id, desc, sizeof desc);
 	CHECK(!strcmp(desc, "Rare2 Pet\nResting\nHP0/150"), "chips: a deleted partner needs to rest (%s)", desc);
+	id = partner_chip(PET_WINDBOX, PET_SP);
+	chips_call(id, 1, 90, 190);
+	chips_desc_lines(id, desc, sizeof desc);
+	CHECK(!strcmp(desc, "SP Pet\nPulls 12s\nHP90/190"), "chips: a WindBox says how long and which way (%s)", desc);
 }
 
 /* The chips' image (src/core/chips.c) over a made-up BN6 ROM without BN5's:
@@ -10155,6 +10159,8 @@ static void test_partner_blows(void) {
 			"family %d: a later form deals no more", ai);
 		CHECK(power[PET_V1] >= 60 && power[PET_SP] <= 220 && power[PET_RARE2] <= 220, "family %d: %d to %d, past a Navi chip's", ai, power[PET_V1], power[PET_SP]);
 	}
+	CHECK(partner_wind(PET_V1) < partner_wind(PET_V2) && partner_wind(PET_V2) < partner_wind(PET_V3) && partner_wind(PET_V3) < partner_wind(PET_SP) &&
+	      partner_wind(PET_RARE) < partner_wind(PET_RARE2), "a later WindBox blows no longer");
 }
 
 /* The battle data on virus families (docs/game/battle-lab.md, The gauge):

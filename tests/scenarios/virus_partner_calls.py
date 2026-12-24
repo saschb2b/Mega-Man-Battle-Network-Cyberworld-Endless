@@ -70,3 +70,11 @@ MANY['wind'] = dict(
         ('expect', 'called~816 out'), ('expect', 'called~finishes 0'),
         ('repeat', 'press B; wait 12', 'called~finishes 1', 12), ('expect', 'called~816 out'),
     ])
+MANY['wind-pulls'] = dict(
+    GUARDS="WindBox V2's wind pulls a foe to the front column and holds it there for eight seconds, as its chip says, at no HP.",
+    START=START,
+    STEPS=called(817, f'{SNIPER}@62') + [
+        ('repeat', 'press B; wait 20', 'foeshurt=4', 6), ('keep', 'enemyhp'),       # (a foe's column shows once it is hurt)
+        ('do', 'wait 280'), ('expect', 'called~817 out hp 130'), ('expect', 'foeshurt=4'),
+        ('repeat', 'wait 20', 'called~817 home', 12), ('same', 'enemyhp'),
+    ])

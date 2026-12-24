@@ -28,9 +28,13 @@ static inline int partner_form(int chip) { return (chip - PARTNER_FIRST) % PARTN
  * ahead in its own row. */
 enum { PET_ANY = 0, PET_NEAR = 2, PET_ROW = 6 };
 enum { PET_HEADYA = 3, PET_WINDBOX = 9, PET_HONYBMBR = 22, PET_DARKMECH = 25 };
-enum { PET_WIND_SECONDS = 8 };   /* the time a WindBox blows */
 typedef struct { uint8_t power, hits, reach; } PartnerBlow;
 PartnerBlow partner_blow(int ai, int form);
+/* A WindBox's wind: the seconds it lasts, and whether it draws the foes to
+ * the front, as BN6's V2, SP and Rare2 do (BN6_WINDBOX_BLOWS), where the
+ * others push them back. */
+int partner_wind(int form);
+static inline bool partner_pulls(int form) { return form & 1; }
 
 static inline int partner_mb(int form) {
 	static const uint8_t mb[PARTNER_FORMS] = { 4, 8, 12, 20, 12, 20 };

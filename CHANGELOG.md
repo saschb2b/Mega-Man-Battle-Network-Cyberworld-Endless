@@ -140,8 +140,8 @@ Lan's friends come along.
   partner strikes as soon as it stands there, for the power on its chip,
   and goes home. The chip tells you where it reaches: your row, two panels
   or a foe anywhere. With nobody in the row it waits for one, and a miss is
-  tried again. The first foe it deletes earns it one more strike. WindBox
-  blows for eight seconds, and what you delete in its wind counts as its
+  tried again. The first foe it deletes earns it one more strike. WindBox's
+  wind lasts longer with every form, and what you delete in it counts as its
   knockout. You see its HP under it, MegaMan and Lan tell you when it has
   earned a feat, and Grow shows what the next form is worth. Most of them
   hit harder now. Some, like Gunner Rare 2 and DarkMech, were worth more
