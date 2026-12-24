@@ -146,6 +146,9 @@ songs, a run's song from it and any of BN5's (`music_ds_plays`) go on by themsel
 NetBattle from the Net Square its own cores' sound: there
 nothing is carried. A song given back goes only to the game as it was
 taken; one loaded meanwhile (a test battle's snapshot) keeps its own.
+A song counts as playing from MPlayStart on, when its first track is to
+start and the player's status is still 0. Options' [BN5 music](../../multirom/music.md#bn5s-music-from-the-gba)
+begins one like that while the core is held.
 
 The two run the same code byte for byte, so the song comes back where
 the game would have had it. Measured on 14 November 2026 with the
