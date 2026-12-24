@@ -5,14 +5,17 @@
 
 #include <stdio.h>
 #include "save.h"
+#include "xchips_text.h"
 
 const char *setup_partner_note(char *buf, size_t n, int ai, int editing) {
 	if (editing) return "Choose a chip code.|{A}Keep {B}Undo";
-	if (!ai) return "{<>}Bring one from your card|One Mega slot. 4 sec.";
+	if (!ai) return "{<>}Bring one from your card|Its chip takes a Mega slot.";
 	const PartnerHistory *h = &profile.den[ai];
 	int form = partner_home_form(ai);
 	if (!h->runs) {
-		snprintf(buf, n, "%s   1 Mega   %dMB|Call time   4 sec.|{A}Pick code", partner_rank(form), partner_mb(form));
+		char call[32];
+		xchips_text_call(call, sizeof call, ai, form);
+		snprintf(buf, n, "%s   1 Mega   %dMB|%s|{A}Pick code", partner_rank(form), partner_mb(form), call);
 		return buf;
 	}
 	snprintf(buf, n, "%s   1 Mega   %dMB|%u calls   %u KOs|{A}Pick code", partner_rank(form), partner_mb(form),

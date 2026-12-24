@@ -1,5 +1,5 @@
 /* A call is a single Mega chip. Its id also carries the form to another
- * core, including a replay. See docs/game/virus-partner.md. */
+ * core, including a replay. See docs/game/virus-partner-call.md. */
 #ifndef CW_XCHIPS_PARTNER_H
 #define CW_XCHIPS_PARTNER_H
 #include <stdbool.h>
@@ -21,6 +21,17 @@ static inline int partner_ai(int chip) {
 	return partner_family(ai) ? ai : 0;
 }
 static inline int partner_form(int chip) { return (chip - PARTNER_FIRST) % PARTNER_FORMS; }
+/* What a call does (xchips_partner.c): the damage its attack deals in all,
+ * which the chip shows (0: a WindBox's wind, which deals none), the hits
+ * that share it (a HonyBmbr sends more bees than that), and the foes it
+ * reaches: PET_ANY wherever they stand, else those at most so many columns
+ * ahead in its own row. */
+enum { PET_ANY = 0, PET_NEAR = 2, PET_ROW = 6 };
+enum { PET_HEADYA = 3, PET_WINDBOX = 9, PET_HONYBMBR = 22, PET_DARKMECH = 25 };
+enum { PET_WIND_SECONDS = 8 };   /* the time a WindBox blows */
+typedef struct { uint8_t power, hits, reach; } PartnerBlow;
+PartnerBlow partner_blow(int ai, int form);
+
 static inline int partner_mb(int form) {
 	static const uint8_t mb[PARTNER_FORMS] = { 4, 8, 12, 20, 12, 20 };
 	return form >= 0 && form < PARTNER_FORMS ? mb[form] : 0;

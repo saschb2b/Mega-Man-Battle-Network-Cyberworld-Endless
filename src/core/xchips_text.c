@@ -42,11 +42,22 @@ const char *partner_rank(int form) {
 	return form >= 0 && form < PARTNER_FORMS ? names[form] : "";
 }
 
+/* (as BN6's own cards say it: LongSwrd "Range 2") */
+const char *xchips_text_reach(int reach) { return reach == PET_ANY ? "Finds foe" : reach == PET_NEAR ? "Range 2" : "Hits row"; }
+
 /* The native Folder and Pack cards have three rows of nine cells. */
-void xchips_text_partner(char lines[3][16], int form, int hp, int max) {
-	snprintf(lines[0], 16, "Virus Pet");
-	if (hp) snprintf(lines[1], 16, "%-5s  4s", partner_rank(form));
-	else snprintf(lines[1], 16, "Resting");
+void xchips_text_partner(char lines[3][16], int chip, int hp, int max) {
+	PartnerBlow b = partner_blow(partner_ai(chip), partner_form(chip));
+	snprintf(lines[0], 16, "%s Pet", partner_rank(partner_form(chip)));
+	if (!hp) snprintf(lines[1], 16, "Resting");
+	else if (b.power) snprintf(lines[1], 16, "%s", xchips_text_reach(b.reach));
+	else snprintf(lines[1], 16, "Blows %ds", PET_WIND_SECONDS);
 	if ((unsigned)max > 999 || (unsigned)hp > 999) snprintf(lines[2], 16, "HP %d", hp);
 	else snprintf(lines[2], 16, "HP%s%d/%d", max < 100 ? " " : "", hp, max);
+}
+
+void xchips_text_call(char *out, size_t n, int ai, int form) {
+	PartnerBlow b = partner_blow(ai, form);
+	if (b.power) snprintf(out, n, "Power %d   %s", b.power, xchips_text_reach(b.reach));
+	else snprintf(out, n, "Blows for %d sec.", PET_WIND_SECONDS);
 }

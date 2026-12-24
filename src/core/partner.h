@@ -9,7 +9,7 @@ enum { CARE_PET = 1, CARE_FETCH = 2, CARE_SONG = 4, CARE_POND = 8 };
 enum { CARE_NEEDED = 2, RARE_FINISHES = 3 };
 enum { FEAT_WIN = 1, FEAT_BOSS = 2, FEAT_LAST = 4 };
 enum { PET_LOST = 1, PET_WON, PET_LEFT };
-enum { PET_HURT = 2 };   /* 1 was an old checkpoint's growth notice */
+enum { PET_HURT = 2, PET_PROUD = 4 };   /* PartnerRun.notice, what the map is to hear of it: deleted; a feat of its own (1 was an old checkpoint's growth notice) */
 
 typedef struct {
 	uint8_t care, food, feats, rare, selected;

@@ -7647,13 +7647,17 @@ static void test_pet_card(void) {
 		"chips: Mettaur and Gunner share a heart icon");
 	CHECK(get32(chips_record(id) + BN6_CHIP_IMAGE_PTR) == get32(chips_record(1) + BN6_CHIP_IMAGE_PTR),
 		"chips: a call on an empty test drop table keeps the source picture");
+	const uint8_t *wind = chips_record(partner_chip(PET_WINDBOX, PET_V1));
+	CHECK(get16(chips_record(id) + BN6_CHIP_ATTACK_POWER) == partner_blow(1, PET_RARE2).power && (chips_record(id)[BN6_CHIP_EFFECT_FLAGS] & BN6_CHIP_SHOWS_POWER),
+		"chips: a call shows what it deals");
+	CHECK(!get16(wind + BN6_CHIP_ATTACK_POWER) && !(wind[BN6_CHIP_EFFECT_FLAGS] & BN6_CHIP_SHOWS_POWER), "chips: a WindBox's call shows no power");
 	CHECK(chips_call(id, 1, 150, 150) && chips_record(id)[BN6_CHIP_CODES] == 1, "chips: live call uses B");
 	char desc[64];
 	chips_desc_lines(id, desc, sizeof desc);
-	CHECK(!strcmp(desc, "Virus Pet\nRare2  4s\nHP150/150"), "chips: VP info fits three nine-cell rows (%s)", desc);
+	CHECK(!strcmp(desc, "Rare2 Pet\nHits row\nHP150/150"), "chips: VP info fits three nine-cell rows (%s)", desc);
 	chips_call(id, 1, 0, 150);
 	chips_desc_lines(id, desc, sizeof desc);
-	CHECK(!strcmp(desc, "Virus Pet\nResting\nHP0/150"), "chips: a deleted partner needs to rest (%s)", desc);
+	CHECK(!strcmp(desc, "Rare2 Pet\nResting\nHP0/150"), "chips: a deleted partner needs to rest (%s)", desc);
 }
 
 /* The chips' image (src/core/chips.c) over a made-up BN6 ROM without BN5's:
@@ -10135,6 +10139,24 @@ static void test_area_views(void) {
 	}
 }
 
+/* What each family's call deals: a step up a form, its hits even shares of
+ * what the chip shows, a V1's about a Navi chip's V1, an SP's its SP. */
+static void test_partner_blows(void) {
+	for (int ai = 0; ai <= PARTNER_FAMILIES + 1; ++ai) {
+		int power[PARTNER_FORMS];
+		for (int f = 0; f < PARTNER_FORMS; ++f) {
+			PartnerBlow b = partner_blow(ai, f);
+			power[f] = b.power;
+			if (partner_family(ai) && ai != PET_WINDBOX) CHECK(b.hits && !(b.power % b.hits), "family %d form %d: %d hits share %d", ai, f, b.hits, b.power);
+			else CHECK(!b.power && !b.hits, "family %d form %d deals %d", ai, f, b.power);
+		}
+		if (!partner_family(ai) || ai == PET_WINDBOX) continue;
+		CHECK(power[PET_V1] < power[PET_V2] && power[PET_V2] < power[PET_V3] && power[PET_V3] < power[PET_SP] && power[PET_RARE] < power[PET_RARE2],
+			"family %d: a later form deals no more", ai);
+		CHECK(power[PET_V1] >= 60 && power[PET_SP] <= 220 && power[PET_RARE2] <= 220, "family %d: %d to %d, past a Navi chip's", ai, power[PET_V1], power[PET_SP]);
+	}
+}
+
 /* The battle data on virus families (docs/game/battle-lab.md, The gauge):
  * a run's deletions wait in its tally and join the profile at its end, a
  * family complete at DATA_COMPLETE of any version, its versions those
@@ -10172,7 +10194,11 @@ static void test_partner_fork(void) {
 	partner_battle(partner_current(), 42, 1, 1, FEAT_WIN);
 	partner_battle(partner_current(), 42, 1, 1, FEAT_WIN);
 	CHECK(!partner_change(1, PET_RARE2), "separate finishes are not a double");
-	partner_battle(partner_current(), 40, 1, 2, FEAT_WIN);
+	partner_run()->notice = 0;
+	partner_battle(partner_current(), 0, 1, 2, FEAT_WIN);
+	CHECK(partner_run()->notice == (PET_HURT | PET_PROUD), "deleted in the battle of its double finish: the map hears both");
+	partner_rest();
+	CHECK(partner_run()->notice == PET_PROUD, "home takes the worry alone back");
 	CHECK(partner_change(1, PET_RARE2) && partner_current() == 773 && partner_best(1) == PET_RARE2, "a Rare double finish");
 	CHECK(partner_change(1, PET_V2) && partner_best(1) == PET_RARE2, "the Square keeps the highest form");
 	CHECK(partner_change(1, PET_SP) && partner_home_form(1) == PET_SP, "choosing a learned form persists");
@@ -10213,6 +10239,7 @@ static void test_virus_partner(void) {
 	      "returning home brings a resting partner back without a late warning");
 	CHECK(!partner_rest().ai, "no recovery cue when already well");
 	partner_battle(chip, 27, 1, 1, FEAT_WIN);
+	CHECK(partner_run()->notice == PET_PROUD, "its first KO in a win is told");
 	partner_care(1, CARE_PET);
 	partner_care(1, CARE_PET);
 	g->food = 4;
@@ -10236,6 +10263,7 @@ static void test_virus_partner(void) {
 	CHECK(partner_current() == 769 && t->hp == 60 && !t->calls && profile.den[1].runs == 1 &&
 	      profile.den[1].calls == 5 && profile.den[1].finishes == 2, "full strength in a new run, fresh tally");
 	test_partner_fork();
+	test_partner_blows();
 	profile.den[23].high = PET_RARE;
 	profile.den[23].forms = 19;
 	partner_choose(23, 2);

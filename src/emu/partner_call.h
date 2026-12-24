@@ -1,4 +1,4 @@
-/* The one chip that calls a BtlrCard virus. See docs/game/virus-partner.md. */
+/* The one chip that calls a BtlrCard virus. See docs/game/virus-partner-call.md. */
 #ifndef CW_PARTNER_CALL_H
 #define CW_PARTNER_CALL_H
 #include <stdbool.h>
@@ -6,7 +6,7 @@
 
 typedef struct {
 	uint16_t chip, hp, calls, finishes;
-	bool live, navi;
+	bool navi, out;   /* a Navi among its finishes; still on the field */
 } PartnerResult;
 
 bool partner_call_install(void);
