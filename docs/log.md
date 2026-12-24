@@ -1,6 +1,9 @@
 # The knowledge base's log
 
 ## 2026-12-24
+* **Update**: game/unknown.md (what it draws at the end of the run it got its name on, the corner it leaves empty, what its raised hand was, what was after the other MegaMan as he fell, a letter and the Archiver).
+* **Update**: game/unknown-caller.md (built up to call 10), game/base-camp.md (one more scene, a sheet on the lab's wall), world/home/mom.md (a letter to the right house).
+* **Update**: code/director.md (camp_drawing.c), code/tests.md (what_it_drew.py), devtools/dev-menu.md and devtools/scenarios.md (scene 23, `storynoted` 2000 to 8000, `storycall` 8, `momheard` 32, `campdraws`, `campdrawn`).
 * **Update**: game/unknown.md (the morning it has stopped, the last fight with a light in a guardian's body, the lab's door and the end of Dad's sentence, a babysitter, its name, what everybody says after that).
 * **Update**: game/unknown-caller.md (built up to its name; the body in the last fight is the one the dive had for that place, so no seed changes), game/base-camp.md (two more scenes, the lamp on his desk, the light on the pad in time), game/both-of-them.md (they answer the voice), game/bosses/sequence.md (a light in the arena, state by state).
 * **Update**: code/director.md (boss_caller.c, camp_door.c), code/tests.md (at_the_door.py), devtools/dev-menu.md and devtools/scenarios.md (scenes 21 and 22, `storynoted` 200 to 1000 and 10000000, `storycall` 7, `caller`, `callerlight`, `campholds`, `camplamp`).
