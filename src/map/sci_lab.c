@@ -23,8 +23,8 @@ enum { W = SCI_LAB_W, H = SCI_LAB_H, OX = 112, TW = W / 8, TH = H / 8, CELLS = T
 /* 256 inks each: the lab BN5's Dr. Hikari works in, the room of its
  * mainframe, its lobby, the control room of BN4's NAXA; and ours */
 enum { DESK = 0, MAIN = 256, LOBBY = 512, NAXA = 768, OURS = 1024, INKS = OURS + 64 };
-enum { BANDS = 12, CITY = OURS + 3 * BANDS, CITY_LIT, SCREEN, SCREEN_LINE, LAMP, LAMP_BULB = LAMP + 4, LAMP_INKS = 9 };
-_Static_assert(LAMP + LAMP_INKS <= INKS, "Too many inks of ours");
+enum { BANDS = 12, CITY = OURS + 3 * BANDS, CITY_LIT, SCREEN, SCREEN_LINE, LAMP, LAMP_BULB = LAMP + 4, LAMP_INKS = 9, CRAYON = LAMP + LAMP_INKS };
+_Static_assert((int)CRAYON < (int)INKS, "Too many inks of ours");
 
 typedef struct {
 	AreaSrc src;
@@ -166,6 +166,7 @@ static void our_inks(Lab *r, int hour) {
 	r->ink[SCREEN] = rgb555(24, 72, 120);
 	r->ink[SCREEN_LINE] = rgb555(120, 232, 240);
 	for (int k = 0; k < LAMP_INKS; ++k) r->ink[LAMP + k] = rgb555(lamp[k][0], lamp[k][1], lamp[k][2]);
+	r->ink[CRAYON] = rgb555(224, 120, 32);
 }
 
 static int sill(int u) { return u >= BAY && u < BAY_END ? SILL : foot(u) - SILL_UP; }
@@ -309,6 +310,18 @@ static void desk_lamp(Lab *r) {
 	}
 }
 
+/* On the wall over it, by the chart: the crew as somebody drew them who
+ * had not drawn before (unknown.md), on a sheet that falls as the wall does */
+static void drawing(Lab *r) {
+	static const char *const rows[] = {
+		"oooooooooooooooooooo", "oWWWWWWWWWWWWWWWWWWo", "oWWWWWWWWWWyyWWWWWWo", "oWyyWWyyWWyWWyWWyyWo", "oWyyWWyyWWyWWyWWyyWo", "oWWyWWWyWWWyyWWWyWWo",
+		"oWyyyWyyyWyyyyWyyyWo", "oWWyWWWyWWWyyWWWyWWo", "oWyWyWyWyWWyyWWyWyWo", "oWWWWWWWWWyWWyWWWWWo", "oWWWWWWWWWyWWyWWWWWo", "oWWWWWWWWWWWWWWWWWWo", "oooooooooooooooooooo",
+	};
+	enum { U = 31, V = 219, PAPER = LAMP + 1, EDGE = LAMP + 3, ROWS = sizeof rows / sizeof *rows };
+	for (int k = 0; k < ROWS; ++k) for (int i = 0; rows[k][i]; ++i)
+		dot(r, U + i, V + k + i / 2, rows[k][i] == 'y' ? CRAYON : rows[k][i] == 'W' ? PAPER : EDGE);
+}
+
 static void his_corner(Lab *r) {
 	static const uint8_t room[] = { 1, 2, 3, 4, 39, 40, 41, 42, 43, 44, 45, 46, 101, 0 };
 	static const uint8_t wall[] = { 39, 40, 41, 44, 0 };
@@ -349,7 +362,7 @@ static bool from(Lab *r, int slot, int group, int number, int inks) {
 	return true;
 }
 
-static bool compose(Lab *r, int hour) {
+static bool compose(Lab *r, int hour, bool drawn) {
 	static const uint8_t chart_wall[] = { 9, 0 };
 	our_inks(r, hour);
 	if (!from(r, SLOT_BN5, 0x01, 4, LOBBY)) return false;
@@ -368,6 +381,7 @@ static bool compose(Lab *r, int hour) {
 	shade_oval(r, 272, 206, 40, 14);
 	for (int k = 1; k < 17; ++k) for (int u = 108 + k; u < 214 + k; ++u) shade(r, u, foot(u) + k);
 	his_corner(r);
+	if (drawn) drawing(r);
 	sofas(r);
 	return true;
 }
@@ -510,12 +524,12 @@ static bool install(uint32_t desc, const Tiles *t, const Colours *p) {
 	return true;
 }
 
-static bool built(int group, int number, int hour) {
+static bool built(int group, int number, int hour, bool drawn) {
 	uint32_t desc, coord;
 	Lab *r = calloc(1, sizeof *r);
 	Colours *p = calloc(1, sizeof *p);
 	Tiles *t = calloc(1, sizeof *t);
-	bool ok = r && p && t && area_src_slots(group, number, &desc, &coord) && compose(r, hour & 3) && colours(r, p) && cut(r, p, t);
+	bool ok = r && p && t && area_src_slots(group, number, &desc, &coord) && compose(r, hour & 3, drawn) && colours(r, p) && cut(r, p, t);
 	if (r) area_src_free(&r->src);
 	free(r);
 	if (ok) {
@@ -528,11 +542,11 @@ static bool built(int group, int number, int hour) {
 	return ok;
 }
 
-bool sci_lab_install(int group, int number, int hour) {
-	if (built(group, number, hour)) return true;
+bool sci_lab_install(int group, int number, int hour, bool drawn) {
+	if (built(group, number, hour, drawn)) return true;
 	/* (a PSP with the three ROMs may have less left than this takes) */
 	netmap_forget();
-	if (built(group, number, hour)) return true;
+	if (built(group, number, hour, drawn)) return true;
 	fprintf(stderr, "sci_lab: the room could not be built\n");
 	return false;
 }

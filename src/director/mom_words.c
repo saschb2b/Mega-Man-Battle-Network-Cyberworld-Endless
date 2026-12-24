@@ -107,6 +107,8 @@ static const char watered_line[] = "@O Lan? Did you water my plant?|@L Yeah! Eve
 
 const char mom_copies[] = "@L Mom? What copies everything it sees?|@O You did. When you were two.";
 const char mom_rang[] = "@O You rang,Lan. You asked when I'd be home.|@L I didn't ring!|@O I know. I asked if you'd washed your hands.|@O You said yes right away.";
+/* (chore_lines' picture) */
+const char mom_letter[] = "@O A letter came. To the RIGHT house.|@L It's a drawing! Nice duck!|@O That's your father,Lan.";
 
 /* `line` with his name in it, where it has room for one */
 static const char *named(const char *line, const char *name) {
@@ -128,11 +130,11 @@ const char *mom_mind(const MomKnows *m, int k) {
 	const char *mind[6];
 	int n = 0;
 	if (m->call > TOWN_CALL_NONE && m->call < (int)(sizeof calls / sizeof *calls) && calls[m->call]) mind[n++] = calls[m->call];
-	if (m->copies || m->rang) mind[n++] = m->copies ? mom_copies : mom_rang;
+	if (m->copies || m->rang || m->letter) mind[n++] = m->copies ? mom_copies : m->rang ? mom_rang : mom_letter;
 	if (dive_words(m)) mind[n++] = dive_words(m);
 	if (!m->seen && m->hour != MOM_NIGHT) mind[n++] = m->mailed ? front_row : mirror_line;
 	else if (m->recorded) mind[n++] = kitchen_line;
-	if (m->hour != MOM_NIGHT) mind[n++] = (m->runs + m->beaten) % 2 ? watered_line : letters_line;
+	if (m->hour != MOM_NIGHT) mind[n++] = m->moved || (m->runs + m->beaten) % 2 ? watered_line : letters_line;
 	return k < n ? mind[k] : NULL;
 }
 

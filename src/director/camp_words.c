@@ -193,6 +193,18 @@ static const char *const said[CAMP_LINES] = {
 	/* (SAY_LOOKED, word for word) */
 	[SAY_YOUR_LAMP] = "@F Doctor... Who left your lamp on?|" "@E ...Nobody. I looked.",
 
+	/* (that night a third time: SAY_WHICH, SAY_I_AM and SAY_CUT_IT, as it was there for them) */
+	[SAY_IT_DRAWS] = "@F It's drawing! That's us!|" "@F ...Who's missing?",
+	[SAY_WAS_ASLEEP] = "@M ...Me. I was asleep at Lan's.",
+	[SAY_OLD_HOUSE] = "@L That's our OLD house! We MOVED,Dad!",
+	[SAY_ADDRESS] = "@D~ ...I never changed the address.",
+	[SAY_THAT_WAS_YOU] = "@S The second one... That was YOU!?",
+	[SAY_IT_IS_SIR] = "@V I am,sir!",
+	[SAY_MINES_MINE] = "@S ...Then mine's MINE!!",
+	[SAY_SHUT_THE_DOOR] = "@D~ ...It was at the door. And I shut it.",
+	[SAY_IS_THAT_IT] = "@L What's that? Is that Unknown,too?",
+	[SAY_NOT_UNKNOWN] = "@E ...That's not Unknown.",
+
 	/* (who's lost, and what his team tried: the friend it takes is the one
 	 * he calls next, duty_words.c) */
 	[SAY_FOR_ROLL] = "@F He hung up again!|" "@S That's nine so far!|" "@D? ...We need someone who'll wait.",
@@ -242,7 +254,7 @@ static const char *const read[CAMP_READS] = {
 	[READ_WATCH] = "Please watch over MegaMan.|", [READ_BRING] = "If he's lost,bring him home.|", [READ_THIRD] = "When he's home,",
 	[READ_REST] = "come home.", [READ_DONE] = "DONE", [READ_FIVE] = "5:00 A.M.",
 	[READ_STARTED] = "BACKUP", [READ_BY] = "STARTED BY",
-	[READ_NO_END] = "--", [READ_UNKNOWN] = "UNKNOWN", [READ_THE] = "THE", [READ_ENDLESS] = "ENDLESS NET", [READ_SKIP] = "SKIP", [READ_CAMP] = "Dad's lab",
+	[READ_NO_END] = "--", [READ_UNKNOWN] = "UNKNOWN", [READ_ITS_NAME] = "UNKNOWN.EXE", [READ_THE] = "THE", [READ_ENDLESS] = "ENDLESS NET", [READ_SKIP] = "SKIP", [READ_CAMP] = "Dad's lab",
 };
 
 const char *camp_word(int word) {

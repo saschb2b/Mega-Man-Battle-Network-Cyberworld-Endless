@@ -69,7 +69,7 @@ static MomKnows knows(void) {
 		.guardian = navi ? guardian(navi)->name : NULL, .beaten = run.bosses_beaten,
 		.seen = keynote_seen(), .mailed = keynote_offered() > 0, .recorded = V.recorded, .call = town_call,
 		.five = other_home() && !(profile.mom & MOM_FIVE), .copies = story_told(CAMP_ALBUM) && !(profile.mom & MOM_COPIES),
-		.rang = story_told(CAMP_RISES) && !(profile.mom & MOM_RANG) };
+		.rang = story_told(CAMP_RISES) && !(profile.mom & MOM_RANG), .letter = story_told(CAMP_DREW) && !(profile.mom & MOM_LETTER), .moved = story_told(CAMP_DREW) };
 }
 
 static bool say(const char *words) { return talk_start(words, FACE_MOM); }
@@ -124,7 +124,7 @@ static void answer(bool husband) {
 	const char *mind = V.asked++ % 2 || door ? NULL : mom_mind(&m, V.mind);
 	if (mind && say(mind)) {
 		++V.mind;
-		if (mind == mom_copies || mind == mom_rang) once(mind == mom_copies ? MOM_COPIES : MOM_RANG);
+		if (mind == mom_copies || mind == mom_rang || mind == mom_letter) once(mind == mom_copies ? MOM_COPIES : mind == mom_rang ? MOM_RANG : MOM_LETTER);
 	} else if (mind) return;
 	else if (walks && !door) say(mom_walking_words(V.walking++));
 	else say(mom_chore_words(&m, at, V.chore[at]++));
@@ -233,5 +233,5 @@ void home_mom_describe(FILE *f) {
 	mom_place(&x, &y);
 	fprintf(f, "mom %s %s at %d %d\nmomasked %d told %d dined %d\n", names[at], walks ? "walks" : "busy", x, y, V.asked,
 		(profile.mom & MOM_TOLD) != 0, (profile.mom & MOM_DINED) != 0);
-	fprintf(f, "momfive %d\nmomheard %d\ndad %s\ntv %s\n", (profile.mom & MOM_FIVE) != 0, profile.mom & (MOM_COPIES | MOM_RANG), mom_husband_home() ? "home" : "out", home_mom_records() ? "keynote" : "opening");
+	fprintf(f, "momfive %d\nmomheard %d\ndad %s\ntv %s\n", (profile.mom & MOM_FIVE) != 0, profile.mom & (MOM_COPIES | MOM_RANG | MOM_LETTER), mom_husband_home() ? "home" : "out", home_mom_records() ? "keynote" : "opening");
 }

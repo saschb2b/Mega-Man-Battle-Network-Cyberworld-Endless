@@ -11,6 +11,7 @@
 #include "bn6_expression.h"
 #include "bn6_fields.h"
 #include "bn6_pet.h"
+#include "camp_drawing.h"
 #include "camp_stage.h"
 #include "camp_words.h"
 #include "cinema.h"
@@ -36,6 +37,7 @@ static void shots_shut(void) {
 	camp_fall_drop();
 	camp_areas_drop();
 	camp_album_drop();
+	camp_drawing_drop();
 	camp_screen_drop();
 }
 
@@ -142,14 +144,14 @@ static void ramp_to(CampRamp *r, int to, int frames) {
 
 /* The pictures' own sounds: a floor fallen through, a file opened, a letter
  * of a name or typed, a hop of the light's, a page, one it lets go of, a
- * blip's note, a layer less */
+ * line it begins, a blip's note, a layer less */
 static void screens_tick(void) {
 	int row = ++camp.page_t - CAMP_FILE_FROM, letter = ++camp.wall_t;
 	++camp.row_t;
 	if (camp.shot == SHOT_FALLS && camp_fall_passes(camp.shot_t)) camp_sound(BN6_SOUND_PASSES);
 	if (camp.page == PAGE_FILES && row >= 0 && row % CAMP_FILE_FRAMES == 0 && row / CAMP_FILE_FRAMES < CAMP_FILES) camp_sound(BN6_SOUND_CURSOR);
 	if (camp.wall == WALL_NAME && letter % CAMP_LETTER_FRAMES == 0 && letter / CAMP_LETTER_FRAMES < CAMP_BLOCKS) camp_sound(BN6_SOUND_CURSOR);
-	if (camp_typed_key() || camp_typed_step() || camp_started_key() || camp_door_lets_go()) camp_sound(BN6_SOUND_TYPE);
+	if (camp_typed_key() || camp_typed_step() || camp_started_key() || camp_door_lets_go() || camp_drawing_strokes()) camp_sound(BN6_SOUND_TYPE);
 	if (camp_album_lands()) camp_sound(BN6_SOUND_CURSOR);
 	if (camp_screen_ping() || camp_deep_passes()) camp_sound(BN6_SOUND_PING);
 }
@@ -172,8 +174,9 @@ static void clocks(void) {
 	ramp(&camp.lamp);
 	ramp(&camp.deep);
 	screens_tick();
-	/* (one of the two: the album has the area among its pages) */
+	/* (one of the three: the album has the area among its pages, and what is drawn shows neither) */
 	if (in_lab() && (camp.scene == CAMP_ALBUM || camp.scene == CAMP_DOOR)) camp_album_make();
+	else if (in_lab() && camp.scene == CAMP_DREW) camp_drawing_make();
 	else if (in_lab()) camp_areas_make();
 	if (camp.making) camp.making = !camp_aim_make() || !camp_fall_make();
 }

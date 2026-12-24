@@ -32,11 +32,11 @@ bool camp_room_here(void) { return emu_read8(BN6_MAP_GROUP) == CAMP_GROUP && emu
 
 void camp_room_frame(void) { indoors_shut(0); }
 
-bool camp_room_install(int hour, const CampActor *cast, int n) {
+bool camp_room_install(int hour, bool drawn, const CampActor *cast, int n) {
 	NpcList npcs;
 	memset(&npcs, 0, sizeof npcs);
 	memset(actor, 0, sizeof actor);
-	if (!sci_lab_install(CAMP_GROUP, CAMP_NUMBER, hour)) return false;
+	if (!sci_lab_install(CAMP_GROUP, CAMP_NUMBER, hour, drawn)) return false;
 	mapslot_camp(true);
 	bool ok = true;
 	for (int i = 0; i < n && i < CAMP_CAST; ++i) {

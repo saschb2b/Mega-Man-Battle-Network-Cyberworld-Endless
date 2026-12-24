@@ -17,6 +17,11 @@ const char *call_name_words(void) {
 	return "@L So what do we call it?|@E Dad never got that far.|@L What's it say on the screen?|@E ...UNKNOWN.|@L Then that's it! Hi,Unknown!|@M Lan,that's not a NAME!|@L It is now!";
 }
 
+/* (camp_words.c's SAY_REMEMBERS: "Then I was falling. For a long time.") */
+const char *call_caught_words(void) {
+	return "@E It drew another one. Me,falling.|@M From that night?|@E There's a floor under me. And one under that.|@E ...It wasn't after me. It was CATCHING me.";
+}
+
 const char *call_your_dad_words(bool again, bool bass) {
 	static char w[240];
 	snprintf(w, sizeof w, "@V Lan! Wake up! It's your dad!|@L I'M UP!! ...Huh?|%s%s",

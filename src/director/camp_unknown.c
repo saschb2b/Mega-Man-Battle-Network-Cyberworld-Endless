@@ -10,6 +10,7 @@
 
 #include "bn6_expression.h"
 #include "camp.h"
+#include "camp_drawing.h"
 #include "camp_places.h"
 #include "camp_words.h"
 
@@ -336,7 +337,72 @@ static const CampBeat door[] = {
 	{ CB_END },
 };
 
+/* It has copied all its life, and now it draws: who was there that night,
+ * where it went first, and who came to the door in the end. Lan has come up
+ * himself. There is one corner it draws nothing in. */
+enum { FROM_THERE_X = 64, FROM_THERE_Y = 84, PAST_STAND_X = 34, PAST_STAND_Y = 66, BESIDE_HIM_X = 6, BESIDE_HIM_Y = 34 };
+static const CampBeat drew[] = {
+	{ CB_ROOM, 2 }, AT_WORK, BEHIND_THEM, ON_HIS_STAND, THE_VIEW,
+	{ CB_LAMP, 1 },
+	{ CB_SONG, SONG_HOME },
+	{ CB_WALL, WALL_NOW, WHOLE },
+	{ CB_LIGHT, 50 },
+	{ CB_WAIT, 110 },
+	{ CB_WALL, WALL_DRAWS }, { CB_ROWS, DRAWN_US },
+	{ CB_WAIT, 60 },
+	{ CB_TURN, CLERK, LEFT }, { CB_HOP, WOMAN },
+	{ CB_WAIT, 20 },
+	{ CB_SOUND, BN6_SOUND_STEPS },
+	{ CB_CAST, LAN, AWAY_X, AWAY_Y }, { CB_RUN, LAN, FROM_THERE_X, FROM_THERE_Y }, { CB_ON, LAN, PAST_STAND_X, PAST_STAND_Y }, { CB_ON, LAN, BESIDE_HIM_X, BESIDE_HIM_Y },
+	{ CB_THERE },
+	{ CB_TURN, LAN, WALL },
+	{ CB_WAIT, 40 },
+	{ CB_CLOSE, 1 },
+	{ CB_WAIT, 230 },
+	{ CB_SAY, SAY_IT_DRAWS }, { CB_WAIT, 40 },
+	{ CB_SAY, SAY_WAS_ASLEEP }, { CB_WAIT, 30 },
+	{ CB_ROWS, DRAWN_HOUSE },
+	{ CB_WAIT, 340 },
+	{ CB_SAY, SAY_OLD_HOUSE }, { CB_WAIT, 30 },
+	{ CB_SAY, SAY_ADDRESS }, { CB_WAIT, 30 },
+	{ CB_ROWS, DRAWN_DOOR },
+	{ CB_WAIT, 380 },
+	/* (and nobody said a word to it) */
+	{ CB_ROWS, DRAWN_SHUT },
+	{ CB_SOUND, BN6_SOUND_FALL }, { CB_SHAKE, 14, 3 },
+	{ CB_SONG, CAMP_HUSH },
+	{ CB_WAIT, 230 },
+	{ CB_SAY, SAY_THAT_WAS_YOU }, { CB_WAIT, 20 },
+	{ CB_SAY, SAY_IT_IS_SIR }, { CB_WAIT, 20 },
+	{ CB_CLOSE, 0 },
+	{ CB_WAIT, 30 },
+	{ CB_TURN, MAN, OUT }, { CB_HOP, MAN },
+	{ CB_SAY, SAY_MINES_MINE }, { CB_WAIT, 40 },
+	{ CB_SAY, SAY_SHUT_THE_DOOR }, { CB_WAIT, 40 },
+
+	/* it goes up to that corner, and no further */
+	{ CB_ROWS, DRAWN_LOOKS },
+	{ CB_TURN, MAN, WALL },
+	{ CB_WAIT, 70 },
+	{ CB_WALK, LAN, HIS_KEYS_X, HIS_KEYS_Y }, { CB_THERE },
+	{ CB_TURN, LAN, WALL },
+	{ CB_WAIT, 30 },
+	{ CB_CLOSE, 1 },
+	{ CB_WAIT, 170 },
+	{ CB_SAY, SAY_IS_THAT_IT },
+	{ CB_ROWS, DRAWN_AWAY },
+	{ CB_WAIT, 70 },
+	{ CB_CLOSE, 0 },
+	{ CB_WAIT, 60 },
+	{ CB_TURN, HIM, WALL },
+	{ CB_WAIT, 60 },
+	{ CB_SAY, SAY_NOT_UNKNOWN },
+	{ CB_WAIT, 150 },
+	{ CB_DARK, 80 },
+	{ CB_END },
+};
+
 const CampBeat *camp_unknown_beats(int scene) {
-	static const CampBeat *const of[] = { typed, album, rises, stopped, door };
-	return scene >= CAMP_TYPED && scene <= CAMP_DOOR ? of[scene - CAMP_TYPED] : NULL;
+	static const CampBeat *const of[] = { typed, album, rises, stopped, door, drew };
+	return scene >= CAMP_TYPED && scene <= CAMP_DREW ? of[scene - CAMP_TYPED] : NULL;
 }

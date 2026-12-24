@@ -20,9 +20,10 @@ enum { CAMP_PEOPLE = 5, CAMP_NAVIS, CAMP_THINGS };   /* BN6's sprite lists: the 
  * head that is his. */
 typedef struct { int list, sprite, x, y, anim; } CampActor;
 
-/* The room built for `hour` (home_hour's) with the `n` people of `cast`.
- * False where it could not be. */
-bool camp_room_install(int hour, const CampActor *cast, int n);
+/* The room built for `hour` (home_hour's), `drawn` with what hangs on its
+ * wall since (sci_lab.h), with the `n` people of `cast`. False where it
+ * could not be. */
+bool camp_room_install(int hour, bool drawn, const CampActor *cast, int n);
 /* Whether the game stands there. */
 bool camp_room_here(void);
 /* Each frame there: no trigger on its floor leads anywhere. */

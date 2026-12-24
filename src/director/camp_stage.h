@@ -14,8 +14,9 @@
 
 /* Who stands in the camp: the cast's places, CAMP_CREW of them that night;
  * and once the other MegaMan is there (other_mega.h) him, the CopyBot he
- * walks about in as long as it's empty, and its stand on the floor. */
-enum { DAD, MAN, WOMAN, CLERK, CAMP_CREW, HIM = CAMP_CREW, DUMMY, STAND, CAMP_ALL };
+ * walks about in as long as it's empty, and its stand on the floor. Lan,
+ * the one time he has come up himself, has that empty one's place. */
+enum { DAD, MAN, WOMAN, CLERK, CAMP_CREW, HIM = CAMP_CREW, DUMMY, STAND, CAMP_ALL, LAN = DUMMY };
 
 /* A beat: what it does with its three numbers. One that takes time holds
  * the scene until it is done, the rest go on beside the next. */
@@ -106,6 +107,7 @@ enum CampWall {
 	WALL_DOOR,     /* it's at the top, and all of them hang on it (camp_door.c) */
 	WALL_LETS_GO,  /* ... it lets go of them, one after the other, and goes down with the last */
 	WALL_ALONE,    /* ... and up it comes with nothing on it, and out of the glass */
+	WALL_DRAWS,    /* it draws (camp_drawing.h; CB_ROWS: which picture) */
 };
 enum { CAMP_LETS_GO = 460 };   /* WALL_LETS_GO's frames until the glass is empty */
 enum { CAMP_BLOCKS = 7, CAMP_LETTER_FRAMES = 14 };   /* the name's letters, and the frames from one to the next */
@@ -308,10 +310,14 @@ enum { CAMP_BESIDE_X = 4, CAMP_BESIDE_Y = 22, CAMP_BESIDE_FACE = 5 };
 void camp_paint(uint32_t *to);
 int camp_count_shown(void);
 void camp_paint_field(int w, int h);
-/* The small light on the wall's glass, `lit` to 256; and the grey spot, on
- * that or as large as the picture */
+/* The small light on the wall's glass, `lit` to 256, a long way off and near
+ * by, and where it is beside its name (WALL_NOW); and the grey spot, on that,
+ * as large as the picture, or from so many times as near, in its middle */
+enum { CAMP_ITS_X = 6, CAMP_ITS_Y = 37, CAMP_SPOT_X = 160, CAMP_SPOT_Y = 66, CAMP_SPOT_NEAR = 5 };
 void camp_paint_small(int x, int y, int lit);
+void camp_paint_near(int x, int y, int lit);
 void camp_paint_spot(uint32_t *to, bool large);
+void camp_paint_spot_near(uint32_t *to);
 /* 0 to 256 and back every 128 frames, slow at both ends */
 int camp_breath(int t);
 
