@@ -453,7 +453,7 @@ $(OUT)/obj/core/platform_paint.o: CFLAGS += -O3
 ifeq ($(TARGET),psp)
 $(addprefix $(OUT)/obj/,$(addsuffix .o,map/area_src map/decor map/legal map/panels map/panels_lay map/panels_seek map/seams map/tilemap map/tiles map/tiles_art map/tiles_best \
 	map/tiles_learn map/tiles_look map/tiles_pick map/voids audio/gba_sound audio/mp2k_mix core/rom_ds_music \
-	emu/emu_picture director/camp_light director/camp_screen director/camp_bed director/camp_wall director/jack_in director/jack_in_art director/jack_in_diver director/net_fall map/net_picture)): CFLAGS += -O2
+	emu/emu_picture director/camp_light director/camp_screen director/camp_aim director/camp_bed director/camp_fall director/camp_wall director/jack_in director/jack_in_art director/jack_in_diver director/net_fall map/net_picture)): CFLAGS += -O2
 endif
 
 # PS5 lacks __assert. On Vita the weak __assert_func in mGBA pulls in

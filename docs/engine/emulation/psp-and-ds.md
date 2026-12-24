@@ -346,7 +346,10 @@ December 2026:
 - **A room's light is two looks into tables** (`camp_light.c`). Each colour
   met has a number, and each light of the frame a table of what the numbers
   come to in it: few of either fall into one room. It takes 96 KB while a
-  scene is lit.
+  scene is lit. Blocks side by side in one light are gone over as one
+  stretch since 24 December 2026. What only a few pixels have is laid on
+  after it: the stars over the city are asked of the window's pixels alone
+  (`lay_stars`, `camp_wall.c`), not of each the room's light falls on.
 - **SDL's own way to 1555** is a short loop now (`docker/sdl2-psp.patch`),
   for the textures the engine still makes from 32 bits. The title went from
   52 to 55 frames a second to 60 with it.
@@ -359,14 +362,24 @@ drawn panel by panel along them, not by asking each pixel of the floor
 (`gba_layers.c`), and gpSP's translator looks a hook up in its bucket alone
 (`hook_gpsp.c`). The way into the Net looks at a floor's columns only where
 no nearer floor has filled them (`net_picture.c`), and at MegaMan's pose
-only where it can be (`jack_in_diver.c`).
+only where it can be (`jack_in_diver.c`). A floor at its whole size is read
+a tile's row at a time, its colours in the dark worked out once a frame. A
+map has the same few hundred tiles over and over, and each is made smaller
+once.
+
+[The short net's end](../../game/base-camp.md) was the slowest scene of the
+story. As the other MegaMan aims, how far each of his pixels is from the
+light at the muzzle is counted on by additions (`camp_aim.c`): a root for
+each took half a frame. The name he falls past is read at four places a
+pixel at its letters' edges alone (`camp_fall.c`).
 
 The program is compiled for size. What every frame's sound runs in, what a
 layer is made with, and what paints the story's scenes and the way into the
-Net are compiled for speed (the Makefile's list), 46 KB more. A root is the
-one instruction the PSP has for it and not a call (`-fno-math-errno`), and
-a drawing's minimum, maximum and next whole number are its own
-(`jack_in_art.h`): the library asks first what kind of number it was given.
+Net are compiled for speed (the Makefile's list), 46 KB more when that was
+measured. A root is the one instruction the PSP has for it and not a call
+(`-fno-math-errno`), and a drawing's minimum, maximum and next whole number
+are its own (`jack_in_art.h`): the library asks first what kind of number it
+was given.
 
 gpSP drops all its translations when the engine writes into the ROM, and
 making them anew takes two frames' time. What the game only reads there is
