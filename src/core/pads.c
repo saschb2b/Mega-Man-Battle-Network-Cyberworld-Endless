@@ -93,7 +93,13 @@ static void kind_of(SDL_GameController *gc, int *family, int *style) {
 #if defined(__vita__) || defined(__PSP__) || defined(CW_PS4) || defined(CW_PS5)
 	/* (a Vita's and a PSP's own pads and a PS4's and PS5's, by their places
 	 * as SDL's mapping gives them, are PlayStation's: Cross the GBA's A) */
+#if defined(CW_PS5)
+	*style = PAD_STYLE_PS5;
+#elif defined(CW_PS4)
 	*style = PAD_STYLE_PLAYSTATION;
+#else
+	*style = PAD_STYLE_PSP;
+#endif
 	return;
 #endif
 	int type = (int)SDL_GameControllerGetType(gc);
@@ -106,7 +112,7 @@ static void kind_of(SDL_GameController *gc, int *family, int *style) {
 		*family = PAD_FAMILY_NINTENDO;
 		*style = PAD_STYLE_NINTENDO;
 	} else if (type == SDL_CONTROLLER_TYPE_PS3 || type == SDL_CONTROLLER_TYPE_PS4 || type == SDL_CONTROLLER_TYPE_PS5) {
-		*style = PAD_STYLE_PLAYSTATION;
+		*style = type == SDL_CONTROLLER_TYPE_PS3 ? PAD_STYLE_PS3 : type == SDL_CONTROLLER_TYPE_PS5 ? PAD_STYLE_PS5 : PAD_STYLE_PLAYSTATION;
 	} else if (type == SDL_CONTROLLER_TYPE_XBOX360 || type == SDL_CONTROLLER_TYPE_XBOXONE) {
 		*style = PAD_STYLE_XBOX;
 	}
@@ -237,9 +243,8 @@ static void open_controller(int s, int i, SDL_JoystickID id) {
 	slot[s].gc = gc;
 	slot[s].id = id;
 	kind_of(gc, &slot[s].family, &slot[s].style);
-	static const char *const styles[] = { "a pad", "an Xbox pad", "a PlayStation pad", "a Nintendo pad" };
 	const char *name = SDL_GameControllerName(gc);
-	say("controller: %s, %s", name ? name : "(no name)", styles[slot[s].style]);
+	say("controller: %s, %s", name ? name : "(no name)", padmap_style_name(slot[s].style));
 }
 
 /* Whether it is a part of a keyboard or a mouse. Linux names a device's parts
