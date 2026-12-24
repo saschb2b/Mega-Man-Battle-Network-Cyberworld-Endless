@@ -1,6 +1,8 @@
 # The knowledge base's log
 
 ## 2026-12-24
+* **Update**: engine/emulation/psp-and-ds.md (where the PSP's core ended a frame, the runs a CONTINUE lost by it and how a state from before is taken up), rom/game-state.md (the main loop's top and its three stacks), devtools/psp-play.md (a second start as a session, what fails one, the fuzz of quits on the PSP's core), devtools/scenarios.md (what the fuzz found there), multirom/music.md (when an effect is heard on that core), engine/emulation/small-handhelds.md, devtools/index.md and code/tools.md (eleven sessions).
+* **Update**: engine/emulation/psp-and-ds.md (the room's light and its stars, the floors on the way into the Net, the short net's end), engine/emulation/small-handhelds.md (what the story's scenes cost a PSP before and since).
 * **Update**: game/base-camp.md (START and R after a scene wait for the picture).
 * **Update**: devtools/controller.md (`--pad raw` and `keyboard`, the part of a keyboard that Linux takes for a joystick and the game no longer reads).
 * **Update**: game/netcafe.md (the Energy Converter's rain gets faster with every third knockout, and an empty column catches what falls on it).

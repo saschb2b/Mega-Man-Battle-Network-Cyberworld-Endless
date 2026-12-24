@@ -376,7 +376,10 @@
 04000208 IME
 080000A0 us_blue_moon.title
 080000AC us_blue_moon.code
+080001EC BN6_STACK_TOPS
+080002CC BN6_MAIN_LOOP
 080002D4 bn5_effects_begun.alone
+08000340 back_to_it_from
 0800034C main_modes
 080003A0 frame_wait
 080003A6 BN6_AWAIT_FRAME_LOOP
