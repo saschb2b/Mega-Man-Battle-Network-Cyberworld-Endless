@@ -131,6 +131,11 @@ Lan's friends come along.
   and two ran into the name. Bass's emblem marks the endless net's Nest and
   ProtoMan a win on threat 10: the two had each other's picture. Thanks to
   Pink5G.
+- **An S against a boss.** Guardians and every other Navi were ranked by
+  the times BN6 has for viruses. HeatMan beaten in 20 seconds without a hit
+  was a 7, and an S was close to impossible. They go by BN6's own times for
+  bosses now. DarkMegaMan could pay 9216 zenny for a fast win and pays like
+  the other Darkloids now. Thanks to HUB3180 and IronSour.
 - **Look around a Liberation board.** Holding L let Lan talk about jacking
   out and left the camera stuck. It moves the view now, as in BN5, and the
   two empty panels show BN5's keys and phases again. Thanks to
