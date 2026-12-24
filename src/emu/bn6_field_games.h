@@ -3,8 +3,9 @@
  * Tree's law, and the classes of ChargeMan, ElecMan, EraseMan and SlashMan
  * (docs/rom/field-games.md). Each is a call in a map's enter script, a call
  * its continuous script makes every frame, and map objects of its own.
- * EraseMan's lookouts, SlashMan's vegetables and Robot Control's fire are
- * on a run's layers (src/layer/lookouts.c, kitchen.c, firestorm.c);
+ * EraseMan's lookouts, SlashMan's vegetables, Robot Control's fire and
+ * ElecMan's blackout are on a run's layers (src/layer/lookouts.c,
+ * kitchen.c, firestorm.c, blackout.c);
  * docs/game/field-games.md says what the others are for and
  * docs/multirom/doodads.md what else stands unused. A routine is written
  * as the map scripts hold it, its Thumb bit set. */
@@ -73,14 +74,43 @@
 #define BN6_TRAIN_TRACK       0x02011816u /* u8: the engine's track, 0 the upper, 1 the middle it starts on, 2 the lower */
 #define BN6_TRAIN_ANGRY       0x02011817u /* u8: angry passengers, one more for each left behind and each boulder struck without a charge; 4 stops the ride */
 
-/* ElecMan's class: the dark, a circle of light round MegaMan */
-#define BN6_BLACKOUT_ENTER    0x08144BE1u /* BN6_MS_CALL in Sky Area 1's and 2's enter scripts: the class' cyberbatteries and patrols */
+/* ElecMan's class: the dark, a circle of light round MegaMan, HeelNavis on
+ * their rounds with a lantern in hand, cyberbatteries and floor switches */
+#define BN6_BLACKOUT_ENTER    0x08144BE1u /* BN6_MS_CALL in Sky Area 1's and 2's enter scripts: the class' batteries, patrols and switches, random battles off, the dark on */
 #define BN6_BLACKOUT_CHECK    0x08144CC1u /* ... and in their continuous scripts */
+#define BN6_BLACKOUT_AFRESH   0x08144C10u /* ... its bl to the patrols put back at their starts, those beaten too, as MegaMan comes from another map */
 #define BN6_BLACKOUT_FRAME    0x0804DAE5u /* the dark alone, as the map's effect: BN6_MS_INIT_EFFECT's frame routine */
 #define BN6_BLACKOUT_END      0x0804DB01u /* ... and its end routine */
+#define BN6_BLACKOUT_ON       0x08144F02u /* the class's own call for it, by the enter call and as a switch is let go, */
+#define BN6_BLACKOUT_OFF      0x08144F1Eu /* ... and the lights on again, as one is stepped on: push first, each */
 #define BN6_BLACKOUT_LIGHT    0x02001018u /* u8: how wide the light is, 1 to 5, drawn anew as it changes */
-#define BN6_BLACKOUT_BATTERIES 0x0814484Cu /* a pointer an area to its cyberbatteries (list 7's 0x74), 8 bytes each, FF ends: 3 and 5 */
-#define BN6_BLACKOUT_PATROLS  0x0814485Cu /* a pointer an area to its patrols' pointers, 0 ends: 11 and 10 HeelNavis */
+#define BN6_BLACKOUT_HUD      3           /* BN6_COOK_KIND while the class runs: its HUD in the top right corner, a bulb and a cell for each size of the light (0x08144FCC), */
+#define BN6_BLACKOUT_HUD_OFF  0x0200101Bu /* ... u8: 1 hides it */
+#define BN6_BLACKOUT_MAPS     0x08144D78u /* its two maps, a halfword each (the group, the number << 8), 0 ends: another map's here makes that map one */
+#define BN6_BLACKOUT_BATTERIES 0x0814484Cu /* a pointer a map to its cyberbatteries (list 7's BN6_BATTERY_SPRITE), 8 bytes each: its place in the list, FF, s16 x, y, z; */
+                                          /* ... FF and how many the power takes end it: 3 and 5 */
+#define BN6_BLACKOUT_SWITCHES 0x08144854u /* a pointer a map to its floor switches (BN6_SWITCH_SPRITE), 0x14 bytes each as a map's own objects: 05, BN6_SWITCH_OBJECT, 0, 0, x, y, z (16.16), 0; FF ends: three each */
+#define BN6_BLACKOUT_PATROLS  0x0814485Cu /* a pointer a map to its patrols' pointers, each a round (BN6_ROUND_*), 0 ends: 11 and 10 HeelNavis */
+#define BN6_BLACKOUT_EXITS    0x08144E30u /* a pointer a map to the ways out the enter call shuts, 8 bytes each, a 0 byte ends */
+#define BN6_BATTERY_SPRITE    0x74        /* compressed, as the switch's is: the map loads both */
+#define BN6_SWITCH_SPRITE     0x73
+#define BN6_SWITCH_SOUND      0xD4        /* ... its click, on and off */
+#define BN6_SWITCH_OBJECT     0x23        /* pressed while MegaMan, at its height, is from 2 before to 16 past its x and from 16 before to 2 past its y (0x080AAE96) */
+#define BN6_FLAG_BLACKOUT_NEW 0x0B00      /* set, the enter call begins the class afresh: the light at 5, every patrol at the start of his round */
+#define BN6_FLAG_BLACKOUT_DONE 0x0B06     /* set, it leaves the first map alone but for the light */
+#define BN6_FLAG_BATTERY      0x0B08      /* + its place in the list: taken (the first map's eight) */
+#define BN6_FLAG_PATROL       0x0B18      /* + his place in the list: he has met MegaMan and walks no more (the first map's sixteen, the second's from 0x0B28) */
+/* A patrol's round: under 256 bytes, his place in it a byte */
+#define BN6_ROUND_WAY         0x00        /* ... the way he turns to (0 world +x, 1 +y, 2 -x, 3 -y), frames an 8 units, how many 8s; BN6_ROUND_WALK then walks it */
+#define BN6_ROUND_WALK        0x04
+#define BN6_ROUND_WAIT        0x08        /* ... frames he stands */
+#define BN6_ROUND_AGAIN       0x0C        /* ... from the start */
+#define BN6_ROUND_BEGIN       0x14        /* ... s16 x, y, z and the way (u16): his place at once */
+#define BN6_PATROL_STATE      0x020011B0u /* the patrols as they stand, BN6_PATROL_BYTES each: +0 his place in his round, +2 the way he looks, 16.16 from +8 on x, y and z */
+#define BN6_PATROL_BYTES      0x24
+#define BN6_PATROL_HELD       0x07        /* ... +7, as +6, no routine of his reads or writes: ours */
+#define BN6_PATROL_STANDS_AT  0x080AAC2Au /* in his test for what makes him stand and meet nobody (a box, a scene, a talk, a fade), his state in r6: the talk's bl, its flags read by the bne after it */
+#define BN6_PATROL_SCENE_AT   0x080AAC14u /* the scene that starts as he and MegaMan are within 8 units each way at one height (BN6's 0x08090BD4), as his handler (0x21) names it */
 
 /* EraseMan's class: HeelNavis that look about, and fight whom they see */
 #define BN6_GAZE_ENTER        0x0814579Du /* BN6_MS_CALL in Undernet 1's and 2's enter scripts */

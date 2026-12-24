@@ -29,6 +29,29 @@ WIN = [
 ]
 
 
+def sneak(heal):
+    """A SneakRun from the layer's Net Dealer and out of the PET, zenny for
+    it at hand. `heal` is what his heal costs in this act: his tool is on
+    the row under it."""
+    return [
+        ('do', 'by shop; wait 10'),
+        ('repeat', 'press A; wait 30', 'screen=shop'),
+        ('do', 'wait 105'),
+        ('repeat', 'press DOWN; wait 14', f'price={heal}', 8),
+        ('repeat', 'press DOWN; wait 14', 'price=500', 2),
+        ('do', BUY),
+        ('expect', 'subchips~sneakrun 1'),
+        *leave(),
+        ('do', 'press START; wait 40; press DOWN; wait 10; press A; wait 65' + '; press DOWN; wait 14' * 3),
+        ('expect', 'screen=subchip'),
+        ('repeat', 'press A; wait 40', 'choice=1/2'),
+        ('do', 'press A; wait 60'),
+        ('repeat', 'press A; wait 30', 'subchips~sneakrun 0', 8),
+        ('repeat', 'press B; wait 40', 'doing=map', 8),
+        ('until', 'held=none', 600),
+    ]
+
+
 def undernet(seed=3, depth=13, dev='god'):
     return f'CYBERWORLD_STATE_POS=1 --scene emu --seed {seed} --run-depth {depth} --dev {dev}'
 
@@ -94,22 +117,7 @@ MANY = {
         GUARDS='A SneakRun bought and used: nobody sees MegaMan on a line, until its walk is done.',
         START=undernet(seed=20, depth=14, dev='god,zenny=6000'),
         STEPS=[
-            *ARRIVE,
-            ('do', 'by shop; wait 10'),
-            ('repeat', 'press A; wait 30', 'screen=shop'),
-            ('do', 'wait 105'),
-            ('repeat', 'press DOWN; wait 14', 'price=600', 8),   # (his heal, and his tool on the row under it)
-            ('repeat', 'press DOWN; wait 14', 'price=500', 2),
-            ('do', BUY),
-            ('expect', 'subchips~sneakrun 1'),
-            *leave(),
-            ('do', 'press START; wait 40; press DOWN; wait 10; press A; wait 65' + '; press DOWN; wait 14' * 3),
-            ('expect', 'screen=subchip'),
-            ('repeat', 'press A; wait 40', 'choice=1/2'),
-            ('do', 'press A; wait 60'),
-            ('repeat', 'press A; wait 30', 'subchips~sneakrun 0', 8),
-            ('repeat', 'press B; wait 40', 'doing=map', 8),
-            ('until', 'held=none', 600),
+            *ARRIVE, *sneak(600),
             ('do', 'by watched; wait 400'),
             ('expect', 'doing=map'), ('expect', 'lookoutsgone=0'), ('expect', 'battles=0'),
         ]),

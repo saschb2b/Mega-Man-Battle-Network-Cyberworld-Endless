@@ -378,17 +378,24 @@ static void final_update(void) {
 		D.final_told = true;
 }
 
+/* Whether a panel (dx, dy) from MegaMan's lies in what he sees, `sight`
+ * pixels of the screen, a panel 64 by 32 there; 0 all of it */
+static bool in_sight(int dx, int dy, int sight) {
+	int x = 32 * (dx - dy), y = 16 * (dx + dy);
+	return !sight || x * x + y * y <= sight * sight;
+}
+
 /* MegaMan on the map: what he has come near, for the map; the last stop
  * before a guardian's arena; the short net's end */
 static void map_update(void) {
 	/* what MegaMan has come near, for the map */
-	int px = bn6_player_x(), py = bn6_player_y(), cx, cy;
+	int px = bn6_player_x(), py = bn6_player_y(), cx, cy, sight = area_game_sight();
 	if (!netmap_panel(px, py, &cx, &cy)) return;
 	for (int y = cy - 4; y <= cy + 4; ++y)
 		for (int x = cx - 4; x <= cx + 4; ++x)
-			if (x >= 0 && y >= 0 && x < MAP_W && y < MAP_H) D.seen[y][x] = 1;
-	/* a platform he stands on, all of it */
-	for (int i = 0; i < layer.nrooms; ++i) {
+			if (x >= 0 && y >= 0 && x < MAP_W && y < MAP_H && in_sight(x - cx, y - cy, sight)) D.seen[y][x] = 1;
+	/* a platform he stands on, all of it (not in the dark) */
+	for (int i = 0; !sight && i < layer.nrooms; ++i) {
 		const Room *r = &layer.rooms[i];
 		if (cx < r->x || cy < r->y || cx >= r->x + r->w || cy >= r->y + r->h) continue;
 		for (int y = r->y - 1; y <= r->y + r->h; ++y)

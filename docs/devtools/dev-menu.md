@@ -203,7 +203,7 @@ path's end; `--talk battler:FRAME` opens his offer, and the debug log
 names where he stands: `battler K at X Y`, for `place`), and
 `game=K` (the area's game K on every layer that may play one: 1 the
 Undernet's lookouts, 2 Green's vegetables, 3 Robot Control's fire,
-which stays in its own area; -1 none anywhere,
+which stays in its own area, 4 Sky's patrols and its dark; -1 none anywhere,
 [an area plays its own game](../game/field-games.md)), and
 `viruses=MASK` (the profile's BtlrCard held with the families of the
 mask's bits, a bit per AI index 1-29, beside Mettaur and Gunner:

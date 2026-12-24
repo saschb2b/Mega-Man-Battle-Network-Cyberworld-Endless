@@ -26,6 +26,8 @@ static const struct { unsigned holds; const char *line, *mine; int game; } calls
 	{ HOLDS_LOOKOUTS, "Lan... I feel eyes on us!", "Eyes on us...", GAME_LOOKOUTS },
 	{ HOLDS_KITCHEN, "Sniff,sniff... Fresh veggies!?", "Fresh veggies!", GAME_KITCHEN },
 	{ HOLDS_FIRE, "Ouch! This pad's hot,Lan!", "This pad's hot!", GAME_FIRESTORM },
+	{ HOLDS_BLACKOUT, "It's pitch-black in there,Lan!", "It's pitch-black!", GAME_BLACKOUT },
+	{ HOLDS_PATROLS, "Footsteps... There's a patrol!" },
 	{ HOLDS_PROGRAMS, "Huh? Programs for sale?" },
 	{ HOLDS_TRADER, "Ka-chunk! A Chip Trader?" },
 	{ HOLDS_BUGTRADER, "Who's asking for BugFrags?" },

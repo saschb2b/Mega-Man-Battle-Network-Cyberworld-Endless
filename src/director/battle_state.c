@@ -22,8 +22,8 @@
 
 /* a guardian's, the rival's, a Navi gate's SP, the Glitch layer's copy, one
  * beside GutsMan, a Server's, the one a layer owed at its exit, a
- * lookout's (lookout: he saw MegaMan; ambush: MegaMan got to him), or the
- * layer's own */
+ * HeelNavi's of the area's game (lookout: he saw MegaMan; patrol: he ran
+ * into him on his round; ambush: MegaMan got to him), or the layer's own */
 static const char *kind(void) {
 	return boss_fighting() ? "guardian" : D.duel ? "duel" : tourney_fighting() ? "tourney" : D.gate_fight ? "gate" : glitch_copy_fighting() ? "copy"
 		: patrol_fighting() ? "rescue" : D.red_fight ? "red" : D.challenge ? "server" : D.floor_fight ? "floor" : area_game_battle() ? area_game_battle() : "random";

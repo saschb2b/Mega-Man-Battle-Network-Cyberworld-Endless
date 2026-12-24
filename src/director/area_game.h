@@ -32,5 +32,8 @@ bool area_game_scene(void);
 /* The key the game asks MegaMan for next, in kitchen_asks' order; -1 none */
 int area_game_asks(void);
 void area_game_describe(FILE *f);
+/* How far MegaMan sees on the screen, in pixels, 0 as ever: in the dark his
+ * light alone */
+int area_game_sight(void);
 
 #endif

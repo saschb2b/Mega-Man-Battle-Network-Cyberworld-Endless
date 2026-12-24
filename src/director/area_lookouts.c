@@ -1,11 +1,11 @@
 /* The Undernet's lookouts in the director's hands (area_parts.h,
  * lookouts.h): when one may see MegaMan, and the battle his look or
- * MegaMan's touch begins. */
+ * MegaMan's touch begins. Sky's Navis on their rounds begin theirs the
+ * same way (area_blackout.c). */
 #include "area_game_words.h"
 #include "area_parts.h"
-#include "bn6.h"
+#include "bn6_fields.h"
 #include "bn6_panels.h"
-#include "bn6_pet.h"
 #include "director_hold.h"
 #include "director_state.h"
 #include "emu.h"
@@ -14,26 +14,23 @@
 #include "lookouts.h"
 #include "talk.h"
 
-/* On even ground where he saw MegaMan first, with a column of theirs where
- * MegaMan got to him unseen (BN5's fields, liberation_field.h) */
-static void lookout_fight(bool jumped) {
-	Encounter e = D.rolled[emu_encounter_slot()];
-	if (jumped) lib_field_apply(&e, BN6_SIDES_WIDE);
-	lookouts_over();
-	area_battle(&e, jumped ? "ambush" : "lookout");
+bool area_shout(int flag) {
+	if (flag_get(flag) || !talk_start(lookout_shout(run.layer_seed), FACE_HEEL)) return false;
+	flag_set(flag);
+	return true;
 }
 
-static bool sneaking(void) { return emu_read32(emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_STEPS) + BN6_STEPS_SNEAK) != 0; }
+void area_meeting(bool jumped, const char *seen) {
+	Encounter e = D.rolled[emu_encounter_slot()];
+	if (jumped) lib_field_apply(&e, BN6_SIDES_WIDE);
+	area_battle(&e, jumped ? "ambush" : seen);
+}
 
 void area_lookouts_update(void) {
 	bool touched;
-	if (sneaking() || !area_free()) lookouts_blind();
+	if (bn6_sneaking() || !area_free()) lookouts_blind();
 	if (!lookouts_call(&touched) || !hold_save_ok()) return;
-	/* (the first on a layer has something to say; after him the mark over
-	 * a lookout says it) */
-	if (!touched && !flag_get(LOOKOUT_SHOUT_FLAG) && talk_start(lookout_shout(run.layer_seed), FACE_HEEL)) {
-		flag_set(LOOKOUT_SHOUT_FLAG);
-		return;
-	}
-	lookout_fight(touched);
+	if (!touched && area_shout(LOOKOUT_SHOUT_FLAG)) return;
+	lookouts_over();
+	area_meeting(touched, "lookout");
 }

@@ -77,6 +77,8 @@
  * x + y + 256 and (y - x) / 2 - 256 of the world at the picture's middle,
  * measured), mod 32 */
 #define BN6_BG0_SCREEN        0x030025C0u /* the chat box, the map's name */
+#define BN6_NAME_TILES        0x0600D000u /* the name as BN6 writes it, 24 tiles of 16 colours: columns 18 to 29 of that screen, rows 18 and 19, two to a column */
+#define BN6_NAME_TILE         0x280       /* ... the first's number there */
 #define BN6_BG1_SCREEN        0x03002DC0u /* the map's layer 0 */
 #define BN6_BG2_SCREEN        0x030035C0u /* the map's layer 1 */
 #define BN6_BG_SCREEN_SIZE    0x800
