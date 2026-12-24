@@ -3,7 +3,7 @@ type: ROM Map
 title: "Double Team DS and the BN5 slot"
 description: "How the US Double Team DS cartridge supplies the BN5 slot, which bytes match Team Colonel and how to verify the differences."
 tags: [rom, bn5, multirom]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T22:15:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T05:05:00Z }
 sources:
   - id: ds
     resource: "Mega Man Battle Network 5 Double Team DS (USA), A5TE, SHA-1 251ac54ed93e680a64b2fc51f2b806d6b768acfc"

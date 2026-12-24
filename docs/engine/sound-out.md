@@ -3,7 +3,7 @@ type: Feature
 title: "The sound out: levels, output and filters"
 description: "Options' Audio sets how the game is heard on the player's speakers, handheld or headphones: Music and Effects in ten steps of 3 dB (`sound_heard.c`), Output as Speakers, Headphones (bs2b's crossfeed, `crossfeed.c`) or Mono, and Sound as GBA, Soft or mGBA's libretro Audio Filter step for step (`sound_filter.c`); what each does, where it runs, what a NetBattle keeps alike, and how each was checked against its source's own code and measured."
 tags: [engine, sound, options]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-02T02:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T05:05:00Z }
 sources:
   - id: mgba-libretro
     resource: "https://github.com/libretro/mgba/blob/master/src/platform/libretro/libretro.c"
