@@ -20,6 +20,9 @@
 #define VOX_W 240
 #define VOX_H 160
 #define VOX_N (VOX_W * VOX_H)
+/* BN6's HP, in the frame's corner: no part of the world */
+#define VOX_HP_RIGHT  48
+#define VOX_HP_BOTTOM 24
 
 /* The world's window on the frame's lattice (column x, row y, the frame's
  * own pixel (0, 0) at its (VOX_LEFT, VOX_UP)): the frame and what lies
