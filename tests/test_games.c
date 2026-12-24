@@ -1,6 +1,6 @@
 /* The areas' games (net_games.h): the layers that play one, and where a
- * layer's lookouts, its vegetables, its steel cubes, and Sky's rounds,
- * batteries and switches stand. See docs/game/field-games.md. */
+ * layer's lookouts, its vegetables, its steel cubes, its EvilSpirits, and
+ * Sky's rounds, batteries and switches stand. See docs/game/field-games.md. */
 #include "test_games.h"
 
 #include <stdio.h>
@@ -14,6 +14,7 @@
 #include "net_firestorm.h"
 #include "net_games.h"
 #include "net_gen.h"
+#include "net_spirits.h"
 #include "run.h"
 
 enum { SEEDS = 60, QUIET = 7, APART = 5, SIGHT = 4 };
@@ -29,11 +30,19 @@ static void chosen(bool *weekly) {
 	run.seed = 0x5EED;
 	for (int d = 1; d <= CYCLE_LAYERS; ++d) {
 		int biome = biome_for_depth(d), want = is_boss_depth(d) ? GAME_NONE : biome == BIOME_UNDERNET ? GAME_LOOKOUTS :
-			biome == BIOME_GREEN || biome == BIOME_GREEN_HP ? GAME_KITCHEN : biome == BIOME_ROBOT_COMP ? GAME_FIRESTORM : biome == BIOME_SKY ? GAME_BLACKOUT : GAME_NONE;
+			biome == BIOME_GREEN || biome == BIOME_GREEN_HP ? GAME_KITCHEN : biome == BIOME_ROBOT_COMP ? GAME_FIRESTORM : biome == BIOME_SKY ? GAME_BLACKOUT :
+			d >= CYCLE_LAYERS - 3 ? GAME_SPIRITS : GAME_NONE;
 		CHECK(layer_game(d, biome, LAYER_NORMAL) == want, "layer %d plays %s", d, layer_game_name(layer_game(d, biome, LAYER_NORMAL)));
 	}
 	CHECK(layer_game(5, BIOME_UNDERNET, LAYER_UNDERNET) == GAME_LOOKOUTS, "a fork's Undernet has its lookouts");
 	CHECK(layer_game(14, BIOME_UNDERNET, LAYER_BACK) == GAME_LOOKOUTS, "... and a layer walked back");
+	/* (above a Nest, wherever the run's lies) */
+	CHECK(layer_game(2 * CYCLE_LAYERS - 3, BIOME_GRAVEYARD, LAYER_NORMAL) == GAME_SPIRITS && !layer_game(7, BIOME_CENTRAL, LAYER_NORMAL), "the endless net is haunted at its seventh layer");
+	run.mode = RUN_SHORT;
+	CHECK(layer_game(7, BIOME_CENTRAL, LAYER_NORMAL) == GAME_SPIRITS && layer_game(8, BIOME_SEASIDE, LAYER_NORMAL) == GAME_SPIRITS, "no spirits above the short net's Nest");
+	CHECK(!layer_game(5, BIOME_CENTRAL, LAYER_NORMAL) && !layer_game(9, BIOME_CENTRAL, LAYER_NORMAL), "spirits an act early, or on the guardian's layer");
+	CHECK(layer_game(8, BIOME_GREEN, LAYER_NORMAL) == GAME_KITCHEN && layer_game(8, BIOME_UNDERNET, LAYER_UNDERNET) == GAME_LOOKOUTS, "spirits in the place of an area's own game");
+	run.mode = RUN_ENDLESS;
 	static const int others[] = { LAYER_SECRET, LAYER_GLITCH, LAYER_CROSSTALK };
 	for (int i = 0; i < 3; ++i) CHECK(!layer_game(13, BIOME_UNDERNET, others[i]), "a game on a layer of kind %d", others[i]);
 	*weekly = true;
@@ -380,6 +389,84 @@ static void rounds(const LayerKit *kit) {
 	CHECK(few * 20 < dark, "%d of %d dark layers short of a battery or without a switch", few, dark);
 }
 
+/* ---- the EvilSpirits ---- */
+
+/* the floor MegaMan gets to past the spirits of `level` */
+static int reached(const uint8_t level[GAME_SPOTS]) {
+	int n = 0;
+	for (int i = 0; i < layer.game.n; ++i) layer.cell[layer.game.spot[i].y][layer.game.spot[i].x] = level[i] ? C_SOLID : C_PATH;
+	measure_walk();
+	for (int y = 0; y < MAP_H; ++y)
+		for (int x = 0; x < MAP_W; ++x) n += walk[y][x] >= 0;
+	return n;
+}
+
+/* The strikes a field was made from, one after another: MegaMan gets to
+ * each past whoever still hovers there, it leaves nobody beside him to bite
+ * him, and the last one leaves nobody at all. */
+static void field(unsigned seed, int depth) {
+	const LayerGame *g = &layer.game;
+	const SoulStrike *way;
+	uint8_t level[GAME_SPOTS] = { 0 }, used[4] = { 0 };
+	int n = layer_soul_way(&way), floor = reached(level);
+	for (int i = 0; i < g->n; ++i) {
+		const GameSpot *p = &g->spot[i];
+		CHECK(walk[p->y][p->x] >= 0 && ng_way_band[p->y][p->x] != 2 && !layer.level[p->y][p->x], "seed %u, layer %d: spirit %d is off the floor or on the way", seed, depth, i);
+		CHECK(p->what >= 1 && p->what <= (g->level ? 3 : 1), "seed %u, layer %d: spirit %d of level %d", seed, depth, i, p->what);
+		for (int k = 0; k < layer.nobj; ++k)
+			CHECK(apart(p->x, p->y, (int)layer.obj[k].x, (int)layer.obj[k].y) > (layer.obj[k].type != OBJ_MYSTERY), "seed %u, layer %d: spirit %d beside object %d", seed, depth, i, k);
+		level[i] = p->what;
+	}
+	CHECK(reached(level) == floor - g->n, "seed %u, layer %d: the spirits cut floor off", seed, depth);
+	for (int k = 0; k < n; ++k) {
+		const SoulStrike *s = &way[k];
+		CHECK(reached(level) && walk[s->y][s->x] >= 0, "seed %u, layer %d: no way to strike %d", seed, depth, k);
+		CHECK(!layer_soul_strike(s, level), "seed %u, layer %d: strike %d leaves one beside MegaMan", seed, depth, k);
+		++used[s->weapon & 3];
+	}
+	for (int i = 0; i < g->n; ++i) CHECK(!level[i], "seed %u, layer %d: spirit %d is left", seed, depth, i);
+	for (int w = 0; w < 4; ++w) CHECK(g->strikes[w] == used[w] + (w == SOUL_KNIFE), "seed %u, layer %d: %d strikes with weapon %d", seed, depth, g->strikes[w], w);
+	reached(level);
+}
+
+static void spirits(const LayerKit *kit) {
+	static Layer with;
+	static uint8_t keep[MAP_H][MAP_W];
+	int layers = 0, without = 0, bites, hard[2] = { 0 }, fields[2] = { 0 };
+	for (unsigned s = 1; s <= SEEDS; ++s) {
+		static const struct { int depth, mode, biome; } on[] = { { 7, RUN_SHORT, BIOME_CENTRAL }, { 8, RUN_SHORT, BIOME_SEASIDE }, { 16, RUN_ENDLESS, BIOME_GRAVEYARD }, { 17, RUN_ENDLESS, BIOME_GRAVEYARD } };
+		memset(&run, 0, sizeof run);
+		run.seed = s * 2654435761u;
+		for (int k = 0; k < 4; ++k) {
+			int depth = on[k].depth, biome = on[k].biome;
+			uint32_t seed = run.seed ^ (uint32_t)depth;
+			const SoulStrike *way;
+			run.mode = (uint8_t)on[k].mode;
+			layer_generate(seed, depth, biome, LAYER_NORMAL, kit);
+			CHECK(layer_holds(seed, depth, biome, LAYER_NORMAL) & HOLDS_SPIRITS, "seed %u, layer %d: the fork reads no spirits", s, depth);
+			++layers;
+			without += !layer.game.kind;
+			if (!layer.game.kind) continue;
+			CHECK(layer.game.kind == GAME_SPIRITS && layer.game.level == (k & 1), "seed %u, layer %d: %s", s, depth, layer_game_name(layer.game.kind));
+			field(s, depth);
+			memset(keep, 0, sizeof keep);
+			layer_keep_game(keep);
+			for (int i = layer_soul_way(&way); i-- > 0;) CHECK(keep[way[i].y][way[i].x], "seed %u, layer %d: strike %d may lose its floor", s, depth, i);
+			++fields[layer.game.level];
+			hard[layer.game.level] += layer_soul_rash(&bites) > 0;
+			with = layer;
+			run.extras_off = 1 << EXTRA_GAMES;
+			layer_generate(seed, depth, biome, LAYER_NORMAL, kit);
+			run.extras_off = 0;
+			CHECK(!memcmp(with.cell, layer.cell, sizeof layer.cell) && with.nobj == layer.nobj && !memcmp(with.obj, layer.obj, (size_t)layer.nobj * sizeof *layer.obj),
+				"seed %u, layer %d: more than the spirits changed without them", s, depth);
+		}
+	}
+	CHECK(without * 40 <= layers, "%d of %d layers above a Nest have no spirits", without, layers);
+	CHECK(hard[0] * 20 <= fields[0] && hard[1] * 4 >= fields[1], "the biggest strike each time leaves some of %d of %d first fields, %d of %d second ones", hard[0], fields[0],
+		hard[1], fields[1]);
+}
+
 /* What MegaMan can touch from where he stands keeps its place among BN6's
  * bodies (his furthest spot is 8 ahead of him and 8 wide, and he runs 2 a
  * frame), what stands two panels off loses it. */
@@ -424,6 +511,7 @@ int test_games(const LayerKit *kit, bool *weekly) {
 	kitchens(kit);
 	cubes(kit);
 	rounds(kit);
+	spirits(kit);
 	bodies();
 	run = before;
 	return failures;

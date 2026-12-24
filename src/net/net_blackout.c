@@ -9,7 +9,6 @@
 #include "net_blackout.h"
 
 #include <stdlib.h>
-#include <string.h>
 
 #include "game.h"
 #include "net.h"
@@ -169,30 +168,6 @@ static void place_rounds(int want, int far) {
 		}
 }
 
-/* Each panel's steps from the way, -1 where none lead there */
-static void steps_aside(int16_t off[MAP_H][MAP_W]) {
-	static int16_t qx[MAP_W * MAP_H], qy[MAP_W * MAP_H];
-	int head = 0, tail = 0;
-	memset(off, -1, sizeof(int16_t[MAP_H][MAP_W]));
-	for (int y = 0; y < MAP_H; ++y)
-		for (int x = 0; x < MAP_W; ++x) {
-			if (ng_way_band[y][x] != 2 || !ng_floor_cell(x, y)) continue;
-			off[y][x] = 0;
-			qx[tail] = (int16_t)x;
-			qy[tail++] = (int16_t)y;
-		}
-	while (head < tail) {
-		int x = qx[head], y = qy[head++];
-		for (int d = 0; d < 4; ++d) {
-			int nx = x + dir_dx[d], ny = y + dir_dy[d];
-			if (!ng_floor_cell(nx, ny) || off[ny][nx] >= 0 || !layer_step_ok(x, y, nx, ny)) continue;
-			off[ny][nx] = (int16_t)(off[y][x] + 1);
-			qx[tail] = (int16_t)nx;
-			qy[tail++] = (int16_t)ny;
-		}
-	}
-}
-
 /* Whether something of the game's, a `what`, may lie on panel (x, y):
  * nothing else on it or beside it, no stair, off every round, and `apart`
  * panels from the other of its kind */
@@ -261,7 +236,7 @@ void ng_place_blackout(int rounds, bool dark) {
 	place_rounds(rounds, far);
 	if (!dark) return;
 	static int16_t off[MAP_H][MAP_W];
-	steps_aside(off);
+	ng_steps_aside(off);
 	int half = (TRAFFIC_QUIET + far) / 2;
 	place_power(SKY_BATTERY, off, TRAFFIC_QUIET, half);
 	place_power(SKY_BATTERY, off, half, MAP_W * MAP_H);

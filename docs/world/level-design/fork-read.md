@@ -142,7 +142,8 @@ remember finding a link behind a barrier. He smells
 feet on [Robot Control's](../../game/field-games.md#behind-the-cube) pad,
 feels [the Undernet's](../../game/field-games.md#the-undernets-lookouts)
 eyes on him and hears [Sky's patrols](../../game/field-games.md#lights-out),
-or can't see a thing up there. With the Cross whose Navi
+or can't see a thing up there. Above a Nest [the EvilSpirits](../../game/field-games.md#five-strikes)
+make him shiver. With the Cross whose Navi
 [knows that floor](../../game/field-games.md#his-cross-is-his-class) he
 looks forward to it ("This pad's hot! HeatCross time!"). At home the area's feel and
 the guardian leave room for one more call. At an exit he can pick out

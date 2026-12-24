@@ -17,5 +17,7 @@ uint32_t autopilot_keys(void);
 bool autopilot_game_keys(uint32_t frame, uint32_t *keys);
 bool autopilot_game_heal(int *x, int *y);
 bool autopilot_game_shelter(int *x, int *y, bool *there);
+/* ... and the panels a piece of it stands on, walked round as a talker's */
+bool autopilot_game_blocks(int x, int y);
 
 #endif

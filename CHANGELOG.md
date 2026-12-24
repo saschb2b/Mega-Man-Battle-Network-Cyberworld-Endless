@@ -34,6 +34,17 @@ Lan's friends come along.
   layers 1, 4, 10 and 13, for a chip, a NaviCust program, a chip to buy or
   the act's Mystery Data on your map. What they remember is in your
   backups, too.
+- **Each area plays its own game.** BN6 gave its areas small games for a
+  chapter each, and now a run plays them. HeelNavis keep watch in the
+  Undernet and walk their rounds in Sky, where the lights go out on the
+  second layer. Nothing else attacks there, so sneak past, or walk into one
+  from behind and part of his ground is yours. Green has vegetables to cut
+  against the clock and eat. Robot Control catches fire, and you're safe
+  behind a steel cube. On the way into a Nest the floor turns red, and you
+  get a handful of SoulWeapons to clear the EvilSpirits off it. The right
+  Link Navi's Cross has a trick for his area: with EraseCross one press of A
+  gets rid of a lookout. The ROUTE screen says what waits, and Area games
+  under EXTRAS turns it all off.
 - **Japanese cartridges.** Rockman EXE 6 Gregar, EXE 5 DS Twin Leaders and
   EXE 4 Red Sun or Blue Moon work together or mixed with the USA ones. A
   seed gives the same run on every set. The games speak Japanese, while

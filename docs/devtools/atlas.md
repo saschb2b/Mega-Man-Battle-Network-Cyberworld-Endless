@@ -110,8 +110,13 @@ layer that plays one, how many pieces it placed, how far apart, how much
 of the way they hold, how many of its area's layers go without, and the first six layers of each drawn in letters,
 in `DIR/games.txt` (`src/dev/games_census.c`). It builds each layer's map
 too and fails where one left a piece off the floor, and counts Sky's
-dark layers by the batteries and switches they have. With `--net-biome N`
-it builds that area's alone, the first two layers of its act for each seed.
+dark layers by the batteries and switches they have. A field of
+EvilSpirits it plays twice, by the strikes it was made from and by the
+biggest strike each time, and says how many each clears. Its spirits are
+drawn by the way a strong one looks and `r` for a red one, the panels it
+is struck from by number. With `--net-biome N` it builds that area's
+alone, the first two layers of its act for each seed and the two above
+each net's Nest.
 
 The seams pictures frame the tiles whose top showed a hole, the
 background through a walkable panel ([holes in the floor](../world/level-design/floor-holes.md)):

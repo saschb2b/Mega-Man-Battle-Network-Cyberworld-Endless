@@ -24,5 +24,7 @@ int ng_measure_traffic(void);
  * somebody or on the way out, busy with a box or a choice; nor past what
  * stands there. */
 bool ng_open_panel(int x, int y, int level);
+/* Each panel's steps from the way, -1 where none lead there */
+void ng_steps_aside(int16_t off[MAP_H][MAP_W]);
 
 #endif

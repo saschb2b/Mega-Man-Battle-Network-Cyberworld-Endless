@@ -26,8 +26,8 @@ All ten have been seen in the lab since, six of them played through. Two,
 the EvilSpirits and the dark, were started on a device comp that never
 had them, by data alone. EraseMan's lookouts now stand on a run's
 Undernet, SlashMan's vegetables on its Green, Robot Control's cubes on
-its own floors and ElecMan's patrols in its Sky. They need no other
-game's ROM. The rest of the haul is props
+its own floors, ElecMan's patrols in its Sky and the EvilSpirits above
+its Nests. They need no other game's ROM. The rest of the haul is props
 with a story attached, and three pieces of BN4 and BN5 that deserve
 better than a corner.
 
@@ -49,7 +49,7 @@ Addresses and how each was checked are in
 
 | Game | What MegaMan does | Its pieces (list 7) | Checked | On a layer |
 | --- | --- | --- | --- | --- |
-| EvilSpirits, SoulWeapons | Clears a floor of spirits with a handful of strikes: knife, sword, axe, gun, each its own tiles. From behind a hit takes all of a spirit's levels. One left beside him bites | `0x4E` in red, yellow, blue | Played with every weapon, then on comp 8C:4 | **M**. Its data takes any map. Needs walls round each spirit and a field that can be won |
+| EvilSpirits, SoulWeapons | Clears a floor of spirits with a handful of strikes: knife, sword, axe, gun, each its own tiles. From behind a hit takes all of a spirit's levels. One left beside him bites | `0x4E` in red, yellow, blue | Played with every weapon, then on comp 8C:4 | **In a run**, [above every Nest](../game/field-games.md#five-strikes) |
 | Judge Tree's law | Never steps back. Floor behind him turns to grass, a step on it is a crime, the exit holds a trial | `0x56` panels, `0x52` gavel, `0x55` and `0x57` officials, `0x59` book, `0x5A` benches, `0x5D` throne | Played through alarm, trial and cell. The count runs on 8C:4, the grass is not drawn there | **M to L**. Needs its own grass and a layout with no forced way back |
 | ChargeMan's train | Drives on three tracks, picks up Mr. Progs, goes round boulders or charges and rams them. Four angry passengers end it | `0x47` tram, `0x95` station signs | Played from Central Area 3 to Seaside Area 3 without an angry passenger, and to failure | **M**. A whole scene with its own picture, started by one command. Where it lets MegaMan off needs a change |
 | ElecMan's dark | Walks in a circle of light, picks up cyberbatteries, keeps clear of HeelNavis on their rounds. One who walks into him costs a size of light | `0x74` batteries, `0x73` floor switch, BG3's black with a hole | Looked round in Sky Area, a battery picked up. All five sizes of light shown on 8C:4 | **In a run**, [Sky's](../game/field-games.md#lights-out) |
@@ -63,11 +63,9 @@ Addresses and how each was checked are in
 The Pavilion's comps repeat four of them. The five classes belong to
 Gregar. Falzar has five of its own, in a cartridge no run asks for.
 
-**Shown in the lab, not in a run.** The spirits ran in the plain ROM
-with a map script of ours written into its memory. No layer was made with
-them, and none of the engine's own checks (the exit's lock, saves, random
-battles, the shared dive) met them. The four that are in a run did all of
-that.
+**Seen in the lab is not seen in a run.** The five that are in one have
+met layers of every shape, the exit's lock, saves, random battles and a
+CONTINUE. The others were played on BN6's own maps, in the plain ROM.
 
 ## BN6's props with a story
 

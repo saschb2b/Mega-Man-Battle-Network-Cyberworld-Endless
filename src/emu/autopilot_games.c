@@ -12,13 +12,22 @@
 #include "layer_objs.h"
 #include "net.h"
 #include "netmap.h"
+#include "spirits.h"
 
-/* (a vegetable's six, one every sixth of a second) */
+/* (a vegetable's six, one every sixth of a second; out of an aim one of
+ * its As has opened) */
 bool autopilot_game_keys(uint32_t frame, uint32_t *keys) {
 	static const uint32_t cut[8] = { KEY_A, KEY_B, KEY_L, KEY_R, KEY_UP, KEY_RIGHT, KEY_DOWN, KEY_LEFT };
-	int ask = kitchen_asks();
+	int ask = spirits_aims() >= 0 ? 1 : kitchen_asks();
 	if (ask >= 0) *keys = frame % 10 < 2 ? cut[ask] : 0;
 	return ask >= 0;
+}
+
+/* (the spirits, for as long as they stand) */
+bool autopilot_game_blocks(int x, int y) {
+	for (int i = 0, sx, sy; layer.game.kind == GAME_SPIRITS && i < layer.game.n; ++i)
+		if (spirits_stands(i, &sx, &sy) && sx == x && sy == y) return true;
+	return false;
 }
 
 /* (Green's vegetables, one after the other) */

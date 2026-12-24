@@ -32,6 +32,7 @@ static const char *const mid[] = {
 	"ScrtData hide in blue Mystery Data down deep!|Keep your eyes open!",
 	"A strong virus signal? Tough fight...|But the chip it leaves is worth it!",
 	"A deleted guardian drops an HPMemory!|More HP,more chances!",
+	"EvilSpirits haunt the floors above the Nest!|Hit one from behind and it's gone! Poof!",
 };
 
 /* the Undernet, the Graveyard and the Nest */

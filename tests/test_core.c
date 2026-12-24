@@ -2002,6 +2002,14 @@ static void check_talk(const char *what, const char *s) {
 	CHECK(s[0] && s[strlen(s) - 1] != '|', "%s: an empty box: \"%s\"", what, s);
 }
 
+/* a read says two of its calls at most, so every pair of the HOLDS_* bits
+ * has every read there is: the k-th, none of them last */
+enum { HOLDS_BITS = 17, HOLDS_PAIRS = HOLDS_BITS * HOLDS_BITS };
+_Static_assert(HOLDS_SPIRITS == 1u << (HOLDS_BITS - 1), "HOLDS_BITS counts the HOLDS_* bits");
+static unsigned holds_pair(int k) {
+	return k == HOLDS_PAIRS ? 0 : 1u << k % HOLDS_BITS | 1u << k / HOLDS_BITS;
+}
+
 /* A fork's read (docs/world/level-design/fork-read.md): what layer_holds
  * says a seed puts on a layer is what layer_generate puts there, a
  * telegraph that never lies; and its words for every mix of calls. */
@@ -2034,7 +2042,8 @@ static void test_fork_read(void) {
 		}
 	}
 	CHECK(wrong == 0, "a fork's read differs from the layer built in %d of %d calls", wrong, read);
-	for (unsigned h = 0; h < HOLDS_LOOKOUTS << 1; ++h) {
+	for (int k = 0; k <= HOLDS_PAIRS; ++k) {
+		unsigned h = holds_pair(k);
 		check_talk("a fork's read at its pad", fork_words(h, false, FORK_PAD));
 		const char *portal = fork_words(h, false, FORK_PORTAL);
 		if (portal) check_talk("a fork's read at a portal", portal);
@@ -2106,7 +2115,7 @@ static void check_route_read(const char *what, const char *read) {
 static void test_route_reads(void) {
 	Run before = run;
 	char what[96];
-	for (unsigned h = 0; h < HOLDS_LOOKOUTS << 1; ++h) check_route_read("an act's fork, the second layer", fork_words(h, false, FORK_PAD));
+	for (int k = 0; k <= HOLDS_PAIRS; ++k) check_route_read("an act's fork, the second layer", fork_words(holds_pair(k), false, FORK_PAD));
 	/* (the areas' games with the Cross for each, cross_tricks.h) */
 	run.form = RUN_FORM_CROSS;
 	for (int navi = 1; navi <= RUN_CROSS_NAVIS; ++navi) {
