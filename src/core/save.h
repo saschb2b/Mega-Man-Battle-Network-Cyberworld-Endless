@@ -310,7 +310,7 @@ typedef struct {
 } Profile;
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };
-enum { MOM_TOLD = 1, MOM_DINED = 2, MOM_FIVE = 4, MOM_COPIES = 8, MOM_RANG = 16 };   /* Profile.mom: of her husband's keynote, which Lan has seen; the night all of them had dinner, and with a fifth plate; who copies everything he sees; that he rang her, which he didn't */
+enum { MOM_TOLD = 1, MOM_DINED = 2, MOM_FIVE = 4, MOM_COPIES = 8, MOM_RANG = 16, MOM_LETTER = 32 };   /* Profile.mom: of her husband's keynote, which Lan has seen; the night all of them had dinner, and with a fifth plate; who copies everything he sees; that he rang her, which he didn't; and that a letter came to the right house */
 enum { BTLR_CARD_HELD = 1, BTLR_CARD_TOLD = 2 /* a run's end or the setup has said that a partner can be brought (meta.c's open_partner) */,
 	BTLR_CARD_LENT = 4 /* a Battler's own on a weekly dive, for his series alone (partner_card) */, BTLR_CARD_HOME = 8 /* a dive's profile: the player's own waits at home */ };
 enum { HEARD_CHAUD = 1, HEARD_DEALER = 2, HEARD_FIRST_DIVE = 4, HEARD_SPAR = 8 /* the sparring HeelNavi in Lan's HP, spar.c */,

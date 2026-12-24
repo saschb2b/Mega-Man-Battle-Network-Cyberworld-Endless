@@ -8,6 +8,7 @@
 #include <math.h>
 #include <stdlib.h>
 
+#include "camp_drawing.h"
 #include "camp_words.h"
 #include "chat_box.h"
 #include "emu.h"
@@ -229,6 +230,7 @@ const uint32_t *camp_screen_row(const uint32_t *from, int w, int h, int y) {
 static void paint(const Glass *g, uint32_t *to) {
 	if (camp.wall == WALL_ALBUM) camp_album_paint(to, g->large);
 	else if (camp.wall == WALL_DOOR || camp.wall == WALL_LETS_GO) camp_door_paint(to, g->large);
+	else if (camp.wall == WALL_DRAWS) camp_drawing_paint(to, g->large);
 	else if (camp.wall == WALL_FACES || camp.wall == WALL_TAKEN || camp.wall == WALL_SHUT) faces(g, to);
 	else areas(g, to);
 }

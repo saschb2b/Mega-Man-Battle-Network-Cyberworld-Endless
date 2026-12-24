@@ -11,8 +11,10 @@ const char *call_thanks_words(bool gift);
 
 /* What it was that stood at the lab's door, told to the two it was for. */
 const char *call_sitter_words(void);
-/* ... and on a layer after that (layer_story.c), its name. */
+/* ... and on a layer after that (layer_story.c), its name; and of what it
+ * draws since, the one with him on it. */
 const char *call_name_words(void);
+const char *call_caught_words(void);
 
 /* On a layer, out of nowhere (layer_story.c), in MegaMan's own voice: what
  * he called to wake Lan on the first morning (camp_words.c). `again`: they

@@ -79,9 +79,10 @@ eat?"), the last run, or her husband's speech, and before any of them what
 her hear: Lan shouted out of bed, a call in the evening, a dinner nobody
 came to. After all of them comes one small thing she wonders about: a letter
 that went to their old house, or the plant Lan waters every hour because she
-never said when to stop. Twice, once each, it's about [what they can't put a
+never said when to stop. Three times, once each, it's about [what they can't put a
 name to](../../game/unknown.md#whats-said-in-between) at the lab, and she has an
-answer both times. Each chore has two lines,
+answer each time. With the third a letter comes to the right house, and none goes to
+the old one after it. Each chore has two lines,
 and which comes first goes by the dives so far. In December there is a cake
 in the oven. She never knows more than a mother at home would: a name, that
 he was on the news, that her umbrella is gone. The owner took the picture

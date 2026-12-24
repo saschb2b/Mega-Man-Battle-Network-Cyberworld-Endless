@@ -36,8 +36,10 @@ void layer_story_due(void) {
 	if (!other_voice() || run.side_kind != LAYER_NORMAL || layer_in_act(run.depth) != 2 || layer.dark || D.beat[0] || !echo_quiet()) return;
 	const char *words = NULL;
 	/* (what it was is told by then, and what it said before that is not said again) */
-	if (story_told(CAMP_DOOR)) words = !story_noted(NOTE_SITTER) || story_noted(NOTE_NAMED) ? NULL : has(NOTE_NAMED, false, call_name_words());
-	else if (story_told(CAMP_TYPED) && !story_noted(NOTE_YOUR_DAD) && profile.story_dive != run.seed)
+	if (story_told(CAMP_DOOR)) {
+		if (story_noted(NOTE_SITTER) && !story_noted(NOTE_NAMED)) words = has(NOTE_NAMED, false, call_name_words());
+		else if (story_noted(NOTE_WAVED) && !story_noted(NOTE_CAUGHT)) words = has(NOTE_CAUGHT, false, call_caught_words());
+	} else if (story_told(CAMP_TYPED) && !story_noted(NOTE_YOUR_DAD) && profile.story_dive != run.seed)
 		words = has(NOTE_YOUR_DAD, true, call_your_dad_words(camp_story_voice(), guardian_known(SUPER_BASS)));
 	else if (story_noted(NOTE_SAID_SO) && story_told(CAMP_ENDING) && !story_noted(NOTE_DINNER))
 		words = has(NOTE_DINNER, true, call_dinner_words());

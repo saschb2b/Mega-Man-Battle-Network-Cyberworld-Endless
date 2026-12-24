@@ -138,6 +138,7 @@ after an act, after its end. Nothing of a dive waits for one.
 | **Three more evenings** | Home, one a dive, once the other MegaMan has rung | [Unknown](unknown.md#a-step-a-dive) |
 | **Five in the morning** | The dive after them begins | Lan asleep, two of one name on the line, and Dad who says so at once. [What stands there](unknown.md#it-stands-there) |
 | **The door** | Home from [the last fight](unknown.md#the-last-fight) | The first night once more, and this time nobody cuts the line. [How he ends his sentence](unknown.md#the-door) |
+| **What it drew** | The end of the run it got its name on, lost or won | Lan has come up to the lab. [The first night once more](unknown.md#what-it-drew), in crooked lines, and a corner nobody drew in |
 | **Before a friend's job** | Home, once a friend is trusted with it | [Below](#the-friends) |
 
 The hours are the [town's own](../world/home/time-of-day.md). The bay
@@ -213,7 +214,8 @@ Two things are only ever seen.
   little bigger each time. One scene has the man in the white coat at it
   with his sleeve. He has put in new glass already. "Dust that grows when
   nobody's looking?" They all look at it for a while, one after the other
-  turns back to their work, and he's the last who looks away.
+  turns back to their work, and he's the last who looks away. Once, much
+  later, Lan asks [what it is](unknown.md#what-it-drew).
 
 [The whole story](unknown-caller.md) has what the first one is. Nobody
 knows what the second one is, that page says as much, and no code or
@@ -349,7 +351,8 @@ on for a while. In BN5 a machine stands before the short side of
 his desk, so there was nothing under it. Here that side is finished: its
 drawers go on to an end of their own, and his coffee stands on it. So does
 a lamp of our own drawing. From the evening on it's the light he sits in,
-and when the power goes it goes, too. It's
+and when the power goes it goes, too. A last sheet joins what he's pinned up
+once [somebody has drawn it](unknown.md#what-it-drew). It's
 built in `src/map/sci_lab.c`, its format in [the real world's maps](../rom/world.md).
 
 The crew are BN6's: a man in a white coat, a woman, and one of SciLab's

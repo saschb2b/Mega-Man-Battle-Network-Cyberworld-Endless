@@ -180,6 +180,11 @@ static const char *closer_call(void) {
 	return words;
 }
 
+/* They have seen it draw itself with one hand up, and nobody rings: it is
+ * MegaMan who has thought about it */
+static const char waved_call[] = "@M Lan... Before that fight,it raised its hand.|@M ...I think it was WAVING.|@L ...And we HIT it.|"
+	"@E It liked that. That's how you two say hello.|@L ...Then let's go say HELLO!!";
+
 /* Dad's call about the Endless Net on the first dive ever, where no base
  * camp told of it. A first dive is the short net, its Nest at the bottom
  * (docs/game/progression/structure.md); the endless net's words, a Net that
@@ -244,11 +249,12 @@ const char *town_intro(const char *arrival) {
 		"@D The Net's changed again. Be careful!|@L Got it,Dad!";
 	static const char *const nest_new = "@D You two brought the Nest down,Lan.|@D+ It's made you a new one!|@L Alright! Let's go see it!";
 	static const char *const nest_seen = "@D Lan,you two reached the Nest before.|@D But it's all changed again. Be careful!|@L Got it,Dad!";
-	bool someone = town_call == TOWN_CALL_SOMEONE || town_call == TOWN_CALL_WAITS, called = town_call != TOWN_CALL_WAITS;
+	bool someone = town_call == TOWN_CALL_SOMEONE || town_call == TOWN_CALL_WAITS, called = town_call != TOWN_CALL_WAITS && town_call != TOWN_CALL_WAVED;
 	const char *words;
 	if (town_call == TOWN_CALL_DEEPER) words = deeper_call;
 	else if (town_call == TOWN_CALL_SCARED) words = scared_call;
 	else if (town_call == TOWN_CALL_CLOSER) words = closer_call();
+	else if (town_call == TOWN_CALL_WAVED) words = waved_call;
 	else if (someone) words = someone_calls();
 	else if (!profile.seen_intro) words = first_call();
 	else if (profile.nest_clears > 0 && profile.runs % 2) words = profile.short_wins <= 0 ? nest_seen : story_told(CAMP_DOOR) ? nest_new : nest_down;

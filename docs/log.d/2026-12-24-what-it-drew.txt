@@ -1,0 +1,5 @@
+by: claude-code/claude-opus-5-6
+at: 2026-12-24T00:45:00Z
+* **Update**: game/unknown.md (what it draws at the end of the run it got its name on, the corner it leaves empty, what its raised hand was, what was after the other MegaMan as he fell, a letter and the Archiver).
+* **Update**: game/unknown-caller.md (built up to call 10), game/base-camp.md (one more scene, a sheet on the lab's wall), world/home/mom.md (a letter to the right house).
+* **Update**: code/director.md (camp_drawing.c), code/tests.md (what_it_drew.py), devtools/dev-menu.md and devtools/scenarios.md (scene 23, `storynoted` 2000 to 8000, `storycall` 8, `momheard` 32, `campdraws`, `campdrawn`).

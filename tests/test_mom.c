@@ -46,6 +46,10 @@ int test_mom(void (*talk)(const char *what, const char *s)) {
 	MomKnows copies = { .hour = MOM_AFTERNOON, .runs = 2, .copies = true, .rang = true }, rang = { .hour = MOM_AFTERNOON, .runs = 2, .rang = true };
 	CHECK(minds(talk, &copies) == 4 && mom_mind(&copies, 0) == mom_copies, "all it copied seen: Lan asks her what does that, before anything else");
 	CHECK(minds(talk, &rang) == 4 && mom_mind(&rang, 0) == mom_rang, "it rang her, too, and she says so");
+	/* (and the house it drew: no other letter goes to that one after it) */
+	MomKnows letter = { .hour = MOM_AFTERNOON, .runs = 2, .letter = true, .moved = true }, moved = { .hour = MOM_AFTERNOON, .runs = 2, .moved = true };
+	CHECK(minds(talk, &letter) == 4 && mom_mind(&letter, 0) == mom_letter, "a letter came to the right house, and she says so");
+	CHECK(minds(talk, &moved) == 3 && strstr(mom_mind(&moved, 2), "plant"), "his letters still go to the old house");
 	MomKnows quiet = { .hour = MOM_MORNING, .runs = 2, .mailed = true };
 	CHECK(minds(talk, &quiet) == 3 && strstr(mom_mind(&quiet, 1), "front row"), "no call: the last dive, then the video nobody watched");
 	for (int nth = 0; nth < 2; ++nth) {

@@ -2585,6 +2585,9 @@ static void test_after_the_door(void) {
 	town_call = TOWN_CALL_CLOSER;
 	check_breath("Dad's call that it has come up", town_intro(NULL));
 	CHECK(strstr(town_intro(NULL), "layer 3."), "his call names another layer: \"%s\"", town_intro(NULL));
+	town_call = TOWN_CALL_WAVED;
+	check_breath("MegaMan on what that raised hand was", town_intro(NULL));
+	CHECK(strstr(town_intro(NULL), "@M Lan... Before"), "somebody else has seen what that hand was: \"%s\"", town_intro(NULL));
 	town_call = TOWN_CALL_NONE;
 	profile.nest_clears = 1, profile.short_wins = 1, profile.runs = 5, profile.seen_intro = true;
 	for (int told = 0; told < 2; ++told) {
@@ -2646,10 +2649,14 @@ static void test_camp_words(void) {
 	for (int depth = 3; depth <= 9; depth += 3) check_breath("the layer it stands on", caller_there_words(depth));
 	check_breath("a babysitter", call_sitter_words());
 	check_breath("its name", call_name_words());
+	check_breath("what was after him as he fell", call_caught_words());
+	/* (what it draws of the first night, and the answer it gave the man at the door then) */
+	CHECK(!strcmp(camp_line(SAY_IT_IS_SIR) + 3, camp_line(SAY_I_AM) + 3), "nobody has said what it says to the man: \"%s\"", camp_line(SAY_IT_IS_SIR));
 	test_after_the_door();
 	/* (between two dives: Lan's call about the gift, and the Archiver, who sent none) */
 	for (int gift = 0; gift < 2; ++gift) check_breath("the call about the gift", call_thanks_words(gift));
 	check_breath("the Archiver, asked about it", home_filed_words);
+	check_breath("the Archiver, somebody been there", home_fetched_words);
 	run = was;
 	profile.heard = heard;
 	profile.runs = runs;

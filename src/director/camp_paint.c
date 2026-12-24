@@ -221,11 +221,15 @@ static void signals(void) {
 		whose(4, NET);
 		trace(25, t, W + SIGNAL_BACK, LONG, SAFE);
 	} else {
-		bool safe = wall == WALL_SAFE;
-		whose(3, NET);
-		trace(14, t, 0, LONG, SAFE);
-		whose(23, safe ? NET : COPY);
-		trace(34, t + PULSE / 2, 0, LONG, safe ? SAFE : COPY);
+		/* (and a third, once it has a name: no heart to show, but the light) */
+		bool safe = wall == WALL_SAFE, three = safe && camp.wall == WALL_NOW && story_noted(NOTE_NAMED);
+		whose(three ? 1 : 3, NET);
+		trace(three ? 11 : 14, t, 0, LONG, SAFE);
+		whose(three ? 16 : 23, safe ? NET : COPY);
+		trace(three ? 26 : 34, t + PULSE / 2, 0, LONG, safe ? SAFE : COPY);
+		if (!three) return;
+		look_caps(CAMP_ITS_X + 6, CAMP_ITS_Y - 2, camp_word(READ_ITS_NAME), SMALL, NONE);
+		camp_paint_near(CAMP_ITS_X, CAMP_ITS_Y, 176 + camp_breath(camp.time) * 80 / 256);
 	}
 }
 
@@ -238,7 +242,7 @@ static void signals(void) {
  * has a word for each of its lights, and none for this one
  * (docs/game/unknown-caller.md, What nobody knows). */
 enum { SPOT_X = 84, SPOT_Y = 31, SPOT_AFTER = 190, SPOT_COMES = 160 };
-enum { SPOT_FIRST = 40, SPOT_BY = 8, SPOT_MOST = 128 };   /* (how far it reaches, in 16ths of a pixel) */
+enum { SPOT_FIRST = 40, SPOT_BY = 8, SPOT_MOST = 128, SPOT_SINCE = 24 };   /* (how far it reaches, in 16ths of a pixel) */
 
 /* How much of it there is, 0-256, and how far it reaches */
 static int spot_here(void) {
@@ -252,13 +256,14 @@ static int spot_reach(void) {
 	int seen = 2 * (camp_story_told(CAMP_FELL) || (camp.scene == CAMP_FELL && camp.wall == WALL_COUNT)) + 3 * (camp_story_told(CAMP_DUST) || camp.grown);
 	for (int scene = CAMP_FIRST_HOME; scene <= CAMP_HE_IS_HOME; ++scene) seen += scene != CAMP_FELL && camp_story_told(scene);
 	int reach = SPOT_FIRST + SPOT_BY * seen;
-	return reach < SPOT_MOST ? reach : SPOT_MOST;
+	/* (and more than that, however large it was, as Lan sees it) */
+	return (reach < SPOT_MOST ? reach : SPOT_MOST) + (camp_story_told(CAMP_DREW) || camp.scene == CAMP_DREW ? SPOT_SINCE : 0);
 }
 
-void camp_paint_spot(uint32_t *to, bool large) {
+/* About (at_x, at_y) of a picture `w` pixels wide */
+static void spot(uint32_t *to, int w, int at_x, int at_y, int reach) {
 	static const int grey[3] = { 104, 108, 116 };
-	int w = large ? EMU_W : W, at_x = large ? SPOT_X * EMU_W / W : SPOT_X, at_y = large ? SPOT_Y * EMU_H / H : SPOT_Y;
-	int here = spot_here(), reach = spot_reach() * w / W, all = reach * reach, far = (reach + 15) / 16;
+	int here = spot_here(), all = reach * reach, far = (reach + 15) / 16;
 	if (!here) return;
 	here = here * (120 + camp_breath(camp.time) * 90 / 256) / 256;
 	for (int y = -far; y <= far; ++y) for (int x = -far; x <= far; ++x) {
@@ -273,8 +278,18 @@ void camp_paint_spot(uint32_t *to, bool large) {
 		*p = out;
 	}
 }
-_Static_assert(SPOT_X + SPOT_MOST / 16 < W && SPOT_Y + SPOT_MOST / 16 < H, "The spot reaches off the glass");
-_Static_assert(SPOT_X * EMU_W / W + (SPOT_MOST * EMU_W / W + 15) / 16 < EMU_W && SPOT_Y * EMU_H / H + (SPOT_MOST * EMU_W / W + 15) / 16 < EMU_H, "... or the picture");
+
+void camp_paint_spot(uint32_t *to, bool large) {
+	if (large) spot(to, EMU_W, SPOT_X * EMU_W / W, SPOT_Y * EMU_H / H, spot_reach() * EMU_W / W);
+	else spot(to, W, SPOT_X, SPOT_Y, spot_reach());
+}
+
+void camp_paint_spot_near(uint32_t *to) { spot(to, EMU_W, CAMP_SPOT_X, CAMP_SPOT_Y, spot_reach() * CAMP_SPOT_NEAR); }
+
+enum { SPOT_ALL = SPOT_MOST + SPOT_SINCE, SPOT_NEAR = (SPOT_ALL * CAMP_SPOT_NEAR + 15) / 16 };
+_Static_assert(SPOT_X + (SPOT_ALL + 15) / 16 < W && SPOT_Y + (SPOT_ALL + 15) / 16 < H, "The spot reaches off the glass");
+_Static_assert(SPOT_X * EMU_W / W + (SPOT_ALL * EMU_W / W + 15) / 16 < EMU_W && SPOT_Y * EMU_H / H + (SPOT_ALL * EMU_W / W + 15) / 16 < EMU_H, "... or the picture");
+_Static_assert(CAMP_SPOT_X + SPOT_NEAR < EMU_W && CAMP_SPOT_Y - SPOT_NEAR >= 0 && CAMP_SPOT_Y + SPOT_NEAR < EMU_H, "... from near by, too");
 
 /* ---- it comes up ---- */
 
@@ -307,7 +322,7 @@ static void rise_at(int deep, int *x, int *y) {
 }
 
 /* What is near by is not as small as that */
-static void near_by(int x, int y, int lit) {
+void camp_paint_near(int x, int y, int lit) {
 	SDL_Color round_it_is = between(FIELD, EMBER, lit * 5 / 8);
 	box(x - 2, y - 1, 5, 3, round_it_is);
 	box(x - 1, y - 2, 3, 5, round_it_is);
@@ -327,7 +342,7 @@ static void rises(void) {
 		if ((u - last_u) * (u - last_u) + (v - last_v) * (v - last_v) < DOT_EACH * DOT_EACH || (abs(u - x) < DOT_EACH && abs(v - y) < DOT_EACH)) continue;
 		box(last_u = u, last_v = v, 1, 1, EMBER);
 	}
-	near_by(x, y, 128 + camp_breath(camp.time * 2) / 2);
+	camp_paint_near(x, y, 128 + camp_breath(camp.time * 2) / 2);
 	look_title(STARTED_X, STARTED_Y, camp_word(READ_UNKNOWN), SMALL);
 	char number[12];
 	snprintf(number, sizeof number, "%d", camp_deep_shown());
@@ -350,7 +365,7 @@ static bool alone_at(int t, int *x, int *y) {
 static void alone(void) {
 	int x, y;
 	for (int k = ALONE_TRAIL; k > 0; --k) if (alone_at(camp.wall_t - k * ALONE_APART, &x, &y)) box(x, y, 1, 1, EMBER);
-	if (alone_at(camp.wall_t, &x, &y)) near_by(x, y, 160 + camp_breath(camp.time) * 96 / 256);
+	if (alone_at(camp.wall_t, &x, &y)) camp_paint_near(x, y, 160 + camp_breath(camp.time) * 96 / 256);
 }
 
 void camp_paint_field(int w, int h) {

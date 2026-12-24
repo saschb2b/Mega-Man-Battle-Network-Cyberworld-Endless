@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "Unknown"
-description: "What's built of the caller nobody knows, once the other MegaMan is home: what Dad told a new helper the night it began, a wall of everywhere MegaMan has ever been, a light that climbs from layer 34 to 12 and stops, who waits at an act's end then, and how Dad ends his sentence."
+description: "What's built of the caller nobody knows, once the other MegaMan is home: what Dad told a new helper the night it began, a wall of everywhere MegaMan has ever been, a light that climbs from layer 34 to 12 and stops, who waits at an act's end then, how Dad ends his sentence, and what it draws."
 tags: [game, design, story]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T00:00:00Z }
 sources:
@@ -13,7 +13,7 @@ sources:
     author: human:saschb2b
   - resource: "Owner's call of 23 December 2026 on the same page: numbered lines and a .BAT name are only a script, and it has to read as somebody telling an AI what to do"
     author: human:saschb2b
-  - resource: "src/director/camp_unknown.c, camp_album.c, camp_door.c, boss_caller.c, layer_story.c, call_words.c, src/core/story.c, tests/scenarios/unknown_caller.py and tests/scenarios/at_the_door.py"
+  - resource: "src/director/camp_unknown.c, camp_album.c, camp_door.c, camp_drawing.c, boss_caller.c, layer_story.c, call_words.c, src/core/story.c, tests/scenarios/unknown_caller.py, at_the_door.py and what_it_drew.py"
     title: "The scenes, the picture book, the last fight, the calls, how far a profile is and what is checked"
 ---
 
@@ -280,6 +280,68 @@ the screen says what it always says. "Then that's it! Hi,Unknown!" "Lan,that's
 not a NAME!" "It is now!" The word was the worst one to see on a PET at night.
 From here on MegaMan shouts it. "Lan! It says UNKNOWN!" "Pick up,pick up!"
 
+## What it drew
+
+The run it got its name on ends at the lab, lost or won. A won short net has
+this in the place of the look back. Lan has come up himself for the first
+time. There are three names on the wall now: MEGAMAN.EXE twice, a heartbeat
+to each, and under them UNKNOWN.EXE. It has no heartbeat, but the light sits
+beside it. Then it gets up and draws.
+
+It has copied all its life and never drawn. No line is quite straight, a
+circle goes on a bit past where it began, and each stroke has one soft key.
+It's the first night for the third time, now as it was there for it.
+
+| It draws | What's on it | What they make of it |
+| --- | --- | --- |
+| **The crew** | The man with both arms up, the woman at her keys, Dad, who's the largest of them, the clerk and his globe. Between them stands somebody in dots, with a helmet | "It's drawing! That's us!" "...Who's missing?" "...Me. I was asleep at Lan's." |
+| **A house** | Lan snores in one bed, and in the other one are the dots again. There's a letterbox nobody empties | "That's our OLD house! We MOVED,Dad!" "...I never changed the address." |
+| **A door** | Itself with one hand up, all it has brought home tied up in a sheet behind it, and the door is open | Nobody says a word |
+| **The same door, shut** | It's there all at once, with the thud of that night: a hand as large as the door. After a while the light goes back and puts in the one line that's still missing, its mouth. It's straight | "The second one... That was YOU!?" "I am,sir!" "...Then mine's MINE!!" |
+
+> **Dr. Hikari** · ...It was at the door. And I shut it.
+
+The wall has room for four of them. The light goes up to the last corner,
+leans in twice, and draws nothing. The grey spot is there. We see it from near
+by for the first time, and it's a lot larger than that small light.
+
+> **Lan** · What's that? Is that Unknown,too?
+
+The light is off to the far end of the wall and stays there.
+
+> **MegaMan, the other** · ...That's not Unknown.
+
+Nobody says any more about it, and [neither does this
+page](unknown-caller.md#what-nobody-knows). A sheet with the crew on it hangs in
+the lab from then on, in crayon, beside the chart over Dad's desk.
+
+### What the hand was
+
+They had fought it because it raised a hand. As the next run begins MegaMan has
+thought about that.
+
+> **MegaMan** · Lan... Before that fight,it raised its hand.
+>
+> **MegaMan** · ...I think it was WAVING.
+>
+> **Lan** · ...And we HIT it.
+>
+> **MegaMan, the other** · It liked that. That's how you two say hello.
+>
+> **Lan** · ...Then let's go say HELLO!!
+
+On an act's last layer after that the other one has seen himself on a new
+picture. "I was falling. For a long time," he had told Dad on [his first
+evening](both-of-them.md#a-body), and something had been after him.
+
+> **MegaMan, the other** · It drew another one. Me,falling.
+>
+> **MegaMan** · From that night?
+>
+> **MegaMan, the other** · There's a floor under me. And one under that.
+>
+> **MegaMan, the other** · ...It wasn't after me. It was CATCHING me.
+
 ## What everybody says then
 
 Nothing on a layer has changed but how they take it. The same calls come where
@@ -308,6 +370,8 @@ face on the PET is the small light, on the layers as in the lab.
 | Lan's mother | After the picture book | "Mom? What copies everything it sees?" "You did. When you were two." |
 | ... | After it has come up | Lan rang her and asked when she'd be home. He didn't. "I asked if you'd washed your hands. You said yes right away." |
 | AsterLand's SubChip seller | Between the first evening and the second | "There's a copy of my shop down there!?" "With ME in it!?" "...Is it busy?" |
+| ... | After it has drawn | "A letter came. To the RIGHT house." It's a drawing. "Nice duck!" "That's your father,Lan." No letter goes to the old house any more |
+| The Archiver | After it has drawn, to whoever knows that nobody ever comes for his chips | "SOMEBODY CAME FOR THEM!" "MY LIST SAYS UNKNOWN!" "HE SAID THANKS!" |
 | MegaMan, at the Nest | After the picture book, once | "What growls down there?" "...The page I keep at the bottom." Whoever has fought the beast asks why it's always at the bottom |
 | Dad, as the Cybeast stirs | From the first evening on | "It's awake! Put it back to sleep!" Until then he thought the beast copied everything |
 
@@ -329,13 +393,15 @@ guardian's.
 `camp_unknown.c` holds the evenings, the morning and the door as lists of beats,
 as [the other scenes](base-camp.md#built-and-checked) are, and `camp_words.c` has
 their words. `camp_door.c` hangs the pages on their threads and lets them go.
+`camp_drawing.c` has each drawing as a list of strokes. Its pen's way is worked out
+a picture a frame before any of it shows, and it's the same each time.
 `boss_caller.c` is the last fight on top of [the guardian's own
 staging](bosses/sequence.md). `layer_story.c` says which call a layer has,
 `call_words.c` what it is. How far a profile is told is asked in `src/core/story.h`, so that the
 people in town and the Net's own lines can go by it.
 
 `--dev story=18`, `19` and `20` rehearse the evenings from `--scene town`, `21`
-the morning and `22` the door.
+the morning, `22` the door and `23` the drawing.
 `storytold=` and `storynoted=` put a run wherever a call needs it
 ([the switches](../devtools/dev-menu.md#the-storys-scenes)).
 
@@ -345,12 +411,14 @@ calls on the way with a run after each that has none, the Nest's words and
 Lan's mother. `tests/scenarios/at_the_door.py` plays the morning and the calls
 after it, the last fight with a quit in the middle of its words and one before
 its prize, a loss to it and the act it has come up by then, a legend in its
-place, the door, and its name. `tests/test_core.c` checks that what Dad writes
+place, the door, and its name. `tests/scenarios/what_it_drew.py` ends runs with the
+drawing, a lost one and a won one, with START through it, and plays what's said of
+it later. `tests/test_core.c` checks that what Dad writes
 fits its page, that his last sentence has no end until he writes it, and that
 the voice has said nothing new.
 
 ## What comes next
 
-Whoever stops playing here has an ending. It's home, and somebody told it so. What
-it saw that first night, why everybody fought it, and a breakfast that's
-still owed are [the rest of the story](unknown-caller.md#still-to-build).
+Whoever stops playing here has an ending. It's home, somebody told it so, and they
+know why it waved. A breakfast that's still owed, and what's in that corner, are
+[the rest of the story](unknown-caller.md#still-to-build).

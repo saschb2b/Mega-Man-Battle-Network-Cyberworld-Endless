@@ -31,6 +31,7 @@ static int whole(int v, int of) { return v >= 0 ? v / of : -((of - 1 - v) / of);
 /* ---- who they are ---- */
 
 #define OFF_STAGE -2000   /* a place no camera sees */
+enum { LANS = 0x20 };     /* his own figure, as BN6 walks him about */
 static const struct { int list, sprite; } looks[CAMP_ALL] = {
 	[DAD] = { CAMP_PEOPLE, 0x25 }, [MAN] = { CAMP_PEOPLE, 0x30 }, [WOMAN] = { CAMP_PEOPLE, 0x36 }, [CLERK] = { CAMP_PEOPLE, 0x35 },
 	[HIM] = { CAMP_NAVIS, BN6_OW_MEGAMAN }, [DUMMY] = { CAMP_THINGS, 0x17 }, [STAND] = { CAMP_THINGS, 0x56 },
@@ -40,7 +41,10 @@ bool camp_cast_install(int scene) {
 	CampActor cast[CAMP_ALL];
 	int n = scene == CAMP_HE_IS_HOME || scene >= CAMP_TYPED || other_home() ? CAMP_ALL : CAMP_CREW;
 	for (int i = 0; i < n; ++i) cast[i] = (CampActor){ looks[i].list, looks[i].sprite, OFF_STAGE, OFF_STAGE, 3 };
-	return camp_room_install(camp.light, cast, n);
+	if (scene == CAMP_DREW) cast[LAN] = (CampActor){ CAMP_PEOPLE, LANS, OFF_STAGE, OFF_STAGE, 3 };
+	/* (the two nights that are looked back on were before it) */
+	bool drawn = camp_story_told(CAMP_DREW) && scene != CAMP_OPENING && scene != CAMP_ENDING;
+	return camp_room_install(camp.light, drawn, cast, n);
 }
 
 void camp_cast_off(void) {

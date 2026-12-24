@@ -164,6 +164,8 @@ const char *home_keeper_words(bool manual) {
 
 /* (after Lan has thanked his dad for a gift: home_calls.c) */
 const char home_filed_words[] = "I FILE CHIPS FOR DIVE GIFTS!|BUT NOBODY COMES FOR THEM!|@L Then where'd MINE come from?|NOT ONE'S MISSING!";
+/* ... and once it has a name, and draws */
+const char home_fetched_words[] = "SOMEBODY CAME FOR THEM!|MY LIST SAYS UNKNOWN!|HE SAID THANKS!";
 
 const char *home_hp_words(bool taught) {
 	if (taught) return "@M Let's see how far we get this time,Lan!";
