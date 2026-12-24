@@ -3,7 +3,7 @@ type: Measurement
 title: "The PSP and the DS, measured"
 description: "How gpSP runs the game on PSP, what changed to fit three ROMs and all 39 areas, and why a Nintendo DS has too little memory."
 tags: [engine, emulation, platforms]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T22:15:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T11:05:00Z }
 sources:
   - id: gbatek
     resource: "https://problemkaputt.de/gbatek-gba-unpredictable-things.htm"
