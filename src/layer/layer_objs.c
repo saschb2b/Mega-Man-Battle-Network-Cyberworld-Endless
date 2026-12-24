@@ -19,7 +19,6 @@
 #include "meta.h"
 #include "navicust.h"
 #include "netmap.h"
-#include "npc.h"
 #include "npc_lines.h"
 #include "rivals.h"
 #include "rush.h"
