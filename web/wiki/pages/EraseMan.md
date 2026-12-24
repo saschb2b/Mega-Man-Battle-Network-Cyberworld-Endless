@@ -76,7 +76,6 @@ What lasts beyond the run is his record. Deleting him twice as a guardian, in an
 - His weakness is on BN6's second wheel: Wind chips hit him twice as hard.
 - With EraseCross held he joins a [[Liberation_Missions|Liberation Mission]]'s team with the command PanelSearch.
 - Once he has fallen as a guardian in any run, a run can start in EraseCross ([[Crosses#Starting_in_a_Cross]]).
-- Where BN4's [[SearchMan_(BN4)|SearchMan]] guards, his Guardian Data leaves EraseMan's chip.
 
 ## History
 

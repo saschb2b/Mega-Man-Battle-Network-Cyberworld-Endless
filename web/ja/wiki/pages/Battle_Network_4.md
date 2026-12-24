@@ -1,8 +1,8 @@
 ---
 title: ロックマンエグゼ4
-summary: エグゼ4『レッドサン』または『ブルームーン』のROMをエグゼ6のROMの横に置くと、ランに加わるもの。ネットのエリア5つ、ウイルス9種類、チップ77種類とプログラムアドバンス17種類、ガーディアンや伝説の敵、そしてエグゼ4のトーナメント表で3人のナビと続けて戦うトーナメント。
+summary: エグゼ4『レッドサン』または『ブルームーン』のROMをエグゼ6のROMの横に置くと、ランに加わるもの。ネットのエリア5つ、電脳とホームページの見た目、ウイルス15種類、チップ166種類とプログラムアドバンス19種類、ガーディアンや伝説の敵、そしてエグゼ4のトーナメント表で3人のナビと続けて戦うトーナメント。
 categories: Project, Other_games
-sources: docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/bn4.md, docs/multirom/bn4-chips.md, docs/multirom/bn4-navis.md, docs/multirom/bn4-souls.md, docs/multirom/bn4-tournament.md, docs/multirom/families.md, docs/multirom/gaps.md, docs/game/meta/forms.md, src/core/rom.c, src/core/run.c, src/core/run_tourney.c, src/core/xchips_registry_bn4.c, src/core/xchips_pas_bn4.c, src/core/xchips.h, src/emu/xvirus_bn4.c, src/layer/bracket.c, src/layer/xguardian_bn4.c, src/jukebox/jukebox_text.c, src/scenes/title_setup.c
+sources: docs/releases/v0.29.0.md, docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/bn4.md, docs/multirom/bn4-chips.md, docs/multirom/bn4-navis.md, docs/multirom/bn4-souls.md, docs/multirom/bn4-tournament.md, docs/multirom/families.md, docs/multirom/gaps.md, docs/world/level-design/identity.md, docs/game/progression/formation-answers.md, docs/game/meta/forms.md, src/core/rom.c, src/core/run.c, src/core/run_tourney.c, src/core/xchips_registry_bn4.c, src/core/xchips_pas_bn4.c, src/core/xchips.h, src/emu/xvirus_bn4.c, src/layer/bracket.c, src/layer/xguardian_bn4.c, src/jukebox/jukebox_text.c, src/scenes/title_setup.c
 redirects: BN4, Red_Sun
 hatnote: 機種ごとに必要なファイルは[[ROMs]]へ。
 image: shots/bn4-acdc.png
@@ -12,10 +12,10 @@ infobox:
   ゲームコード: レッドサンは B4WJ か B4WE、ブルームーンは B4BJ か B4BE
   SHA-1: [[ROMs|バージョン別の一覧]]
   必要か: 必要
-  エリア: 5
-  ウイルス: 9種類
+  エリア: ネットのエリア5、電脳5、ホームページ8、Black Earth
+  ウイルス: 15種類と、ナビが呼び出す2種類
   ガーディアン: エリアの9人に加え、レーザーマンと12月のコールドマン
-  使えるチップ: 77種類。プログラムアドバンスは17種類
+  チップ: ランで166種類。プログラムアドバンスは19種類
   ジュークボックスの曲: 34曲
   追加: {{v|0.20.0}}
 ---
@@ -42,9 +42,11 @@ infobox:
 
 そのレイヤーは、エグゼ4のタイルを256色のまま使い、エグゼ4の背景の前に描かれます。曲はエグゼ4のネットかウラインターネットの曲。バトルの背景と曲もエグゼ4のものです。通りすがりの人々、ガーディアンの前の曲、勝利の曲は、エグゼ6のものです。
 
+{{v|0.29.0}}からは、エグゼ4の電脳、ホームページ、Black Earthも、同じコインで、エグゼ6の電脳、ホームページ、グレイブヤードの代わりになります。ToyRobo CompやDracky Compなど14か所で、ガーディアンは代わりになるエグゼ6のエリアのナビです。一覧は[[Areas#Battle_Network_4]]へ。
+
 ## バトルとウイルス
 
-エグゼ4のエリアのランダムバトルは、エグゼ6のものです。エグゼ4のウイルスは別の道から来ます。エグゼ6にもエグゼ5にもいない9種類をエグゼ6のバトルエンジンへ移してあり、[[Acts|幕]]の主役のウイルスになったり、主役の横に立ったりします。どのゲームのエリアにも出ます（[[Encounter_groups|敵の編成]]）：Billy、Spikey、Shrimpy、Walla、Elmperor、CirKill、VolGear、Kilby、MagTect。はじめて会うとき、ロックマンは「昔のネットのウイルス」だと言います。報酬はエグゼ4自身のものです。
+エグゼ4のエリアのランダムバトルは、エグゼ6のものです。エグゼ4のウイルスは別の道から来ます。エグゼ6にもエグゼ5にもいない15種類をエグゼ6のバトルエンジンへ移してあり、[[Acts|幕]]の主役のウイルスになったり、主役の横に立ったりします。どのゲームのエリアにも出ます（[[Encounter_groups|敵の編成]]）：Billy、Spikey、Shrimpy、Walla、Elmperor、CirKill、VolGear、Kilby、MagTect、Spidy、Boomer、Dharma、Weather、Moloko、Gaia。はじめて会うとき、ロックマンは「昔のネットのウイルス」だと言います。報酬はエグゼ4自身のものです。
 
 エグゼ4のMettaurとMelodyも移してありますが、これは呼び出して戦うロールのバトルのためだけです。すべてのゲームのウイルスは[[Viruses|ウイルス]]へ。
 
@@ -54,15 +56,18 @@ infobox:
 
 | エグゼ4だけのチップ | 数 |
 | --- | --- |
-| エグゼ6のバトルで使える | 77種類：スタンダード73、メガ4 |
-| ダークチップ。移してあるが、手に入らない | 8種類 |
-| まだ移していない | 89種類 |
+| バトルの報酬、ミステリーデータ、ショップ | 139種類：スタンダード98、メガ38、ギガ3 |
+| エグゼ4の闇の炎がさしだす | 10種類 |
+| 闇の力で勝ったときのDSのナビチップ | 17種類 |
+| [[Net_Square|ネットスクエア]]がネットバトル用に貸す | 1種類：BugChain |
+| [[Battle_Lab|バトルラボ]]のReal-Op専用 | 3種類：CannMode、SwrdMode、FinalGun |
+| 手に入らない | 4種類：Marking、ThunPlus、AquaPowr、WoodPowr |
 
-エグゼ4のエリアのレイヤーで手に入るチップの半分はエグゼ4のもので、[[Library|ライブラリ]]ではエグゼ4のページに並びます。まだ使えないエグゼ4のチップが、使えないカードとして手元に残ることはありません。バトルの報酬がそういうチップになるときは、代わりに200ゼニーが入ります。エグゼ4の闇のチップは、エグゼ4の炎と、闇の力で倒したエグゼ4のナビから手に入ります（[[DarkChips#Dark_victories]]）。どこで何が手に入るかは[[Chips|バトルチップ]]へ。
+エグゼ4のエリアのレイヤーで手に入るチップの半分はエグゼ4のもので、[[Library|ライブラリ]]ではエグゼ4のページに並びます。エグゼ4の闇のチップは、拾いもの、ショップ、バトルの報酬には出ません。最上位のElmperorのElemDarkのように、ウイルスの報酬に闇のチップの名前があるときは、代わりに200ゼニーが入ります。10種類はエグゼ4の炎から、DSのナビチップは闇の力で倒したエグゼ4のナビから手に入ります（[[DarkChips#Dark_victories]]）。どこで何が手に入るかは[[Chips|バトルチップ]]へ。
 
 ### プログラムアドバンス
 
-エグゼ4の[[Program_Advances|プログラムアドバンス]]は、17種類がカスタム画面で成立します：HeatSprd、BubSprd、FlmCros1〜3、PitRng1〜3、BstFang1〜3、PitHoky1〜3、MagShok1〜3。DarkNeoとP.Driverは、まだ成立しません。
+エグゼ4の[[Program_Advances|プログラムアドバンス]]は、19種類すべてがカスタム画面で成立します。ランではHeatSprd、BubSprd、FlmCros1〜3、PitRng1〜3、BstFang1〜3、PitHoky1〜3、MagShok1〜3、P.Driver。DarkNeoは、材料のBugChainをスクエアが貸してくれる[[NetBattles|ネットバトル]]で成立します。
 
 ## ナビ
 
@@ -70,23 +75,9 @@ infobox:
 
 エグゼ4のエリアが現れたランの半分では、上の表のそのエリアのナビがガーディアンになります。2人いるエリアでは、もう1枚のコインで決まります。ウラインターネットとグレイブヤードの幕では、そのエリアの2人が、[[Guardians|ガーディアン]]を選ぶ候補に加わります。
 
-| ナビ | ガーディアンデータのチップ |
-| --- | --- |
-| ガッツマン | 自分のナビチップ。4幕目からはSP |
-| アクアマン | エグゼ6のアクアマン（北米版ではSpoutMan）のチップ |
-| ファイアマン | ヒートマンのチップ |
-| ロール | サーカスマンのチップ |
-| ウッドマン | トマホークマンのチップ |
-| サンダーマン | エレキマンのチップ |
-| ウインドマン | テングマンのチップ |
-| サーチマン | キラーマンのチップ |
-| ジャンクマン | ダストマンのチップ |
-| レーザーマン | 自分のチップ。エグゼ4のウラインターネットに登場 |
-| コールドマン | 自分のチップ。12月に登場 |
+エグゼ4のウラインターネットにはレーザーマン、12月の深い幕にはコールドマンも立ちます。11人とも、残すのは自分のナビチップです。最初の3つの幕ではV1、4つ目からはSP、闇の力で勝てばDS（[[DarkChips#Dark_victories]]）。二つ名と幕は[[Guardians#Battle_Network_4]]へ。
 
 エンドレスネットでは、王冠の道で[[Super_bosses#Legends|フォルテかデューオ]]に会えることもあります。
-
-8人は、自分のチップがまだ移されていないので、同じ系統のエグゼ6のナビのチップを残します。
 
 ## トーナメント
 
@@ -106,13 +97,12 @@ infobox:
 
 ## オンライン
 
-使えるエグゼ4のチップは、トレードにも[[NetBattles|ネットバトル]]にも出せます。
+エグゼ4のチップは、[[Trade_Central|トレード]]にも[[NetBattles|ネットバトル]]にも出せます。
 
 ## まだ移していないもの
 
-- エグゼ4だけのチップ89種類、プログラムアドバンス2種類、ランでのダークチップ。
-- エグゼ4の新しいナビ18人のうち6人。
 - エグゼ4のエリアでの、エグゼ4自身のバトルのデータと通りすがりの人々。エグゼ4の町。
+- Black Earthだけの敵2種類、NavBlackとNavShado。
 
 ## 歴史
 
@@ -120,11 +110,13 @@ infobox:
 - {{v|0.24.1}}：New 3DSが、BN5のROMの横でBN4のROMも読む。
 - {{v|0.25.0}}：SOUL BN4がラン全体のフォームに。トーナメントは専用のリングへ移動。
 - {{v|0.26.0}}：深い幕にレーザーマンと12月のゲスト、コールドマンが登場。大会に4人が加わり、王冠の道にはフォルテとデューオが登場。
+- {{v|0.29.0}}：エグゼ4の電脳、ホームページ、Black Earthがエリアに、ウイルス6種類が幕に加わる。残りのチップが使えるようになり、プログラムアドバンスは19種類すべてが成立。エグゼ4のガーディアンは全員、自分のナビチップを残す。
 
 ## ギャラリー
 
 ![タウンエリア](shots/bn4-town.png)
 ![外国のネット](shots/bn4-countries.png)
+![エグゼ4の電脳のひとつ、ToyRobo Comp](shots/toyrobo-29.png)
 ![エグゼ6のバトルで使うエグゼ4のチップ](shots/bn4-chip-meteors.png)
 ![エグゼ4のプログラムアドバンス、HeatSprd](shots/bn4-pa-heatsprd.png)
 ![トーナメントの1回戦](clips/bn4-tourney.gif)

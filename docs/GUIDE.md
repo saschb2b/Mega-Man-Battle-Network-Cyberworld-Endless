@@ -108,10 +108,13 @@ players whose three cartridges come from the same regions.
   BN4's guards such an area (GutsMan or AquaMan in ACDC Area, FireMan or
   Roll in Town Area, WoodMan in Park Area, ThunderMan or WindMan in the
   net of far countries, SearchMan, JunkMan and LaserMan in the Undernet's and
-  the Graveyard's acts), leaving Guardian Data as BN5's do. Nine of its
+  the Graveyard's acts), leaving Guardian Data as BN5's do. BN4's comps,
+  homepages and Black Earth stand in for BN6's comps, homepages and the
+  Graveyard the same way, with the BN6 area's guardians. Fifteen of BN4's
   virus families (Billy, Spikey, Shrimpy, Walla, Elmperor, CirKill,
-  VolGear, Kilby and MagTect) join the ones an act can be about, or stand
-  beside its virus, in BN6's areas and in BN5's where BN5 is there too,
+  VolGear, Kilby, MagTect, Spidy, Boomer, Dharma, Weather, Moloko and
+  Gaia) join the ones an act can be about, or stand beside its virus,
+  in BN6's areas and in BN5's where BN5 is there too,
   MegaMan naming them as the older Net's the first time. Each pays from
   its own game's rewards. BN4 adds 139 chips to the ordinary reward pool.
   All 19 of its Program Advances can form, including DarkNeo in a NetBattle.
@@ -1228,7 +1231,7 @@ AquaMan, WoodMan, JunkMan, Roll, BurnerMan, SparkMan, TopMan, ColdMan,
 MetalMan, KendoMan and VideoMan). A round
 lost does not end the run: MegaMan is left with 1 HP, as in ProtoMan's
 netbattle, and is out. Only the champion is paid, with a Navi chip (the
-final's own, or for one of BN4's a BN6 Navi's) and a full heal.
+final's own) and a full heal.
 
 Tournaments grow over a run. Each one won makes the next a bigger one, in
 BN4's own order. Red Sun calls the first three Den Battle, Eagle and

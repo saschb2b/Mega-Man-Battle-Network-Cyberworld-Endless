@@ -8,7 +8,7 @@ caption: A plateau and its ladder, an older version beside a newer one
 infobox:
   Game: Battle Network 6
   Acts: 3; 4 in the [[Endless_Net|endless net]]
-  May come as: No other game's area
+  May come as: [[Areas#Battle_Network_4|BN4's Meteor Comp]]
   Needs: The BN6 ROM alone
   Layouts: Route, Web, Catwalks
   Set pieces: Security cubes, purple Mystery Data
@@ -38,6 +38,8 @@ A layer holds the [[Set_pieces|set pieces]] BN6's own maps of the area hold: non
 
 The random battles are the area's own in BN6, with its battlefields: its panels and, where BN6 set them, rocks and cubes. How hard they are is the act's doing, not the area's: each formation comes at the highest virus version that keeps it inside the act's band ([[Battles]]). One battle a layer is the act's signature family instead, which can be another game's ([[Encounter_groups]]).
 
+With BN4's ROM read, its layers can come as [[Areas#Battle_Network_4|BN4's Meteor Comp]] instead.
+
 ## Guardians
 
 The area's own Navis are Colonel, CircusMan, ProtoMan. Its [[Guardians|guardian]] is drawn from those whose HP at the version fought lies in the act's band; when none does, from every Navi in the band, and only then the pool's nearest. No act of a run repeats another's guardian. Acts 1 to 3 fight V1, act 4 EX where it fits.
@@ -45,3 +47,4 @@ The area's own Navis are Colonel, CircusMan, ProtoMan. Its [[Guardians|guardian]
 ## History
 
 - {{v|0.1.0}}: the area is in the first version.
+- {{v|0.29.0}}: its layers can come as BN4's Meteor Comp.

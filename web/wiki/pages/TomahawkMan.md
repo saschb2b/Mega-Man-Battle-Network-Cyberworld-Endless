@@ -75,7 +75,6 @@ What lasts beyond the run is his record. Deleting him twice as a guardian, in an
 ## Notes
 
 - Battle Network 5's [[TomahawkMan_(BN5)|TomahawkMan]] is another Navi's copy: the two keep separate records, and a run can meet both.
-- Where BN4's [[WoodMan]] guards, his Guardian Data leaves this TomahawkMan's chip.
 
 ## History
 

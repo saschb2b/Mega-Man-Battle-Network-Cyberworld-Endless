@@ -16,7 +16,7 @@ infobox:
   Act 1: 500 (V1)
   Act 2: 700 (V2)
   Soul: GutsSoul, in a SOUL BN4 run
-  Navi chip: His own (V1, SP)
+  Navi chip: His own (V1, SP, DS)
   Since: {{v|0.21.0}}
 ---
 **GutsMan** is a Navi of Battle Network 4 who guards a run where [[Battle_Network_4|BN4's ROM]] is beside BN6's: a [[Guardians|guardian]] at the end of an act that [[ACDC_Area_(BN4)]] dresses, fought in BN6's battle engine. His title card reads "The Pounding Fist". His Guardian Data gives his own Navi chip, and a power by the run's [[Forms|form]]: GutsSoul in SOUL BN4, else the Cross or Soul of his kind.
@@ -51,14 +51,13 @@ Beaten, he leaves [[Guardians#Guardian_Data|Guardian Data]] in the arena.
 | What | Notes |
 | --- | --- |
 | Five HPMemory | +100 max [[HP]]; four on the ninth threat rung |
-| His Navi chip | His own, registered in BN6's chip tables: BN4's V1 of him in the first three acts, his SP from the fourth; in the folder's code or `*` |
+| His Navi chip | His own, registered in BN6's chip tables: BN4's V1 of him in the first three acts, his SP from the fourth, or his DS after a win with dark power ([[DarkChips#Dark_victories]]); in the folder's code or `*` |
 | A power | By the run's form: GutsSoul in SOUL BN4, else the Cross or Soul of his kind |
 | A full heal | |
 | A draft of three [[NaviCust]] programs | |
 
 ## Notes
 
-- His is the one BN4 Navi chip that plays in BN6's battles so far, so his Guardian Data gives it: his V1 in the first three acts, his SP from the fourth.
 - His BN4 sprite has no log-in animation. A CONTINUE at his Guardian Data once waited on one that was not there, and he stood unseen on his data; he now shows and goes with the beam.
 - He can also be an entrant in a [[Tournament|tournament]]'s rounds.
 - He keeps a record across runs, as every guardian does.
@@ -68,6 +67,7 @@ Beaten, he leaves [[Guardians#Guardian_Data|Guardian Data]] in the arena.
 - {{v|0.20.0}}: moved into BN6's battle engine.
 - {{v|0.21.0}}: guards his area.
 - {{v|0.22.0}}: his Guardian Data can be taken after a CONTINUE; he stands turned to MegaMan.
+- {{v|0.29.0}}: leaves his DS chip when he is beaten with dark power.
 
 ## Gallery
 

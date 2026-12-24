@@ -1,8 +1,8 @@
 ---
 title: Chips
-summary: Where a run's Battle Chips come from, how their rarity and codes are rolled act by act, and which of Battle Network 5's and 4's chips play in BN6's battles.
+summary: Where a run's Battle Chips come from, how their rarity and codes are rolled act by act, and which chips Battle Network 5's and 4's ROMs add to BN6's battles.
 categories: Chips
-sources: docs/GUIDE.md, docs/game/economy/overview.md, docs/game/economy/decided.md, docs/game/economy/measuring.md, docs/multirom/chip-registry.md, docs/multirom/bn4-chips.md, docs/multirom/status.md, src/core/loot.c, src/core/chip_pool.c, src/core/economy.c, src/core/xchips_registry.c, src/core/xchips_registry_bn4.c
+sources: docs/GUIDE.md, docs/game/economy/overview.md, docs/game/economy/decided.md, docs/game/economy/measuring.md, docs/multirom/chip-registry.md, docs/game/meta/library.md, docs/multirom/bn4-chips.md, docs/multirom/status.md, src/core/loot.c, src/core/chip_pool.c, src/core/economy.c, src/core/xchips_registry.c, src/core/xchips_registry_bn4.c
 redirects: Battle_Chips, Chip
 hatnote: For the folder a run starts with, see [[Starting_folders]]; for the list of chips a profile has held, see [[Library]].
 image: shots/library-bn5.png
@@ -11,8 +11,8 @@ infobox:
   Kind: Class page
   Games: Battle Network 6, and with their ROMs Battle Network 5 and 4
   BN6: Every standard, Mega and Giga chip of its chip data
-  BN5's own: 153 that play
-  BN4's own: 77 that play in a run
+  BN5's own: 158
+  BN4's own: 174, of which a run can give 166
   Carried over: None; the [[Library]] remembers what was held
 ---
 **Chips** are Battle Network's Battle Chips, and a [[Run|run]] hands them out in place of the story: every one MegaMan holds was found, won or bought since the run began. They play as they do in BN6, so this page says only where they come from, how the run rolls their rarity and codes, and what [[Battle_Network_5|Battle Network 5]]'s and [[Battle_Network_4|Battle Network 4]]'s ROMs add.
@@ -85,14 +85,14 @@ A run that holds a [[Souls|Soul]] leans a quarter of its finds, and a dealer's f
 
 With another game's ROM beside BN6's, that game's chips come into the run where its net does: on a layer one of its [[Areas|areas]] dresses, half the chips the finds and the stock hold are that game's, of the same tiers, and in the Undernet's and the Graveyard's acts half come from every older game read. Its viruses pay from their own game's reward rows wherever they are fought.
 
-A chip that both games have by name is one chip, BN6's. The rest have an id of their own in BN6's chip tables, and their names, pictures and code are read from the player's ROM. One whose code has not been moved into BN6's engine yet sits out: it never enters a find or a shop, and where a virus's reward row names it, the battle pays 200 zenny in its place.
+A chip that both games have by name is one chip, BN6's. The rest have an id of their own in BN6's chip tables, and their names, pictures and code are read from the player's ROM. Since {{v|0.29.0}} all of them play. A dark chip never enters a find or a shop, and where a virus's reward row names one, the battle pays 200 zenny in its place.
 
-| Game | Chips BN6 has by name | Its own that play | Its own that sit out |
+| Game | Shared by name | Its own in rewards, finds and shops | Its own from its flame and dark victories |
 | --- | --- | --- | --- |
-| Battle Network 5 (Double Team DS) | 121 | 153 (95 standard, 57 Mega, 1 Giga) | none |
-| Battle Network 4 (either US edition) | one chip a name: BN6's, or BN5's own | 77 in a run: 73 standard, 4 Mega | 89: 29 standard, 55 Mega, 5 Giga |
+| Battle Network 5 (Double Team DS) | 110 with BN6, 3 with BN4 | 138: 95 standard, 40 Mega, 3 Giga | 20: BlakWing, DjangoDS and 18 DS Navi chips |
+| Battle Network 4 (either edition) | 78 with BN6, 37 with BN5 | 139: 98 standard, 38 Mega, 3 Giga | 27: ten dark chips and 17 DS Navi chips |
 
-Most of BN4's that sit out are its Navi chips (GutsMan's and his SP play). Its dark chips come from its flames and from Navis beaten with dark power, and so do BlakWing and BN5's DS chips: see [[DarkChips]]. Each game's [[Program_Advances]] are counted there.
+The shared ones are those with a number in that game's [[Library]]. [[DarkChips]] has the flames and the dark victories. Eight more of BN4's own are in no run, BugChain among them, which the [[Net_Square]] lends for NetBattles ([[Battle_Network_4#Chips]]). Each game's [[Program_Advances]] are counted there.
 
 The Library lists each game's chips on a page of its own, in that game's numbers.
 
@@ -101,6 +101,7 @@ The Library lists each game's chips on a page of its own, in that game's numbers
 - {{v|0.12.0}}: Battle Network 5's own chips play in BN6's battles.
 - {{v|0.13.0}}: the opening plan: a scarcer first act, no lean to the folder's codes there, traders' codes as BN6's.
 - {{v|0.21.0}}: Battle Network 4's chips, and a battle built around an act's virus pays from that virus's row.
+- {{v|0.29.0}}: the rest of Battle Network 4's chips, and five more of Battle Network 5's.
 
 ## Gallery
 

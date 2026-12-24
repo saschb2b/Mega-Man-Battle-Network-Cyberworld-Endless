@@ -2,7 +2,7 @@
 title: Battle Network 5
 summary: What the ROM of Mega Man Battle Network 5 Double Team DS (USA), or Japan's Twin Leaders, adds to a run when it stands beside BN6's: six net areas, 25 virus families, its chips, DarkChips and Program Advances, fourteen Navis as guardians and twelve Souls, all fought in BN6's engine.
 categories: Project, Other_games
-sources: docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/how-it-is-built.md, docs/multirom/one-net.md, docs/multirom/families.md, docs/multirom/chip-registry.md, docs/multirom/navis.md, docs/multirom/souls.md, docs/multirom/music.md, docs/multirom/gaps.md, src/core/rom.c, src/core/run.c, src/core/xchips_registry.c, src/core/xchips_pas.c, src/emu/xvirus_bn5.c, src/director/darkchips.h, src/layer/xguardian.c, src/jukebox/jukebox_text.c, src/scenes/scene_title.c
+sources: docs/releases/v0.29.0.md, docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/how-it-is-built.md, docs/multirom/one-net.md, docs/multirom/families.md, docs/multirom/chip-registry.md, docs/game/meta/library.md, docs/multirom/navis.md, docs/multirom/souls.md, docs/multirom/music.md, docs/multirom/gaps.md, src/core/rom.c, src/core/run.c, src/core/xchips_registry.c, src/core/xchips_pas.c, src/emu/xvirus_bn5.c, src/director/darkchips.h, src/layer/xguardian.c, src/jukebox/jukebox_text.c, src/scenes/scene_title.c
 redirects: BN5, Team_Colonel
 hatnote: For the files required on each system, see [[ROMs]].
 image: shots/bn5-oran.png
@@ -59,7 +59,7 @@ Each [[Acts|act]] of a run is about one virus family, named on the act's card, a
 
 ## Chips
 
-The registry includes 121 chips paired with Gregar and 153 playable BN5 chips with their own IDs, plus DarkChips, Program Advances and MeddySoul’s capsules.
+BN5's page of the [[Library]] counts 271 chips. BN6 has 110 of them under the same name and BN4 three; 158 are BN5's own. Its DarkChips, Program Advances and MeddySoul's capsules come on top.
 
 Half the chips a layer of BN5's areas hands out, in its Mystery Data and its shops, are BN5's, and in the Undernet's and the Graveyard's acts half come from the other games read. The [[Library]] lists them on BN5's page. [[Chips]] has what is found where.
 
@@ -116,6 +116,7 @@ In a [[NetBattles|NetBattle]] a MegaMan fights with the BN5 chips in his folder 
 - {{v|0.20.0}}: [[Battle_Network_4]] joins beside it.
 - {{v|0.25.0}}: SOUL BN5 became a form for the whole run.
 - {{v|0.26.0}}: DarkMegaMan joined the dark layers. Bass and Nebula Grey can appear on the crowned route.
+- {{v|0.29.0}}: five more of its chips turn up in a run: Otenko, GunDelEX, LeaderR, OmegaRkt and ChaosL.
 
 ## Gallery
 

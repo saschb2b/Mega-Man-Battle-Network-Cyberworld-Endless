@@ -18,7 +18,7 @@ Yes, every system requires Double Team DS. Put *Mega Man Battle Network 5: Doubl
 
 ## Can Battle Network 4 join in?
 
-Yes, the same way. *Mega Man Battle Network 4: Red Sun or Blue Moon* beside the BN6 ROM adds five of BN4's net areas, nine of its Navis as guardians, nine virus families, its chips and Program Advances, and a tournament of three Navis in a row on BN4's own bracket. [[Battle_Network_4]] has the lists.
+Yes, the same way. *Mega Man Battle Network 4: Red Sun or Blue Moon* beside the BN6 ROM adds five of BN4's net areas with its comps and homepages, eleven of its Navis as guardians, fifteen virus families, its chips and Program Advances, and a tournament of three Navis in a row on BN4's own bracket. [[Battle_Network_4]] has the lists.
 
 ## How do I play online?
 

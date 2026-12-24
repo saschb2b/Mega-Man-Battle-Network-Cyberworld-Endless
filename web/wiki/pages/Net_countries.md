@@ -27,7 +27,7 @@ Older nets in the EXTRAS of the run's setup switches the other games' areas off.
 
 ## Layers
 
-The layers are drawn in the tiles of the third map of BN4's countries' nets: green floor in red and yellow rims and cream framed platforms, drawn apart. Layouts, signature rooms and set pieces are [[Sky_Area]]'s. The game names the area "Net countries" and its act's card reads "The nets of far countries".
+BN4 has four maps of its countries' nets, and the run's seed picks the one whose tiles draw the layers. The third is green floor in red and yellow rims and cream framed platforms, drawn apart. The second is pale roads and green rings. Layouts, signature rooms and set pieces are [[Sky_Area]]'s. The game names the area "Net countries" and its act's card reads "The nets of far countries".
 
 ## Set pieces
 
@@ -39,9 +39,10 @@ The random battles are BN6's, those of Sky Area: BN4's own battle records are no
 
 ## Guardians
 
-In about half the runs it dresses (a coin of its own per area), a Navi BN4's net sets here guards it: ThunderMan or WindMan. His Guardian Data holds his Navi chip, or a BN6 kin's while his own does not play yet, and a power by the run's [[Forms|form]], his own Soul in SOUL BN4. In the other runs the [[Guardians|guardian]] is one of Sky Area's BN6 Navis.
+In about half the runs it dresses (a coin of its own per area), a Navi BN4's net sets here guards it: ThunderMan or WindMan. His Guardian Data holds his own Navi chip and a power by the run's [[Forms|form]], his own Soul in SOUL BN4. In the other runs the [[Guardians|guardian]] is one of Sky Area's BN6 Navis.
 
 ## History
 
 - {{v|0.20.0}}: BN4's five areas join the runs, in their own tiles, music and battle backgrounds.
 - {{v|0.21.0}}: BN4's Navis guard its areas in half the runs.
+- {{v|0.29.0}}: all four countries' maps take their turn, and ThunderMan and WindMan leave Navi chips of their own.

@@ -28,7 +28,7 @@ Older nets in the EXTRAS of the run's setup switches the other games' areas off.
 
 ## Layers
 
-The layers are drawn in the tiles of BN4's Undernet 5 and 3: orange cushions a panel each on paths a panel wide, with steel joints at their ends, turns and crossings, and grey square plates framed in steel with orange corners, drawn apart; Undernet 3's blue cross is the emblem in its floors. Big horns rise below the catwalks and small ones line their rims, as on BN4's maps. Layouts, signature rooms and set pieces are the [[Undernet]]'s. The act's card reads "Older depths, darker still".
+The layers are drawn in the tiles of BN4's Undernet 5 and 3: orange cushions a panel each on paths a panel wide, with steel joints at their ends, turns and crossings, and grey square plates framed in steel with orange corners, drawn apart; Undernet 3's blue cross is the emblem in its floors. The run's seed can pick Undernet 4's look instead. Big horns rise below the catwalks and small ones line their rims, as on BN4's maps. Layouts, signature rooms and set pieces are the [[Undernet]]'s. The act's card reads "Older depths, darker still".
 
 ## Set pieces
 
@@ -40,7 +40,7 @@ The random battles are BN6's, those of the Undernet: BN4's own battle records ar
 
 ## Guardians
 
-In about half the runs it dresses (a coin of its own per area), a Navi BN4's net sets here guards it: SearchMan or JunkMan. His Guardian Data holds his Navi chip, or a BN6 kin's while his own does not play yet, and a power by the run's [[Forms|form]], his own Soul in SOUL BN4. In the other runs the [[Guardians|guardian]] is one of the Undernet's BN6 Navis. In a deep act he joins the one pool of every net's Navis that fit the act's band.
+In about half the runs it dresses (a coin of its own per area), a Navi BN4's net sets here guards it: SearchMan or JunkMan. His Guardian Data holds his own Navi chip and a power by the run's [[Forms|form]], his own Soul in SOUL BN4. In the other runs the [[Guardians|guardian]] is one of the Undernet's BN6 Navis. In a deep act he joins the one pool of every net's Navis that fit the act's band.
 
 ## History
 
@@ -48,3 +48,4 @@ In about half the runs it dresses (a coin of its own per area), a Navi BN4's net
 - {{v|0.21.0}}: BN4's Navis guard its areas in half the runs.
 - {{v|0.22.0}}: its horns stand below its catwalks.
 - {{v|0.26.0}}: LaserMan joined the pool of guardians for deep acts.
+- {{v|0.29.0}}: Undernet 4's look joins, and SearchMan and JunkMan leave Navi chips of their own.

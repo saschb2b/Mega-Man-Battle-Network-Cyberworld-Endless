@@ -2,7 +2,7 @@
 title: ロックマンエグゼ5
 summary: エグゼ5 DS『ツインリーダーズ』（北米版『Double Team DS』）のROMをエグゼ6のROMの横に置くと、ランに加わるもの。ネットのエリア6つ、ウイルス25種類、チップとダークチップとプログラムアドバンス、ガーディアンになるナビ14人、ソウル12種類。バトルはすべてエグゼ6のエンジンで戦います。
 categories: Project, Other_games
-sources: docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/how-it-is-built.md, docs/multirom/one-net.md, docs/multirom/families.md, docs/multirom/chip-registry.md, docs/multirom/navis.md, docs/multirom/souls.md, docs/multirom/music.md, docs/multirom/gaps.md, src/core/rom.c, src/core/run.c, src/core/xchips_registry.c, src/core/xchips_pas.c, src/emu/xvirus_bn5.c, src/director/darkchips.h, src/layer/xguardian.c, src/jukebox/jukebox_text.c, src/scenes/scene_title.c
+sources: docs/releases/v0.29.0.md, docs/releases/v0.26.0.md, docs/releases/v0.25.0.md, docs/GUIDE.md, docs/multirom/overview.md, docs/multirom/status.md, docs/multirom/how-it-is-built.md, docs/multirom/one-net.md, docs/multirom/families.md, docs/multirom/chip-registry.md, docs/game/meta/library.md, docs/multirom/navis.md, docs/multirom/souls.md, docs/multirom/music.md, docs/multirom/gaps.md, src/core/rom.c, src/core/run.c, src/core/xchips_registry.c, src/core/xchips_pas.c, src/emu/xvirus_bn5.c, src/director/darkchips.h, src/layer/xguardian.c, src/jukebox/jukebox_text.c, src/scenes/scene_title.c
 redirects: BN5, Team_Colonel
 hatnote: 機種ごとに必要なファイルは[[ROMs]]へ。
 image: shots/bn5-oran.png
@@ -62,7 +62,7 @@ GBAの『チーム オブ カーネル』『チーム オブ ブルース』は�
 
 ## チップ
 
-エグゼ6のチップと共通の121種類とエグゼ5独自の153種類に加え、ダークチップ、プログラムアドバンス、メディソウルのカプセルがあります。
+[[Library|ライブラリ]]のエグゼ5のページには271種類が並びます。同じ名前のチップがエグゼ6にあるのは110種類、エグゼ4にあるのは3種類で、158種類がエグゼ5だけのものです。ほかにダークチップ、プログラムアドバンス、メディソウルのカプセルがあります。
 
 エグゼ5のエリアのレイヤーで手に入るチップ（ミステリーデータとショップ）の半分はエグゼ5のもので、ウラインターネットとグレイブヤードの幕では、半分がほかのゲームのものになります。[[Library|ライブラリ]]では、エグゼ5のページに並びます。どこで何が手に入るかは[[Chips|バトルチップ]]へ。
 
@@ -119,6 +119,7 @@ GBAの『チーム オブ カーネル』『チーム オブ ブルース』は�
 - {{v|0.20.0}}：[[Battle_Network_4|エグゼ4]]が横に加わる。
 - {{v|0.25.0}}：SOUL BN5がラン全体のフォームに。
 - {{v|0.26.0}}：闇のレイヤーにダークロックマンが登場。王冠の道にフォルテとネビュラグレイが登場。
+- {{v|0.29.0}}：エグゼ5のチップがもう5種類ランに出る：Otenko、GunDelEX、LeaderR、OmegaRkt、ChaosL。
 
 ## ギャラリー
 

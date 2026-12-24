@@ -1,11 +1,11 @@
 ---
 title: エリア
-summary: ランのレイヤーが様式を借りる30のエリアの一覧。エグゼ6の19、エグゼ5の6、エグゼ4の5について、出番の幕、音楽、ガーディアンをまとめます。
+summary: ランのレイヤーが様式を借りる44のエリアの一覧。エグゼ6の19、エグゼ5の6、エグゼ4の19について、出番の幕、音楽、ガーディアンをまとめます。
 categories: Areas
-sources: docs/releases/v0.28.0.md, docs/world/level-design/overview.md, docs/world/level-design/generator.md, docs/world/level-design/identity.md, docs/world/level-design/arrivals.md, docs/world/level-design/props.md, docs/world/level-design/heights.md, docs/world/level-design/set-pieces.md, docs/game/progression/structure.md, docs/multirom/one-net.md, docs/multirom/bn4.md, docs/GUIDE.md, src/core/pacing.c, src/core/run.c, src/core/rom.c, src/net/net_layouts.c
+sources: docs/releases/v0.29.0.md, docs/releases/v0.28.0.md, docs/world/level-design/overview.md, docs/world/level-design/generator.md, docs/world/level-design/identity.md, docs/world/level-design/bn4-homepages.md, docs/world/level-design/arrivals.md, docs/world/level-design/props.md, docs/world/level-design/heights.md, docs/world/level-design/set-pieces.md, docs/game/progression/structure.md, docs/multirom/one-net.md, docs/multirom/bn4.md, docs/GUIDE.md, src/core/pacing.c, src/core/run.c, src/core/rom.c, src/net/net_layouts.c
 redirects: Area, Net_areas
 ---
-**エリア**は、ネットの[[Layers|レイヤー]]が組まれる様式です。[[Run|ラン]]のレイヤーはどれも、原作のネットのエリアのどれか1つから、タイル、組み方、バトル、音楽、ガーディアンを借ります。全部で30：エグゼ6の19（ネットのエリア8、電脳とホームページ11）と、ほかのゲームのROMがあれば、[[Battle_Network_5|エグゼ5]]の6、[[Battle_Network_4|エグゼ4]]の5。あとの2つは、似ているエグゼ6のエリアの代わりに現れます。ゲームが出すエリア名は英語なので、電脳とホームページの名前は英語のまま書きます。
+**エリア**は、ネットの[[Layers|レイヤー]]が組まれる様式です。[[Run|ラン]]のレイヤーはどれも、原作のネットのエリアのどれか1つから、タイル、組み方、バトル、音楽、ガーディアンを借ります。全部で44：エグゼ6の19（ネットのエリア8、電脳とホームページ11）と、ほかのゲームのROMがあれば、[[Battle_Network_5|エグゼ5]]の6、[[Battle_Network_4|エグゼ4]]の19（ネットのエリア6、電脳とホームページ13）。あとの2つは、似ているエグゼ6のエリアの代わりに現れます。ゲームが出すエリア名は英語なので、電脳とホームページの名前は英語のまま書きます。
 
 ![スカイエリアの様式のレイヤー](clips/sky.gif)
 
@@ -97,6 +97,25 @@ redirects: Area, Net_areas
 | [[Net_countries|各国のネット]] | [[Sky_Area|スカイエリア]] | 3・4 | 赤と黄色のふちの緑の床、クリーム色の足場 | エグゼ4のThe Net | サンダーマン、ウインドマン |
 | [[Undernet_(BN4)|ウラインターネット]] | [[Undernet|ウラインターネット]] | 5、ショートネットの闇の道では3、わき道 | オレンジのクッションの道、鋼の枠の足場、ツノ | エグゼ4のUndernet | サーチマン、ジャンクマン |
 
+{{v|0.29.0}}からは、エグゼ4の電脳、ホームページ、Black Earthも、同じコインで代わりに現れます。同じ場所に2つあるときは、シードがどちらかを選びます。バトル、通行人、ガーディアンはエグゼ6のエリアのものです。Judge Tree CompとAquarium Compは、どのランでもエグゼ6のままです。
+
+| エリア | 代わりになるエリア | 幕 | カードの言葉 | 音楽 |
+| --- | --- | --- | --- | --- |
+| Panel Comp | [[RoboDog_Comp]]、[[Lab_Comps]] | 1〜3 | Green paths in golden panels | エグゼ4のThe Net |
+| ToyRobo Comp | [[Robot_Control_Comp]] | 2・3 | Inside the park's robots | ToyRobo Comp |
+| Dracky Comp | [[Robot_Control_Comp]] | 2・3 | The park after dark | Dracky Comp |
+| ElecTower Comp | [[Mr._Weather_Comp]] | 3・4 | The tower's live wires | ElecTower Comp |
+| Meteor Comp | [[CopyBot's_Comp]] | 3・4 | The net in outer space | Meteor Comp |
+| Pink HP | [[Aquarium_HP]] | 2・3 | Four rings round a garden | エグゼ4のThe Net |
+| Arrow HP | [[Aquarium_HP]] | 2・3 | Three arrows out | エグゼ4のThe Net |
+| Lime HP | [[Green_HP]] | 2・3 | A long walk in green | エグゼ4のThe Net |
+| Grid HP | [[Green_HP]] | 2・3 | A garden of squares | エグゼ4のThe Net |
+| Amber HP | [[Sky_HP]] | 2・3 | A staircase in gold | エグゼ4のThe Net |
+| Ring HP | [[Sky_HP]] | 2・3 | Five rings in violet | エグゼ4のThe Net |
+| Aqua HP | [[ACDC_HP]] | 3・4 | A sea of little crests | エグゼ4のThe Net |
+| Gold HP | [[ACDC_HP]] | 3・4 | A circuit in gold | エグゼ4のThe Net |
+| Black Earth | [[Graveyard|グレイブヤード]] | 6 | Beyond the old Undernet | エグゼ4のUndernet |
+
 ランの準備のEXTRASで「Older nets」を切ると、どちらのゲームのエリアも出なくなります。
 
 ## 歴史
@@ -107,10 +126,12 @@ redirects: Area, Net_areas
 - {{v|0.11.0}}：すべてのレイヤーに目印の部屋。1つの幕の3レイヤーが別々のものに。
 - {{v|0.20.0}}：エグゼ4の5つのエリア。
 - {{v|0.28.0}}：裁判の木や科学省の回路など、エリア固有の目印や通路の形が加わった。
+- {{v|0.29.0}}：エグゼ4の電脳、ホームページ、Black Earth。
 
 ## ギャラリー
 
 ![Mr. Weather Comp](clips/weather.gif)
 ![エグゼ5の秋原エリア](clips/acdc-bn5.gif)
 ![エグゼ4のタイルの最初のレイヤー3つ：秋原エリア、タウンエリア、各国のネット](shots/bn4-areas.png)
+![エグゼ4のToyRobo Comp](shots/toyrobo-29.png)
 ![ウラインターネット](shots/undernet.png)

@@ -16,10 +16,10 @@ infobox:
   Act 1: 500 (V1)
   Act 2: 700 (V2)
   Soul: FireSoul, in a SOUL BN4 run
-  Navi chip: HeatMan's
+  Navi chip: His own (V1, SP, DS)
   Since: {{v|0.21.0}}
 ---
-**FireMan** is a Navi of Battle Network 4 who guards a run where [[Battle_Network_4|BN4's ROM]] is beside BN6's: a [[Guardians|guardian]] at the end of an act that [[Town_Area]] dresses, fought in BN6's battle engine. His title card reads "The Blazing Furnace". His Guardian Data gives HeatMan's Navi chip, and a power by the run's [[Forms|form]]: FireSoul in SOUL BN4, else the Cross or Soul of his kind.
+**FireMan** is a Navi of Battle Network 4 who guards a run where [[Battle_Network_4|BN4's ROM]] is beside BN6's: a [[Guardians|guardian]] at the end of an act that [[Town_Area]] dresses, fought in BN6's battle engine. His title card reads "The Blazing Furnace". His Guardian Data gives his own Navi chip, and a power by the run's [[Forms|form]]: FireSoul in SOUL BN4, else the Cross or Soul of his kind.
 
 ## Where he guards
 
@@ -51,7 +51,7 @@ Beaten, he leaves [[Guardians#Guardian_Data|Guardian Data]] in the arena.
 | What | Notes |
 | --- | --- |
 | Five HPMemory | +100 max [[HP]]; four on the ninth threat rung |
-| A Navi chip | HeatMan's, the BN6 Navi nearest him by element or kind, at the version fought (V1 as V1, V2 and V3 as EX, SP as SP) |
+| A Navi chip | His own: V1 in the first three acts, SP from the fourth, or the DS chip after a win with dark power ([[DarkChips#Dark_victories]]); in the folder's code or `*` |
 | A power | By the run's form: FireSoul in SOUL BN4, else the Cross or Soul of his kind |
 | A full heal | |
 | A draft of three [[NaviCust]] programs | |
@@ -66,3 +66,4 @@ Beaten, he leaves [[Guardians#Guardian_Data|Guardian Data]] in the arena.
 - {{v|0.20.0}}: moved into BN6's battle engine.
 - {{v|0.21.0}}: guards his area.
 - {{v|0.22.0}}: he stands turned to MegaMan; from the left he had shown his back.
+- {{v|0.29.0}}: leaves his own Navi chip, no longer HeatMan's.

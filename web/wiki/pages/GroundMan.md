@@ -74,7 +74,6 @@ What lasts beyond the run is his record. Deleting him twice as a guardian, in an
 ## Notes
 
 - His weakness is on BN6's second wheel: Cursor chips hit him twice as hard.
-- Where BN4's [[GutsMan]] guards and GutsMan's own chip does not play, GroundMan's is the stand-in: a brawler who breaks the field.
 
 ## History
 
