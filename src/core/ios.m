@@ -92,6 +92,7 @@ static NSString *const kFolder = @"romFolder", *const kFolderName = @"romFolderN
 @property (nonatomic, strong) NSMutableArray<NSString *> *refused, *zipped;
 @property (nonatomic, strong) NSMutableArray<NSString *> *bnWhy;   /* why each Battle Network ROM was refused */
 @property (nonatomic, strong) NSMutableArray<NSURL *> *cloud;      /* .gba files in iCloud, not on the phone */
+@property (nonatomic) BOOL music;               /* BN5's GBA version kept, for its music */
 @end
 
 @implementation CWLook
@@ -151,8 +152,8 @@ static RomHead head_of(NSURL *url) {
 	return h;
 }
 
-/* ROM k copied into dir from url, its SHA-1 checked first: nil when it is
- * that ROM, unchanged, else why not */
+/* ROM k copied into dir from url, its SHA-1 checked first (NULL: any
+ * copy): nil when it is that ROM, unchanged, else why not */
 static NSString *copy_in(NSURL *url, Known k, NSString *dir) {
 	__block NSString *why = @"could not be read";
 	NSString *to = [dir stringByAppendingPathComponent:@(k.file)], *part = [to stringByAppendingString:@".part"];
@@ -167,7 +168,7 @@ static NSString *copy_in(NSURL *url, Known k, NSString *dir) {
 		if (!data) return;
 		char hex[41] = "";
 		if (n == size) sha1_hex(data, n, hex);
-		if (n != size || strcmp(hex, k.sha1)) why = changed(k);
+		if (n != size || (k.sha1 && strcmp(hex, k.sha1))) why = changed(k);
 		else {
 			FILE *o = fopen(part.fileSystemRepresentation, "wb");
 			BOOL ok = o && fwrite(data, 1, n, o) == n;
@@ -203,6 +204,16 @@ static BOOL offer(NSURL *url, NSString *name, unsigned want, NSString *dir, CWLo
 	const RomRefusal *other = rom_other((const char *)h.bytes + 0xAC);
 	[l refuse:name why:other ? @(other->why) : @OTHER_GAME battleNetwork:other != NULL];
 	return YES;
+}
+
+/* BN5's GBA version picked: beside BN5's DS ROM it is kept for its music
+ * alone, which the game takes from there and tells of
+ * (src/audio/bn5_gba.h). Without that it is refused as any other */
+static void offer_music(NSURL *url, unsigned want, NSString *dir, CWLook *l) {
+	if (!kept_slot(dir, SLOT_BN5)) { offer(url, url.lastPathComponent, want, dir, l); return; }
+	NSString *why = copy_in(url, (Known){ .file = "bn5c.gba", .size = ROM_SIZE, .slot = SLOT_BN5, .tag = "BN5's GBA version" }, dir);
+	if (why) [l refuse:url.lastPathComponent why:why battleNetwork:YES];
+	else l.music = YES;
 }
 
 static BOOL zipped(NSString *name, CWLook *l) {
@@ -383,18 +394,26 @@ static int picked;   /* (ios_pick_result) */
 			/* (the picker's copies, in the app's tmp: looked at, then gone) */
 			l = [CWLook new];
 			l.files = (int)urls.count;
+			NSMutableArray<NSURL *> *gba = [NSMutableArray new];   /* (BN5's GBA versions, after the DS ROM picked with them) */
 			for (NSURL *u in urls) {
+				RomHead h = head_of(u);
+				if (h.got == (int)sizeof h.bytes && rom_bn5_gba(h.bytes, h.size)) { [gba addObject:u]; continue; }
 				if (!zipped(u.lastPathComponent, l)) {
 					l.gba += 1;
 					offer(u, u.lastPathComponent, want, self.dir, l);
 				}
 				[NSFileManager.defaultManager removeItemAtURL:u error:nil];
 			}
-			NSLog(@"ROM look at %d files picked: kept %u, refused %@", l.files, l.kept, l.refused);
+			for (NSURL *u in gba) {
+				l.gba += 1;
+				offer_music(u, want, self.dir, l);
+				[NSFileManager.defaultManager removeItemAtURL:u error:nil];
+			}
+			NSLog(@"ROM look at %d files picked: kept %u, BN5's music %d, refused %@", l.files, l.kept, l.music, l.refused);
 		}
 		/* Keep the first rejection visible alongside the newly filled
 		 * cartridges. Unrelated files in a library stay quiet. */
-		BOOL mixed = l.files && l.kept && (l.refused.count || l.zipped.count);
+		BOOL mixed = l.files && (l.kept || l.music) && (l.refused.count || l.zipped.count);
 		if (mixed) {
 			NSString *reason = l.refused.firstObject ?: [@"Extract the ROM first. " stringByAppendingString:l.zipped.firstObject];
 			to_c(reason, pick_msg, sizeof pick_msg);

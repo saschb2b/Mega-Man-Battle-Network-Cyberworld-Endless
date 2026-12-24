@@ -173,10 +173,12 @@ public class ProviderTest {
             if (doc) return name;
             return index == 0 ? "id-" + name : index == 1 ? name : "application/octet-stream";
         }
-        public long getLong(int index) { return 0; }
+        public long getLong(int index) { return fileSize; }
         public int getInt(int index) { return 64; }
         public boolean isNull(int index) { return false; }
     }
+
+    private static long fileSize;   // what a listed or picked file says of its size
 
     private static class Provider extends ContentResolver {
         int queries, failAt, opens;
@@ -350,6 +352,28 @@ public class ProviderTest {
             assert l.bits() == 0 && l.refused.get(0).endsWith(other[1]) : other[0] + " " + l.refused;
             ++checks;
         }
+
+        // BN5's GBA version: refused while BN5's DS ROM is not in, then kept whole for its music where it was picked, not where a
+        // folder's look finds it or it is cut short
+        File roms = RomLook.romDir(context), gba = new File(roms, "bn5c.gba");
+        provider.incoming = Arrays.copyOf(header("BRBE", 0xAC), (int)RomLook.ROM_SIZE);
+        fileSize = RomLook.ROM_SIZE;
+        RomLook.Look m = adapter.lookFiles(Collections.singletonList(TREE));
+        assert !m.music && !gba.exists() && m.refused.get(0).endsWith("Use Double Team DS (USA)") : m.refused;
+        roms.mkdirs();
+        try (java.io.RandomAccessFile ds = new java.io.RandomAccessFile(new File(roms, "bn5ds.nds"), "rw")) { ds.setLength(RomLook.DS_SIZE); }
+        provider.children = new ArrayList<>(Collections.singletonList("bn5.gba"));
+        m = adapter.lookFolder(TREE, "ROMs", true);
+        assert m.roms == 1 && !m.music && !gba.exists() && m.refused.size() == 1 : m.refused;
+        provider.incoming = header("BRKE", 0xAC);
+        m = adapter.lookFiles(Collections.singletonList(TREE));
+        assert !m.music && !gba.exists() && m.refused.get(0).contains("but changed") : m.refused;
+        provider.incoming = Arrays.copyOf(header("BRKE", 0xAC), (int)RomLook.ROM_SIZE);
+        m = adapter.lookFiles(Collections.singletonList(TREE));
+        assert m.music && m.bits() == 0 && m.refused.isEmpty() && Arrays.equals(provider.incoming, read(gba)) : m.refused;
+        checks += 4;
+        fileSize = 0;
+        provider.children = new ArrayList<>(Collections.singletonList(RomLook.SAVES));
         provider.incoming = INCOMING;
 
         // an export: written whole, or its created document deleted again
