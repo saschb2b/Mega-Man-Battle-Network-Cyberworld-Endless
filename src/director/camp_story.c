@@ -6,6 +6,7 @@
 #include "camp.h"
 
 #include "camp_drawing.h"
+#include "camp_room.h"
 #include "camp_stage.h"
 #include "director.h"
 #include "director_echo.h"
@@ -320,7 +321,7 @@ void camp_describe(FILE *f) {
 	fprintf(f, "lownotes %d\n", low_note_count());
 	if (camp_playing()) fprintf(f, "campbeat %d\ncampplace %s\ncampcount %d\ncampline %d\ncampblack %d\ncampback %s\ncampcard %s\ncampshot %s\n", camp.beat, places[camp.place], camp_count_shown(),
 		camp.chat ? camp.line : -1, camp.black, camp.past ? "yes" : "no", !camp.result ? "none" : camp.runs_on ? "runs-on" : "up", shots[camp.shot]);
-	if (camp_playing()) fprintf(f, "campclean %s\n", camp_story_clean() ? "yes" : "no");
+	if (camp_playing()) fprintf(f, "campclean %s\ncampposes %s\n", camp_story_clean() ? "yes" : "no", camp_room_poses() ? "own" : "stray");
 	if (camp_playing() && (camp.scene == CAMP_RISES || camp.scene == CAMP_DOOR)) fprintf(f, "campdeep %d\n", camp_deep_shown());
 	if (camp_playing() && camp.scene == CAMP_DOOR) fprintf(f, "campholds %d\ncamplamp %s\n", camp_door_holds(), camp.lamp.to ? "on" : "off");
 	if (camp_playing() && camp.scene == CAMP_DREW) fprintf(f, "campdraws %d\ncampdrawn %d\n", camp.rows, camp_drawing_done());

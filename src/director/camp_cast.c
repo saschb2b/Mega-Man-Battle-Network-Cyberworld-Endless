@@ -33,15 +33,16 @@ static int whole(int v, int of) { return v >= 0 ? v / of : -((of - 1 - v) / of);
 
 #define OFF_STAGE -2000   /* a place no camera sees */
 enum { LANS = 0x20 };     /* his own figure, as BN6 walks him about */
-static const struct { int list, sprite; } looks[CAMP_ALL] = {
-	[DAD] = { CAMP_PEOPLE, 0x25 }, [MAN] = { CAMP_PEOPLE, 0x30 }, [WOMAN] = { CAMP_PEOPLE, 0x36 }, [CLERK] = { CAMP_PEOPLE, 0x35 },
-	[HIM] = { CAMP_NAVIS, BN6_OW_MEGAMAN }, [DUMMY] = { CAMP_THINGS, 0x17 }, [STAND] = { CAMP_THINGS, 0x56 },
+/* (the facing each begins with: the stand has none, its first is its lamp on) */
+static const struct { int list, sprite, face; } looks[CAMP_ALL] = {
+	[DAD] = { CAMP_PEOPLE, 0x25, 3 }, [MAN] = { CAMP_PEOPLE, 0x30, 3 }, [WOMAN] = { CAMP_PEOPLE, 0x36, 3 }, [CLERK] = { CAMP_PEOPLE, 0x35, 3 },
+	[HIM] = { CAMP_NAVIS, BN6_OW_MEGAMAN, 3 }, [DUMMY] = { CAMP_THINGS, 0x17, 3 }, [STAND] = { CAMP_THINGS, 0x56, 0 },
 };
 
 bool camp_cast_install(int scene) {
 	CampActor cast[CAMP_ALL];
 	int n = scene == CAMP_HE_IS_HOME || scene >= CAMP_TYPED || other_home() ? CAMP_ALL : CAMP_CREW;
-	for (int i = 0; i < n; ++i) cast[i] = (CampActor){ looks[i].list, looks[i].sprite, OFF_STAGE, OFF_STAGE, 3 };
+	for (int i = 0; i < n; ++i) cast[i] = (CampActor){ looks[i].list, looks[i].sprite, OFF_STAGE, OFF_STAGE, looks[i].face };
 	if (scene == CAMP_DREW) cast[LAN] = (CampActor){ CAMP_PEOPLE, LANS, OFF_STAGE, OFF_STAGE, 3 };
 	/* (the two nights that are looked back on were before it) */
 	bool drawn = camp_story_told(CAMP_DREW) && scene != CAMP_OPENING && scene != CAMP_ENDING;
@@ -52,7 +53,7 @@ void camp_cast_off(void) {
 	for (int i = 0; i < CAMP_ALL; ++i) {
 		memset(&camp.who[i], 0, sizeof camp.who[i]);
 		camp.who[i].x = camp.who[i].gx = camp.who[i].y = camp.who[i].gy = OFF_STAGE * 16;
-		camp.who[i].face = 3;
+		camp.who[i].face = looks[i].face;
 	}
 }
 

@@ -57,22 +57,32 @@ static uint32_t rgba8888(int r, int g, int b) { return (uint32_t)r << 24 | (uint
 
 /* ---- made ---- */
 
+enum { NONE = 0xFF };
+static int floor_at(int x, int y) { return A->px[y * EMU_W + x] >> 24 != NONE; }
+
 /* The part of the map a page shows: about three fifths of it floor, so that
- * its paths can be told from what they lead over, and near its middle */
+ * its paths can be told from what they lead over, and near its middle. How
+ * much of it is floor is summed as the page goes by, a row and a column at a
+ * time: counted anew for each place it held a PSP up for five frames */
 static void look_for(int *u, int *v) {
-	enum { FLOOR = SPAN_W * SPAN_H * 3 / 5, NONE = 0xFF };
-	int least = 1 << 20;
+	enum { FLOOR = SPAN_W * SPAN_H * 3 / 5 };
+	int least = 1 << 20, column[EMU_W] = { 0 };
 	memset(A->px, NONE, sizeof A->px);
 	net_picture_draw(A->px, &(NetFloor){ A->map, 0, 0, A_TILE, 0, 0 }, 1, 0, 0);
 	net_picture_gap(A->map, u, v);
-	for (int y = 0; y + SPAN_H <= EMU_H; y += 2) for (int x = 0; x + SPAN_W <= EMU_W; x += 2) {
+	for (int y = 1 - SPAN_H; y + SPAN_H <= EMU_H; ++y) {
+		for (int x = 0; x < EMU_W; ++x) column[x] += floor_at(x, y + SPAN_H - 1) - (y > 0 ? floor_at(x, y - 1) : 0);
+		if (y < 0 || y & 1) continue;
 		int floor = 0;
-		for (int j = 0; j < SPAN_H; ++j) for (int i = 0; i < SPAN_W; ++i) floor += A->px[(y + j) * EMU_W + x + i] >> 24 != NONE;
-		int off = abs(floor - FLOOR) * 4 + abs(x + SPAN_W / 2 - 72) / 4 + abs(y + SPAN_H / 2 - 46) / 2;
-		if (off >= least) continue;
-		least = off;
-		*u = (x + SPAN_W / 2) * 8;
-		*v = (y + SPAN_H / 2) * 8;
+		for (int x = 1 - SPAN_W; x + SPAN_W <= EMU_W; ++x) {
+			floor += column[x + SPAN_W - 1] - (x > 0 ? column[x - 1] : 0);
+			if (x < 0 || x & 1) continue;
+			int off = abs(floor - FLOOR) * 4 + abs(x + SPAN_W / 2 - 72) / 4 + abs(y + SPAN_H / 2 - 46) / 2;
+			if (off >= least) continue;
+			least = off;
+			*u = (x + SPAN_W / 2) * 8;
+			*v = (y + SPAN_H / 2) * 8;
+		}
 	}
 }
 
@@ -194,15 +204,18 @@ void camp_album_paint(uint32_t *to, bool large) {
 		int x0 = left + place % ACROSS * (pw + gap), y0 = top + place / ACROSS * (ph + gap), down = k != GREY && t < FALLS_IN ? FALLS_IN - t : 0;
 		int here = k == GREY ? (150 + camp_breath(camp.time) * 90 / 256) * camp_ease(t, GREY_IN) / 256 : 256 - 32 * down;
 		const uint32_t *from = large ? A->page[k].large[0] : A->page[k].small[0];
-		for (int y = 0; y < ph; ++y) for (int x = 0; x < pw; ++x) {
-			int in = here;
-			if (k == GREY) {
-				int across = x < pw - 1 - x ? x : pw - 1 - x, along = y < ph - 1 - y ? y : ph - 1 - y;
-				in = here * soft(across, pw / 7) / 256 * soft(along, ph / 5) / 256;
-			}
+		for (int y = 0; y < ph; ++y, from += pw) {
 			if (y0 + y - down < 0) continue;
-			uint32_t *p = &to[(y0 + y - down) * w + x0 + x];
-			*p = mixed(*p, from[y * pw + x], in);
+			uint32_t *row = &to[(y0 + y - down) * w + x0];
+			if (here == 256) { memcpy(row, from, (size_t)pw * sizeof *row); continue; }   /* (it lies there) */
+			for (int x = 0; x < pw; ++x) {
+				int in = here;
+				if (k == GREY) {
+					int across = x < pw - 1 - x ? x : pw - 1 - x, along = y < ph - 1 - y ? y : ph - 1 - y;
+					in = here * soft(across, pw / 7) / 256 * soft(along, ph / 5) / 256;
+				}
+				row[x] = mixed(row[x], from[x], in);
+			}
 		}
 	}
 }

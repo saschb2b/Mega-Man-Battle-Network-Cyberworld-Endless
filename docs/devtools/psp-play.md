@@ -1,7 +1,7 @@
 ---
 type: Tool
 title: "The PSP's build played in PPSSPP"
-description: "`tools/psp_play.py` plays the PSP's EBOOT in PPSSPP held to a PSP's 51 MB: nine scripted sessions, each judged by its frames, its heap and what SDL refused, with a sheet of pictures and a profile by function."
+description: "`tools/psp_play.py` plays the PSP's EBOOT in PPSSPP held to a PSP's 51 MB: ten scripted sessions, each judged by its frames, its heap and what SDL refused, with a sheet of pictures and a profile by function."
 tags: [devtools, platforms, performance]
 generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T22:15:00Z }
 ---
@@ -34,6 +34,7 @@ a PSP gives, where PPSSPP's own 56 hid that the game no longer fitted.
 | `crosstalk` | 60 | A Crosstalk layer over its sky |
 | `dark` | 75 | A liberation board |
 | `story` | 215 | The [story's opening](../game/base-camp.md) in the lab and in Lan's room, the way into the Net, the first layer |
+| `lab` | 90 | [A night at the lab](../game/unknown.md) with everybody in it, and the great display over the whole picture |
 | `pet` | 60 | The PET's pages |
 
 A session starts on a memory stick of its own, with its words in
@@ -73,6 +74,28 @@ code gpSP wrote, or the wait for the next frame. The C library's `memset`
 and `memcpy` are written without names of their own and count as the
 function before them (`strcmp`, `sbrk`, `strlen`), so ask `prof.txt` who
 called.
+
+## Its core on a computer
+
+```sh
+CYBERWORLD_CORE=gpsp python3 build.py host        # build/host-gpsp/cyberworld
+CYBERWORLD_CW_BIN=$PWD/build/host-gpsp/cyberworld python3 tools/scenarios.py camp-figures
+```
+
+This is the host's game with gpSP, the PSP's GBA core, in mGBA's place. It
+plays headless as the host's own does, in `tools/cw.py`, in a scenario or
+under a debugger, and what only that core gets wrong shows there in seconds.
+The state's `gameframe` is the game's own count of its frames: where it stands
+still, so does BN6. That was a PSP under every scene at the lab once the other
+MegaMan was home ([A read past the memory](../engine/emulation/psp-and-ds.md#the-psp-build)),
+and a scene without its words looks like a slow one in the frame log: each
+sound asked of a game that stands still waits two seconds of its frames for an
+answer.
+
+gpSP is built once into `.build/gpsp-host-HASH`, named after `docker/gpsp.sh`
+and its patch, and again when one of them changes. There is one core in it, so
+no NetBattle, no Arena and no second game in Options runs there. The times and
+the memory are PPSSPP's to tell.
 
 What the first rounds found and what became of it is in
 [The PSP and the DS, measured](../engine/emulation/psp-and-ds.md) and

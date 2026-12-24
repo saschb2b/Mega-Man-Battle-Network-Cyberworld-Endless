@@ -72,6 +72,8 @@ SESSIONS = {
                   'a Crosstalk layer over its sky'),
     'dark': (75, '--scene emu --seed 5 --run-depth 5 --dev dark --input 200:,' + mash(160) + AROUND, '', 'a liberation'),
     'story': (215, '--scene town --seed 2 --dev story=1,season=-1 --input ' + OPENING, '', "the story's opening, the way into the Net and the first layer"),
+    'lab': (90, '--scene town --seed 2 --setup endless --run-depth 13 --dev story=19', 'CYBERWORLD_AUTOPILOT=1',
+            'a night at the lab with everybody in it, and what the great display shows'),
     'pet': (60, '--scene town --seed 2 --input 200:,' + mash(60) + '6:START,90:,' + '6:DOWN,20:,' * 6 + '6:A,120:,6:B,60:,' +
             '6:DOWN,20:,6:A,120:,6:B,90:,' * 6, '', "the PET's pages"),
 }

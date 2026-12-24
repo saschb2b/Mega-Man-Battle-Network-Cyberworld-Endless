@@ -146,7 +146,7 @@ home's 4.3 silent seconds (13.1 before).
 - Time counts like room. `frame_log = on` splits a frame into its parts, and
   a new drawing over the whole picture wants under 6 ms on a PSP. Nothing is
   drawn for a frame nobody sees (`P.skip_present` without `P.blend`).
-- **`tools/psp_play.py` holds it**: it plays [nine sessions](../../devtools/psp-play.md)
+- **`tools/psp_play.py` holds it**: it plays [ten sessions](../../devtools/psp-play.md)
   in PPSSPP with a PSP's 51 MB, not the 56 PPSSPP gives by itself, and
   fails one that runs out of room or shows fewer than 55 frames in a second
   outside a layer's making.
