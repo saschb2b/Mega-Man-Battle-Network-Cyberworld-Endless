@@ -302,14 +302,15 @@ typedef struct {
 	uint8_t archive_pad[2];
 	DuelFinish duel_last;
 	AchievementsMore achievements_more;
-	uint32_t story;                    /* the base camp's scenes told, a bit each (camp_story.c) */
+	uint32_t story;                    /* the base camp's scenes told, a bit each (story.h) */
 	uint8_t story_now, story_count;    /* ... the one begun and not over, and the count on its wall */
 	uint8_t other_home, other_calls;   /* the other MegaMan (other_mega.h): how he came home, how often he has rung since, */
 	uint16_t other_rang, other_dark, other_left, other_sent;   /* ... last in which run; whether MegaMan fell to him; MegaMan's HP as he called, how much he sent */
+	uint32_t story_more, story_dive;   /* what else of the story has been, a bit each (story.h); the seed of the run its last step was told in, one a dive (camp_story.c) */
 } Profile;
 
 enum { DARK6_FLAME_TAUGHT = 1, DARK6_PRICE_TAUGHT = 2 };
-enum { MOM_TOLD = 1, MOM_DINED = 2, MOM_FIVE = 4 };   /* Profile.mom: of her husband's keynote, which Lan has seen; the night all of them had dinner, and with a fifth plate */
+enum { MOM_TOLD = 1, MOM_DINED = 2, MOM_FIVE = 4, MOM_COPIES = 8, MOM_RANG = 16 };   /* Profile.mom: of her husband's keynote, which Lan has seen; the night all of them had dinner, and with a fifth plate; who copies everything he sees; that he rang her, which he didn't */
 enum { BTLR_CARD_HELD = 1, BTLR_CARD_TOLD = 2 /* a run's end or the setup has said that a partner can be brought (meta.c's open_partner) */,
 	BTLR_CARD_LENT = 4 /* a Battler's own on a weekly dive, for his series alone (partner_card) */, BTLR_CARD_HOME = 8 /* a dive's profile: the player's own waits at home */ };
 enum { HEARD_CHAUD = 1, HEARD_DEALER = 2, HEARD_FIRST_DIVE = 4, HEARD_SPAR = 8 /* the sparring HeelNavi in Lan's HP, spar.c */,
@@ -322,7 +323,6 @@ enum { FEAT_HEAT_GUARDIAN = 0x20 /* a guardian deleted in HeatCross: Ember */,
 	FEAT_THIN_GROUND = 0x40 /* a battle won with three enemy panels or fewer standing: Breaker */ };
 #define RUN_OPEN 0xA5
 enum { BEAST_OPEN = 1, BEAST_TAUGHT = 2, BEAST_OLD_TOLD = 4 /* (unused since the guest core left runs) */ };
-
 enum { MARK_SERVER = 1, MARK_WARP = 2, MARK_GATE = 4, MARK_NAVI_GATE = 8, MARK_VAULT = 16, MARK_COUNTS = 32 /* the Mystery Data counters */ };
 
 extern Profile profile;

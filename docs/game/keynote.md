@@ -34,7 +34,7 @@ the title, whatever he had to say there is said, and for 40 frames nothing
 else goes on. Then the PET rings in BN6's own box ("\*beep beep!\*", its
 effect and its sound), MegaMan says who wrote, and the capsule offers it:
 NEW MAIL, The new PET, WATCH on its button. The mail is a week old, he
-adds. A new player has just seen Dad up all night with
+adds, and SciLab still had their old address. A new player has just seen Dad up all night with
 [a copied Net](base-camp.md), so the show has to be from before it.
 
 | | |

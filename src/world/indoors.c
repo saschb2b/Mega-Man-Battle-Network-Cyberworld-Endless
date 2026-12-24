@@ -22,6 +22,7 @@
 #include "place_lines.h"
 #include "scripts.h"
 #include "shop.h"
+#include "story.h"
 #include "text.h"
 
 /* BN6's lists, as read before the maps were taken over */
@@ -76,7 +77,8 @@ static int person_script(TextArchive *t, const PlaceFolk *p) {
 	 * the profile lacks one: order_looks.h) */
 	int offer[LOOKS_SHOP_COUNT], n = shop == SHOP_ORDER ? looks_shop_offer(offer) : 0;
 	if (n) return order_looks_script(t, shop, face, p->folk.words, place_order_closed, offer, n);
-	if (p->shop) return ta_counter(t, shop, face, p->folk.words, shop == SHOP_ORDER ? HOME_ORDER_FLAG : -1, place_order_closed, place_sold_out);
+	bool copied = shop == SHOP_SUBS_HOME && story_told(CAMP_TYPED) && !story_told(CAMP_ALBUM);
+	if (p->shop) return ta_counter(t, shop, face, copied ? place_copied_shop : p->folk.words, shop == SHOP_ORDER ? HOME_ORDER_FLAG : -1, place_order_closed, place_sold_out);
 	return job_script(t, p->asker - 1, face, p->folk.words);
 }
 

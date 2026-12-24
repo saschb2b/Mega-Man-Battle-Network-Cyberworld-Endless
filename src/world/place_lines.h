@@ -21,6 +21,10 @@ typedef struct {
 extern const PlaceFolk place_folk[];
 extern const int place_nfolk;
 
+/* What its SubChip seller greets Lan with while what is down there is the
+ * talk of the town (docs/game/unknown-caller.md). */
+extern const char *const place_copied_shop;
+
 /* What A at AsterLand's Number Trader reads: it is off in a run (docs/
  * docs/world/home/asterland-and-academy.md). */
 extern const char *const place_number_trader;

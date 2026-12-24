@@ -84,6 +84,7 @@
 #include "glitch_words.h"
 #include "super_boss.h"
 #include "home_words.h"
+#include "call_words.h"
 #include "camp.h"
 #include "camp_words.h"
 #include "xpeople.h"
@@ -2523,9 +2524,10 @@ static void test_home_words(void) {
 static void check_breath(const char *what, const char *s) {
 	check_talk(what, s);
 	int words = 0, most = 0;
-	for (const char *p = s; *p; ++p) {
+	char before = ' ';   /* (a box can begin without a mark: its first word is one) */
+	for (const char *p = s; *p; before = *p++) {
 		if (*p == '|' || *p == '@') words = 0;
-		else if (isalnum((unsigned char)*p) && !isalnum((unsigned char)p[-1]) && p[-1] != '\'' && p[-1] != '@' && ++words > most) most = words;
+		else if (isalnum((unsigned char)*p) && !isalnum((unsigned char)before) && before != '\'' && before != '@' && ++words > most) most = words;
 		CHECK(*p != ',' || p[1] != ' ', "%s: BN6 has no space after a comma: \"%s\"", what, s);
 	}
 	CHECK(most <= 12, "%s: %d words in one breath: \"%s\"", what, most, s);
@@ -2559,8 +2561,10 @@ static void test_layer_flags(void) {
 static void test_camp_words(void) {
 	Run was = run;
 	uint8_t heard = profile.heard;
-	for (int k = 0; k < 8; ++k) {
+	uint32_t runs = profile.runs;
+	for (int k = 0; k < 16; ++k) {
 		run.mode = k & 1 ? RUN_ENDLESS : RUN_SHORT;
+		profile.runs = k & 8 ? 5 : 0;   /* (the backup has been run before, or never) */
 		run.extras_off = (uint16_t)((k & 1 ? (unsigned)SEASON_DECEMBER : 0u) << RUN_SEASON_SHIFT);
 		profile.heard = k & 2 ? HEARD_CHAUD : 0;
 		scenes_told = k & 4;
@@ -2574,8 +2578,25 @@ static void test_camp_words(void) {
 	}
 	for (int i = 0; i < CAMP_READS; ++i) CHECK(camp_word(i)[0], "the lab's screens: word %d is there", i);
 	for (int i = 0; i < CAMP_FILES; ++i) CHECK(camp_file(i)[0], "the closed files: name %d is there", i);
+	/* (a line of that page has room for 28 of the PET's letters: one ran out over its edge once) */
+	for (int i = READ_WATCH; i <= READ_THIRD; ++i) CHECK(strcspn(camp_word(i), "|") <= 28, "what he tells it: \"%s\" runs over the page", camp_word(i));
+	CHECK(camp_word(READ_THIRD)[strlen(camp_word(READ_THIRD)) - 1] == ',', "his last sentence has an end");
+	/* (that night told again is that night's words, and so is what it says) */
+	char again[160];
+	snprintf(again, sizeof again, "%s|%s", camp_line(SAY_PROMISED), camp_line(SAY_FIVE_MINUTES));
+	CHECK(!strcmp(again, camp_line(SAY_BREAKFAST)), "the night it began is told in other words the second time");
+	CHECK(strstr(camp_line(SAY_HES_OUT), camp_line(SAY_SCARE_ME) + 3), "nobody has said what it says at the lab");
+	CHECK(strstr(call_your_dad_words(false, false), camp_line(SAY_WAKE_UP) + 3), "nobody has said what it wakes Lan with");
+	CHECK(!strncmp(strstr(camp_line(SAY_IS_HE_THERE), "Hi,Dad!"), call_dinner_words() + 3, 36), "nobody has said what it says of dinner");
+	for (int k = 0; k < 4; ++k) check_breath("the call that is not his dad's", call_your_dad_words(k & 1, k & 2));
+	check_breath("the call about dinner", call_dinner_words());
+	for (int beast = 0; beast < 2; ++beast) check_breath("the page at the bottom", bottom_page_words(beast));
+	/* (between two dives: Lan's call about the gift, and the Archiver, who sent none) */
+	for (int gift = 0; gift < 2; ++gift) check_breath("the call about the gift", call_thanks_words(gift));
+	check_breath("the Archiver, asked about it", home_filed_words);
 	run = was;
 	profile.heard = heard;
+	profile.runs = runs;
 	scenes_told = false;
 }
 

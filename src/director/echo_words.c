@@ -100,7 +100,7 @@ const char *rescue_offer(const char *foe, int hp) {
 		return "@E ...Lan? I can't stop it!|@M You! You're the one who beat us!|@E My arm... It's moving by itself!|@M Quick! Send him some of my HP!";
 	if (hp) snprintf(warning, sizeof warning, "@E Lan! I've only got %d HP left!", hp);
 	else snprintf(warning, sizeof warning, "@E Lan! I can't take another hit!");
-	const char *reply = other_voice() ? camp_story_voice() ? "@M That voice again...|@E ...Still not me." : "@L It's him!|@E ...Lan? I'm at the lab.|@M Then who's that!?"
+	const char *reply = other_voice() ? camp_story_voice() ? "@M It says UNKNOWN again...|@E ...Still not me." : "@L It's him!|@E ...Lan? I'm at the lab.|@L Then who's calling!?|@M ...It just says UNKNOWN."
 		: other_waits() && other_called() ? "@M It's him again,Lan!|@M Quick! Send him some of my HP!"
 		: "@M ...Lan,I remember this battle.|@M This is where we lost.|"
 			"@L The Net copied that battle!?|@M Wait! He hasn't taken that last hit yet!|@M Quick! Send him some of my HP!";
@@ -133,15 +133,16 @@ const char *rescue_response(int call, int loan, int gift) {
 void ambush_title(int depth) {
 	char top[40];
 	snprintf(top, sizeof top, "Signal from Layer %d", depth);
-	cinema_title(top, "DarkMegaMan", D.echo.stranger ? "But he's home..." : "Taken by the core", rgba(202, 105, 255, 255), 128, true);
+	cinema_title(top, "DarkMegaMan", D.echo.stranger ? "But he's home..." : "Not quite himself", rgba(202, 105, 255, 255), 128, true);
 }
 
 const char *ambush_words(bool final, const char *host) {
 	bool voice = D.echo.stranger;
 	if (final) return voice ? "@V ...Lan?|@L ...Who are you?|@V ...You heard me this time." : "@E ...Lan?|@L I'm right here,MegaMan!|@E ...You heard me this time.";
+	/* (it never says a word it has not heard, and got no body from anyone) */
+	if (voice) return "@V ...Lan? Can you hear me?|@M You're not him!|@V ...Lan?|@M Stay away from Lan!|@V It's my turn to go home.";
 	static char words[320];
-	snprintf(words, sizeof words, voice ? "@V ...Lan? Can you hear me?|@M You're not him!|@V ...Not who?|@M Stay away from Lan!|%s%s%s@V It's my turn to go home." :
-		"@E ...Lan? Can you hear me?|@M You...! I saw you get deleted!|@E The core kept what was left of me.|@M ...It sent you back?|%s%s%s@E It's my turn to go home.",
-		host ? voice ? "@V It gave me " : "@E It gave me " : "", host ? host : "", host ? "'s body,too!|" : "");
+	snprintf(words, sizeof words, "@E ...Lan? Can you hear me?|@M You...! I saw you get deleted!|@E ...I was gone. Then I wasn't.|%s%s%s@E It's my turn to go home.",
+		host ? "@M ...In " : "", host ? host : "", host ? "'s place!?|" : "");
 	return words;
 }

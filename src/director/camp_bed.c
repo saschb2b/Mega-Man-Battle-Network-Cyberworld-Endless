@@ -1,5 +1,6 @@
 /* Lan's room at six in the morning (camp.h): dark, the window going from
- * the night to the dawn, his PET ringing on the headboard, and Lan asleep.
+ * the night to the dawn, his PET ringing on the headboard, and Lan asleep;
+ * and as a scene comes by later, him before his PC or at that window.
  * The room is BN6's own. Its picture is lit a pixel at a time, by the hour,
  * by what the window lets in onto the floor and by the PET; the sky behind
  * the window is painted. Lan lies and sits as the game's own sprite of him
@@ -40,9 +41,12 @@ static const int16_t tree_of[2][3] = { { 12, 16, 52 }, { 70, 74, 100 } };
 static const int16_t dark_of[3] = { 14, 18, 54 };
 enum { SKY_TOP = 72, SKY_MIDDLE = 89, SKY_FOOT = 100 };
 
-/* The PET on the headboard, and how far it lights */
+/* The PET on the headboard, and how far it lights; and in his hands, where
+ * he stands before his PC */
 enum { PET_U = 238, PET_V = 122, PET_REACH = 64 };
+enum { PC_U = 142, PC_V = 132, HANDS_UP = 14 };
 
+static int pet_u, pet_v;   /* where it is, this frame */
 static int by_room[3], by_window[3], by_pet[3], breath, white;   /* this frame's */
 
 static int mix(int a, int b, int k) { return a + (b - a) * k / 256; }
@@ -70,7 +74,7 @@ static int window_light(int u, int v) {
 }
 
 static int pet_light(int u, int v) {
-	int du = u - PET_U, dv = (v - PET_V) * 13 / 10, k = PET_REACH * PET_REACH - du * du - dv * dv;
+	int du = u - pet_u, dv = (v - pet_v) * 13 / 10, k = PET_REACH * PET_REACH - du * du - dv * dv;
 	return k <= 0 ? 0 : k * k >> 16;
 }
 
@@ -132,7 +136,7 @@ static bool star_at(int u, int v) {
 /* What the window shows at (u, v), where the room's own picture `c` has the
  * `kind`th of outside[]: as far faded as that is */
 static uint32_t view(int kind, int u, int v, uint32_t c) {
-	int out[3], dawn = camp.dawn;
+	int out[3], dawn = camp.dawn.now;
 	bool upper = v < SKY_MIDDLE;
 	int k = upper ? (v - SKY_TOP) * 256 / (SKY_MIDDLE - SKY_TOP) : (v - SKY_MIDDLE) * 256 / (SKY_FOOT - SKY_MIDDLE);
 	const int16_t (*from)[3] = sky_of[upper ? 0 : 1], (*to)[3] = sky_of[upper ? 1 : 2];
@@ -150,7 +154,7 @@ static uint32_t behind(void) {
 	int c[3];
 	for (int i = 0; i < 3; ++i) {
 		int was = (camp.behind >> (5 * i) & 31) * 255 / 31;
-		c[i] = mix(mix(dark_of[i], was * room_by[1][i] / 256, camp.dawn), was, white);
+		c[i] = mix(mix(dark_of[i], was * room_by[1][i] / 256, camp.dawn.now), was, white);
 	}
 	return pixel(c[0], c[1], c[2]);
 }
@@ -185,7 +189,7 @@ static void window(PictureInk *px, const PictureInk *v) {
 /* December's snow behind the window (docs/game/seasons/december.md) */
 static void snow(PictureInk *px) {
 	enum { FLAKES = 16 };
-	uint32_t flake = pixel(mix(116, 244, camp.dawn), mix(128, 236, camp.dawn), mix(184, 246, camp.dawn));
+	uint32_t flake = pixel(mix(116, 244, camp.dawn.now), mix(128, 236, camp.dawn.now), mix(184, 246, camp.dawn.now));
 	for (int i = 0; i < FLAKES; ++i) {
 		int u = (i * 11 + camp_breath(camp.time / 2 + i * 50) / 48) % PANE_W, v = (camp.time * (2 + i % 3) / 9 + i * 37) % PANE_H;
 		if (pane[v][u]) put(px, PANE_U + u, PANE_V + v, flake);
@@ -308,6 +312,7 @@ static void listening(Pose *p) {
 }
 
 enum { STANDS_U = CAMP_ROOM_U + CAMP_BESIDE_X + CAMP_BESIDE_Y, STANDS_V = CAMP_ROOM_V + (CAMP_BESIDE_Y - CAMP_BESIDE_X) / 2 + 2 };
+enum { WINDOW_U = 190, WINDOW_V = 121, FACES_WINDOW = 1, FACES_BED = 2 };
 enum { SITS_U = 231, SITS_V = 142, LEAP_HIGH = 5 };   /* (the leap's own picture is over its shadow already) */
 
 static void lan_draw(PictureInk *px) {
@@ -321,6 +326,12 @@ static void lan_draw(PictureInk *px) {
 		t = least(t, LAN_JUMP);
 		p = (Pose){ LEAPS, 0, SITS_U + (STANDS_U - SITS_U) * t / LAN_JUMP, SITS_V + (STANDS_V - SITS_V) * t / LAN_JUMP
 			- 4 * LEAP_HIGH * t * (LAN_JUMP - t) / (LAN_JUMP * LAN_JUMP), true, -FEET_X, 0 };
+	} else if (camp.lan == LAN_AT_PC) {
+		/* (held tight, until it is on: then he looks at who is there) */
+		bool on = camp.pet == PET_ON;
+		p = (Pose){ on ? HOLDS_PET : TAKES_PET, on ? 0 : 1, PC_U, PC_V, false, -FEET_X, 0 };
+	} else if (camp.lan == LAN_AT_WINDOW || camp.lan == LAN_LOOKS_ROUND) {
+		p = (Pose){ camp.lan == LAN_AT_WINDOW ? FACES_WINDOW : FACES_BED, 0, WINDOW_U, WINDOW_V, false, -FEET_X, 0 };
 	} else if (camp.lan >= LAN_LISTENS) {
 		p = (Pose){ HOLDS_PET, 0, STANDS_U, STANDS_V, false, -FEET_X, 0 };
 		listening(&p);
@@ -364,12 +375,14 @@ static void sleep_draw(PictureInk *px) {
 }
 
 void camp_bed_picture(PictureInk *px, const PictureInk *v) {
-	int dawn = camp.dawn;
+	int dawn = camp.dawn.now;
 	for (int i = 0; i < 3; ++i) {
 		by_room[i] = mix(room_by[0][i], room_by[1][i], dawn);
 		by_window[i] = mix(window_by[0][i], window_by[1][i], dawn);
 		by_pet[i] = pet_by[i] * camp.pet_glow / 256;
 	}
+	pet_u = camp.lan == LAN_AT_PC ? PC_U : PET_U;
+	pet_v = camp.lan == LAN_AT_PC ? PC_V - HANDS_UP : PET_V;
 	breath = camp_breath(camp.time * 3 / 5);
 	white = whiteness();
 	dark = behind();
@@ -377,7 +390,11 @@ void camp_bed_picture(PictureInk *px, const PictureInk *v) {
 	window(px, v);
 	if (run_season() == SEASON_DECEMBER) snow(px);
 	if (camp.morning || (camp.lan == LAN_HERE && camp.lan_t >= LAN_PUT)) return;
-	if (camp.lan >= LAN_JUMPS) { lan_draw(px); return; }
+	if (camp.lan >= LAN_JUMPS) {
+		if (camp.lan > LAN_AT_PC) pet_draw(px);
+		lan_draw(px);
+		return;
+	}
 	find_blanket(v);
 	pet_draw(px);
 	lan_draw(px);

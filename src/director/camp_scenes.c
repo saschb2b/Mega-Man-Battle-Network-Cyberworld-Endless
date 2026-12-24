@@ -10,8 +10,9 @@
 #include "camp_words.h"
 #include "xpeople.h"
 
-/* Lan's room, his bed under its window: the camera on it */
-enum { BED_X = 2, BED_Y = 46 };
+/* Lan's room, his bed beside its window: the camera on it, on him at the
+ * window, and at his PC */
+enum { BED_X = 2, BED_Y = 46, BY_WINDOW_X = 22, BY_WINDOW_Y = 22, BY_PC_X = -9, BY_PC_Y = 15 };
 
 /* MegaMan's Buster drawing one breath of its charge */
 #define A_CHARGE { CB_SOUND, BN6_SOUND_BUSTER_CHARGE }, { CB_WAIT, 38 }
@@ -141,12 +142,9 @@ static const CampBeat opening[] = {
 	{ CB_WALL, WALL_OUT },
 	{ CB_WAIT, 10 },
 	{ CB_TYPE, MAN, 0 },
-	{ CB_HOP, WOMAN },
-	{ CB_WAIT, 20 },
-	{ CB_SAY, SAY_HES_OUT },
-	{ CB_WAIT, 20 },
-	{ CB_CLOSE, 1 },
-	{ CB_WAIT, 50 },
+	{ CB_HOP, WOMAN }, { CB_WAIT, 20 },
+	{ CB_SAY, SAY_HES_OUT }, { CB_WAIT, 20 },
+	{ CB_CLOSE, 1 }, { CB_WAIT, 50 },
 	{ CB_WALL, WALL_SECOND },
 	{ CB_WAIT, 180 },
 
@@ -289,7 +287,7 @@ static const CampBeat opening[] = {
 	{ CB_DARK, 50 },
 	{ CB_WAIT, 30 },
 	/* six in the morning, by the one he calls: dark and quiet, then the PET */
-	{ CB_HOME },
+	{ CB_HOME, 1 },
 	{ CB_PAN, BED_X, BED_Y, 0 },
 	{ CB_HOUR, READ_SIX },
 	{ CB_FADE, 224 },
@@ -307,17 +305,12 @@ static const CampBeat opening[] = {
 	{ CB_SHAKE, 12, 2 },
 	{ CB_LAN, LAN_UP },
 	{ CB_SAY, SAY_LAN },
-	{ CB_RING, PET_ON },
-	{ CB_WAIT, 24 },
-	{ CB_SAY, SAY_IT_IS_SIX },
-	{ CB_WAIT, 30 },
-	{ CB_LAN, LAN_NODS },
-	{ CB_WAIT, 80 },
+	{ CB_RING, PET_ON }, { CB_WAIT, 24 },
+	{ CB_SAY, SAY_IT_IS_SIX }, { CB_WAIT, 30 },
+	{ CB_LAN, LAN_NODS }, { CB_WAIT, 80 },
 	{ CB_SAY, SAY_COPYING },
-	{ CB_LAN, LAN_UP },
-	{ CB_WAIT, 16 },
-	{ CB_SAY, SAY_EVERYONE },
-	{ CB_WAIT, 16 },
+	{ CB_LAN, LAN_UP }, { CB_WAIT, 16 },
+	{ CB_SAY, SAY_EVERYONE }, { CB_WAIT, 16 },
 	{ CB_SAY, SAY_REACH_IT },
 	{ CB_WAIT, 30 },
 	/* (what gets him out of bed is that they need him: the sun with it) */
@@ -370,14 +363,21 @@ static const CampBeat first_home[] = {
 	{ CB_WAIT, 40 },
 	{ CB_SAY, SAY_MY_BOYS },
 	{ CB_WAIT, 20 },
+	/* (of the two it had, one: she looks round at him) */
+	{ CB_SAY, SAY_NOBODY_THERE },
 	{ CB_SONG, CAMP_HUSH },
+	{ CB_WAIT, 40 },
+	{ CB_TURN, WOMAN, RIGHT },
+	{ CB_WAIT, 40 },
+	{ CB_SAY, SAY_WHICH_SAYS },
+	{ CB_WAIT, 40 },
 	{ CB_TURN, WOMAN, WALL },
 	{ CB_TURN, MAN, WALL },
 	{ CB_WALL, WALL_COUNT },
 	{ CB_WAIT, 30 },
 	{ CB_COUNT, 12, 90 },
 	{ CB_WAIT, 60 },
-	{ CB_SAY, SAY_STOPPED },
+	{ CB_SAY, SAY_LET_GO },
 	{ CB_WAIT, 40 },
 	{ CB_SAY, SAY_WHAT_NOW },
 	{ CB_WAIT, 30 },
@@ -389,6 +389,32 @@ static const CampBeat first_home[] = {
 	{ CB_DARK, 50 },
 	{ CB_END },
 };
+
+/* ... and the one who isn't waiting for him: dark, but for the window */
+#define AT_THE_WINDOW \
+	{ CB_HOME }, \
+	{ CB_PAN, BY_WINDOW_X, BY_WINDOW_Y, 0 }, \
+	{ CB_LAN, LAN_AT_WINDOW }, \
+	{ CB_SONG, CAMP_HUSH }, \
+	{ CB_LIGHT, 70 }, \
+	{ CB_WAIT, 110 }, \
+	{ CB_RING, PET_ON }, \
+	{ CB_WAIT, 30 }, \
+	{ CB_SAY, SAY_TO_BED }, \
+	{ CB_WAIT, 16 }, \
+	{ CB_LAN, LAN_LOOKS_ROUND }, \
+	{ CB_WAIT, 12 }, \
+	{ CB_SAY, SAY_NOT_WAITING }, \
+	{ CB_WAIT, 40 }, \
+	{ CB_SAY, SAY_AT_THE_WINDOW }, \
+	{ CB_WAIT, 30 }, \
+	{ CB_LAN, LAN_AT_WINDOW }, \
+	{ CB_WAIT, 60 }, \
+	{ CB_SAY, SAY_NICE_WINDOW }, \
+	{ CB_WAIT, 40 }, \
+	{ CB_RING, PET_DARK }, \
+	{ CB_WAIT, 100 }, \
+	{ CB_DARK, 70 }
 
 /* The evening: he is sent home, and stays; and stands before it */
 static const CampBeat late[] = {
@@ -442,8 +468,15 @@ static const CampBeat late[] = {
 	{ CB_SAY, SAY_A_MINUTE },
 	{ CB_WAIT, 50 },
 	{ CB_DARK, 60 },
+	{ CB_UNTOLD, CAMP_WINDOW },
+	AT_THE_WINDOW,
 	{ CB_END },
 };
+
+/* (alone, for whoever had that evening before it ended there) */
+static const CampBeat window[] = { { CB_ROOM, CAMP_NOW }, AT_THE_WINDOW, { CB_END } };
+
+#define THE_COUNT_STIRS { CB_SOUND, BN6_SOUND_CURSOR }, { CB_TWITCH, 26 }, { CB_WAIT, 26 }, { CB_SOUND, BN6_SOUND_CURSOR }
 
 /* The night before the Nest: he can't stand still, until he is asked. Then
  * he goes home, which nobody there has seen him do */
@@ -464,13 +497,20 @@ static const CampBeat last_night[] = {
 	{ CB_THERE },
 	{ CB_TURN, DAD, WALL },
 	{ CB_SAY, SAY_BACKUP },
+	/* (each time it has been tried the number stirs, and he is the only one
+	 * who sees it) */
+	{ CB_WAIT, 20 },
+	THE_COUNT_STIRS,
+	{ CB_WAIT, 60 },
 	{ CB_WALK, DAD, PACE_TO, PACE_Y },
 	{ CB_THERE },
 	{ CB_TURN, DAD, LEFT },
 	{ CB_WAIT, 10 },
 	{ CB_SAY, SAY_CHECK_AGAIN },
 	{ CB_WALK, DAD, PACE_FROM, PACE_Y },
-	{ CB_WAIT, 20 },
+	{ CB_WAIT, 50 },
+	THE_COUNT_STIRS,
+	{ CB_WAIT, 50 },
 	{ CB_TURN, WOMAN, OUT },
 	{ CB_SAY, SAY_THIRD_TIME },
 	{ CB_WALK, DAD, PACE_TO, PACE_Y },
@@ -480,9 +520,10 @@ static const CampBeat last_night[] = {
 	{ CB_WAIT, 20 },
 	{ CB_TURN, MAN, OUT },
 	{ CB_SAY, SAY_HUNDRED },
-	/* (he stops where he is) */
+	/* (he stops where he is; and the clerk looks away from the window) */
 	{ CB_SONG, CAMP_HUSH },
 	{ CB_THERE },
+	{ CB_TURN, CLERK, LEFT },
 	{ CB_WAIT, 50 },
 	{ CB_TURN, DAD, WALL },
 	{ CB_WAIT, 50 },
@@ -502,7 +543,7 @@ static const CampBeat last_night[] = {
 	{ CB_END },
 };
 
-/* MegaMan's first deletion, from the other end of the line */
+/* MegaMan's first deletion, from both ends of the line */
 static const CampBeat fell[] = {
 	{ CB_ROOM, CAMP_NOW },
 	AT_WORK,
@@ -528,11 +569,27 @@ static const CampBeat fell[] = {
 	{ CB_THERE },
 	{ CB_TURN, DAD, WALL },
 	{ CB_WAIT, 70 },
-	{ CB_WALL, WALL_BACK },
+	{ CB_DARK, 8 },
+
+	{ CB_HOME },
+	{ CB_DAWN, CAMP_NOW },
+	{ CB_PAN, BY_PC_X, BY_PC_Y, 0 },
+	{ CB_LAN, LAN_AT_PC },
+	{ CB_LIGHT, 24 }, { CB_WAIT, 70 },
+	{ CB_SAY, SAY_NO_ANSWER }, { CB_WAIT, 90 },
 	{ CB_SOUND, BN6_SOUND_LOG_IN },
-	{ CB_TYPE, WOMAN, 0 },
-	{ CB_ALARM, 0 },
-	{ CB_WAIT, 100 },
+	{ CB_RING, PET_ON }, { CB_WAIT, 50 },
+	{ CB_SAY, SAY_HOW_HOME }, { CB_WAIT, 30 },
+	{ CB_SAY, SAY_NOT_AGAIN }, { CB_WAIT, 50 },
+	{ CB_DARK, 24 },
+
+	{ CB_ROOM, CAMP_NOW },
+	AT_WORK,
+	BEHIND_THEM,
+	THE_VIEW,
+	{ CB_WALL, WALL_BACK, WHOLE },
+	{ CB_LIGHT, 24 },
+	{ CB_WAIT, 30 },
 	{ CB_HOP, MAN },
 	{ CB_TURN, MAN, OUT },
 	{ CB_SAY, SAY_HOME_SAFE },
@@ -691,5 +748,6 @@ const CampBeat *camp_beats(int scene) {
 		[CAMP_OPENING] = opening, [CAMP_FIRST_HOME] = first_home, [CAMP_LATE] = late, [CAMP_LAST_NIGHT] = last_night,
 		[CAMP_FELL] = fell, [CAMP_ENDING] = ending,
 	};
+	if (scene == CAMP_WINDOW) return window;
 	return scene > CAMP_NONE && scene < CAMP_TWO_SIGNALS ? of[scene] : camp_endless_beats(scene);
 }

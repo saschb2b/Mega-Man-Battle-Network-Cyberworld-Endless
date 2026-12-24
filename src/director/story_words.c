@@ -39,6 +39,7 @@ static bool by_route(void) {
  * said for the profile. */
 void beat_said(void) {
 	if (run.biome == BIOME_NEST) cinema_shake(30, 3);
+	layer_story_said();
 	D.beat[0] = 0;
 	if (D.beat_ours) { profile.navis_ours_told = profile.native_taught = 1; profile_save(); }
 	if (D.beat_native) { profile.native_taught = 1; profile_save(); }
@@ -54,6 +55,8 @@ void beat_said(void) {
 const char *bass_call_words(int call) { return call == 1 ? "Lan...? Can you hear me?" : "Answer me,Lan..."; }
 
 static const char *super_arrival(int navi, int version, bool known) {
+	const char *page = navi == SUPER_CYBEAST && known ? layer_story_bottom(true) : NULL;
+	if (page) return page;
 	if (navi == SUPER_CYBEAST)
 		return known ? "@M The bottom again,Lan...|@B GRRRRR...|@M The Cybeast's back. I can feel it.|@L Then we beat it again!"
 			: "@M Lan... This is the bottom of the Net.|@B Grrrr...|@M That growl... The beast in me is answering!|"
@@ -83,15 +86,15 @@ static int super_here(void) {
  * guardian, not the Cybeast), or the Nest's own words */
 static const char *nest_arrival(void) {
 	if (run_short_nest(run.depth) && !run_short_last(run.depth))
-		return "@M Lan... This is it. The Nest.|@M Something down here is copying everything...|@B Grrrr...|"
+		return "@M Lan... This is it. The Nest.|@M ...There's nobody here.|@B Grrrr...|"
 			"@M And it's not alone. A second guardian waits below!|@L Then we beat them both,MegaMan!";
 	if (run_short_nest(run.depth) && run.depth > SHORT_LAYERS)
 		return "@M Below the Nest... The second guardian's here,Lan.|@B Grrrr...|@L The last one,MegaMan! Let's finish this!";
 	if (by_route())
 		return "@M Lan... Our route led all the way down.|@M The Nest. But that signal isn't the beast's...|"
 			"@L Then whoever's down here,we take 'em on!";
-	return "@M Lan... This is it. The Nest.|@M Something down here is copying everything...|@B Grrrr...|"
-		"@L Hang on,MegaMan! Whatever it is,we'll find it!";
+	const char *page = layer_story_bottom(false);
+	return page ? page : "@M Lan... This is it. The Nest.|@M ...There's nobody here.|@B Grrrr...|@L There's SOMEBODY here!!";
 }
 
 /* The first layer's words, `area` its area's name: the first dive's once a
@@ -272,7 +275,8 @@ static void card_top(char *act, size_t n, int biome) {
 	else if (run.side_kind == LAYER_BACK) snprintf(act, n, "A trip back");
 	else if (biome == BIOME_NEST && run_short_nest(run.depth) && run.depth > SHORT_LAYERS) snprintf(act, n, "Below the Nest");
 	else if (biome == BIOME_NEST && net_version() > 1) snprintf(act, n, "The bottom of Net V%d", net_version());
-	else if (biome == BIOME_NEST) snprintf(act, n, weekly_on() ? "The bottom of the Deep Net" : "The bottom of the Net");
+	/* (as deep as Dad's lab sees from there: camp_words.c; the week's dive is another net) */
+	else if (biome == BIOME_NEST) snprintf(act, n, "%s", weekly_on() ? "The bottom of the Deep Net" : run.mode == RUN_SHORT ? "As far as we can see" : "The bottom of the Net");
 	else if (net_version() > 1) snprintf(act, n, "Net V%d - Act %d", net_version(), act_no);
 	else snprintf(act, n, "Act %d", act_no);
 }

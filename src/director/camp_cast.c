@@ -38,7 +38,7 @@ static const struct { int list, sprite; } looks[CAMP_ALL] = {
 
 bool camp_cast_install(int scene) {
 	CampActor cast[CAMP_ALL];
-	int n = scene == CAMP_HE_IS_HOME || other_home() ? CAMP_ALL : CAMP_CREW;
+	int n = scene == CAMP_HE_IS_HOME || scene >= CAMP_TYPED || other_home() ? CAMP_ALL : CAMP_CREW;
 	for (int i = 0; i < n; ++i) cast[i] = (CampActor){ looks[i].list, looks[i].sprite, OFF_STAGE, OFF_STAGE, 3 };
 	return camp_room_install(camp.light, cast, n);
 }
@@ -94,17 +94,26 @@ static int types(CampWho *w) {
 	return !reads && t % KEY > 3;
 }
 
+/* ... and with his sleeve at the glass: how far along it from where he
+ * stands. There and back, and a look at it now and then. */
+static int rubs(CampWho *w) {
+	enum { STROKE = 8, STROKES = 9 };
+	int stroke = --w->type / STROKE;
+	return stroke % STROKES > 5 ? 0 : stroke & 1 ? 1 : -1;
+}
+
 void camp_people_tick(void) {
 	for (int i = 0; i < CAMP_ALL; ++i) {
 		CampWho *w = &camp.who[i];
-		int z = 0, back = i == STAND ? UNDER : 0;
+		int z = 0, back = i == STAND ? UNDER : 0, along = 0;
 		w->walks = step(w);
 		if (w->hop) {
 			int t = HOP_FRAMES - w->hop--;
 			z = t * (HOP_FRAMES - t) / 8;
 		}
-		if (w->type) z += types(w);
-		camp_actor_set(i, whole(w->x, 16) + back, whole(w->y, 16) - back, z - back, w->face + (!w->walks ? 0 : w->runs ? RUNS : WALKS));
+		if (w->type && w->rubs) along = rubs(w);
+		else if (w->type) z += types(w);
+		camp_actor_set(i, whole(w->x, 16) + back + along, whole(w->y, 16) - back, z - back, w->face + (!w->walks ? 0 : w->runs ? RUNS : WALKS));
 	}
 }
 
@@ -170,7 +179,7 @@ bool camp_cast_beat(const CampBeat *b) {
 	case CB_ON: goes_on(w, b); break;
 	case CB_TURN: w->face = b->b; break;
 	case CB_HOP: w->hop = HOP_FRAMES; break;
-	case CB_TYPE: w->type = b->b; break;
+	case CB_TYPE: w->type = b->b; w->rubs = b->c; break;
 	case CB_PAN: camp_pan_to(b->a, b->b, b->c); break;
 	case CB_FOLLOW: camp.follow = b->a + 1; camp.settles = false; break;
 	case CB_SETTLE:

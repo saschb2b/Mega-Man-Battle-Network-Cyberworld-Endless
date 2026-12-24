@@ -2,7 +2,7 @@
 title: ストーリー
 summary: Cyberworld Endlessのストーリーは、ダイブの前後に入る短い場面で語られます。舞台はおもに科学省。祐一朗と夜勤のスタッフが、コピーされたネットを見守っています。
 categories: Gameplay, Home
-sources: docs/GUIDE.md, docs/game/base-camp.md, docs/world/home/mom.md, docs/game/progression/structure.md, src/director/camp_story.c, src/director/camp_scenes.c, src/map/sci_lab.c
+sources: docs/GUIDE.md, docs/game/base-camp.md, docs/world/home/mom.md, docs/game/progression/structure.md, src/director/camp_story.c, src/director/camp_scenes.c, src/director/camp_unknown.c, src/director/layer_story.c, src/map/sci_lab.c
 redirects: Opening, Dr._Hikari
 image: shots/story-lab.png
 caption: 午前4時12分の科学省
@@ -25,7 +25,10 @@ Cyberworld Endlessの**ストーリー**は、ダイブの前、あいだ、あ�
 | 信号 | ロックマンの初めての[[Deletion|デリート]]。ランのまとめの前 |
 | 短いネットの終わり | 短いネットに勝つたび |
 | あと4つ | [[Endless_Net|エンドレスネット]]で、幕に勝ったあと、レイヤー10から先、そこでの初めてのデリート、そのあとの帰宅 |
-| 電話 | [[Lan's_HP|熱斗のHP]]で、最後の場面を見たあと、1回のランに1つ。全部で7つ |
+| もう1つ | 短いネットに勝ったあと、ほかに話すことがない帰宅 |
+| そのあとの3つ | 研究室から最初の電話が来たあとの帰宅。1回のランに1つまで |
+| 電話 | [[Lan's_HP|熱斗のHP]]で、最初のレイヤーへ行ったあと、ネットにもどるときに1つ。そのあとは、「あと4つ」を見終えてから1回のランに1つずつ、あと7つ |
+| レイヤーでの電話 | 2つ。ロックマンが幕の最後のレイヤーに着いたとき |
 | 友だちの仕事 | [[Lan's_friends|熱斗の友だち]]に初めてたのむ前の帰宅 |
 
 帰宅のときの場面は、[[Lan's_HP|熱斗のHP]]でロックマンの話が終わると始まり、1回の帰宅に1つまでです。短いネットの終わりでは、途中にランの結果が出ます。そこで開くのがエンドレスネットです。

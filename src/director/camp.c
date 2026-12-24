@@ -26,7 +26,7 @@
 #include "talk.h"
 #include "text.h"
 
-int director_dev_story, director_dev_told;
+int director_dev_story;
 CampStage camp;
 
 static void shots_shut(void) {
@@ -35,6 +35,7 @@ static void shots_shut(void) {
 	camp_aim_drop();
 	camp_fall_drop();
 	camp_areas_drop();
+	camp_album_drop();
 	camp_screen_drop();
 }
 
@@ -140,14 +141,17 @@ static void ramp_to(CampRamp *r, int to, int frames) {
 }
 
 /* The pictures' own sounds: a floor fallen through, a file opened, a letter
- * of the name, a blip's note */
+ * of a name or typed, a hop of the light's, a page, a blip's note, a layer
+ * less */
 static void screens_tick(void) {
 	int row = ++camp.page_t - CAMP_FILE_FROM, letter = ++camp.wall_t;
 	++camp.row_t;
 	if (camp.shot == SHOT_FALLS && camp_fall_passes(camp.shot_t)) camp_sound(BN6_SOUND_PASSES);
 	if (camp.page == PAGE_FILES && row >= 0 && row % CAMP_FILE_FRAMES == 0 && row / CAMP_FILE_FRAMES < CAMP_FILES) camp_sound(BN6_SOUND_CURSOR);
 	if (camp.wall == WALL_NAME && letter % CAMP_LETTER_FRAMES == 0 && letter / CAMP_LETTER_FRAMES < CAMP_BLOCKS) camp_sound(BN6_SOUND_CURSOR);
-	if (camp_screen_ping()) camp_sound(BN6_SOUND_PING);
+	if (camp_typed_key() || camp_typed_step() || camp_started_key()) camp_sound(BN6_SOUND_TYPE);
+	if (camp_album_lands()) camp_sound(BN6_SOUND_CURSOR);
+	if (camp_screen_ping() || camp_deep_passes()) camp_sound(BN6_SOUND_PING);
 }
 
 static void clocks(void) {
@@ -158,14 +162,18 @@ static void clocks(void) {
 	if (camp.copy_len) ++camp.copy_t;
 	if (camp.shot) ++camp.shot_t;
 	if (camp.shot == SHOT_AIMS) ++camp.aimed;
+	if (camp.twitch > 0) --camp.twitch;
 	if (camp.count_t < camp.count_len)
 		camp.count = camp.count_from + (camp.count_to - camp.count_from) * ++camp.count_t / camp.count_len;
 	camp.alarm += camp.alarm < camp.alarm_to ? 2 : camp.alarm > camp.alarm_to ? -2 : 0;
 	if (abs(camp.alarm - camp.alarm_to) < 2) camp.alarm = camp.alarm_to;
 	ramp(&camp.cut);
 	ramp(&camp.city);
+	ramp(&camp.deep);
 	screens_tick();
-	if (in_lab()) camp_areas_make();
+	/* (one of the two: the album has the area among its pages) */
+	if (in_lab() && camp.scene == CAMP_ALBUM) camp_album_make();
+	else if (in_lab()) camp_areas_make();
 	if (camp.making) camp.making = !camp_aim_make() || !camp_fall_make();
 }
 
@@ -176,8 +184,7 @@ static void morning_tick(void) {
 	int glow = camp.pet == PET_ON ? PET_LIT : camp.pet == PET_RINGS ? PET_LOW + camp_breath(++camp.pet_t * 2) * (256 - PET_LOW) / 256 : 0;
 	int off = glow - camp.pet_glow;
 	camp.pet_glow += off > PET_STEP ? PET_STEP : off < -PET_STEP ? -PET_STEP : off;
-	if (camp.dawn_t < camp.dawn_len)
-		camp.dawn = camp.dawn_from + (camp.dawn_to - camp.dawn_from) * camp_ease(++camp.dawn_t, camp.dawn_len) / 256;
+	ramp(&camp.dawn);
 }
 
 static bool say(int line) {
@@ -212,6 +219,9 @@ static bool screens_set(const CampBeat *b) {
 	case CB_CLOSE: camp.close = b->a; break;
 	case CB_SPEAKS: camp.speaks = b->a; break;
 	case CB_COUNT: count_to(b->a, b->b); break;
+	case CB_TWITCH: camp.twitch = b->a; break;
+	case CB_GROWS: camp.grown = true; break;
+	case CB_DEEP: ramp_to(&camp.deep, b->a * 16, b->b); break;
 	case CB_HALT: camp.halted = b->a; break;
 	case CB_ALARM: camp.alarm_to = b->a; if (b->b) camp.alarm = b->a; break;
 	case CB_CUT: ramp_to(&camp.cut, b->a, b->b); break;
@@ -222,6 +232,12 @@ static bool screens_set(const CampBeat *b) {
 	default: return false;
 	}
 	return true;
+}
+
+/* The light in Lan's room at the run's hour */
+static int day_now(void) {
+	static const int16_t by_hour[] = { [HOME_MORNING] = 256, [HOME_AFTERNOON] = 256, [HOME_EVENING] = 90, [HOME_NIGHT] = 0 };
+	return by_hour[home_hour()];
 }
 
 static void set(const CampBeat *b) {
@@ -235,12 +251,7 @@ static void set(const CampBeat *b) {
 	case CB_SHOT: shoot(b->a, b->b); break;
 	case CB_LAN: camp.lan = b->a; camp.lan_t = 0; break;
 	case CB_RING: camp.pet = b->a; camp.pet_t = 0; break;
-	case CB_DAWN:
-		camp.dawn_from = camp.dawn;
-		camp.dawn_to = b->a;
-		camp.dawn_len = b->b;
-		camp.dawn_t = 0;
-		break;
+	case CB_DAWN: ramp_to(&camp.dawn, b->a == CAMP_NOW ? day_now() : b->a, b->b); break;
 	default: break;
 	}
 }
@@ -256,6 +267,15 @@ static void clear_to(int place) {
 	camp.alarm = camp.alarm_to = camp.hour_t = camp.copy_len = camp.speaks = camp.shake = 0;
 	camp.cut = camp.city = (CampRamp){ 0 };
 	camp_cast_off();
+}
+
+/* To the lab at that hour, where a scene begins, back there from Lan's
+ * room, or to another night (its window has the sky of the scene's first) */
+static void to_lab(int hour) {
+	bool away = !in_lab();
+	clear_to(AT_LAB);
+	camp.light = hour == CAMP_NOW ? home_hour() : hour;
+	if (away) enter_room();
 }
 
 /* To Lan's room, him in his bed: the game's own Lan stands beside it,
@@ -316,7 +336,7 @@ static bool runs_on(void) {
 /* Whether the beat under way is done, `t` frames in */
 static bool done(const CampBeat *b) {
 	switch (b->op) {
-	case CB_ROOM: if (!camp.t) clear_to(AT_LAB); return camp.t >= SETTLE;
+	case CB_ROOM: if (!camp.t) to_lab(b->a); return camp.t >= SETTLE;
 	case CB_RESULT: return camp.then != CAMP_TO_TITLE || result(b->a);
 	case CB_RUNS_ON: return runs_on();
 	case CB_SHOWN: return camp.shot_t >= camp.shot_len;
@@ -325,8 +345,9 @@ static bool done(const CampBeat *b) {
 	case CB_WAIT: return camp.t >= b->a;
 	case CB_SAY: return say(b->a);
 	case CB_THERE: return camp.t && !camp_cast_busy();
+	case CB_GONE: return camp_typed_gone();
 	case CB_CARD:
-		if (!camp.past) return true;
+		if (!camp.past && !b->c) return true;
 		camp.card = b->a;
 		camp.card_t = camp.t;
 		camp.card_len = camp.t < b->b ? b->b : 0;
@@ -368,7 +389,7 @@ static void quiet(void) {
  * from here, in its light, the call heard */
 static void stay(void) {
 	camp.morning = camp.gone = true;
-	camp.dawn = 256;
+	ramp_to(&camp.dawn, 256, 0);
 	camp.pet_glow = 0;
 	D.intro_said = true;
 	if (camp.skip) set(&(CampBeat){ CB_SONG, LAN_HOUSE_SONG, 0, 0 });
@@ -387,7 +408,7 @@ static void leave(void) {
 	lan_shown(true);
 	camera_focus(0, 0, 0);
 	camp_scene_told(scene, count);
-	if (camp.place == AT_HOME && !camp.past) { stay(); return; }
+	if (scene == CAMP_OPENING && camp.place == AT_HOME && !camp.past) { stay(); return; }
 	camp.black = 256;
 	set(&(CampBeat){ CB_SONG, CAMP_HUSH, 0, 0 });
 	if (camp.then == CAMP_TO_ROOM) home_to_room();
@@ -401,10 +422,11 @@ static void leave(void) {
 }
 
 /* START: on to the scene's next part, or to its end */
+static bool part_begins(const CampBeat *b) { return b->op == CB_RESULT || (b->op == CB_HOME && b->a); }
 static void skipped(void) {
 	const CampBeat *b = camp_beats(camp.scene);
 	int at = camp.beat;
-	while (b[at].op != CB_END && b[at].op != CB_HOME && b[at].op != CB_RESULT) ++at;
+	while (b[at].op != CB_END && !part_begins(&b[at])) ++at;
 	if (b[at].op == CB_END || camp.place == AT_HOME) { leave(); return; }
 	quiet();
 	cinema_input(CINEMA_HOLD);
@@ -429,13 +451,14 @@ static bool going(void) {
 static void beats(void) {
 	const CampBeat *b = camp_beats(camp.scene);
 	for (int most = 24; most-- > 0 && camp_playing();) {
-		if (b[camp.beat].op == CB_END) {
+		const CampBeat *now = &b[camp.beat];
+		if (now->op == CB_END || (now->op == CB_UNTOLD && camp_story_told(now->a))) {
 			/* (that night looked back on goes dark before today, or white) */
 			if (camp.past && camp.black < 256 && camp.shot != SHOT_FALLS) camp.skip = true;
 			else leave();
 			return;
 		}
-		if (!done(&b[camp.beat])) { ++camp.t; return; }
+		if (!done(now)) { ++camp.t; return; }
 		++camp.beat;
 		camp.t = 0;
 	}
@@ -515,7 +538,7 @@ void camp_see(void) {
 	if (!camp_playing()) lift();
 	camp.here = camp_here();
 	camp.chat = emu_read8(BN6_CHATBOX) != 0;
-	camp.copied = talk_voice() == 'E';
+	camp.voice = talk_voice();
 	camp.room = room_shows();
 	if (!camp.here && !camp.room) return;
 	uint32_t cam = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_CAMERA);

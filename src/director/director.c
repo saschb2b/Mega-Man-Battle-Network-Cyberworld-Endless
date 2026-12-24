@@ -123,7 +123,7 @@ bool director_on_map(void) { return D.active && on_map(); }
 
 bool director_field_walk(void) { return emu_ready() && on_map(); }
 
-void director_stop(void) { crosstalk_stop(); leave_forget(); D.active = false; }
+void director_stop(void) { crosstalk_stop(); leave_forget(); leave_light(false); D.active = false; }
 
 /* A Yes in a layer's choice: a challenge battle, or into a side layer. */
 static bool act_on_choices(void) {
@@ -707,6 +707,7 @@ static void news_update(void) {
 
 void director_update(void) {
 	emu_debug_depth(run.depth);   /* (CYBERWORLD_EMU_DEBUG's line: debug.h) */
+	leave_light_frame();
 	/* (a test battle's frames are its own: nothing of the director's runs
 	 * in them, and the frame it ends on is the one it was asked on, put
 	 * back: lab_battle.h) */

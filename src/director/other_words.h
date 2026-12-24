@@ -12,7 +12,8 @@ const char *other_exit_words(bool freed);
  * none (`freed`); neither where he was met without a call. */
 const char *other_gate_words(bool freed, int left, int sent);
 /* His `nth` call home from the lab, from 0; NULL past the last. `helped`:
- * whether MegaMan had sent him HP, which decides who rings first. */
-const char *other_call_words(int nth, bool helped);
+ * whether MegaMan had sent him HP, which decides who rings first; `hand`:
+ * whether the battle he was found in was a Navi's, who raised it. */
+const char *other_call_words(int nth, bool helped, bool hand);
 
 #endif

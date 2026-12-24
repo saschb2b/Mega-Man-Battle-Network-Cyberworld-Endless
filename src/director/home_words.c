@@ -160,6 +160,9 @@ const char *home_keeper_words(bool manual) {
 		"I'M THE ARCHIVER!\nI FILE SPARE CHIPS\nFOR DIVE GIFTS!";
 }
 
+/* (after Lan has thanked his dad for a gift: home_calls.c) */
+const char home_filed_words[] = "I FILE CHIPS FOR DIVE GIFTS!|BUT NOBODY COMES FOR THEM!|@L Then where'd MINE come from?|NOT ONE'S MISSING!";
+
 const char *home_hp_words(bool taught) {
 	if (taught) return "@M Let's see how far we get this time,Lan!";
 	return "@M Our HP,Lan! Home sweet home!|@M The Endless Net's up ahead!|@M Ready,Lan?";
