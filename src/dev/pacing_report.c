@@ -256,6 +256,9 @@ static int cycle_version(int navi, int act, bool nest) {
 	return super_boss(navi) ? super_form(navi, CYCLE_LAYERS) : pacing_guardian_version(navi, act, 0, nest, navi_hp);
 }
 
+/* ... and the HP he is fought at there (pacing_guardian_hp) */
+static int cycle_hp(int navi, int act, int version) { return pacing_guardian_hp(navi, act, 0, version, navi_hp(navi, version)); }
+
 /* The guardians a first cycle draws, over many runs (BN6's: run_new's
  * picks, the endless net's); how many outside their act's band */
 static int first_cycle_guardians(FILE *out) {
@@ -267,7 +270,7 @@ static int first_cycle_guardians(FILE *out) {
 		for (uint32_t seed = 1; seed <= 500; ++seed) {
 			run_new(seed * 2654435761u);
 			int b = act < 6 ? run.biome_order[act] : BIOME_NEST, navi = run.boss_order[b];
-			int v = cycle_version(navi, act, b == BIOME_NEST), hp = navi_hp(navi, v);
+			int v = cycle_version(navi, act, b == BIOME_NEST), hp = cycle_hp(navi, act, v);
 			if (navi >= 0 && navi < 32 && v >= 0 && v < 6) seen[navi][v]++;
 			if (act < 6 && (hp < lo || hp > hi)) ++outside;
 		}
@@ -275,7 +278,7 @@ static int first_cycle_guardians(FILE *out) {
 		for (int n = 0; n < 32; ++n)
 			for (int v = 0; v < 6; ++v)
 				if (seen[n][v]) fprintf(out, " %s%s %d (%d)", guardian(n)->name, super_boss(n) ? super_suffix(n, v) : v == 1 ? "EX" : v == 2 ? "SP" : "",
-					navi_hp(n, v), seen[n][v]);
+					cycle_hp(n, act, v), seen[n][v]);
 		fprintf(out, "%s\n", outside ? "  OUTSIDE" : "");
 		flagged += outside;
 	}
@@ -323,7 +326,7 @@ static int route_fork(FILE *out, const RouteFork *f) {
 		run.route_found = 0;
 		if (n < 2 || !w[n - 1].route) { ++none; continue; }
 		/* (the endless Nest's at the Cybeast's HP: its fought HP the one counted) */
-		int navi = w[n - 1].navi, v = cycle_version(navi, act, !banded), hp = navi_hp(navi, v);
+		int navi = w[n - 1].navi, v = cycle_version(navi, act, !banded), hp = cycle_hp(navi, act, v);
 		if (!banded) hp = run_nest_hp(CYCLE_LAYERS, navi, hp);
 		if (navi >= 0 && navi < 32 && v >= 0 && v < 6) seen[navi][v]++;
 		outside += banded && (hp < lo || hp > hi);
@@ -332,7 +335,7 @@ static int route_fork(FILE *out, const RouteFork *f) {
 	if (banded) fprintf(out, "%s (band %d-%d):", f->what, lo, hi);
 	else fprintf(out, "%s (its strongest version at the Cybeast's HP, %d, at least):", f->what, run_nest_hp(CYCLE_LAYERS, 1, 0));
 	for (int i = 0; i < 32 * 6; ++i) {
-		int n = i / 6, v = i % 6, hp = navi_hp(n, v);
+		int n = i / 6, v = i % 6, hp = cycle_hp(n, act, v);
 		if (seen[n][v]) fprintf(out, " %s%s %d (%d)", guardian(n)->name, v == 1 ? "EX" : v == 2 ? "SP" : "", banded ? hp : run_nest_hp(CYCLE_LAYERS, n, hp), seen[n][v]);
 	}
 	if (none) fprintf(out, "  none in %d runs", none);
@@ -385,7 +388,7 @@ static void clock_report(FILE *out) {
 		for (uint32_t seed = 1; seed <= 500; ++seed) {
 			run_new(seed * 2654435761u);
 			int b = act < 6 ? run.biome_order[act] : BIOME_NEST, navi = run.boss_order[b];
-			hps[seed - 1] = navi_hp(navi, cycle_version(navi, act, b == BIOME_NEST));
+			hps[seed - 1] = cycle_hp(navi, act, cycle_version(navi, act, b == BIOME_NEST));
 		}
 		qsort(hps, 500, sizeof *hps, cmp_int);
 		fprintf(out, "act %d:", act + 1);

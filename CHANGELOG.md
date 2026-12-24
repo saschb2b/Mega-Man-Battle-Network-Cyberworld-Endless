@@ -211,6 +211,13 @@ Lan's friends come along.
 - **An S in the Graveyard.** The Graveyard mixed up the time and Busting
   LV of the battle you had just won there. Every win counted for Honor
   Roll's level 9, and an S never earned Top marks. Both are right now.
+- **Act 2's guardians.** On the first Net, act 2 was HeatMan, SpoutMan or
+  CircusMan nearly every time. SlashMan, TenguMan and JudgeMan guard it
+  now, too, with 700 HP.
+- **What a Cross is good for.** The setup, Forms and Dad's mail had no
+  word on SpoutCross, TomahawkCross and DustCross beyond their weakness.
+  They tell you now. And a guardian you beat in one of Falzar's Crosses
+  remembers it: "Your DustCross won't work twice!"
 
 ## 0.29.2 (2026-12-21)
 
