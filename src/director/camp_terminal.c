@@ -13,6 +13,7 @@
 #include "camp_words.h"
 #include "controls_prompt.h"
 #include "director.h"
+#include "display.h"
 #include "game.h"
 #include "gfx.h"
 #include "pet_look.h"
@@ -309,7 +310,7 @@ static void card(void) {
 /* START's prompt: as a scene lights up, and as a player looks for the way
  * on. The terminal's pages leave it no room. */
 enum { PROMPT_Y = 5 };
-static bool prompted(void) { return camp.hint > 0 && !camp.skip && camp.page == PAGE_NONE && (camp.black < 256 || camp.card_len); }
+static bool prompted(void) { return camp.hint > 0 && !camp.skip && !display_film_bare() && camp.page == PAGE_NONE && (camp.black < 256 || camp.card_len); }
 
 int director_camp_hint(void) { return camp_playing() && prompted() ? PROMPT_Y + CONTROL_KEY_H : 0; }
 

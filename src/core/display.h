@@ -54,6 +54,13 @@ bool display_has_voxel(void);
 float display_voxel_pitch(void);
 float display_voxel_zoom(void);
 float display_voxel_depth(void);
+/* A film's take (--film on|hud, the trailers' alone: docs/devtools/headless-shot.md):
+ * the capture's pictures are the screen's instead of the canvas's, depth
+ * lighting at the screen's own scale however long a frame takes ... */
+bool display_film(void);
+/* ... and, but for `hud`, bare: the world with none of the HUD over it, a
+ * story scene without START's prompt */
+bool display_film_bare(void);
 /* The 3DS's 3D depth (docs/engine/stereo.md): the same line of Options'
  * Display, settings.ini's depth_3d, on as it comes (the
  * owner's call, 2026-11-14); the 3D slider sets how deep the world goes.

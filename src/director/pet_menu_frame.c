@@ -23,6 +23,7 @@
 #include <string.h>
 
 #include "bn6.h"
+#include "display.h"
 #include "emu.h"
 #include "pet_options.h"
 #include "platform.h"
@@ -342,7 +343,7 @@ bool pet_menu_field_kept(void) { return have_field; }
  * the mugshot and words on the floor (issue #1017). */
 #define LABEL_BG 0
 void pet_menu_label(void) {
-	bool hide = (btn_held(BTN_START) || pet_menu_start()) && emu_read8(emu_read32(BN6_TOOLKIT)) == BN6_MODE_GAME &&
+	bool hide = (btn_held(BTN_START) || pet_menu_start() || display_film()) && emu_read8(emu_read32(BN6_TOOLKIT)) == BN6_MODE_GAME &&
 		emu_read8(BN6_GAMESTATE) == BN6_SUB_MAP && !emu_read8(BN6_CHATBOX);
 	emu_video_layer(LABEL_BG, !hide);
 }

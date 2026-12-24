@@ -10,6 +10,7 @@
 #include "area_parts.h"
 #include "bn6_map.h"
 #include "chat_box.h"
+#include "display.h"
 #include "emu.h"
 
 /* MegaMan's HP in the corner: its place, its frame's colour and its
@@ -32,8 +33,10 @@ static bool hp, gauge;   /* whether the picture has either: they go while a scen
 
 static bool is(int x, int y, int colour) { return picture_rgb555(emu_video_inks()[y * EMU_W + x]) == colour; }
 
+/* (a film's take has neither the name nor the HP: display_film) */
 void area_world_see(void) {
 	memset(name, 0, sizeof name);
+	if (display_film()) return;
 	for (int i = 0; i < WIDE * TALL; ++i) {
 		int col = i / TALL, row = i % TALL;
 		if ((emu_read16(BN6_BG0_SCREEN + 2u * (uint32_t)(32 * (NAME_Y / 8 + row) + NAME_X / 8 + col)) & 0x3FF) != BN6_NAME_TILE + i) continue;
@@ -46,7 +49,7 @@ void area_world_see(void) {
 
 void area_world_find(bool chat, bool fades) {
 	chat_box_find(emu_video_inks(), chat);
-	hp = fades || (is(HP_X, 0, HP_FRAME) && is(HP_X + HP_W - 1, HP_H - 1, HP_FRAME) && is(HP_X + 2, 1, HP_PANEL));
+	hp = !display_film() && (fades || (is(HP_X, 0, HP_FRAME) && is(HP_X + HP_W - 1, HP_H - 1, HP_FRAME) && is(HP_X + 2, 1, HP_PANEL)));
 	gauge = fades || (is(182, 2, GAUGE_INK) && is(210, 10, GAUGE_INK) && is(237, 16, GAUGE_INK) && is(210, 23, GAUGE_INK));
 }
 
