@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-6
+at: 2026-12-24T12:21:00Z
+* **Update**: engine/emulation/psp-and-ds.md (where the PSP's core ended a frame, the runs a CONTINUE lost by it and how a state from before is taken up), rom/game-state.md (the main loop's top and its three stacks), devtools/psp-play.md (a second start as a session, what fails one, the fuzz of quits on the PSP's core), devtools/scenarios.md (what the fuzz found there), multirom/music.md (when an effect is heard on that core), engine/emulation/small-handhelds.md, devtools/index.md and code/tools.md (eleven sessions).

@@ -34,7 +34,7 @@ The [[Saves|saves]], `settings.ini`, `keys.ini` and `log.txt` are beside the EBO
 
 ![A layer on the PSP](shots/psp-layer.png)
 
-**Offline.** No [[Battle_Network_5]] or [[Battle_Network_4]], and no online play: no [[Net_Square]], [[NetBattles]], trades, [[DeepNet]] or cloud saves. A save still moves to and from another system as a file ([[Saves]]).
+**Offline.** No online play: no [[Net_Square]], [[NetBattles]], trades, [[DeepNet]] or cloud saves. A save still moves to and from another system as a file ([[Saves]]).
 
 **Not on a PSP either:** the [[Anonymous_statistics|anonymous statistics]] (it never asks), the [[Second_screen|second screen]], rumble and Depth lighting.
 

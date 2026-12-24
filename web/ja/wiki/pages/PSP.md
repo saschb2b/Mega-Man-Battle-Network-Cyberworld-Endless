@@ -34,7 +34,7 @@ ROMは、PSPでGBAのゲームをよく置く場所（`ms0:/ROMS/GBA`、`ms0:/RO
 
 ![PSPでのレイヤー](shots/psp-layer.png)
 
-**オフライン。** [[Battle_Network_5]]も[[Battle_Network_4]]もなく、オンラインもありません：[[Net_Square|ネットスクエア]]、[[NetBattles|ネットバトル]]、トレード、[[DeepNet|ディープネット]]、クラウドセーブ。セーブをファイルでほかの機種とやりとりすることはできます（[[Saves]]）。
+**オフライン。** オンラインの機能はありません：[[Net_Square|ネットスクエア]]、[[NetBattles|ネットバトル]]、トレード、[[DeepNet|ディープネット]]、クラウドセーブ。セーブをファイルでほかの機種とやりとりすることはできます（[[Saves]]）。
 
 **PSPにないもの：** [[Anonymous_statistics|匿名の統計]]（たずねません）、[[Second_screen|2画面目]]、振動、Depth lighting。
 

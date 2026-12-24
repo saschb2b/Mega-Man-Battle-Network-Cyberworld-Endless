@@ -15,14 +15,15 @@ words for its command line, and ends at an emulated second. Its pictures,
 their sheet (NAME.png), log.txt and the profile are in .build/psp-play.
 
 It fails where the game never drew a frame of its own, ran out of the time
-it had, had SDL refuse a texture (more than 512 pixels wide draws nothing),
-left less than 512 KB of the heap free, or showed frames at a pace under 55
-a second in more than one second of thirty, under 45 in any, beside a
-layer's making and a scene's change (a wait of 0.1 to 0.5 seconds, told
-apart). PPSSPP counts about a cycle for each instruction and
-no cache miss, so its times are the least a PSP takes: a frame's work wants
-to stay under 12 ms of its 16.7. The runner is the one
-psp_bench.py builds (--bench DIR: another checkout's).
+it had or ended before it was up (a crash), could not load the run it was
+asked to go on with, had SDL refuse a texture (more than 512 pixels wide
+draws nothing), left less than 512 KB of the heap free, or showed frames at
+a pace under 55 a second in more than one second of thirty, under 45 in any,
+beside a layer's making and a scene's change (a wait of 0.1 to 0.5 seconds,
+told apart). PPSSPP counts about a cycle for each instruction and no cache
+miss, so its times are the least a PSP takes: a frame's work wants to stay
+under 12 ms of its 16.7. The runner is the one psp_bench.py builds
+(--bench DIR: another checkout's).
 """
 import argparse
 import bisect
@@ -76,7 +77,10 @@ SESSIONS = {
             'a night at the lab with everybody in it, and what the great display shows'),
     'pet': (60, '--scene town --seed 2 --input 200:,' + mash(60) + '6:START,90:,' + '6:DOWN,20:,' * 6 + '6:A,120:,6:B,60:,' +
             '6:DOWN,20:,6:A,120:,6:B,90:,' * 6, '', "the PET's pages"),
+    'again': (60, '--scene title --input 300:,6:START,60:,6:START,60:,6:A,400:,' + mash(40) + AROUND, '', 'a second start: CONTINUE from the title'),
 }
+# what a session's memory stick has been through before it: another start, not judged
+BEFORE = {'again': (30, '--scene emu --seed 3 --dev quiet --input 200:,' + mash(40) + AROUND, '')}
 
 
 def lay_out(name, eboot, args, env, keep):
@@ -139,6 +143,8 @@ def judge(log):
             loading = longest > 500      # (the second a layer was made in, or the start)
         elif line.startswith('psp: SDL: ') and REFUSED.search(line):
             wrong.append(line[5:])
+        elif line.startswith('resume: ') and 'did not load' in line:
+            wrong.append(line)
         elif line.startswith('psp: no room'):
             notes.append(line[5:])
     if not seconds:
@@ -198,7 +204,10 @@ def sheet(out, path):
 def play(name, seconds, args, env, a):
     """The session, its verdict printed; whether it passed"""
     out = os.path.join(ROOT, '.build', 'psp-play', name)
-    stick = lay_out(name, a.eboot, args, env, a.keep)
+    before = None if a.keep else BEFORE.get(name)
+    if before:
+        ppsspp(a.bench, lay_out(name, a.eboot, *before[1:], keep=False), out, before[0], [before[0] - 1], {'CW_USER_MB': a.mb})
+    stick = lay_out(name, a.eboot, args, env, a.keep or bool(before))
     for old in glob.glob(os.path.join(out, 's*.png')) + [os.path.join(out, 'prof.txt')]:
         if os.path.exists(old):
             os.remove(old)
@@ -214,6 +223,10 @@ def play(name, seconds, args, env, a):
     lines, wrong = judge(log)
     if code:
         wrong.append(f'PPSSPP ended with {code} (ppsspp.log)')
+    with open(os.path.join(out, 'ppsspp.log'), encoding='utf-8', errors='replace') as f:
+        ran = [line for line in f.read().splitlines() if not line.startswith('Screenshot saved')]
+    if not any(line.startswith('TIMEOUT (emulated)') for line in ran):
+        wrong.append(f'the game ended before its {seconds} seconds were up: ' + (ran[0] if ran else 'ppsspp.log has no word on it'))
     pictures = sheet(out, out + '.png')
     print(f"{name}: {'FAILED' if wrong else 'passed'}" + (f', {out}.png' if pictures else ''))
     for line in [*wrong, *lines]:

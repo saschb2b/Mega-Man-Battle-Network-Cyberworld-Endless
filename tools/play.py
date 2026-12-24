@@ -77,6 +77,7 @@ Every command is kept in NAME/history.txt; with the seed and NAME/data0
 (the data folder as the session began) a session replays exactly.
 """
 import contextlib
+import errno
 import io
 import os
 import shutil
@@ -204,12 +205,29 @@ def split_every(seq, every):
 
 
 def talk(h, line, timeout=300):
-    """Sends one batch; waits for its answer."""
-    proc = os.path.join(h, 'pid')
-    with open(os.path.join(h, 'in'), 'w') as f:
+    """Sends one batch; waits for its answer. A game that crashed gives none
+    and reads no batch either: that ends the wait for both."""
+    start = time.time()
+
+    def wait():
+        if time.time() - start > timeout:
+            sys.exit('the game did not answer in time')
+        if gone(int(open(os.path.join(h, 'pid')).read())):
+            sys.exit('the game has stopped (see log.txt)')
+        time.sleep(0.005)
+    while True:
+        try:
+            fd = os.open(os.path.join(h, 'in'), os.O_WRONLY | os.O_NONBLOCK)
+            break
+        except OSError as e:   # (nobody holds its other end: the game does for as long as it runs)
+            if e.errno != errno.ENXIO:
+                raise
+            wait()
+    os.set_blocking(fd, True)
+    with os.fdopen(fd, 'w') as f:
         f.write(line + '\n')
     fd = os.open(os.path.join(h, 'out'), os.O_RDONLY | os.O_NONBLOCK)
-    got, start = b'', time.time()
+    got = b''
     try:
         while not got.endswith(b'\n'):
             try:
@@ -218,15 +236,8 @@ def talk(h, line, timeout=300):
                 c = b''
             if c:
                 got += c
-                continue
-            if time.time() - start > timeout:
-                sys.exit('the game did not answer in time')
-            pid = int(open(proc).read())
-            try:
-                os.kill(pid, 0)
-            except OSError:
-                sys.exit('the game has stopped (see log.txt)')
-            time.sleep(0.005)
+            else:
+                wait()
     finally:
         os.close(fd)
     return got.decode().strip()

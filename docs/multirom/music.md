@@ -99,7 +99,9 @@ more to keep.
   BN6's cuts it off or turns it away.
 - **The moment** is the one BN6's engine would have had it heard at: in the
   sound of the frame that asked, within 0.3 ms of one of BN6's own. On the
-  PSP's core, gpSP, the DS's effects come 15.6 ms before BN6's.
+  PSP's core, gpSP, the DS's effects come 6 to 7 ms before BN6's (18 until
+  24 December 2026, when [a frame there](../engine/emulation/psp-and-ds.md#the-psp-build)
+  still ended 68 lines later).
 - **Which gives way** when many sound is
   [the DS's rule](../rom/ds-sound.md#what-the-game-does-to-an-effect), eleven
   at once, on channels apart from the song's. One asked for twice in a frame
