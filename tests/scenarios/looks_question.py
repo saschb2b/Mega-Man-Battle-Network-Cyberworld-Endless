@@ -54,6 +54,8 @@ MANY = {
             ('keep', 'pos chips zenny'),
             ('do', 'hold LEFT 60; wait 30'),
             ('moved', 'pos', 0),
+            # (the hold ran over both answers, and which it left off on is a matter of BN6's own count of frames)
+            ('repeat', 'press LEFT; wait 20', 'choice=1/2', 3),
             ('repeat', 'press A; wait 40', 'chat=closed', 12),
             FREE,
             ('expect', 'zenny=14000'),
