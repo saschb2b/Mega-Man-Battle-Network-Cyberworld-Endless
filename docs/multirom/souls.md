@@ -232,7 +232,10 @@ the next.
   holds for the registry's chips that name it (BlakWing only while dark,
   HolyDrem and a Navi's V1 and SP chips only while not, the DS chips only
   while dark): refused, the chip is BN5's chip of nothing; the battle's
-  dark stands for BN5's dark meter, which no run has. Held to BN5's own
+  dark stands for BN5's dark meter, which no run has. BlakWing and the DS
+  chips come out after a dark power of BN6's or BN4's too, which leaves his
+  mood as it is (`BN6_SOUL_POWER`; [Dark
+  victories](../game/meta/darkchips.md#dark-victories)). Held to BN5's own
   battle by `soul_mood_dark`, `soul_mood_unite`, `soul_mood_gate` and
   `soul_mood_chaos` (Chaos Unison as BN5's play reaches it: DarkDril
   offered worried, kept, a Cannon's landed hit lifting him by its 0x1E,

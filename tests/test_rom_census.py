@@ -33,9 +33,11 @@ class CartridgeCoverage(unittest.TestCase):
             chips.placements([dict(layers[0], md=[789])], pools)
 
     def test_shared_dark_rewards(self):
-        for source, target, route in ((223, 534, 'dark_navi'), (303, 730, 'flame')):
-            row = dict(source=source, run_id=target, library_class=1, registry='same', dark=True)
-            self.assertEqual(chips.route('bn5', row, {'bn5': set()}, set(), {303}), route)
+        # (BlakWing has a number of its own in BN5 and in BN4: the engine names the route, by the run's chip)
+        for game, source, target, dark in (('bn5', 223, 534, 1), ('bn5', 303, 730, 2), ('bn5', 214, 293, 2), ('bn4', 200, 293, 2), ('bn5', 226, 750, 1)):
+            rows, *_ = chips.trace([f'@chip {game[2]} 0 1 1 {target} -1 {dark}'], 0)
+            row = dict(rows[game][0], source=source)
+            self.assertEqual(chips.route(game, row, {game: set()}, set()), ('dark_navi', 'flame')[dark - 1])
 
     def test_reject_incomplete_or_duplicate_catalogues(self):
         for bad in (self.trace[1:4] + self.trace[5:], self.trace + ['@pool 3 555 1'], self.trace[:-4]):

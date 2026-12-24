@@ -28,8 +28,9 @@ void bracket_record_won(int final);
 /* The bracket of the tournament on the layer at `depth`, at `rank` with
  * `rematch` (the run's: bracket_rank, bracket_rematch; the reports': any) */
 void bracket_draw(int depth, int rank, int rematch, RunBracket *b);
-/* A round's Navi chip at the version fought (BN5's xguardian_chip).
- * A dark win over a BN4 Navi gives his DS. Its code into *code, 0 none. */
+/* A round's Navi chip at the version fought (BN5's xguardian_chip). A
+ * dark win over a Navi who has a DS chip gives that (xguardian_ds_chip).
+ * Its code into *code, 0 none. */
 int bracket_chip(int navi, int version, int depth, bool dark, int *code);
 /* BN4's tournament whose title the screen shows at rank `rank`: The Den
  * Battle Tournament, The Eagle Tournament, The Red Sun Tournament, then

@@ -69,13 +69,29 @@ for _ in range(6):
 c.add(('expect', 'darkholes=0'), ('expect', 'boardphase=7'), ('expect', 'par=19'))
 c.command('next', 'ring').take().win(1).paged()
 c.command('darkloid').take().add(('expect', 'fights=darkloid'), ('expect', 'foehp=500')).win(1)
-c.add(RESULT, ('expect', 'darkloid=ShadeMan deleted'), ('expect', 'prize=under'), PRIZED,
-      ('expect', 'boardexit=open'), ('expect', f'looksowned={NEBULA | 1}'), ('until', f'lookstold={NEBULA}', 300),
+c.add(RESULT, ('expect', 'darkloid=ShadeMan deleted'), ('expect', 'prize=under'), ('expect', 'darkwin=no'), PRIZED,
+      ('expect', 'packbn5~506'), ('expect', 'boardexit=open'), ('expect', f'looksowned={NEBULA | 1}'), ('until', f'lookstold={NEBULA}', 300),
       ('repeat', 'press A; wait 20', 'chat=closed', 12),
       ('do', 'hold DOWN+RIGHT 60'), ('until', 'layer=6', 1200), ('until', 'board=none', 1200))
 scene('cleared', """BN5's board cleared by MegaMan alone in eight phases (a BonusPanel first), well under its par of 19:
       ShadeMan deleted in his own battle from the board's 500 HP (act 2's, held under BN5's), the best prize, the exit open where he stood, his fall's Nebula palette
       told once the prize is, and the next layer a plain one.""", board(',god'), c.steps)
+
+# (the same board, every chip DrkCanon and the one fired his: BN4's, which burns no BugFrag)
+c = Course()
+c.bonus()
+for _ in range(6):
+    c.command('next').take().win(1).paged()
+c.command('next', 'ring').take().win(1).paged()
+c.command('darkloid').take().add(('until', 'turn=1', 1500), ('repeat', 'press A; wait 10', 'handpicks=1'))
+c.win(1, first=[('expect', 'nextchip=695'), ('repeat', 'press A; wait 30', 'hand=0')])
+c.add(RESULT, ('expect', 'darkloid=ShadeMan deleted'), ('expect', 'darkwin=yes'), ('until', 'board=clear|board=talk|board=prize', 600),
+      ('restart', '--scene title'), ('repeat', 'press START; wait 40', 'title=menu'), ('expect', 'cursor=continue'),
+      ('repeat', 'press A; wait 40', 'scene=emu'), ('repeat', 'press A; wait 20', 'board=done', 80),
+      ('expect', 'prize=under'), ('expect', 'packbn5~507'), ('expect', 'packbn5!~506'), ('expect', 'basehp=80'), ('expect', 'boardexit=open'))
+scene('cleared/with-dark-power', """ShadeMan deleted in a battle a dark power ran in, two phases under par: his DS chip in place of his SP, given once
+      after a quit under the SUCCESS! and CONTINUE.""", board(',god,folder=695'), c.steps)
+MANY['cleared/with-dark-power']['NEEDS'] = ('bn4', 'bn5')
 
 # (seed 8's act 3 board: its first battle frees a panel of zenny and one of Order Points beside it. The boardart line
 # says NAME:blank for a sprite with nothing in it, as a DS cartridge's view had zenny's and a key's)

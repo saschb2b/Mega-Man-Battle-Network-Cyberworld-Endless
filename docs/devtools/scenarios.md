@@ -625,7 +625,8 @@ clean panel that meets his at a `corner` alone (no way, `none` where there
 is none), the window's `command`, how the last battle ended (`lastfight won`, `oneturn`,
 `timeup`, `lost`) and the frames its fight ran on under its closing banners
 (`foughton 0`: paused under TIME UP! and LIBERATE FAILED!, issue #794),
-the `prize`'s tier and `boardexit`. A battle of its own
+the `prize`'s tier, `darkwin yes` where a dark power ran in the Darkloid's
+last battle, and `boardexit`. A battle of its own
 adds `foehp`, `soul` and `cross`. With BN5's look, `boardview open` while
 L holds BN5's view of the board up, and `cameraoff` how far the camera
 stands from the Navi in play, pixels across and down (`0 0`: on him).
@@ -728,12 +729,16 @@ session's alone; BN6's flag says it now, `glitch_update`).
 
 ## The older nets in the state
 
-`packbn4` lists the BN4 registry IDs present in the Pack in increasing
-order, once each, outside the folder. Roll's V1 uses BN6's own record.
+`packbn4` and `packbn5` list the registry IDs of BN4's and BN5's chips
+present in the Pack in increasing order, once each, outside the folder.
+Roll's V1 uses BN6's own record.
 `battle-guardian-continue/data/gutsman-dark` and `gutsman-base` inspect
-the actual chip after Continue. `extras-tourney/dark-first` and
+the actual chip after Continue, `knightman-dark` and `knightman-base` the
+same for a guardian of BN5's. `extras-tourney/dark-first` and
 `dark-final` move the only DrkCanon fired between rounds and check
-the two BN4 chips out of the three the champion takes.
+the two BN4 chips out of the three the champion takes, `dark-bn5` a chip
+of a BN5 Navi's round. `liberation-team/cleared/with-dark-power` beats the
+Darkloid after a DrkCanon and takes his DS chip across a Continue.
 
 The `xrom_*.py` scenarios play with BN5's and BN4's ROMs beside BN6's
 (`NEEDS`) and read these, from `older_describe`

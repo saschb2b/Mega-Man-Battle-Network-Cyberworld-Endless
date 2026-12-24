@@ -93,6 +93,8 @@
 #define BN6_SOUL_PRESSES      0x18        /* u8 GutsSoul's B presses counted toward his rapid buster (BN4's AIData +0x12, BN4_GUTS_RAPID_FORM;
                                              soulrapid.c), which BN6's AI data holds others at */
 #define BN6_SOUL_WINDOW       0x19        /* u8 ... the frames left to press again (BN4's AIData +0x11: BN6's there is BN6_AI_POWER_CHAOS) */
+#define BN6_SOUL_WIND         0x1A        /* u8 the frames' ends till WindSoul's wind is spawned, or a Soul's taking of the form run, 0 none (soulwind.c) */
+#define BN6_SOUL_POWER        0x1B        /* u8 1 once any net's dark power ran for the side this battle, where BN6_SOUL_DARK is BN5's DarkChips' alone (soulmood.c) */
 #define BN6_SLOT_EMBLEM       0           /* BN6_SOUL_SLOT: BN6's Beast Out emblem, its own rule */
 #define BN6_SLOT_UNITE        1           /* BN6_SOUL_SLOT: BN5's UNITE, its rule (the last chip picked of a held Soul's kind) */
 #define BN6_STANDS_UNITE      1           /* BN6_SOUL_STANDS: UNITE could stand (Souls held, he neither worried nor dark nor beasted out) */

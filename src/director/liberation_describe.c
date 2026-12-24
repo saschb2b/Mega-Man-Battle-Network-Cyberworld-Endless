@@ -27,6 +27,8 @@
  *   shield on|off    no harm on the board this phase
  *   sealed none|shut|open, sealedroute none|hidden|found
  *   prize pending|under|par|over    the par's prize's tier, once he is deleted
+ *   darkwin yes|no    ... in a battle a dark power ran in: his DS chip in place
+ *                    of either chip
  *   boardexit shut|open
  *   inplay NAME      the Navi in play
  *   mateK NAME HP/MAX inplay|ready|acted|out [sung]    each Navi of the team, MegaMan
@@ -203,7 +205,8 @@ void lib_describe(FILE *f) {
 	describe_units(f);
 	fprintf(f, "shield %s\n", LB.shield ? "on" : "off");
 	describe_sealed(f);
-	fprintf(f, "prize %s\nboardexit %s\n", !LB.b.unit[0].gone ? "pending" : prizes[LB.prize < 0 || LB.prize > 2 ? 2 : LB.prize], lib_exit_shut() ? "shut" : "open");
+	fprintf(f, "prize %s\ndarkwin %s\nboardexit %s\n", !LB.b.unit[0].gone ? "pending" : prizes[LB.prize < 0 || LB.prize > 2 ? 2 : LB.prize],
+		LB.dark_win ? "yes" : "no", lib_exit_shut() ? "shut" : "open");
 	describe_team(f);
 	fprintf(f, "stands %d %d\nunder %s\nfaces %s\n", LB.mx, LB.my, under_word(), kind_word(LB.tx, LB.ty));
 	describe_corner(f);

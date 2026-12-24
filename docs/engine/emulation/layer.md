@@ -180,9 +180,9 @@ his patch; `0x1452` that a super
 boss's staging has Bass's stone shake and crack (it was the Guardian
 Data's second way on, until the act's ways became ports at home, issue
 #86; [Super bosses](../../game/bosses/super-bosses.md)).
-On a BN4 guardian's layer without a legend the same flag is
-`LAYER_BN4_DS_FLAG`. It selects the DS chip in the Guardian Data
-script after a win with dark power. The script holds both prizes
+On the layer of a guardian who has a DS chip (`xguardian_ds_chip`: BN5's
+and BN4's, no legend) the same flag is `LAYER_DS_FLAG`. It selects that
+chip in the Guardian Data script after a win with dark power. The script holds both prizes
 from generation, sharing the HP cap and the draft. The flag survives
 a Continue with the data still there. A super boss's seal and this
 choice never share a layer.

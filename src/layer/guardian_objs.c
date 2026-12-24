@@ -204,7 +204,7 @@ void guardian_scripts(TextArchive *text, const NetObj *o, int wx, int wy, int wz
 	/* Build both versions from the same layer seed. The verdict selects
 	 * one using the layer's event flag, which survives a checkpoint. */
 	ChipInfo ds = { 0 };
-	reward.ds_chip = xguardian_bn4_chip(g->navi, g->version, true);
+	reward.ds_chip = xguardian_ds_chip(g->navi);
 	if (reward.ds_chip > 0) {
 		chip_info(reward.ds_chip, &ds);
 		reward.ds_code = guardian_chip_code(reward.ds_chip);

@@ -73,7 +73,8 @@ static void dark6_flame_setup(int k, int flame) {
  * DarkChips): a DarkChip the run lacks, from the run's seed and the act, in
  * its last bystander's place (layer_objs_dark_flame): BN5's flame on the
  * acts its areas dress, offering its kinds (BN6's
- * four among them), BN4's offers on its own layers, BN6's four elsewhere. None where the
+ * four among them; BlakWing and DjangoDS once the run holds a dark power
+ * they can follow), BN4's offers on its own layers, BN6's four elsewhere. None where the
  * run holds every one. Its words follow the rule the chip plays by. A
  * CONTINUE on its layer finds the flame it was made with (dark_flame_of). */
 void dark_flame_setup(void) {
@@ -89,7 +90,7 @@ void dark_flame_setup(void) {
 	/* (DarkPlus by BN5's flame alone, where BN5's code plays it: the
 	 * owner's call of 13 October 2026; BN6's US DarkPlus does nothing) */
 	D.dark_kind = four ? dark_flame_four(run.seed, run.depth, run.side_kind) :
-	              dark_flame_of(run.seed, run.depth, run.side_kind, !five, dark_kinds_offered(five, five && dark_kind_plays(DARK_PLUS_KIND)));
+	              dark_flame_of(run.seed, run.depth, run.side_kind, !five, dark_kinds_offered(five, five && dark_kind_plays(DARK_PLUS_KIND), five && dark_any()));
 	if (D.dark_kind < 0) return;
 	int flame = five ? xnavi_object(XOBJ_DARK_FLAME) : xnavi_bn6_flame();
 	if (dark_bn6_rule(D.dark_kind)) { dark6_flame_setup(D.dark_kind, flame); return; }
@@ -102,14 +103,16 @@ void dark_flame_setup(void) {
 	snprintf(chip, sizeof chip, "%s", ci.name);
 	layer_objs_dark_chip = chip;
 	/* BN4's chips have the same price. Only BN5's rule waits for a
-	 * worried MegaMan, so keep its first explanation for that flame. */
-	layer_objs_dark_first = !four && !profile.dark_taught;
-	if (four) return;
+	 * worried MegaMan, so keep its first explanation for that flame. The
+	 * late two have no price of their own and wait for a dark power. */
+	bool late = D.dark_kind >= DARK_LATE_FIRST;
+	layer_objs_dark_says = late ? DARK_FLAME_LATE : !four && !profile.dark_taught ? DARK_FLAME_FIRST : DARK_FLAME_AGAIN;
+	if (emu_debug_on()) fprintf(stderr, "dark: %s flame of darkness with %s, list 7 %d\n", four ? "BN4's" : "BN5's", chip, layer_objs_dark_flame);
+	if (four || late) return;
 	/* (what DarkPlus does, by its record's power: BN5's +50 to the next
 	 * attack chip; DarkInvs, BN5's where its ROM is read: its 600 frames
 	 * under the darkness, unseen) */
 	layer_objs_dark_does = dark_bn5_does(D.dark_kind == DARK_PLUS_KIND ? ci.power : 0, D.dark_kind == DARK_INVS_KIND);
-	if (emu_debug_on()) fprintf(stderr, "dark: BN5's flame of darkness with %s, list 7 %d\n", chip, layer_objs_dark_flame);
 }
 
 /* ... and taken: the run holds it (its flag, from the flame's Yes), and
@@ -202,7 +205,8 @@ void dark_pack(void) {
 void dark_describe(FILE *f) {
 	bool stands = layer_objs_dark_flame >= 0 && D.dark_kind >= 0;
 	fprintf(f, "flame %s\n", !stands ? "none" : flag_get(LAYER_DARK_TAKEN_FLAG) ? "taken" : "burning");
-	if (stands) fprintf(f, "flamechip %s\nflamenet %s\n", layer_objs_dark_chip, D.dark_kind >= DARK_KINDS ? "bn4" : layer_objs_dark6 ? "bn6" : "bn5");
+	bool four = D.dark_kind >= DARK_KINDS && D.dark_kind < DARK_LATE_FIRST;
+	if (stands) fprintf(f, "flamechip %s\nflamenet %s\n", layer_objs_dark_chip, four ? "bn4" : layer_objs_dark6 ? "bn6" : "bn5");
 	int kinds = 0, chips = 0;
 	for (int k = 0; k < DARK_TOTAL; ++k) {
 		int id = dark_chip_id(k), held = dark_count(k) && id ? chip_copies(id) : 0;
