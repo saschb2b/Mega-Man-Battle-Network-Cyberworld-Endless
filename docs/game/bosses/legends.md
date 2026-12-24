@@ -185,7 +185,10 @@ full heal, the NaviCust's draft, his record's zenny, and a GigaChip of his
 game's where it plays in BN6's battles: Nebula Grey HolyDrem, BN5's Bass
 CrossDiv, BN4's Bass BlakBarr, Duo RedSun; BN4's two BugCurse while their
 own sit out, and BigHook where none plays. In place of a Navi chip: none
-of the four has one in his game that plays here. His power is every
+of the four has one in his game that plays here. BN4's rows give BassSP
+and BassXX 5000 zenny at the low busting levels and BlakBarr at the high
+ones, 7 in part and 8 up. BlakBarr sits out, so they pay the 5000 at
+every level (`drops_of` in `src/emu/xnavi_install.c`). His power is every
 guardian's ([MegaMan's forms](../meta/forms.md), What a guardian pays):
 none of the four has a Soul or a Cross of his own or a kind, so in CROSS,
 SOUL BN5 and SOUL BN4 his data pays a power of the form the run lacks,
@@ -244,3 +247,9 @@ The calls made here on the owner's delegation, each one switch to turn:
    in place of a Navi chip; the price of his way is the fight alone.
 4. **DarkMegaMan stays a Darkloid**, not a legend: 800 HP, BN5's own
    mission Darkloid.
+5. **A fast win over BN4's Bass pays as a slow one does** (23 December
+   2026): 5000 zenny, his row's own, over the 200 a missing chip pays
+   ([the owner's call 9 on BN4](../../multirom/bn4.md#the-owners-calls)).
+   Since that day a boss is ranked by a boss's times ([BN6's
+   battles](../../rom/battle.md), The busting level), and a clean win
+   within 50 seconds would have paid 200 where a slower one pays 5000.

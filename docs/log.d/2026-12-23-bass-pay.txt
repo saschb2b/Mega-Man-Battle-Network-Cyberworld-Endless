@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-6
+at: 2026-12-23T20:49:18Z
+* **Update**: game/bosses/legends.md (BN4's BassSP and BassXX pay their row's 5000 zenny at every busting level), multirom/bn4.md (call 9: a Navi's own zenny before the stand-in's 200).
