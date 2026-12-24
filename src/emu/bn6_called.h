@@ -1,10 +1,11 @@
 /* A virus called to MegaMan's side in BN6 Cybeast Gregar (USA), part of
- * bn6.h's addresses: where its call (src/emu/partner_call.c) stands in the
- * life BN6 gives every virus, from its arrival to its deletion, and what
- * each family's own decision reads (src/emu/partner_moves.c). Its spawn,
- * the frame's tick and the HP store are bn6_battler.h's (BN6_PARTNER_TICK,
- * BN6_PARTNER_CHILD, BN6_HP_STORED). docs/rom/virus-battler.md, its rows on
- * a called virus; docs/rom/virus-families.md, A family's attack. */
+ * bn6.h's addresses (bn6_battler.h includes this): where its call
+ * (src/emu/partner_call.c) stands in the life BN6 gives every virus, from
+ * its arrival to its deletion, and what each family's own decision reads
+ * (src/emu/partner_moves.c). Its spawn, the frame's tick and the HP store
+ * are bn6_battler.h's (BN6_PARTNER_TICK, BN6_PARTNER_CHILD, BN6_HP_STORED).
+ * docs/rom/virus-battler.md, its rows on a called virus;
+ * docs/rom/virus-families.md, A family's attack. */
 #ifndef CW_BN6_CALLED_H
 #define CW_BN6_CALLED_H
 
@@ -42,7 +43,7 @@
 #define BN6_COLL_DAMAGE_READ  0x08019F48u /* 0x08019F44, the end of both ways a collision data is given its damage (the set-up 0x08019FB4 and
                                              BN6_COLL_REGION_SET): ldrh r4,[r7,#0x2e], r7 it, its hit bits already in */
 #define BN6_DAMAGE_POINTS     0x07FF      /* ... the damage's own bits; above them what else the hit does (0x4000 paralysis), twice as hard among it */
-#define BN6_DAMAGE_TWICE      0x8000
+#define BN6_DAMAGE_TWICE      0x8000      /* ... twice its points */
 #define BN6_DARKMECH_MARK     10          /* a DarkMech's first touch's damage (the third kind's type 0xC0), its slash after it */
 #define BN6_HIT_FLINCHES      0x01        /* BN6_COLL_SETUP_ARG: the struck flinches, */
 #define BN6_HIT_FLASHES       0x02        /* ... and flashes after it, unharmed (BN6_COLL_FLASH) */
@@ -60,7 +61,7 @@
 #define BN6_ATTACK_FRAMES     0x10        /* ... u16 the frames its wait has left */
 #define BN6_ATTACK_TO_X       0x16        /* ... u8, u8 the panel a Cragger's fist falls on, marked by it until it is off (phase 8 of its attack), and
                                              the one a Gunner's shots land on (phase 8 too, one every ten frames) */
-#define BN6_ATTACK_TO_Y       0x17
+#define BN6_ATTACK_TO_Y       0x17        /* ... u8 its row */
 #define BN6_ATTACK_MOVED      0x1A        /* ... u8 its last move done (a Shrubby attacks after one) */
 #define BN6_ATTACK_FOE        0x2C        /* ... u32 the actor a PulsBulb slides to */
 /* ... and in itself */
@@ -69,6 +70,6 @@
 #define BN6_VIRUS_LOOK        0x62        /* u8 where a KillrEye looks: 1 straight ahead, 0 so in the top row */
 #define BN6_VIRUS_FRAMES      0x6C        /* u16 a Puffy's frames to its next step; a PulsBulb's u32, 1 as it slides */
 #define BN6_VIRUS_FOE_X       0x80        /* u8, u8 the panel of the foe a PulsBulb slides to */
-#define BN6_VIRUS_FOE_Y       0x81
+#define BN6_VIRUS_FOE_Y       0x81        /* ... u8 its row */
 
 #endif
