@@ -10,6 +10,7 @@
 #include "bn6.h"
 #include "bn6_expression.h"
 #include "camp_drawing.h"
+#include "camp_dreamt.h"
 #include "camp_screens.h"
 #include "camp_stage.h"
 #include "camp_way.h"
@@ -18,6 +19,7 @@
 #include "director.h"
 #include "director_home.h"
 #include "director_state.h"
+#include "dream_land.h"
 #include "emu.h"
 #include "game.h"
 #include "gamecall.h"
@@ -67,14 +69,15 @@ bool director_in_camp(void) { return camp_playing() || camp.room; }
 bool director_camp_lights(void) { return camp.room || camp.here; }
 
 
+/* (what its run began with outlives it) */
+static void cleared(int scene, int then) { camp = (CampStage){ .scene = scene, .then = then, .opened = camp.opened }; }
+
 bool camp_begin(int scene, int then, int way) {
 	const CampBeat *beats = camp_beats(scene);
 	if (!beats || beats[0].op != CB_ROOM) return false;
-	memset(&camp, 0, sizeof camp);
-	camp.light = beats[0].a == CAMP_NOW ? home_hour() : beats[0].a;
-	if (!camp_cast_install(scene)) return false;
-	camp.scene = scene;
-	camp.then = then;
+	cleared(scene, then);
+	camp.light = beats[0].a == CAMP_NOW ? camp_hour() : beats[0].a;
+	if (!camp_cast_install(scene)) { cleared(CAMP_NONE, then); return false; }
 	camp_scene_begun(scene);
 	camp.count = camp.past ? 0 : camp_count_before();
 	camp_way_in(then, way);
@@ -120,11 +123,13 @@ static void clocks(void) {
 	ramp(&camp.city);
 	ramp(&camp.lamp);
 	ramp(&camp.deep);
+	ramp(&camp.lull);
+	camp_song_tick();
 	screens_tick();
 	/* (one of the three: the album has the area among its pages, and what is drawn shows neither) */
 	if (camp_in_lab() && (camp.scene == CAMP_ALBUM || camp.scene == CAMP_DOOR)) camp_album_make();
 	else if (camp_in_lab() && camp.scene == CAMP_DREW) camp_drawing_make();
-	else if (camp_in_lab()) camp_areas_make();
+	else if (camp_in_lab() && camp.scene < CAMP_SCENES) camp_areas_make();
 	if (camp.making) camp.making = !camp_aim_make() || !camp_fall_make();
 }
 
@@ -136,6 +141,7 @@ static void morning_tick(void) {
 	int off = glow - camp.pet_glow;
 	camp.pet_glow += off > PET_STEP ? PET_STEP : off < -PET_STEP ? -PET_STEP : off;
 	ramp(&camp.dawn);
+	ramp(&camp.own);
 }
 
 static bool say(int line) {
@@ -155,7 +161,8 @@ static void count_to(int percent, int frames) {
 }
 
 static void shoot(int shot, int frames) {
-	camp.black = 0;
+	if (shot == SHOT_DREAMS) dream_land_open();
+	else if (shot) camp.black = 0;   /* (a shot begins at once; what falls asleep, and wakes, does so in the dark) */
 	camp.shot = shot;
 	camp.shot_t = 0;
 	camp.shot_len = frames;
@@ -172,7 +179,7 @@ static bool screens_set(const CampBeat *b) {
 	case CB_COUNT: count_to(b->a, b->b); break;
 	case CB_TWITCH: camp.twitch = b->a; break;
 	case CB_GROWS: camp.grown = true; break;
-	case CB_DEEP: ramp_to(&camp.deep, (b->a == CAMP_JUMP ? story_stands_on() : b->a) * 16, b->b); break;
+	case CB_DEEP: ramp_to(&camp.deep, (b->a == CAMP_JUMP ? camp_stands_on() : b->a) * 16, b->b); break;
 	case CB_HALT: camp.halted = b->a; break;
 	case CB_ALARM: camp.alarm_to = b->a; if (b->b) camp.alarm = b->a; break;
 	case CB_CUT: ramp_to(&camp.cut, b->a, b->b); break;
@@ -189,7 +196,7 @@ static bool screens_set(const CampBeat *b) {
 /* The light in Lan's room at the run's hour */
 static int day_now(void) {
 	static const int16_t by_hour[] = { [HOME_MORNING] = 256, [HOME_AFTERNOON] = 256, [HOME_EVENING] = 90, [HOME_NIGHT] = 0 };
-	return by_hour[home_hour()];
+	return by_hour[camp_hour()];
 }
 
 static void set(const CampBeat *b) {
@@ -204,6 +211,8 @@ static void set(const CampBeat *b) {
 	case CB_LAN: camp.lan = b->a; camp.lan_t = 0; break;
 	case CB_RING: camp.pet = b->a; camp.pet_t = 0; break;
 	case CB_DAWN: ramp_to(&camp.dawn, b->a == CAMP_NOW ? day_now() : b->a, b->b); break;
+	case CB_OWN: ramp_to(&camp.own, b->a, b->b); break;
+	case CB_LULL: ramp_to(&camp.lull, b->a, b->b); break;
 	default: break;
 	}
 }
@@ -246,7 +255,8 @@ static bool done(const CampBeat *b) {
 	case CB_RUNS_ON: return runs_on();
 	case CB_SHOWN: return camp.shot_t >= camp.shot_len;
 	case CB_LIGHT: camp.black = 256 - camp_ease(camp.t, b->a); return camp.t >= b->a;
-	case CB_DARK: camp.black = camp_ease(camp.t, b->a); return camp.t >= b->a;
+	case CB_DARK: camp.white = false; camp.black = camp_ease(camp.t, b->a); return camp.t >= b->a;
+	case CB_DREAMS: return dream_land_frame();
 	case CB_WAIT: return camp.t >= b->a;
 	case CB_SAY: return say(b->a);
 	case CB_THERE: return camp.t && !camp_cast_busy();
@@ -273,14 +283,19 @@ static void chat_shut(void) {
 	emu_write8(BN6_CHATBOX_STATE, 0);
 }
 
-/* The count the scene leaves on the wall, what of it went unseen too */
-static int count_left(void) {
-	int most = camp.count > camp.count_to ? camp.count : camp.count_to;
-	for (const CampBeat *b = camp_beats(camp.scene); b->op != CB_END; ++b) {
+int camp_count_of(int scene) {
+	int most = 0;
+	for (const CampBeat *b = camp_beats(scene); b->op != CB_END; ++b) {
 		int to = b->op != CB_COUNT ? 0 : b->a == CAMP_JUMP ? camp_count_fallen() : b->a;
 		if (to > most) most = to;
 	}
 	return most;
+}
+
+/* The count the scene leaves on the wall, what of it went unseen too */
+static int count_left(void) {
+	int is = camp.count > camp.count_to ? camp.count : camp.count_to, most = camp_count_of(camp.scene);
+	return is > most ? is : most;
 }
 
 static void quiet(void) {
@@ -289,30 +304,83 @@ static void quiet(void) {
 	cinema_reset();
 }
 
-/* The morning's scene over, and Lan stands where he is: the player has him
- * from here, in its light, the call heard */
+/* The scene over, and Lan stands where he is: the player has him from here */
 static void stay(void) {
-	camp.morning = camp.gone = true;
-	ramp_to(&camp.dawn, 256, 0);
+	camp.gone = true;
 	camp.pet_glow = 0;
-	D.intro_said = !camp_story_more_to_say();
 	if (camp.skip) set(&(CampBeat){ CB_SONG, LAN_HOUSE_SONG, 0, 0 });
+}
+
+/* ... in that morning's light, the call heard */
+static void stay_morning(void) {
+	camp.morning = true;
+	ramp_to(&camp.dawn, 256, 0);
+	D.intro_said = !camp_story_more_to_say();
+	stay();
+}
+
+/* A scene that begins where the game stands, the picture as dark as it is:
+ * his nap, in his room and in BN6's own light, and what he dreams, which
+ * begins there however far off he was */
+static void begins_here(int scene) {
+	int place = scene == CAMP_NAP ? AT_HOME : camp.place, black = scene == CAMP_NAP ? 0 : 256;
+	bool white = camp.shot == SHOT_FALLS && !camp.skip;
+	shots_shut();
+	if (black) set(&(CampBeat){ CB_SONG, CAMP_HUSH, 0, 0 });
+	cleared(scene, CAMP_STAYS);
+	camp.black = black;
+	camp.white = white;
+	camp.begun = true;
+	camp.light = home_hour();
+	camp.dawn.now = day_now();
+	camp.own.now = 256;
+	camp.lan = LAN_HERE;
+	camp.lan_t = LAN_PUT;
+	camp_way_here(place);
+	cinema_reset();
+	cinema_input(CINEMA_HOLD);
+	camp.beat = camp_beats(scene)[0].op == CB_ROOM && !camp_way_fed();   /* (the lab's, where it is rehearsed) */
+}
+
+void camp_nap(void) {
+	dream_land_asleep();
+	begins_here(CAMP_NAP);
+}
+
+/* Asleep, or a dream over: what he dreams next. And from there into that
+ * one, or awake beside his bed. False for any other scene's end. */
+static bool dreams_on(void) {
+	if (camp.scene != CAMP_DREAMS) {
+		if (camp.scene != CAMP_NAP && camp.then != CAMP_TO_DREAM) return false;
+		begins_here(CAMP_DREAMS);
+		return true;
+	}
+	int next = camp.skip ? CAMP_NONE : dream_land_picked();
+	if (next && camp_begin(next, CAMP_TO_DREAM, CAMP_AT_ONCE)) return true;
+	if (next) { begins_here(CAMP_DREAMS); return true; }
+	if (!camp.skip && dream_land_last() && camp_story_told_by()) camp_story_note(NOTE_TOLD_BY);
+	shots_shut();
+	camp.scene = CAMP_NONE;
+	camera_focus(0, 0, 0);
+	stay();
+	return true;
 }
 
 /* The scene over: on to where it leads, the picture dark until the game is
  * there (camp_see) */
 static void leave(void) {
-	int scene = camp.scene, count = count_left();
 	quiet();
+	camp_lan_shown(true);
+	if (dreams_on()) return;
+	int scene = camp.scene, count = count_left();
 	camp.scene = CAMP_NONE;
 	camp.back = 0;
 	camp.white = camp.shot == SHOT_FALLS && !camp.skip;
 	camp.result = false;
 	shots_shut();
-	camp_lan_shown(true);
 	camera_focus(0, 0, 0);
 	camp_scene_told(scene, count);
-	if ((scene == CAMP_OPENING || scene == CAMP_STOPPED) && camp.place == AT_HOME && !camp.past) { stay(); return; }
+	if ((scene == CAMP_OPENING || scene == CAMP_STOPPED) && camp.place == AT_HOME && !camp.past) { stay_morning(); return; }
 	camp.black = 256;
 	set(&(CampBeat){ CB_SONG, CAMP_HUSH, 0, 0 });
 	if (camp.then == CAMP_TO_ROOM) home_to_room();
@@ -346,9 +414,9 @@ static void beats(void) {
 	const CampBeat *b = camp_beats(camp.scene);
 	for (int most = 24; most-- > 0 && camp_playing();) {
 		const CampBeat *now = &b[camp.beat];
-		if (now->op == CB_END || (now->op == CB_UNTOLD && camp_story_told(now->a))) {
-			/* (that night looked back on goes dark before today, or white) */
-			if (camp.past && camp.black < 256 && camp.shot != SHOT_FALLS) camp.skip = true;
+		if (now->op == CB_END || (now->op == CB_UNTOLD && camp_knew(now->a)) || (now->op == CB_WAKES && dream_land_picked())) {
+			/* (that night looked back on goes dark before today, or white; and so does a dream) */
+			if ((camp.past || camp_dreamt()) && camp.black < 256 && camp.shot != SHOT_FALLS) camp.skip = true;
 			else leave();
 			return;
 		}
@@ -392,7 +460,7 @@ static uint32_t down;   /* a scene's last frame's keys, those of them still held
 uint32_t camp_keys(uint32_t keys) {
 	uint32_t pressed = keys & ~down;
 	down = keys;
-	if (!camp.here || !camp.begun || camp.result) return 0;   /* (the run's card reads its own) */
+	if (!camp.here || !camp.begun || camp.result || dream_land_up()) return 0;   /* (the run's card reads its own, and so does Dream Land) */
 	if (pressed & KEY_START) camp.skip = true;
 	else if (pressed & ~(uint32_t)(KEY_A | KEY_B)) camp.hint = HINT_FRAMES;
 	return keys & ~(uint32_t)KEY_START;

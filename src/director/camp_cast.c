@@ -11,6 +11,7 @@
 #include "bn6_expression.h"
 #include "camera.h"
 #include "camp.h"
+#include "camp_dreamt.h"
 #include "camp_room.h"
 #include "mom.h"
 #include "other_mega.h"
@@ -41,11 +42,11 @@ static const struct { int list, sprite, face; } looks[CAMP_ALL] = {
 
 bool camp_cast_install(int scene) {
 	CampActor cast[CAMP_ALL];
-	int n = scene == CAMP_HE_IS_HOME || scene >= CAMP_TYPED || other_home() ? CAMP_ALL : CAMP_CREW;
+	int n = scene == CAMP_HE_IS_HOME || scene >= CAMP_TYPED || camp_knew_him() ? CAMP_ALL : CAMP_CREW;
 	for (int i = 0; i < n; ++i) cast[i] = (CampActor){ looks[i].list, looks[i].sprite, OFF_STAGE, OFF_STAGE, looks[i].face };
 	if (scene == CAMP_DREW) cast[LAN] = (CampActor){ CAMP_PEOPLE, LANS, OFF_STAGE, OFF_STAGE, 3 };
 	/* (the two nights that are looked back on were before it) */
-	bool drawn = camp_story_told(CAMP_DREW) && scene != CAMP_OPENING && scene != CAMP_ENDING;
+	bool drawn = camp_knew(CAMP_DREW) && scene != CAMP_OPENING && scene != CAMP_ENDING;
 	return camp_room_install(camp.light, drawn, cast, n);
 }
 

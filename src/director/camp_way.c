@@ -6,6 +6,7 @@
 #include "bn6_fields.h"
 #include "bn6_pet.h"
 #include "camp.h"
+#include "camp_dreamt.h"
 #include "camp_words.h"
 #include "cinema.h"
 #include "director.h"
@@ -33,7 +34,18 @@ enum {
 	BACK_FRAMES = 20,
 };
 
-void camp_way_drop(void) { from.away = false; }
+/* Lan's house as he dreams of that breakfast, with all of them in it: set
+ * so, and as it was again, from the lab, where the game is in none of its
+ * rooms */
+static bool fed;
+bool camp_way_fed(void) { return fed; }
+static void table(bool set) {
+	if (set == fed) return;
+	fed = set;
+	home_mom_dreamt(set);
+}
+
+void camp_way_drop(void) { from.away = fed = false; }
 
 static bool map_is(int group, int number) { return emu_read8(BN6_MAP_GROUP) == group && emu_read8(BN6_MAP_NUMBER) == number; }
 bool camp_at_lans(void) { return camp.place == AT_HOME || camp.place == AT_HOUSE; }
@@ -45,7 +57,10 @@ static bool place_here(void) {
 bool camp_in_lab(void) { return camp.place == AT_LAB || camp.place == AT_DARK; }
 bool camp_here(void) { return camp_playing() && !camp.out && on_map() && place_here(); }
 
-const char *director_place_name(void) { return camp_playing() && camp_in_lab() ? camp_word(READ_CAMP) : home_place_name(); }
+const char *director_place_name(void) {
+	if (camp.scene == CAMP_DREAMS) return camp_word(READ_DREAMS);
+	return camp_playing() && camp_in_lab() ? camp_word(READ_CAMP) : home_place_name();
+}
 
 /* ---- there ---- */
 
@@ -56,6 +71,15 @@ void camp_lan_shown(bool on) {
 	emu_write8(BN6_PLAYER, on ? flags | BN6_OBJECT_VISIBLE : flags & (uint8_t)~BN6_OBJECT_VISIBLE);
 	/* (his PET's icon in the corner with him) */
 	emu_write8(BN6_PET_ICON, on);
+}
+
+void camp_way_here(int place) {
+	int x = bn6_player_x(), y = bn6_player_y();
+	camp.place = place;
+	camp.leap_u = CAMP_ROOM_U + x + y;
+	camp.leap_v = CAMP_ROOM_V + (y - x) / 2;
+	camp_cast_off();
+	camp_pan_to(x, y, 0);
 }
 
 /* The game on its way to the room, the picture black till it is there */
@@ -108,7 +132,7 @@ static void clear_to(int place) {
 static void to_lab(int hour) {
 	bool away = !camp_in_lab();
 	clear_to(AT_LAB);
-	camp.light = hour == CAMP_NOW ? home_hour() : hour;
+	camp.light = hour == CAMP_NOW ? camp_hour() : hour;
 	if (!away) return;
 	camera_focus(0, 0, 0);
 	enter_room();
@@ -150,6 +174,7 @@ static void to_nest(void) {
 }
 
 bool camp_way_goes(const CampBeat *b) {
+	if (camp.t == 1 && b->op == CB_ROOM) table(camp_dreamt() && camp.scene == CAMP_BREAKFAST && !camp.beat);
 	if (camp.t) return camp.t >= SETTLE;
 	switch (b->op) {
 	case CB_ROOM: to_lab(b->a); return false;

@@ -48,7 +48,9 @@ as the town's R does a step short of a jack-in cell, and BN6's own
 jack-in follows. BN6 cuts the four corner cells across, and on their
 outer half R did nothing at all, no jack-in and no word (at (-23, -1),
 on the straight way from the bed where the opening leaves Lan, 23
-December 2026). There he takes the step as well. BN6's jack-out from
+December 2026). There he takes the step as well. A at that bed is [a
+nap](../../game/dream-land.md) once he has something to dream of, and
+BN6's own "You don't have to sleep yet,right,Lan?" before. BN6's jack-out from
 Lan's HP sets Lan down at his PC. In the house the arrow leads from the
 front door straight up past the sofa's end before it turns to the
 stairs: the straight line runs into the shoe cabinet and the sofa

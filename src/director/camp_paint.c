@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "camp.h"
+#include "camp_dreamt.h"
 #include "camp_screens.h"
 #include "camp_words.h"
 #include "emu.h"
@@ -126,17 +127,17 @@ static void moves(void) {
 }
 
 /* It comes to rest on the line of the layer MegaMan fell on, and that
- * layer's number comes up beside it */
-enum { RESTS = 80, NUMBER = 24 };
+ * layer's number comes up beside it (in a dream it's just far down) */
+enum { RESTS = 80, NUMBER = 24, SOMEWHERE = 14 };
 static void waits(void) {
-	int t = camp.wall_t, way = 256 - camp_ease(t, RESTS), at = profile.echo_depth ? profile.echo_depth : run.depth, mid = H / 2 + 1;
+	int t = camp.wall_t, way = 256 - camp_ease(t, RESTS), fell = camp_fell_on(), at = fell ? fell : SOMEWHERE, mid = H / 2 + 1;
 	for (int k = -mid / LINE_GAP; mid + k * LINE_GAP < H; ++k)
 		if (at + k > 0) box(4 + inset(at + k), mid + k * LINE_GAP, LINES_W - 2 * inset(at + k), 1, !k && t >= RESTS ? NET : NET_IN);
 	int x = 4 + LINES_W / 2 - 16 * way / 256, y = mid - 11 * way / 256;
 	box(x - 3, y - 3, 7, 7, t < RESTS ? COPY_IN : between(FIELD, COPY_IN, camp_breath(t - RESTS)));
 	box(x - 1, y - 1, 3, 3, COPY);
 	camp_paint_small(x, y - OVER_HIM, 80 + camp_breath(t) * 176 / 256);
-	if (t < RESTS + NUMBER) return;
+	if (t < RESTS + NUMBER || !fell) return;
 	char number[12];
 	snprintf(number, sizeof number, "%d", at);
 	text_draw_scaled(76, 10, number, COPY, TEXT_CENTER, 2);
@@ -213,7 +214,7 @@ static void whose(int y, SDL_Color c) { look_caps(4, y, camp_word(READ_SIGNAL), 
 
 static void signals(void) {
 	int t = camp.wall_t + W;   /* (the glass is full as it comes on) */
-	int wall = camp.wall != WALL_NOW ? camp.wall : other_home() ? WALL_SAFE : camp_story_told(CAMP_TWO_SIGNALS) ? WALL_BOTH : WALL_BACK;
+	int wall = camp.wall != WALL_NOW ? camp.wall : camp_knew_him() ? WALL_SAFE : camp_knew(CAMP_TWO_SIGNALS) ? WALL_BOTH : WALL_BACK;
 	if (wall == WALL_SIGNAL) {
 		bool gone = camp.wall_t > SIGNAL_CUT;
 		whose(4, gone ? COPY : NET);
@@ -224,7 +225,7 @@ static void signals(void) {
 		trace(25, t, W + SIGNAL_BACK, LONG, SAFE);
 	} else {
 		/* (and a third, once it has a name: no heart to show, but the light) */
-		bool safe = wall == WALL_SAFE, three = safe && camp.wall == WALL_NOW && story_noted(NOTE_NAMED);
+		bool safe = wall == WALL_SAFE, three = safe && camp.wall == WALL_NOW && camp_knew_its_name();
 		whose(three ? 1 : 3, NET);
 		trace(three ? 11 : 14, t, 0, LONG, SAFE);
 		whose(three ? 16 : 23, safe ? NET : COPY);
@@ -248,18 +249,18 @@ enum { SPOT_FIRST = 40, SPOT_BY = 8, SPOT_MOST = 128, SPOT_SINCE = 24 };   /* (h
 
 /* How much of it there is, 0-256, and how far it reaches */
 static int spot_here(void) {
-	bool gone = camp_story_told(CAMP_FIRST_HOME);
+	bool gone = camp_knew(CAMP_FIRST_HOME);
 	if (camp.scene == CAMP_OPENING || (camp.scene == CAMP_FELL && !gone) || camp_story_clean()) return 0;
 	if (camp.scene != CAMP_FIRST_HOME || camp.wall >= WALL_COUNT) return 256;
 	return camp.wall == WALL_GONE ? camp_ease(camp.wall_t - SPOT_AFTER, SPOT_COMES) : 0;
 }
 
 static int spot_reach(void) {
-	int seen = 2 * (camp_story_told(CAMP_FELL) || (camp.scene == CAMP_FELL && camp.wall == WALL_COUNT)) + 3 * (camp_story_told(CAMP_DUST) || camp.grown);
-	for (int scene = CAMP_FIRST_HOME; scene <= CAMP_HE_IS_HOME; ++scene) seen += scene != CAMP_FELL && camp_story_told(scene);
+	int seen = 2 * (camp_knew(CAMP_FELL) || (camp.scene == CAMP_FELL && camp.wall == WALL_COUNT)) + 3 * (camp_knew(CAMP_DUST) || camp.grown);
+	for (int scene = CAMP_FIRST_HOME; scene <= CAMP_HE_IS_HOME; ++scene) seen += scene != CAMP_FELL && camp_knew(scene);
 	int reach = SPOT_FIRST + SPOT_BY * seen;
 	/* (and more than that, however large it was, as Lan sees it) */
-	return (reach < SPOT_MOST ? reach : SPOT_MOST) + (camp_story_told(CAMP_DREW) || camp.scene == CAMP_DREW ? SPOT_SINCE : 0);
+	return (reach < SPOT_MOST ? reach : SPOT_MOST) + (camp_knew(CAMP_DREW) || camp.scene == CAMP_DREW ? SPOT_SINCE : 0);
 }
 
 /* About (at_x, at_y) of a picture `w` pixels wide */
@@ -317,7 +318,7 @@ static void round_it(int v, int *x, int *y) {
 }
 
 /* ... having come up to `deep` */
-static int rise_from(void) { return A_LAYER * (camp.scene == CAMP_DOOR ? story_stands_on() : FIRST_FROM); }
+static int rise_from(void) { return A_LAYER * (camp.scene == CAMP_DOOR ? camp_stands_on() : FIRST_FROM); }
 static void rise_at(int deep, int *x, int *y) {
 	int from = rise_from(), way = from - (camp.scene == CAMP_DOOR ? A_LAYER : A_LAYER * FIRST_TO);
 	round_it(16 * RISE_LOW + 16 * (RISE_HIGH - RISE_LOW) * (from - deep) / way, x, y);

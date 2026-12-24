@@ -74,11 +74,16 @@ enum CampOp {
 	CB_RING,    /* his PET (enum CampPet) */
 	CB_DAWN,    /* 0-256, frames: from the night to the morning (CAMP_NOW: as it is at the run's hour) */
 	CB_UNTOLD,  /* scene: the rest is that one's too, and left out where it has been told */
+	CB_OWN,     /* 0-256, frames: how far Lan's room is in BN6's own light instead of the hour's */
+	CB_LULL,    /* 0-256, frames: how far its song has gone to sleep with him (camp_music.c) */
+	CB_DREAMS,  /* held until he has a dream, or wakes (dream_land.h) */
+	CB_WAKES,   /* the rest is how he wakes, and left out where he has one */
 };
 typedef struct { uint8_t op; int16_t a, b, c; } CampBeat;
 
 #define CAMP_HUSH 0x63   /* BN6's no song */
 #define CAMP_HOPE 0x10E  /* none of BN6's: BN5's, for the two of them (camp_music.c) */
+#define CAMP_LULLABY 0x110  /* ... and what his room's own is in Lan's dreams */
 enum { CAMP_NOW = -1, CAMP_JUMP = -1, CAMP_LOW = 0x10F /* none of BN6's: low_note.h */ };
 
 /* What the great display shows */
@@ -120,7 +125,8 @@ enum CampShot {
 	SHOT_NONE,
 	SHOT_AIMS,    /* the one who formed takes aim (camp_aim.c) */
 	SHOT_FIRES,   /* ... and fires */
-	SHOT_FALLS    /* down through the endless net (camp_fall.c) */
+	SHOT_FALLS,   /* down through the endless net (camp_fall.c) */
+	SHOT_DREAMS   /* the night sky over Dream Land (dream_land.h) */
 };
 
 /* The terminal, over the room */
@@ -157,7 +163,8 @@ enum CampLan {
 	LAN_HERE,     /* puts it away: the game's own Lan, at the same place */
 	LAN_AT_PC,    /* before his PC, the PET in both hands */
 	LAN_AT_WINDOW,  /* his back to us */
-	LAN_LOOKS_ROUND /* ... and from there to his PET, on the headboard */
+	LAN_LOOKS_ROUND, /* ... and from there to his PET, on the headboard */
+	LAN_TO_BED    /* into it, from where he stands */
 };
 enum { LAN_JUMP = 26, LAN_PUT = 12 };   /* the frames of it, and until the game's own is there */
 enum CampPet { PET_DARK, PET_RINGS, PET_ON };
@@ -216,10 +223,13 @@ typedef struct {
 	int lan, lan_t;           /* Lan in his room, and the frames of it */
 	int pet, pet_t, pet_glow; /* his PET, its frames and its light, 0-256 */
 	CampRamp dawn;            /* 0 the night to 256 the morning */
+	CampRamp own, lull;       /* BN6's own light there, 256 nothing else; and its song asleep, 0 awake */
+	int leap_u, leap_v;       /* where he goes to bed from, in that room's picture */
 	bool past;                /* told as that night looked back on: it leads to today */
 	bool brief;               /* ... and left with START: after the run's card, its end */
 	bool morning;             /* the opening over, its morning still in Lan's house and the town */
 	bool gone;                /* the scene over, and the game has left its place since */
+	bool opened;              /* the run began with a scene */
 	int copy_t, copy_len, copy_face;   /* he forms: his frames, and the frames it takes, 0 none of him yet */
 	int hint;                 /* START's hint, frames left */
 	int line;                 /* the line last said */
@@ -233,11 +243,12 @@ typedef struct {
 extern CampStage camp;
 
 /* `scene`'s beats, the room's first; and of those the endless net's
- * (camp_endless.c), and the ones from there on that are about the caller
- * nobody knows (camp_unknown.c), NULL for no scene */
+ * (camp_endless.c), the ones from there on that are about the caller nobody
+ * knows (camp_unknown.c), and Lan's nap (dream_scenes.c); NULL for no scene */
 const CampBeat *camp_beats(int scene);
 const CampBeat *camp_endless_beats(int scene);
 const CampBeat *camp_unknown_beats(int scene);
+const CampBeat *camp_nap_beats(int scene);
 
 /* 0 to 256 over `len` frames, slow at both ends */
 int camp_ease(int t, int len);
@@ -249,6 +260,8 @@ void camp_sound(int id);
 void camp_song(int song);
 void camp_song_fade(int frames);
 void camp_song_ready(void);
+/* ... a frame of what goes to sleep, or is a lullaby */
+void camp_song_tick(void);
 
 /* The people and the camera (camp_cast.c): the room built with whoever
  * `scene` has in it, all of them where no camera sees them, false where it
@@ -328,10 +341,11 @@ bool camp_fall_passes(int t);
 
 /* The story's side (camp_story.c): a scene begun and one told to its end,
  * the count it left on the wall; the count it finds there, and where a
- * deletion takes it. */
+ * deletion takes it. And the highest `scene` has there (camp.c). */
 void camp_scene_begun(int scene);
 void camp_scene_told(int scene, int count);
 int camp_count_before(void);
 int camp_count_fallen(void);
+int camp_count_of(int scene);
 
 #endif

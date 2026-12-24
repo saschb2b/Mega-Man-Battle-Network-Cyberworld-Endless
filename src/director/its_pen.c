@@ -33,7 +33,7 @@ static void line_to(Pen *p, float x, float y) {
 	++p->bend;
 	float bow = crooked(p->bend, 1) * (far < 19 ? far / 12 : 1.6f), wave = crooked(p->bend, 2) * (far < 20 ? far / 20 : 1);
 	for (int i = 0; i < n; ++i) {
-		float t = (float)i / (float)n, off = far < 1 ? 0 : (sinf(t * pi) * bow + sinf(2 * t * pi) * wave) / far;
+		float t = (float)i / (float)n, off = far < 1 || p->straight ? 0 : (sinf(t * pi) * bow + sinf(2 * t * pi) * wave) / far;
 		bool gap = p->dotted && ++p->run % 6 >= 4;
 		put(p, p->x + dx * t - dy * off, p->y + dy * t + dx * off, gap ? PEN_IN_AIR : p->first ? PEN_PUT_DOWN : PEN_ON_IT);
 		p->first = false;
@@ -46,7 +46,7 @@ static void line_to(Pen *p, float x, float y) {
 static void oval(Pen *p, const PenPoint at, const PenPoint r) {
 	int n = r[0] > 4 ? 12 : 8;
 	for (int i = 0; i < n + 2; ++i) {
-		float a = (float)i * 6.28318f / (float)n - 1.5708f, by = 1 + crooked(at[0] * 7 + i, at[1]) * .08f + (float)i * .008f;
+		float a = (float)i * 6.28318f / (float)n - 1.5708f, by = p->straight ? 1 : 1 + crooked(at[0] * 7 + i, at[1]) * .08f + (float)i * .008f;
 		float x = (float)at[0] + (float)r[0] * by * cosf(a), y = (float)at[1] + (float)r[1] * by * sinf(a);
 		if (i) line_to(p, x, y); else over_to(p, x, y);
 	}

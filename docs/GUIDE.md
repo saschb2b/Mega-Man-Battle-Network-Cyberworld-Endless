@@ -780,6 +780,11 @@ act, after MegaMan's first deletion and at the end of a short net. You see
 each of these once. The short net's end plays every time you win one, with
 your results in the middle of it.
 
+Want to see one again? Press **A** at Lan's bed and let him take a nap. He
+dreams of all you've seen so far. Left and right pick a dream, **A** plays
+it, **START** ends it and **B** wakes him. It takes no time and changes
+nothing, so have as many as you like.
+
 Nothing in these scenes changes your run. If you've played before, your
 next new run shows you the opening once, as a look back. Quit in the
 middle and it starts over next time. The

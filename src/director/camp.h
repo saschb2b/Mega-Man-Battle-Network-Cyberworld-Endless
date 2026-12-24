@@ -16,13 +16,17 @@
 
 /* How the game gets to a scene, and where the scene leads. */
 enum CampWay { CAMP_AT_ONCE, CAMP_FADE, CAMP_BY_EXIT };
-enum CampThen { CAMP_TO_ROOM, CAMP_BACK, CAMP_TO_TITLE };
+enum CampThen { CAMP_TO_ROOM, CAMP_BACK, CAMP_TO_TITLE, CAMP_TO_DREAM, CAMP_STAYS };
 
 /* `scene` begun: its room installed, the game sent there by `way`, at once
  * (a run's start), after the picture has gone dark, or by the layer's exit.
- * It ends in Lan's room, where MegaMan stood, or on the title. False where
- * it cannot be: the caller goes on as without it. */
+ * It ends in Lan's room, where MegaMan stood, on the title, or in Dream
+ * Land, where Lan has dreamt it (dream_land.h). False where it cannot be:
+ * the caller goes on as without it. */
 bool camp_begin(int scene, int then, int way);
+/* Lan lies down for a nap, from where he stands in his room, and has him
+ * back beside his bed once he wakes. */
+void camp_nap(void);
 /* A scene is under way (from camp_begin to its end). */
 bool camp_playing(void);
 /* ... and its room shows. */
@@ -72,6 +76,10 @@ bool camp_story_door(void);
  * no scene after */
 bool camp_story_visited(void);
 void camp_story_visit(void);
+/* Whether Lan has anything to dream of in this run (camp_nap); and whether
+ * it is still to be said who tells him all that. */
+bool camp_story_dreams(void);
+bool camp_story_told_by(void);
 /* What else of the story has been (story.h's enum CampNote): whether it
  * has, and that it has now, in a run that tells the story. */
 bool camp_story_noted(int note);

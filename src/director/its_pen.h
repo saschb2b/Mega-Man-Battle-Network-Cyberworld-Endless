@@ -2,7 +2,7 @@
  * a list of strokes, and it goes along them one after the other, through the
  * air between two of them. It has copied all its life and never drawn, so
  * no line of it is quite straight. On the lab's display (camp_drawing.c) and
- * from star to star (dream_sky.c). */
+ * from star to star (dream_stars.c). */
 #ifndef CW_ITS_PEN_H
 #define CW_ITS_PEN_H
 
@@ -27,7 +27,7 @@ typedef struct { uint8_t x, y, is; } PenStep;
 enum { PEN_IN_AIR, PEN_ON_IT, PEN_PUT_DOWN };
 
 /* The pen at (x, y), `n` steps of the `most` in `to` made so far */
-typedef struct { PenStep *to; int n, most, bend, run; bool dotted, down, first; float x, y; } Pen;
+typedef struct { PenStep *to; int n, most, bend, run; bool straight /* (another's) */, dotted, down, first; float x, y; } Pen;
 /* ... along `n` of these */
 void pen_along(Pen *p, const PenPoint *of, size_t n);
 

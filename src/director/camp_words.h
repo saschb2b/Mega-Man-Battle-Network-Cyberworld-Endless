@@ -52,6 +52,8 @@ enum CampLine {
 	SAY_FOR_ROLL, SAY_FOR_GUTS, SAY_FOR_GLIDE, SAY_FOR_MICK, SAY_FOR_TAB,
 	/* ... and in one of those, with a clean display, something first */
 	SAY_CAME_OFF, SAY_OTHER_SLEEVE,
+	/* and as he wakes from a nap: a line of the scene he dreamt, and once who told him all that */
+	SAY_MUMBLES, SAY_TOLD_BY,
 	CAMP_LINES
 };
 /* NULL: nothing to say this time */
@@ -71,7 +73,7 @@ enum CampRead {
 	READ_STARTED, READ_BY,
 	READ_THE, READ_ENDLESS,   /* (in the letters of capitals.c) */
 	READ_SKIP,
-	READ_CAMP,   /* (where one is, on the second screen and Discord) */
+	READ_CAMP, READ_DREAMS,   /* (where one is, on the second screen and Discord) */
 	CAMP_READS
 };
 const char *camp_word(int word);
