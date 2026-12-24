@@ -60,7 +60,8 @@ players whose three cartridges come from the same regions.
   supplies both teams. If you used Team Colonel before, add the DS file
   before starting the game. Keep your saves. Its [music](multirom/music.md)
   plays as on a DS and includes five alternate battle themes. Double Team DS also supplies
-  sound effects.
+  sound effects. If you like the GBA's music better, Team Colonel or Team
+  ProtoMan can [play it beside the DS file](#bn5s-music-from-the-gba).
   BN5's net areas then turn up
   in runs, in place of the BN6 areas they resemble (ACDC Area, Oran
   Area, SciLab, End Area, its Undernet and Nebula Area), each in about
@@ -2370,6 +2371,30 @@ on **Sound** changes it at once, so you hear it, and it is kept. The
 browser player's menu has a **Sound** button too, and `sound = gba`,
 `sound = soft` or `sound = mgba` in `settings.ini` in the data folder
 sets it as well.
+
+### BN5's music from the GBA
+
+BN5's songs come from Double Team DS. The GBA games have their own versions
+of them. If you like those better and have **Team Colonel** or **Team
+ProtoMan** as an unmodified `.gba`, add it beside your three ROMs. You still
+need Double Team DS for everything else.
+
+- **PC or Mac.** Drop the file on the [ROMs screen](#the-roms-screen) or on
+  the title. The music changes at once.
+- **Android, iPhone, iPad or the browser.** Pick the file with **ADD FILES**,
+  or as you picked the others in the browser. On the ROMs screen you can also
+  press BN5's cartridge twice.
+- **Handhelds and consoles.** Copy it into the folder your other ROMs are in
+  and set **BN5 music** to **GBA** in Options' **Audio**.
+
+Options' **Audio** has **BN5 music** from then on, **DS** or **GBA**. It
+changes the song that is playing, and it is kept (`bn5_music = ds` or `gba`
+in `settings.ini`). The line is only there if the file is, so if you don't
+see it, the game hasn't found one. On GBA you hear those songs on the layers,
+in battles and in the Jukebox. The five extra battle themes and the sound
+effects stay the DS's. A NetBattle has BN6's own music, as before.
+
+### Output and levels
 
 **Output** lays the sound out for where you listen:
 
