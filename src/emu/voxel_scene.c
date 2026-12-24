@@ -404,6 +404,16 @@ static bool scene_read(int kind, int cam_u, int cam_v) {
 	return true;
 }
 
+/* A system the frame takes too long on draws it smaller: a scale less after
+ * a second of frames over the budget, and no more again. A film's take has
+ * all the time it needs */
+static void mind_budget(uint64_t took) {
+	double ms = (double)took * 1000.0 / (double)SDL_GetPerformanceFrequency();
+	if (platform_frame_log) frame_log_depth(took, V.scale);
+	V.slow = ms > BUDGET_MS && !display_film() ? V.slow + 1 : 0;
+	if (V.slow >= 60 && V.scale > 1) { V.scale_most = V.scale - 1; V.slow = 0; }
+}
+
 /* What a film's take keeps of the HUD: a bare one a chat box, the other
  * all but MegaMan's HP and the layer's name, in the corners across from
  * each other (area_picture.c lets the dark over both) */
@@ -454,13 +464,7 @@ bool voxel_scene_frame(const uint32_t *shown, uint8_t *hud) {
 	voxel_light(&V.scene, &V.ground, &look, V.lit_map, V.lit_sprite);
 	if (!voxel_draw(&V.scene, V.lit_map, V.lit_sprite, &look, &cam, V.scale, V.out)) return false;
 	++V.made;
-	/* (a system the frame takes too long on draws it smaller: a scale less
-	 * after a second of frames over the budget, and no more again) */
-	uint64_t took = SDL_GetPerformanceCounter() - t0;
-	double ms = (double)took * 1000.0 / (double)SDL_GetPerformanceFrequency();
-	if (platform_frame_log) frame_log_depth(took, V.scale);
-	V.slow = ms > BUDGET_MS && !display_film() ? V.slow + 1 : 0;
-	if (V.slow >= 60 && V.scale > 1) { V.scale_most = V.scale - 1; V.slow = 0; }
+	mind_budget(SDL_GetPerformanceCounter() - t0);
 	V.live = P.frame + 1;
 	memcpy(hud, V.scene.hud, VOX_N);
 	if (display_film()) film_hud(hud);
