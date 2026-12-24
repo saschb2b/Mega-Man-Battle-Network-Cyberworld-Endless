@@ -27,7 +27,7 @@ Each new family opens a stretch of the garden. The landing after battle names th
 
 The Den is yours for good. The BtlrCard, every family on it, their forms, care, chips and feats, the [[Jukebox]]'s songs and the games' records stay however a run ends, and all your saved runs share them. Only the choice of a partner and its HP belong to a run.
 
-The week's [[DeepNet]] is the exception. Your viruses come along on a dive, but what joins them or learns something down there ends with it. The Battler says which it is as he hands over the card: YOURS FOR GOOD! or ONLY FOR THIS DIVE!
+On a dive of the week's [[DeepNet]] the Den stays home and no partner comes along, so everyone starts alike. The [[Virus_Battler]] lends you a card of his own there. He says which it is as he hands it over: YOURS FOR GOOD! or ONLY FOR THIS DIVE!
 
 ## Fighting together
 

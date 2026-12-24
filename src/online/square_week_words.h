@@ -34,8 +34,9 @@ const char *square_week_post(WeekOffer offer, uint16_t week, int posted, bool fi
 const char *square_week_question(bool known, unsigned diving);
 /* ... and the one page before it a player's first dive has: a dive is its
  * own, and what is found on it stays there (23 December 2026: a player
- * took one for their run, and their BtlrCard's viruses for lost) */
-const char *square_week_rule(void);
+ * took one for their run, and their BtlrCard's viruses for lost); `den`
+ * they have a Virus Den, which stays home as well */
+const char *square_week_rule(bool den);
 /* The portal's words where the server names no week. */
 const char *square_week_closed(void);
 /* The Board's posts of the week's net: its dates, its deepest dives as

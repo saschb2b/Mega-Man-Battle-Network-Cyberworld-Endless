@@ -85,7 +85,8 @@ void battler_prize(int k, BattlerPrize *out) {
 int battler_offer(TextArchive *t, int flag, int k) {
 	char pair[48];
 	if (!battler_pair(k, 0, pair, sizeof pair)) snprintf(pair, sizeof pair, "MY VIRUSES");
-	BattlerOffer b = { flag, battler_stake(k), battler_rounds(k), pair, (profile.btlr_card & BTLR_CARD_HELD) != 0, battler_sprite(k), save_slot_weekly() };
+	BattlerOffer b = { flag, battler_stake(k), battler_rounds(k), pair, (profile.btlr_card & BTLR_CARD_HELD) != 0, battler_sprite(k), save_slot_weekly(),
+		(profile.btlr_card & BTLR_CARD_HOME) != 0 };
 	flag_clear(BATTLER_ON_FLAG);
 	flag_clear(BATTLER_DONE_FLAG);
 	flag_clear(BATTLER_TOLD_FLAG);

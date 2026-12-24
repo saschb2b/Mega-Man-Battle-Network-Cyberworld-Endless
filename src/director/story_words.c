@@ -201,6 +201,9 @@ void arrival_words(void) {
 		snprintf(D.beat, sizeof D.beat, "%s", nest_arrival());
 	else if (first_of_act && run.biome == BIOME_UNDERNET)
 		snprintf(D.beat, sizeof D.beat, "%s", undernet_arrival());
+	/* (Sky's Navis on their rounds, or an older net's place that plays them) */
+	else if (first_of_act && area_game_arrival(true))
+		snprintf(D.beat, sizeof D.beat, "%s", area_game_arrival(true));
 	else if (first_of_act && run.biome == BIOME_GRAVEYARD)
 		snprintf(D.beat, sizeof D.beat, "@M So much deleted data...|@L Creepy... Is the bottom close?|@M I think so,Lan.");
 	/* (a new act's other areas: none, where they are and whose copy waits

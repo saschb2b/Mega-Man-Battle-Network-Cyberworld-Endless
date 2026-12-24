@@ -56,6 +56,7 @@ def fight(game, biome, navi, name, depth=3, shown=None):
             ('until', 'foes>=1', 1200),
             ('expect', f'enemynames~{shown or IN_BATTLE.get(name, name)}'),   # himself, moved in from his own game
             ('expect', 'olderfoes>=1'),
+            ('expect', 'bustingby=boss'),              # his busting level by a boss's times
             ('until', 'guardian~beaten', 6000),
             ('expect', f'guardian={name} beaten'),
             ('until', 'guardian~done', 6000),         # his Guardian Data taken

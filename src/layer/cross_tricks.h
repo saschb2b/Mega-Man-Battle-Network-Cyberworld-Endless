@@ -2,7 +2,8 @@
  * Navi can do what an area's game is about, so a Cross the run holds adds
  * his way to it, one of Gregar's and one of Falzar's a game. EraseCross and
  * DustCross take a lookout out with an A, SlashCross and TomahawkCross have
- * longer to cut, HeatCross and SpoutCross walk through the fire. */
+ * longer to cut, HeatCross and SpoutCross walk through the fire, ElecCross
+ * and TenguCross keep their light whole. */
 #ifndef CW_CROSS_TRICKS_H
 #define CW_CROSS_TRICKS_H
 

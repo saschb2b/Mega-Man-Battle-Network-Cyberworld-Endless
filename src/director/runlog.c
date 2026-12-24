@@ -136,9 +136,9 @@ static AnalyticsAct *act_now(void) {
 }
 
 /* (whether a battle of this kind is one of the layer's own: its random
- * ones, and those a lookout begins in their place) */
+ * ones, and those a HeelNavi of its area's game begins in their place) */
 static bool act_own(const char *kind) {
-	static const char *const own[] = { "battle", "challenge", "floor", "lookout", "ambush" };
+	static const char *const own[] = { "battle", "challenge", "floor", "lookout", "patrol", "ambush" };
 	for (unsigned i = 0; i < sizeof own / sizeof *own; ++i)
 		if (!strcmp(kind, own[i])) return true;
 	return false;

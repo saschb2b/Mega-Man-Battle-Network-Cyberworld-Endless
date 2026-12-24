@@ -1,11 +1,19 @@
 /* BN6's battle loop, the one a random battle and a boss's run (bn6f
  * sub_800801C, its state at BN6_LOOP: the phase it is in, its step, and
- * what it came to), and the banners it shows over the field (BN6's battle
- * messages: BN5's table kept whole, its Liberation Missions' among them).
+ * what it came to), the options in a battle's record that tell the two
+ * apart, and the banners it shows over the field (BN6's battle messages:
+ * BN5's table kept whole, its Liberation Missions' among them).
  * Read and answered by a liberation's battle (src/director/
  * liberation_battle.c; docs/rom/battle.md, BN6's battle loop and banners). */
 #ifndef CW_BN6_BATTLE_LOOP_H
 #define CW_BN6_BATTLE_LOOP_H
+
+/* A battle's options, in its record (its BattleSettings, BN6_BATTLE_SETTINGS) */
+#define BN6_SETTINGS_OPTIONS  0x08        /* u32 a BattleSettings' +8: its options (GetBattleEffects, 0x0802D246): */
+#define BN6_OPTIONS_RANDOM    0x000049E2u /* ... those of a random battle in BN6's areas */
+#define BN6_OPTION_BOSS       0x00000001u /* ... a boss's, as in every record of BN6's that plays the boss's or the final battle's theme: its
+                                           * busting level by a boss's times (0x0800AF84; docs/rom/battle.md, The busting level) */
+#define BN6_OPTION_RUN        0x00000020u /* ... MegaMan may run from it (0x08026EC8) */
 
 /* (issue #769: an HP reward added to the player's battle object as the results show, BN6_PHASE_RESULTS, bn6f sub_802C170;
  * then, still the battle's sub-mode, the phases as they close: 0x14, 0x00 and 0x04) */

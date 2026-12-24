@@ -13,7 +13,8 @@
  * card. */
 void card_to_game(void);
 /* ... and back: the card a Battler's chat gave (BATTLER_TOLD_FLAG set
- * while the profile holds none; with Mettaur's and Gunner's data), and
+ * while the profile holds none; with Mettaur's and Gunner's data; lent
+ * on the week's dive, for his series alone: partner_card), and
  * the families the run's game has put on it since (a Rare deleted: BN6's
  * "You got new Virus Data"), the profile saved where it changed. */
 /* Newly recorded families only, excluding the two on a starter card. */

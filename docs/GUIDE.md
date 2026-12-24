@@ -3,7 +3,7 @@ type: Player Guide
 title: "The player's guide"
 description: "The player's guide on GitHub: what you need, the install on each system, controls, a run in full, saving and moving saves, online play in the Net Square, screen, sound, the Jukebox, troubleshooting and building."
 tags: [player]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T21:14:54Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T23:11:33Z }
 ---
 
 # The player's guide
@@ -973,8 +973,8 @@ here. Take a side path when you have something to do at home.
 
 Your den is yours for good. The BtlrCard, every virus on it and all you
 raise them to stay with you from run to run, a deletion included, and
-your saved runs share them. The [week's DeepNet](#the-weeks-deepnet) is the exception:
-what you win or raise down there ends with the dive.
+your saved runs share them. The den and your partners stay home when you
+dive the [week's DeepNet](#the-weeks-deepnet).
 
 You can also pick a **Partner** in JACK-IN SETUP. The row is marked NEW
 after your first run with the card. Look for **VP**
@@ -1133,6 +1133,7 @@ bracket on the floor is his look. Stay in it too long and he comes at
 you. Go through while he looks away, or walk up to him from any other
 side: the battle is the same, but part of his ground is yours. He's gone
 after it. A SneakRun hides you from all of them for as long as it lasts.
+Stand still with the map open and nobody comes. Walk on under it and they do.
 With EraseCross or DustCross, press A right beside one: he's gone, and
 there is no battle.
 
@@ -1141,6 +1142,16 @@ floor turns red and embers fly in from one side: the flames come from
 there. Get to the other side of the cube and stay behind it until the
 floor is itself again. A flame takes a little of your HP and the fire is
 over. Each cube has one. HeatCross and SpoutCross walk right through.
+
+Sky Area has no random battles either. HeelNavis walk their rounds
+there, the same way every time. Watch one go by and step in behind him,
+or run into his back and part of his ground is yours. On the act's
+second layer the lights go out. You see what's near MegaMan and whatever
+shines by itself: lanterns, pads, the Net Dealer, cyberbatteries. Bump
+into a HeelNavi and your light shrinks. A battery fills it, and the
+second one brings the power back. Stand on a floor switch and you see
+everything until you step off. With ElecCross or TenguCross your light
+stays full.
 
 On Wi-Fi the endless net can sometimes offer **Crosstalk** in the
 Undernet's place. Three signals have got mixed up. Walk from pad to
@@ -1430,9 +1441,10 @@ Navis and viruses in BN6's net), Seasonal (the time of year: a run
 begun in December has snow falling on Central Town, frozen battlefields
 in the Net, Dad's holiday mail and gift, the town's people in a
 holiday mood, and with BN4's ROM ColdMan among the deep acts' guardians),
-and Area games (the Undernet's lookouts, Green's vegetables and Robot
-Control's fire; off, the first has random battles, the second a Recovery
-Mr. Prog's patch and the third a quiet floor, like any other area). A run keeps what it was started with, counts for
+and Area games (the Undernet's lookouts, Green's vegetables, Robot
+Control's fire and Sky's patrols; off, the first and the last have random
+battles, the second a Recovery Mr. Prog's patch and the third a quiet
+floor, like any other area). A run keeps what it was started with, counts for
 everything, and its summary names what was off.
 
 **What does the Chip Archive take?** Mr.Prog introduces himself on
@@ -1471,7 +1483,8 @@ The first Virus Battler you talk to gives you the **BtlrCard** with
 Once you have it, look for **Rare** viruses on dives from Layer 7 onward.
 Delete a Rare or Rare 2 from a family you don't have and win the battle.
 When you get **new Virus Data**, that family is yours across runs.
-On a weekly dive it's yours for that dive.
+On a weekly dive the card is the Battler's, and what joins it is gone with
+the dive.
 Back on the layer, watch it warp from your card into the garden in the
 [Data Capsule](#the-data-capsule) as you walk. In Lan's HP, take the last turn on the right before the Net link.
 The blue ring beside Mettaur takes you to the **Virus Den**. You can
@@ -2119,10 +2132,11 @@ layer. Your first dive of a week hears the week's dates first, its
 cursor on No; after that the cursor starts on Yes.
 
 **A dive is a net of its own, not a new run.** Your own run waits where
-the gate saved it, and everything you find on a dive stays on it: chips,
-zenny, songs and viruses. Your settings and the viruses in your den come
-along. You can tell where you are by the names: the first layer's card
-says **Weekly Dive**, the map's corner says **Deep Net 4** where your own
+the gate saved it, and everything you find on a dive stays on it:
+chips, zenny, songs and viruses. Your settings come along. Your Virus
+Den stays home and so do your partners, so everyone starts alike. You
+can tell where you are by the names: the first layer's card says
+**Weekly Dive**, the map's corner says **Deep Net 4** where your own
 run says Layer 4, and saves say **Dive saved**.
 
 You dive it together with everyone on the server who dives it at the

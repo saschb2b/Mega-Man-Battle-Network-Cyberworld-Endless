@@ -111,7 +111,7 @@ static void write_record(const Scene *sc) {
 	}
 	*p++ = 0xF0;
 	uint8_t s[16] = { sc->field, 0x36, 0x15, 0x00, sc->backdrop, 0x00, BN6_SIDES_PLAIN, 0x00 };
-	put32(s + 8, 0x000049E2);
+	put32(s + BN6_SETTINGS_OPTIONS, BN6_OPTIONS_RANDOM);
 	put32(s + 12, RECORD + 0x20);
 	for (size_t i = 0; i < sizeof s; ++i) c->rawWrite8(c, RECORD + (uint32_t)i, -1, s[i]);
 	for (long i = 0; i < p - list; ++i) c->rawWrite8(c, RECORD + 0x20 + (uint32_t)i, -1, list[i]);

@@ -53,6 +53,7 @@ def prize_round(foe, first=False, dark=False):
         ('repeat', 'mash A 30; wait 10', 'battle=tourney', 150),
         ('expect', f'roundfoe={foe}'),
         ('repeat', 'press A; wait 6', 'turn>=1', 180),
+        ('expect', 'bustingby=boss'),
         ('do', 'wait 90; press A; wait 20; press START; wait 10; press A'),
         ('until', 'custom>0', 600),
         ('expect', 'nextchip=695'),

@@ -242,10 +242,10 @@ static void to_texture(void) {
 }
 #endif
 
-/* A firestorm's embers, which fly in the air: over voxel mode's world once
- * it is `made`, or it would lift them with whatever they pass */
-static void storm_embers(uint8_t *hud, bool made) {
-	if (made == (display_voxel() && voxel_scene_kind() == VOXEL_SCENE_LAYER)) director_embers(hud);
+/* An area's game's embers or its dark, which lie over the world: over voxel
+ * mode's once it is `made`, or it would lift them with whatever is there */
+static void area_picture(uint8_t *hud, bool made) {
+	if (made == (display_voxel() && voxel_scene_kind() == VOXEL_SCENE_LAYER)) director_area_picture(hud);
 }
 
 void emu_picture_draw(int x, int y) {
@@ -272,7 +272,7 @@ void emu_picture_draw(int x, int y) {
 		director_camp_picture();
 		director_jack_in_picture();
 		director_snow_steps(NULL, EMU_W);
-		storm_embers(NULL, false);
+		area_picture(NULL, false);
 		director_echo_frame();
 	}
 #ifndef CW_GPSP   /* (every other machine shows these pixels: their copy counts here) */
@@ -310,7 +310,7 @@ void emu_picture_draw(int x, int y) {
 #else
 	static uint8_t hud[EMU_W * EMU_H];
 	bool voxel = voxel_scene_frame(px, hud);
-	storm_embers(voxel ? hud : NULL, true);
+	area_picture(voxel ? hud : NULL, true);
 	for (int i = 0; i < EMU_W * EMU_H; ++i) px[i] = voxel && !hud[i] ? 0 : px[i] | 0xFF000000u;
 	/* (the 3DS's 3D depth, stereo_scene.h: the frame's rows in depth at its present) */
 	PART("picture: 3d", stereo_scene_frame(px));

@@ -32,6 +32,9 @@ typedef struct {
 } PartnerHistory;
 
 PartnerRun *partner_run(void);
+/* The BtlrCard is the player's own: a den at home, and partners from it.
+ * The one a Virus Battler lends on the week's dive opens neither. */
+bool partner_card(void);
 bool partner_open(int ai);
 int partner_next(int ai, int dir, bool none);
 int partner_max(int ai, int form);

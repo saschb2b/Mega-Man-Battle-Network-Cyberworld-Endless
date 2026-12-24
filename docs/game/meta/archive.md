@@ -3,7 +3,7 @@ type: Design
 title: "The chip archive"
 description: "Filing every code of a spare chip completes its kind for good, lets the Archiver match dive gifts to the starting folder and opens copies for Archive Battles."
 tags: [game, meta, home, chips]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T14:19:49Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:20:00Z }
 sources:
   - id: issue-1015
     resource: "https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/issues/1015"
