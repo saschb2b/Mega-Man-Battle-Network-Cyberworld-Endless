@@ -106,8 +106,8 @@ how to verify it.
 | Fields of structures | 216 | 47 | 3 |
 | Event flags | 61 | 3 | 5 |
 | Values of fields | 121 | 16 | 3 |
-| Constants, sizes and counts | 985 | 321 | 451 |
-| All | 3613 | 1646 | 1523 |
+| Constants, sizes and counts | 987 | 321 | 451 |
+| All | 3615 | 1646 | 1523 |
 
 | Part of the game | BN6 Gregar | BN5 Team Colonel | BN4 Red Sun |
 | --- | ---: | ---: | ---: |
@@ -115,7 +115,7 @@ how to verify it.
 | Shops and traders | 56 | 0 | 0 |
 | NaviCust | 21 | 2 | 1 |
 | Chips and folders | 447 | 286 | 172 |
-| Battle | 730 | 489 | 393 |
+| Battle | 732 | 489 | 393 |
 | Text and fonts | 56 | 8 | 4 |
 | Sound | 48 | 31 | 14 |
 | Maps and the overworld | 229 | 50 | 36 |

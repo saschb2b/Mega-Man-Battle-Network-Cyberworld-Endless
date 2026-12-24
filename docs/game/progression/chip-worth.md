@@ -3,7 +3,7 @@ type: Design
 title: "What a chip is worth"
 description: "How useful a chip is to a run beside the others: Capcom's MB for most, a value of the project's own where a run sees it otherwise, which picks go by it, how the folder's codes count, how each chip was tried in a battle and what it changed."
 tags: [game, progression, chips, rewards]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T00:50:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T01:50:00Z }
 sources:
   - id: owner
     resource: "The owner's calls of 24 December 2026, given in the project's session and written down here"

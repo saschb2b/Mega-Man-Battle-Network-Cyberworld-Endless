@@ -3,7 +3,7 @@ type: Feature
 title: "DarkChips"
 description: "The flame offers twelve BN5 kinds or a subset under BN6 rules, and ten more on BN4 layers. Using dark power costs 20 max HP per battle, and a BN5 or BN4 Navi beaten with it leaves his DS chip."
 tags: [game, meta]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T06:24:43Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T01:50:00Z }
 ---
 
 # DarkChips (3 October 2026; in every battle since issue #82)
