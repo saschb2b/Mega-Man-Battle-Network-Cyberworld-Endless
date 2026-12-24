@@ -1,4 +1,4 @@
-/* What a tile is checked by (tiles.c), for learning and picking tiles (tiles_learn.c, tiles_pick.c). */
+/* What a tile is checked by (tiles.c, tiles_look.c), for learning and picking tiles (tiles_learn.c, tiles_pick.c). */
 #ifndef CW_TILES_PARTS_H
 #define CW_TILES_PARTS_H
 
@@ -38,6 +38,7 @@ typedef struct {
 } Src;
 
 int tl_src_panel(const Src *s, int A, int B);
+const int8_t *tl_src_panels(const Src *s);   /* ... of all of them, by rows of B: SPAN x SPAN */
 int tl_src_floor(int A, int B, const void *ctx);
 
 #define PAD_LOOK 8      /* how far a tile of the wrong look (pad or not) is */
@@ -64,40 +65,79 @@ static inline int tl_popcount64(uint64_t x) {
 
 #define KEY_B(k) ((k) & 0x1FFu)
 
-/* unplain's answers through a map's pick as well: a pair and the tile's
- * deep pixels decide them, and a map's tiles share them (the pick's passes
- * ask again besides) */
-#define MEMO_SIZE (LEAN_SMALL_TABLES ? 1 << 12 : 1 << 16)
-
-#define MEMO_PROBES 8
-
-typedef struct { const void *pair; uint64_t deep; int m, value; } PlainMemo;
-extern PlainMemo *tl_plain_memo;
-
 #define FACE_TALL 32        /* taller faces are a raised floor's, down to the ground */
 
 #define OUT 3               /* pixels beyond the floor's edge that may be drawn */
 #define TILE_OUT OUT
-#define WIN (8 + 2 * OUT)   /* the columns a tile's pixels look at */
 
-typedef struct {
-	int up[8][WIN];   /* per pixel and the OUT columns beside the tile, how far up the nearest floor is (NO_FLOOR: none as far as looked) */
-	uint64_t inner, below, deep;
-} Look;
+/* Where map pixel (px, py) lies among the grid's panels, 128 a panel: it
+ * shows the floor of panel (*a / 128, *b / 128) at z 0, rounded down, with
+ * the floor drawn dv pixels below it (the world point under the pixel's
+ * centre, X = (u - 2v) / 2 and Y = (u + 2v) / 2, in quarter units). Each
+ * pixel to the right adds 2 to both, each one down takes 4 from *a and
+ * adds 4 to *b. */
+static inline void tl_pixel_place(const TileGrid *g, int px, int py, int *a, int *b) {
+	int u2 = 2 * px + 1 - g->tw * 8, v2 = 2 * (py - g->dv) + 1 - g->th * 8;
+	*a = u2 - 2 * v2 - 4 * g->ex;
+	*b = u2 + 2 * v2 - 4 * g->ey;
+}
+/* How a grid's tiles lie among its panels, dv aside: tiles step by four
+ * units of the panels' lattice, so a map's all lie by the same remainder.
+ * Tiles of one phase show the same of their panels on every grid with the
+ * same lie and dv. */
+static inline int tl_lie(const TileGrid *g) {
+	int x = -2 - 2 * g->tw - g->ex, y = 2 - 2 * g->tw - g->ey;
+	return (x & 3) << 2 | (y & 3);
+}
+/* The panels a grid's tiles lie in, w x h from (*A0, *B0), and `past` more
+ * on every side. */
+void tl_panels_box(const TileGrid *g, int past, int *A0, int *B0, int *w, int *h);
+/* v / 2^n rounded down (a call to divide, a few per pixel, was a tenth of
+ * learning an area on a PSP) */
+static inline int tl_floor_shift(int v, int n) { return v >> n; }
+_Static_assert(-1 >> 1 == -1, "a shift rounds down below zero too");
+/* The panel whose floor map pixel (px, py) shows, drawn where the grid
+ * draws its floor. */
+static inline void tl_pixel_panel(const TileGrid *g, int px, int py, int *A, int *B) {
+	tl_pixel_place(g, px, py, A, B);
+	*A = tl_floor_shift(*A, 7);
+	*B = tl_floor_shift(*B, 7);
+}
 
 int tl_reach_of(int face, int hang);
-void tl_expect_look(const TileGrid *g, int tx, int ty, TileFloor floor, const void *ctx, int cm, int reach, Look *l);
-void tl_expect_for(const Look *l, int face, int hang, int map_face, uint64_t *must, uint64_t *never);
-void tl_expect(const TileGrid *g, int tx, int ty, TileFloor floor, const void *ctx, int cm, uint64_t *must, uint64_t *never, uint64_t *deep);
+/* The pixel test of tile (tx, ty) for the floor `floor`, its middle of
+ * material `cm`, by the faces and legs of one book after another: begun
+ * with the furthest any of them reaches (tl_reach_of), then for each its
+ * pixels that must be drawn and those that must not (faces beside it no
+ * deeper than `side`, where given); `deep`, those well inside floor of
+ * material cm, known from the first on. */
+struct TileView;
+typedef struct { const TileGrid *g; int tx, ty; TileFloor floor; const void *ctx; int cm; } TileSpot;
+typedef struct {
+	TileSpot at;
+	int reach;
+	const struct TileView *view;   /* the panels it looks at (NULL: tested afresh each time) */
+	uint64_t id, panels;           /* ... and their materials */
+	uint64_t deep;
+} TileLook;
+void tl_look_at(TileLook *t, const TileSpot *at, int reach);
+void tl_look_for(TileLook *t, int face, int hang, int side, uint64_t *must, uint64_t *never);
+/* ... all at once, by the grid's own faces */
+void tl_expect(const TileSpot *at, uint64_t *must, uint64_t *never, uint64_t *deep);
+/* The pixels of a tile drawing `mask` that miss its test (no pixel is in
+ * both: a pick asks this of a few thousand pairs a tile) */
 static inline int tl_misses(uint64_t mask, uint64_t must, uint64_t never) {
-	return tl_popcount64(must & ~mask) + tl_popcount64(never & mask);
+	uint32_t a = ((uint32_t)must & ~(uint32_t)mask) | ((uint32_t)never & (uint32_t)mask);
+	uint32_t b = ((uint32_t)(must >> 32) & ~(uint32_t)(mask >> 32)) | ((uint32_t)(never >> 32) & (uint32_t)(mask >> 32));
+	if (!(a | b)) return 0;
+	a -= a >> 1 & 0x55555555u;
+	b -= b >> 1 & 0x55555555u;
+	a = (a & 0x33333333u) + (a >> 2 & 0x33333333u) + (b & 0x33333333u) + (b >> 2 & 0x33333333u);
+	return (int)(((a & 0x0F0F0F0Fu) + (a >> 4 & 0x0F0F0F0Fu)) * 0x01010101u >> 24);
 }
 /* The tile's pixels up to `band` pixels straight above floor: where a wall
  * stands on a floor's upper edge. */
 uint64_t tl_above_floor(const TileGrid *g, int tx, int ty, TileFloor floor, const void *ctx, int band);
-/* The panel whose floor map pixel (px, py) shows, drawn where the grid
- * draws its floor. */
-void tl_pixel_panel(const TileGrid *g, int px, int py, int *A, int *B);
 /* The panels round tile (tx, ty)'s own (bit k: (A + k % 3 - 1,
  * B + k / 3 - 1)) that its pixels lie on, each looked for `out` pixels to
  * its sides too (half as far up and down), and from `up` pixels above it to
@@ -112,8 +152,54 @@ void tl_find_plain(TileBook *b);
 bool tl_pad_look(const Src *s, const uint8_t *pads, int A, int B);
 bool tl_skipped(const Src *s, int A, int B);
 
-/* (dev) Whether tile (tx, ty) is one CYBERWORLD_TILE_AT names, "x,y;x,y": its picks and its laid panel printed */
-bool tl_tile_debug(int tx, int ty);
+/* A pair as its neighbours see it. */
+static inline uint32_t tl_look_of(const TileCand *c) { return c->mask ? c->e0 : SEAM_VOID; }
+
+/* The tile being picked, where it lies and what is round it. */
+typedef struct { const TileBook *books; int nbooks; const TileGrid *g; int tx, ty; const TileNeighbours *n; } TileAt;
+/* ... and the floor it is to show: its panels' materials (tl_occupancy) and
+ * whether its own is a pad's; with `single`, by a pair without a back tile. */
+typedef struct { TileFloor floor; const void *ctx; unsigned oa, ob; bool pad, single; } TileShown;
+/* The best pair for it (tiles_best.c), NULL where there is none at all; how
+ * near it came (-1: none fits) and how far off it was seen (TILE_EXACT ...).
+ * With `seams` it also meets the tiles beside it. */
+const TileCand *tl_best(const TileAt *at, const TileSeams *seams, const TileShown *shown, int *dist, int *off);
+/* From here on tiles are picked, and what those of the same books on the
+ * same lattice share is kept (tl_best_books: of these books and grid now) */
+void tl_best_begin(void);
+void tl_best_books(const TileBook *books, int nbooks, const TileGrid *g);
+void tl_best_end(void);
+
+/* From here to its tiles_keep_end (one may lie inside another) the tiles'
+ * pixel tests are kept, by the panels each looks at (tiles_look.c), and
+ * while `picking` how plain each pair's middle looks and a tile's nearest
+ * pairs, of these books, which must not change meanwhile, on such a grid
+ * (tiles_best.c). */
+void tiles_keep_begin(bool picking);
+void tiles_keep_books(const TileBook *books, int nbooks, const TileGrid *g);
+void tiles_keep_end(void);
+
+/* How badly a tile that looks like `look` and draws `mask` with sides
+ * `side` (NULL: not known) meets them: SEAM_COST for each neighbour no original map sets beside it
+ * (where either is not drawn whole: at the floor's edges; inside the
+ * floor, where both are, the classes keep the look, and pairs the
+ * originals happen not to show are no seam), BREAK_COST more where the
+ * picture breaks across their edge, inside the floor too (the strip of
+ * pixels there is one no original map shows at a tile's edge, seams.h: a
+ * panel's line cut off, a block of another shade), and a point
+ * for each pixel along its top and bottom where it draws and the tile over
+ * or under it does not (or the other way round), past the few a diagonal
+ * edge crossing there leaves: a floor that stops on a tile's edge instead
+ * of its own shows as steps. */
+#define SEAM_COST 3
+#define BREAK_COST 4
+#define CUT_EDGE 3
+int tiles_trouble(const TileSeams *s, uint32_t look, uint64_t mask, const uint32_t *side, const TileNeighbours *n);
+/* ... with neighbour k alone. */
+int tiles_trouble_at(const TileSeams *s, uint32_t look, uint64_t mask, const uint32_t *side, const TileNeighbours *n, int k);
+
+/* (dev) Whether grid g's tile (tx, ty) is one CYBERWORLD_TILE_AT names, "x,y;x,y" on the whole map: its picks and its laid panel printed */
+bool tl_tile_debug(const TileGrid *g, int tx, int ty);
 int tl_first_class(const TileBook *b, uint32_t key);
 int tl_first_of(const TileBook *b, uint32_t key);
 

@@ -15,8 +15,8 @@
 #include "bn6_chips.h"
 #include "bytes.h"
 #include "chip_entry.h"
+#include "chip_power.h"
 #include "chips.h"
-#include "data.h"
 #include "field_buttons.h"
 #include "gfx.h"
 #include "lcd_canvas.h"
@@ -464,15 +464,13 @@ static bool format_power(int id, char *out, size_t n, bool *boosted) {
 	if (id == BN6_CHIP_ATK30) { snprintf(out, n, "+30"); *boosted = true; return true; }
 	if (id == BN6_CHIP_NAVI20) { snprintf(out, n, "+20"); *boosted = true; return true; }
 	const uint8_t *rec = chips_record(id);
-	if (!rec) return false;
-	uint8_t flags = rec[BN6_CHIP_EFFECT_FLAGS];
-	ChipInfo ci;
-	chip_info(id, &ci);
-	if (!(flags & BN6_CHIP_SHOWS_POWER) || ci.power <= 0 || ci.power > 1000) return false;
+	int power = chip_power_shown(id);
+	if (!rec || !power || power == CHIP_POWER_NONE) return false;
 	int add = xreg4_operator(id) ? 0 : OP.boost_atk;
-	if (flags & BN6_CHIP_NAVI_FLAG) add += OP.boost_navi;
+	if (rec[BN6_CHIP_EFFECT_FLAGS] & BN6_CHIP_NAVI_FLAG) add += OP.boost_navi;
 	*boosted = add > 0;
-	snprintf(out, n, "%d", ci.power + add);
+	if (power == CHIP_POWER_ODD) chip_power_words(id, out, n);
+	else snprintf(out, n, "%d", power + add);
 	return true;
 }
 
@@ -584,9 +582,8 @@ static void draw_pa_banner(int x0, int y0, int gauge) {
 	if (OP.pa_id <= 0) return;
 	char name[ROM_NAME] = "", line[48];
 	chips_name(OP.pa_id, name, sizeof name);
-	ChipInfo ci;
-	chip_info(OP.pa_id, &ci);
-	int dmg = ci.power > 0 && ci.power <= 1000 ? ci.power + OP.boost_atk : 0;
+	int dmg = chip_power_shown(OP.pa_id);
+	if (dmg > 0) dmg += OP.boost_atk;
 	if (dmg > 0) snprintf(line, sizeof line, gauge >= OP_COST_BIG ? "P.A. %s %d!" : "P.A. %s %d", name, dmg);
 	else snprintf(line, sizeof line, gauge >= OP_COST_BIG ? "P.A. %s!" : "P.A. %s", name);
 	int w = look_text_width(line) + 16;

@@ -58,9 +58,9 @@ uint64_t voids_entry_px(const uint64_t *opaque, uint16_t e) {
 	return e & 0x800 ? flip_y(m) : m;
 }
 
-/* The floor as the net reads it, its materials by panel asked once each:
- * a tile's top asks after a hundred pixels, most of them in the same few
- * panels. */
+/* The floor as the net reads it, its materials by panel asked once each;
+ * and the tops found last (top_of), by a few bits of what they go by. */
+#define TOPS 128
 typedef struct {
 	const VoidFloor *f;
 	const TileGrid *g;
@@ -68,6 +68,7 @@ typedef struct {
 	const void *ctx;
 	int A0, B0, w, h;
 	int8_t *mat;   /* (-1: not asked yet) */
+	struct { uint32_t of; uint64_t top; } tops[TOPS];
 } Panels;
 
 static int mat_at(Panels *p, int A, int B) {
@@ -97,22 +98,25 @@ static bool panels_open(Panels *p) {
 	return p->mat != NULL;
 }
 
-/* Whether any of the 3 x 3 panels round tile (tx, ty)'s is floor. */
-static bool by_floor(Panels *p, int tx, int ty) {
-	int phase, A, B;
-	tile_class(p->g, tx, ty, &phase, &A, &B);
-	for (int k = 0; k < 9; ++k)
-		if (mat_at(p, A + k % 3 - 1, B + k / 3 - 1)) return true;
-	return false;
+/* Which of the 3 x 3 panels round tile (tx, ty)'s are floor (bit k: panel
+ * (A + k % 3 - 1, B + k / 3 - 1)). */
+static unsigned floors_by(Panels *p, int tx, int ty, int *phase) {
+	int A, B;
+	unsigned floors = 0;
+	tile_class(p->g, tx, ty, phase, &A, &B);
+	for (int k = 0; k < 9; ++k) floors |= (mat_at(p, A + k % 3 - 1, B + k / 3 - 1) != 0) << k;
+	return floors;
 }
 
 /* The tile's top: its pixels on the floor with floor IN_X pixels to either
  * side and IN_Y above and below. The floor's outline is not its top: a
  * tile's own edge may fall short of it, and a rim's corner be cut off or
- * notched (Robot Control's platforms' corners, a red stud in a notch). */
+ * notched (Robot Control's platforms' corners, a red stud in a notch).
+ * The tile's place in its panel and the `floors` round it say all of it: a
+ * map's edges show the same hundred over and over. */
 #define IN_X 4
 #define IN_Y 2
-static uint64_t top_of(Panels *p, int tx, int ty) {
+static uint64_t top_now(Panels *p, int tx, int ty) {
 	bool on[8 + 2 * IN_Y][8 + 2 * IN_X];
 	for (int y = 0; y < 8 + 2 * IN_Y; ++y)
 		for (int x = 0; x < 8 + 2 * IN_X; ++x) {
@@ -126,6 +130,16 @@ static uint64_t top_of(Panels *p, int tx, int ty) {
 			if (on[y + IN_Y][x + IN_X] && on[y + IN_Y][x] && on[y + IN_Y][x + 2 * IN_X] && on[y][x + IN_X] && on[y + 2 * IN_Y][x + IN_X])
 				m |= 1ull << (y * 8 + x);
 	return m;
+}
+
+static uint64_t top_of(Panels *p, int tx, int ty, int phase, unsigned floors) {
+	uint32_t of = 1u << 15 | (uint32_t)phase << 9 | floors;
+	unsigned at = (floors ^ floors >> 4 ^ (unsigned)phase << 2) % TOPS;
+	if (p->tops[at].of != of) {
+		p->tops[at].of = of;
+		p->tops[at].top = top_now(p, tx, ty);
+	}
+	return p->tops[at].top;
 }
 
 /* A hole's tile as it stands, and what mends it best so far. */
@@ -226,7 +240,7 @@ static bool mend(Panels *p, int tx, int ty, uint64_t top, uint64_t drawn, uint16
 	tl_pixel_panel(g, tx * 8 + first % 8, ty * 8 + first / 8, &HA, &HB);
 	int under = p->floor(HA, HB, p->ctx);
 	uint64_t must, deep;
-	tl_expect(g, tx, ty, p->floor, p->ctx, TILE_MATERIAL(under) ? TILE_MATERIAL(under) : TILE_A, &must, &h.never, &deep);
+	tl_expect(&(TileSpot){ g, tx, ty, p->floor, p->ctx, TILE_MATERIAL(under) ? TILE_MATERIAL(under) : TILE_A }, &must, &h.never, &deep);
 	if (under & TILE_ROAD && g->nroads) try_books(&h, g->roads, g->nroads, phase);
 	if (h.cost == INT_MAX) try_books(&h, p->f->books, p->f->nbooks, phase);
 	if (h.cost == INT_MAX) return false;
@@ -244,15 +258,17 @@ int voids_mend(const VoidFloor *f, uint16_t *map, int *left) {
 	last = voids_measure ? calloc(cells, 1) : NULL;   /* (the atlas's marks: a game never asks after them) */
 	last_tw = g->tw;
 	last_th = g->th;
-	Panels p = { f, g, f->floor, f->ctx, 0, 0, 0, 0, NULL };
+	Panels p = { .f = f, .g = g, .floor = f->floor, .ctx = f->ctx };
 	if (!opaque || !panels_open(&p)) { free(p.mat); return 0; }
 	int mended = 0;
 	for (int ty = 0; ty < g->th; ++ty)
 		for (int tx = 0; tx < g->tw; ++tx) {
 			size_t i = (size_t)ty * g->tw + tx;
 			uint64_t drawn = voids_entry_px(opaque, map[i]) | voids_entry_px(opaque, map[cells + i]);
-			if (drawn == ~0ull || !by_floor(&p, tx, ty)) continue;
-			uint64_t top = top_of(&p, tx, ty);
+			int phase;
+			unsigned floors = drawn == ~0ull ? 0 : floors_by(&p, tx, ty, &phase);
+			if (!floors) continue;
+			uint64_t top = top_of(&p, tx, ty, phase, floors);
 			/* Trusses can sit in front of a neighbouring wall. */
 			if (f->openwork) top &= ~(voids_entry_px(f->openwork, map[i]) | voids_entry_px(f->openwork, map[cells + i]));
 			if (tl_popcount64(top & ~drawn) <= VOID_SLACK || hole_is_art(&p, tx, ty, top & ~drawn)) continue;

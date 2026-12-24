@@ -206,6 +206,7 @@ static bool ready(LcdHistory *h, int n) {
 }
 
 LcdBlend lcd_blend(void) { return blend; }
+bool lcd_frame_on(void) { return colour != LCD_COLOUR_OFF || blend != LCD_BLEND_OFF; }
 
 void lcd_set_blend(LcdBlend b) {
 	blend = (unsigned)b < LCD_BLEND_COUNT ? b : LCD_BLEND_OFF;
@@ -286,7 +287,7 @@ static void seed_from_now(LcdHistory *h) {
 /* ---- the frame ---- */
 
 void lcd_frame_in(LcdHistory *h, uint32_t *px, int n, bool fresh) {
-	if ((colour == LCD_COLOUR_OFF && blend == LCD_BLEND_OFF) || !h || !ready(h, n)) return;
+	if (!lcd_frame_on() || !h || !ready(h, n)) return;
 	/* (the colours alone, nothing blended: each pixel through the table at once) */
 	if (blend == LCD_BLEND_OFF && table15) {
 		for (int i = 0; i < n; ++i) {

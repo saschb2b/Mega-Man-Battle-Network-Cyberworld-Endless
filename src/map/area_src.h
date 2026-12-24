@@ -6,6 +6,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 /* One cell of a coordinate-data section: its 8x8 world cell (x, y) and
  * shape (lowest z, value, height, type). */
@@ -33,6 +34,7 @@ typedef struct {
 	uint8_t *idx0;         /* the first layer alone */
 	uint8_t *front;        /* 1 where the last layer (the second) is drawn */
 	uint32_t colors[256];  /* the palette, ARGB (alpha 255) */
+	uint16_t gba[256];     /* ... as the game holds it, 15 bits a colour */
 	int ex, ey;            /* panel edges in world units: X = ex, Y = ey (mod 32) */
 	uint32_t desc;         /* ROM offset of its MapBGDescriptor */
 	uint32_t coord_slot;   /* ROM offset of its coordinate-data pointer */
@@ -64,6 +66,16 @@ static inline uint32_t area_src_colour(const AreaSrc *a, const uint8_t *plane, s
 }
 static inline uint32_t area_src_px(const AreaSrc *a, size_t i) { return area_src_colour(a, a->idx, i); }
 static inline uint32_t area_src_px0(const AreaSrc *a, size_t i) { return area_src_colour(a, a->idx0, i); }
+
+/* Eight of a plane's pixels at once, a row of a tile from its first pixel
+ * on (a plane's rows are whole tiles long, so it lies at a word's place) */
+typedef struct { uint32_t four[2]; } AreaEight;
+static inline AreaEight area_src_eight(const uint8_t *p) {
+	AreaEight e;
+	memcpy(e.four, __builtin_assume_aligned(p, 4), sizeof e.four);
+	return e;
+}
+static inline bool area_src_none(AreaEight e) { return !(e.four[0] | e.four[1]); }
 
 bool area_src_load(int group, int number, AreaSrc *a);
 /* Just a BN6 map's tile entries, dimensions and layer count, without

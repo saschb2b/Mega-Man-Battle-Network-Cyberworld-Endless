@@ -76,35 +76,47 @@ void home_snow_update(void) {
 	trail.v = v;
 }
 
-/* A pressed toe and a heel. Darken the snow itself, keeping its hour
- * and the joints between bricks. Only touch the exposed floor. */
-static void press(uint32_t *px, int stride, const uint32_t *tags, int x, int y, int weight) {
-	if ((unsigned)x >= EMU_W || (unsigned)y >= EMU_H) return;
-	uint32_t pixel = tags[y * EMU_W + x];
+/* Whether the frame shows bare snow at pixel `i` */
+static bool snow_at(int i) {
 #ifdef CW_GPSP
 	/* gpSP has no layer tags. Stay on light snow away from the chat. */
-	if ((pixel & 255) < 160 || (pixel >> 16 & 255) < 200 || (D.tint_box && y >= 96)) return;
+	uint32_t c = picture_colour(emu_video_inks()[i]);
+	return (c & 255) >= 160 && (c >> 16 & 255) >= 200 && !(D.tint_box && i >= 96 * EMU_W);
 #else
-	if ((pixel >> 24 & 0x38) != 0x18) return;
+	return (emu_video()[i] >> 24 & 0x38) == 0x18;
 #endif
-	uint32_t *at = px + y * stride + x, c = *at;
+}
+
+/* A pressed toe and a heel. Darken the snow itself, keeping its hour
+ * and the joints between bricks. Only touch the exposed floor. */
+static uint32_t pressed(uint32_t c, int weight) {
 	unsigned r = (c & 255) * (256 - weight) >> 8;
 	unsigned g = (c >> 8 & 255) * (256 - weight * 4 / 5) >> 8;
 	unsigned b = (c >> 16 & 255) * (256 - weight / 2) >> 8;
-	*at = (c & 0xFF000000u) | r | g << 8 | b << 16;
+	return (c & 0xFF000000u) | r | g << 8 | b << 16;
 }
 
-void director_snow_steps(uint32_t *px, int stride, const uint32_t *tags) {
-	if (!D.active || !D.town) return;
+static void press(uint32_t *world, int stride, int x, int y, int weight) {
+	if ((unsigned)x >= EMU_W || (unsigned)y >= EMU_H || !snow_at(y * EMU_W + x)) return;
+	if (world) {
+		world[y * stride + x] = pressed(world[y * stride + x], weight);
+		return;
+	}
+	PictureInk *at = emu_picture_inks() + y * EMU_W + x;
+	*at = picture_ink(pressed(picture_colour(*at), weight));
+}
+
+void director_snow_steps(uint32_t *world, int stride) {
+	if (!D.active || !D.town || !trail.n) return;
 	for (int k = 0; k < trail.n; ++k) {
 		const Print *p = &trail.print[(trail.next + PRINTS - 1 - k) % PRINTS];
 		int x = EMU_W / 2 + p->u - trail.cam_u, y = EMU_H / 2 + p->v - trail.cam_v;
 		int weight = (144 - 12 * k) * (LIFE - p->age) / LIFE;
 		/* The sole is foreshortened along the street's diagonals. */
 		for (int i = 0; i < 2; ++i) {
-			press(px, stride, tags, x + i, y, weight);
-			press(px, stride, tags, x + i + p->dx, y + p->dy, weight);
-			press(px, stride, tags, x + i - 2 * p->dx, y - p->dy, weight * 3 / 4);
+			press(world, stride, x + i, y, weight);
+			press(world, stride, x + i + p->dx, y + p->dy, weight);
+			press(world, stride, x + i - 2 * p->dx, y - p->dy, weight * 3 / 4);
 		}
 	}
 }

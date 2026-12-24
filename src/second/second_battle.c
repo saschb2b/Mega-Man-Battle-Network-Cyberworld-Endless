@@ -17,6 +17,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "chip_power.h"
 #include "data.h"
 #include "powers.h"
 #include "second_art.h"
@@ -65,10 +66,8 @@ static void card_picks(int x, int y, int w) {
 	text_draw(x, y, "Picked", PET_GOLD, TEXT_LEFT);
 	for (int k = 0; k < S2.npicks; ++k) {
 		uint16_t e = S2.hand[S2.picks[k]];
-		ChipInfo ci;
 		char power[16];
-		chip_info((int)chip_entry_id(e), &ci);
-		power_text(power, sizeof power, ci.power, 0);
+		chip_power_words((int)chip_entry_id(e), power, sizeof power);
 		chip_row((int)chip_entry_id(e), code_of(e), power, (SDL_Rect){ x, y + 16 + k * ROW_H, w, ROW_H }, PET_WHITE);
 	}
 }

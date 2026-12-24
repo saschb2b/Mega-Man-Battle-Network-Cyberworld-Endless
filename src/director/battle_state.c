@@ -1,7 +1,7 @@
 /* A battle in the state's words (director_describe's), which
  * tests/scenarios reads (docs/devtools/scenarios.md, Battles and the
  * run's spine in the state): what kind it is, the phase it stands in, how
- * it ended and what its RESULT paid, the form MegaMan fights in, his
+ * it ended, its busting level and what its RESULT paid, the form MegaMan fights in, his
  * buster's attack, the statuses its enemies are held in, the way he faces
  * and the columns of the foes an attack struck, and a swap's form
  * and what the form taken off left at work (issue #733). On the map
@@ -115,6 +115,9 @@ void battle_state_describe(FILE *f) {
 	/* (the battle's copy of MegaMan's Attack, its level: a buster shot's damage, BusterUp's +1 on it, bn6f sub_801265A, before a
 	 * form's bonus) */
 	fprintf(f, "busterattack %d\n", emu_read8(BN6_BATTLE_NAVI + BN6_NS_ATTACK) + 1);
+	/* (whose times BN6 judges it by as it ends: its record's options) */
+	bool boss = emu_read32(emu_read32(BN6_BATTLE_SETTINGS) + BN6_SETTINGS_OPTIONS) & BN6_OPTION_BOSS;
+	fprintf(f, "bustingby %s\n", boss ? "boss" : "virus");
 	statuses(f);
 	ice(f);
 	aim(f);
@@ -123,6 +126,7 @@ void battle_state_describe(FILE *f) {
 	if (phase != BN6_PHASE_RESULTS) return;
 	fprintf(f, "result %s\n", result());
 	if (emu_read8(BN6_BATTLE_RESULT) == BN6_RESULT_WON) {
+		fprintf(f, "busting %d\n", emu_read8(BN6_BATTLE_BUSTING));
 		reward(f, "reward", emu_read16(BN6_BATTLE_REWARD));
 		reward(f, "gemreward", emu_read16(BN6_BATTLE_FIND));
 	}

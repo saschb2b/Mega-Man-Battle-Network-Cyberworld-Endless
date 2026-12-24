@@ -9,6 +9,7 @@
 #include <stdlib.h>
 
 #include "bn4.h"
+#include "tiles_parts.h"
 #include "voids.h"
 
 enum { AQUA, PINK, LIME, AMBER, GOLD, ARROW, GRID, RING, HOMES };

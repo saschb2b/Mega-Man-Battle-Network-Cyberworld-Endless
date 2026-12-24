@@ -6,6 +6,7 @@
 
 #include "audio.h"
 #include "buttons.h"
+#include "chip_power.h"
 #include "online_types.h"
 #include "pet_look.h"
 #include "platform.h"
@@ -83,14 +84,25 @@ int trade_screen_event(TradeChip *chip) {
 	return e;
 }
 
+/* `line` and the power chip `id`'s card shows, "none" where it shows none */
+static void describe_power(FILE *f, const char *line, int id) {
+	char power[12];
+	chip_power_words(id, power, sizeof power);
+	fprintf(f, "%s %s\n", line, power[0] ? power : "none");
+}
+
 void trade_screen_describe(FILE *f) {
 	static const char *const stages[] = { "ask", "wait", "swap", "swapped" };
 	fprintf(f, "tradescreen %s\n", S.kind == LIST ? "list" : S.kind == DEAL ? "deal" : "none");
 	if (S.kind == LIST && S.v.n) {
 		TradeChip c = S.rows[S.v.at].chip;
 		fprintf(f, "listrow %d/%d\nlistchip %u%c\n", S.v.at + 1, S.v.n, c.id, online_trade_code(c.code));
+		describe_power(f, "listpower", c.id);
 	}
-	if (S.kind == DEAL) fprintf(f, "deal %s\ndealcursor %s\n", stages[S.v.stage & 3], S.v.cursor ? "yes" : "no");
+	if (S.kind != DEAL) return;
+	fprintf(f, "deal %s\ndealcursor %s\n", stages[S.v.stage & 3], S.v.cursor ? "yes" : "no");
+	describe_power(f, "givepower", S.v.mine.id);
+	describe_power(f, "getpower", S.v.get.id);
 }
 
 bool trade_screen_shown(void) { return S.kind != SHUT; }

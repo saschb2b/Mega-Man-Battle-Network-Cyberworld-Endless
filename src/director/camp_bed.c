@@ -88,6 +88,15 @@ static uint32_t light_at(int u, int v) {
 	for (int i = 0; i < 3; ++i) by[i] = by_room[i] + (by_window[i] * w + by_pet[i] * p) / 256;
 	return camp_light_of(by[0], by[1], by[2]);
 }
+/* ... for what is drawn over the room, a pixel after its neighbour: that of
+ * its block of the picture's (camp_light), the one last asked for kept */
+typedef struct { int x, y; uint32_t by; } LightNear;
+#define NO_LIGHT_YET { -EMU_W, 0, 0 }
+static uint32_t light_near(LightNear *l, int u, int v) {
+	int x = (u + camp.left) & -CAMP_LIT_W, y = (v + camp.top) & -CAMP_LIT_H;
+	if (x != l->x || y != l->y) *l = (LightNear){ x, y, light_at(x + CAMP_LIT_W / 2 - camp.left, y + CAMP_LIT_H / 2 - camp.top) };
+	return l->by;
+}
 static uint32_t lit(uint32_t c, uint32_t by) {
 	if (!white) return camp_lit(c, by);
 	int out[3];
@@ -146,10 +155,10 @@ static uint32_t behind(void) {
 	return pixel(c[0], c[1], c[2]);
 }
 
-static void put(uint32_t *px, int u, int v, uint32_t c) {
+static void put(PictureInk *px, int u, int v, uint32_t c) {
 	int x = u + camp.left, y = v + camp.top;
 	if (x < 0 || x >= EMU_W || y < 0 || y >= EMU_H || chat_box_has(px[y * EMU_W + x], x, y)) return;
-	px[y * EMU_W + x] = (px[y * EMU_W + x] & 0xFF000000u) | c;
+	px[y * EMU_W + x] = picture_ink((picture_colour(px[y * EMU_W + x]) & 0xFF000000u) | c);
 }
 
 static uint32_t dark;   /* (behind(), this frame's) */
@@ -163,18 +172,18 @@ static uint32_t look(uint32_t c, uint32_t by, int x, int y, bool *here) {
 	return camp_rgb555(c) == camp.behind ? dark : lit(c, by);
 }
 
-static void window(uint32_t *px, const uint32_t *v) {
+static void window(PictureInk *px, const PictureInk *v) {
 	for (int w = PANE_V; w < PANE_V + PANE_H; ++w) for (int u = PANE_U; u < PANE_U + PANE_W; ++u) {
 		int x = u + camp.left, y = w + camp.top;
 		if (x < 0 || x >= EMU_W || y < 0 || y >= EMU_H) continue;
-		uint32_t c = v[y * EMU_W + x];
-		int kind = chat_box_has(c, x, y) ? -1 : seen_outside(u, w, c);
+		uint32_t c = picture_colour(v[y * EMU_W + x]);
+		int kind = chat_box_has(v[y * EMU_W + x], x, y) ? -1 : seen_outside(u, w, c);
 		if (kind >= 0) put(px, u, w, view(kind, u, w, c));
 	}
 }
 
 /* December's snow behind the window (docs/game/seasons/december.md) */
-static void snow(uint32_t *px) {
+static void snow(PictureInk *px) {
 	enum { FLAKES = 16 };
 	uint32_t flake = pixel(mix(116, 244, camp.dawn), mix(128, 236, camp.dawn), mix(184, 246, camp.dawn));
 	for (int i = 0; i < FLAKES; ++i) {
@@ -189,15 +198,25 @@ static void snow(uint32_t *px) {
 enum { BED_U = 176, BED_V = 114, BED_W = 80, BED_H = 58, HIGHEST = 9, PULL = 12 };
 static uint32_t blanket[BED_H][BED_W];             /* 0 where there is none */
 static int16_t height[BED_H + HIGHEST][BED_W];     /* how high he raises it there, in 16ths of a pixel */
+static uint8_t highest[BED_W];                     /* ... and at most in a column, in whole ones */
 
 /* The blanket's upper end, along the pillow */
 static int upper_end(int u) { return CAMP_ROOM_V + 2 + (u - 220) / 2; }
 
-static void find_blanket(const uint32_t *v) {
+static void find_blanket(const PictureInk *v) {
+	PictureInk was = 0;
+	uint32_t of_it = 0;   /* (what `was` is of the blanket: a colour's neighbour is mostly the same) */
 	for (int j = 0; j < BED_H; ++j) for (int i = 0; i < BED_W; ++i) {
 		int u = BED_U + i, w = BED_V + j, x = u + camp.left, y = w + camp.top;
-		uint32_t c = x >= 0 && x < EMU_W && y >= 0 && y < EMU_H && w >= upper_end(u) - 1 ? v[y * EMU_W + x] : 0;
-		blanket[j][i] = c && member(cloth, CLOTH, camp_rgb555(c)) >= 0 ? c | 0xFF000000u : 0;
+		blanket[j][i] = 0;
+		if (x < 0 || x >= EMU_W || y < 0 || y >= EMU_H || w < upper_end(u) - 1) continue;
+		PictureInk k = v[y * EMU_W + x];
+		if (k != was) {
+			uint32_t c = picture_colour(k);
+			was = k;
+			of_it = c && member(cloth, CLOTH, camp_rgb555(c)) >= 0 ? c | 0xFF000000u : 0;
+		}
+		blanket[j][i] = of_it;
 	}
 }
 static uint32_t blanket_at(int u, int v) {
@@ -228,11 +247,16 @@ static int raised(int x, int y) {
 
 /* The blanket as it lies over him: at each pixel the nearest of it that is
  * high enough to be seen there, bright on the window's side of him */
-static void blanket_draw(uint32_t *px) {
+static void blanket_draw(PictureInk *px) {
 	int pull = pulled();
-	for (int j = 0; j < BED_H + HIGHEST; ++j) for (int i = 0; i < BED_W; ++i)
-		height[j][i] = (int16_t)raised(twice_x(BED_U + i, BED_V + j), twice_y(BED_U + i, BED_V + j));
-	for (int v = BED_V; v < BED_V + BED_H; ++v) for (int u = BED_U; u < BED_U + BED_W; ++u) for (int h = HIGHEST; h >= 0; --h) {
+	LightNear near = NO_LIGHT_YET;
+	memset(highest, 0, sizeof highest);
+	for (int j = 0; j < BED_H + HIGHEST; ++j) for (int i = 0; i < BED_W; ++i) {
+		int high = raised(twice_x(BED_U + i, BED_V + j), twice_y(BED_U + i, BED_V + j));
+		height[j][i] = (int16_t)high;
+		if (high + 8 >= 16 * (highest[i] + 1)) highest[i] = (uint8_t)least((high + 8) / 16, HIGHEST);
+	}
+	for (int v = BED_V; v < BED_V + BED_H; ++v) for (int u = BED_U; u < BED_U + BED_W; ++u) for (int h = highest[u - BED_U]; h >= 0; --h) {
 		if (height[v + h - BED_V][u - BED_U] + 8 < 16 * h) continue;
 		int x = twice_x(u, v + h), y = twice_y(u, v + h);
 		bool over = pull && x > 60;
@@ -240,7 +264,7 @@ static void blanket_draw(uint32_t *px) {
 		uint32_t c = over ? blanket_at(u - pull, v + h + pull / 2) : blanket_at(u, v + h);
 		if (!c) continue;
 		int k = 256 + 2 * (raised(x, y + 2) - raised(x, y - 2));
-		put(px, u, v, lit(pixel((int)(c & 0xFF) * k >> 8, (int)(c >> 8 & 0xFF) * k >> 8, (int)(c >> 16 & 0xFF) * k >> 8), light_at(u, v)));
+		put(px, u, v, lit(pixel((int)(c & 0xFF) * k >> 8, (int)(c >> 8 & 0xFF) * k >> 8, (int)(c >> 16 & 0xFF) * k >> 8), light_near(&near, u, v)));
 		break;
 	}
 }
@@ -257,8 +281,9 @@ typedef struct {
 	int under;               /* hidden from this many rows under the blanket's upper end on, 0 none of him */
 } Pose;
 
-static void pose_draw(uint32_t *px, const Pose *p) {
+static void pose_draw(PictureInk *px, const Pose *p) {
 	Sprite *s = sprite_get(PEOPLE, LAN);
+	LightNear near = NO_LIGHT_YET;
 	if (!s) return;
 	memset(figure, 0, sizeof figure);
 	gfx_draw_into(figure, FIGURE_W, FIGURE_H, FIGURE_W * 4);
@@ -268,7 +293,7 @@ static void pose_draw(uint32_t *px, const Pose *p) {
 		uint32_t c = figure[j * FIGURE_W + (p->flip ? 2 * FEET_X - 1 - i : i)];
 		int u = p->u + i - FEET_X, v = p->v + j - FEET_Y;
 		if (!c || (p->under && v >= upper_end(u) + p->under)) continue;
-		put(px, u, v, lit(pixel((int)(c >> 24), (int)(c >> 16 & 0xFF), (int)(c >> 8 & 0xFF)), light_at(u, v)));
+		put(px, u, v, lit(pixel((int)(c >> 24), (int)(c >> 16 & 0xFF), (int)(c >> 8 & 0xFF)), light_near(&near, u, v)));
 	}
 }
 
@@ -285,7 +310,7 @@ static void listening(Pose *p) {
 enum { STANDS_U = CAMP_ROOM_U + CAMP_BESIDE_X + CAMP_BESIDE_Y, STANDS_V = CAMP_ROOM_V + (CAMP_BESIDE_Y - CAMP_BESIDE_X) / 2 + 2 };
 enum { SITS_U = 231, SITS_V = 142, LEAP_HIGH = 5 };   /* (the leap's own picture is over its shadow already) */
 
-static void lan_draw(uint32_t *px) {
+static void lan_draw(PictureInk *px) {
 	Pose p = { LIES, 0, 229, 136, false, 3, 4 };
 	int t = camp.lan_t;
 	if (camp.lan == LAN_UP || camp.lan == LAN_NODS) {
@@ -305,7 +330,7 @@ static void lan_draw(uint32_t *px) {
 
 /* ---- the PET, and his sleep ---- */
 
-static void pet_draw(uint32_t *px) {
+static void pet_draw(PictureInk *px) {
 	static const char *const art[] = { ".kkkk.", "kbbbbk", "kbsssk", "kbsssk", "kbbbbk", "kbrrbk", "kbbbbk", ".kkkk." };
 	int on = 90 + camp.pet_glow * 166 / 256;
 	for (int j = 0; j < 8; ++j) for (int i = 0; i < 6; ++i) {
@@ -318,15 +343,15 @@ static void pet_draw(uint32_t *px) {
 }
 
 /* A Z, `n` pixels wide and high, at strength `a` */
-static void zed(uint32_t *px, int u, int v, int n, int a) {
+static void zed(PictureInk *px, int u, int v, int n, int a) {
 	for (int i = 0; i < n; ++i) for (int k = 0; k < 3; ++k) {
 		int at = u + (k == 2 ? n - 1 - i : i), w = v + (k == 0 ? 0 : k == 1 ? n - 1 : i), x = at + camp.left, y = w + camp.top;
 		if (x < 0 || x >= EMU_W || y < 0 || y >= EMU_H) continue;
-		uint32_t c = px[y * EMU_W + x];
+		uint32_t c = picture_colour(px[y * EMU_W + x]);
 		put(px, at, w, pixel(mix((int)(c & 0xFF), 200, a), mix((int)(c >> 8 & 0xFF), 226, a), mix((int)(c >> 16 & 0xFF), 255, a)));
 	}
 }
-static void sleep_draw(uint32_t *px) {
+static void sleep_draw(PictureInk *px) {
 	enum { LIFE = 108, LAST = 86 };
 	bool sits = camp.lan == LAN_NODS;
 	if (camp.lan != LAN_ASLEEP && !(sits && camp.lan_t > 30)) return;
@@ -338,7 +363,7 @@ static void sleep_draw(uint32_t *px) {
 	}
 }
 
-void camp_bed_picture(uint32_t *px, const uint32_t *v) {
+void camp_bed_picture(PictureInk *px, const PictureInk *v) {
 	int dawn = camp.dawn;
 	for (int i = 0; i < 3; ++i) {
 		by_room[i] = mix(room_by[0][i], room_by[1][i], dawn);

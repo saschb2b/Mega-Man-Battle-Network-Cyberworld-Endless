@@ -6,19 +6,20 @@
 #define CHAT_BOX_H
 
 #include <stdbool.h>
-#include <stdint.h>
 
-/* A pixel's colour as the GBA has it, five bits a channel, red lowest
- * (gpSP keeps six of green) */
-static inline int picture_five_bits(uint32_t c) { return (int)((c >> 3 & 0x1F) | (c >> 6 & 0x3E0) | (c >> 9 & 0x7C00)); }
+#include "picture_ink.h"
 
-/* Finds it in the picture `v`, `open` where one is up. */
-void chat_box_find(const uint32_t *v, bool open);
+/* Finds it in the core's frame `v` (emu_video_inks), `open` where one is up. */
+void chat_box_find(const PictureInk *v, bool open);
 /* Whether row `y` of that picture has any of it, and whether the pixel at
  * (x, y), `c` there, is the box's. */
 bool chat_box_row(int y);
-bool chat_box_has(uint32_t c, int x, int y);
-/* The box in `px`, a copy of `v` in other colours, as it is in `v`. */
-void chat_box_keep(uint32_t *px, const uint32_t *v);
+bool chat_box_has(PictureInk c, int x, int y);
+/* ... and the first and last pixel of row `y` that are, all between them
+ * too; false where it has none and on the rows of its tab */
+bool chat_box_span(int y, int *first, int *last);
+/* What row `y` has of the box in `px`, a copy of that row of `v` in other
+ * colours, as it is in `v`. */
+void chat_box_keep(PictureInk *px, const PictureInk *v, int y);
 
 #endif

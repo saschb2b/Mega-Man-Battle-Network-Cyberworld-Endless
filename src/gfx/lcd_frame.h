@@ -28,6 +28,7 @@ typedef enum { LCD_BLEND_OFF, LCD_BLEND_SIMPLE, LCD_BLEND_SMART, LCD_BLEND_LCD, 
 
 LcdColour lcd_colour(void);
 LcdBlend lcd_blend(void);
+bool lcd_frame_on(void);   /* either of them */
 /* Set (a colour's table made as it is chosen: Off where it cannot be); a
  * blending turned on starts from the next picture, which stands for the
  * frames before it (mGBA's start from white: no flash here) */

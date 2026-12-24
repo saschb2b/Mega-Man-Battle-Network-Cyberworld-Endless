@@ -283,8 +283,7 @@ static inline bool bn6_pack_holds(unsigned id) { return id > 0 && bn6_pack_entry
 #define BN6_SORT_ELEMENT_COUNT 12
 #define BN6_SORT_NO_POWER     5           /* the Attack sort's key for a chip whose power is not shown (bn6f sub_811FF80) */
 #define BN6_SORT_POWER_ODD    1           /* ... and for one of BN6_CHIP_EFFECT_FLAGS' BN6_SORT_ODD_FLAG */
-#define BN6_SORT_ODD_FLAG     0x10
-#define BN6_SORT_COMPUTED     999         /* ... a shown power past this one BN6 computes, a Navi chip's: */
+#define BN6_SORT_ODD_FLAG     0x10        /* ... which the card draws as "???" (BN6_CARD_POWER_DRAWN's: Gregar 0x0811A834): NumbrBl, Muramasa */
 /* A Navi chip's power (BN6_NAVI_POWER_FIRST and up), by MegaMan's best time against the Navi (bn6f sub_8010C76, Gregar's as Falzar's) */
 #define BN6_NAVI_POWER_FIRST  1001
 #define BN6_NAVI_TIMES        0x020018C0u /* u16 frames a Navi, by power - BN6_NAVI_POWER_FIRST */
@@ -292,6 +291,7 @@ static inline bool bn6_pack_holds(unsigned id) { return id > 0 && bn6_pack_entry
 #define BN6_NAVI_TIME_STEP_COUNT 10
 #define BN6_NAVI_POWERS       0x08020E54u /* u16 by step, BN6_NAVI_POWER_STEPS a Navi */
 #define BN6_NAVI_POWER_STEPS  11          /* ... a step a time and one past the last */
+#define BN6_NAVI_POWER_ROWS   18          /* ... HeatManSP's (1001) to ColonelSP's (1018) */
 
 /* A barrier or aura set on an object (r0 its kind; its collision data's +6 the kind, +0x14 a byte by kind from
  * BN6_BARRIER_MARKS, and from BN6_BARRIER_KINDS' row +0x16 its HP, +0x17 its aura and +0x1A its frames): the barrier

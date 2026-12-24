@@ -24,7 +24,7 @@ void battler_update(void);
 void battler_card_note(void);
 /* The Battler in a state's words (director_describe; tests/scenarios'
  * extras_battler): the profile's card and the families on it (`btlrcard`
- * held or none, `virusdata` N); the layer's `battler` (1-5, none), his
+ * held, lent or none, `virusdata` N); the layer's `battler` (1-5, none), his
  * `stake` and `vbrounds`, his `series` (none, on, over), the round under
  * way and the rounds won (`vbround`, `vbwins`), the `pot` as it stands,
  * the last round's result (`vblast` none, won, lost, draw) and his first

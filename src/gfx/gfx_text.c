@@ -93,15 +93,21 @@ static int cell_texels(int cell, const uint16_t **at) {
  * the shade corrected (lcd_canvas.h), as the colour is */
 static uint32_t font_texel(uint16_t t) { return t & 0x100 ? lcd_canvas_argb(0xFF182040u) : 0xFFFFFFFFu; }
 
+/* a cell's place in the atlas: rows of 32, as a PSP's texture is at most 512
+ * pixels wide */
+#define ATLAS_ROW 32
+static SDL_Rect atlas_cell(int cell) { return (SDL_Rect){ cell % ATLAS_ROW * 16, cell / ATLAS_ROW * 16, 16, 16 }; }
+
 /* Only the upload needs a full atlas. */
 static void font_texture(void) {
-	SDL_Surface *s = SDL_CreateRGBSurfaceWithFormat(0, 16 * ASCII, 16, 32, SDL_PIXELFORMAT_ARGB8888);
+	SDL_Surface *s = SDL_CreateRGBSurfaceWithFormat(0, 16 * ATLAS_ROW, 16 * ASCII / ATLAS_ROW, 32, SDL_PIXELFORMAT_ARGB8888);
 	if (!s) return;
 	uint32_t *px = s->pixels;
 	for (int ch = 0; ch < ASCII; ++ch) {
+		SDL_Rect at = atlas_cell(ch);
 		for (int k = glyph_first[ch]; k < glyph_first[ch + 1]; ++k) {
 			uint16_t t = glyph_texels[k];
-			px[((t >> 4) & 15) * 16 * ASCII + ch * 16 + (t & 15)] = font_texel(t);
+			px[(at.y + ((t >> 4) & 15)) * 16 * ATLAS_ROW + at.x + (t & 15)] = font_texel(t);
 		}
 	}
 	font_tex = SDL_CreateTextureFromSurface(P.renderer, s);
@@ -280,8 +286,7 @@ void text_draw_scaled(int x, int y, const char *s, SDL_Color c, int align, int s
 	SDL_SetTextureColorMod(font_tex, c.r, c.g, c.b);
 	SDL_SetTextureAlphaMod(font_tex, c.a);
 	for (int cell; (cell = next_cell(&s)) >= 0; x += font_w[cell] * scale) {
-		SDL_Rect src = { cell * 16, 0, 16, 16 };
-		SDL_Rect dst = { x, y, 16 * scale, 16 * scale };
+		SDL_Rect src = atlas_cell(cell), dst = { x, y, 16 * scale, 16 * scale };
 		if (cell < ASCII) SDL_RenderCopy(P.renderer, font_tex, &src, &dst);
 	}
 }

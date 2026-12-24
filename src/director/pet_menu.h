@@ -53,10 +53,10 @@ void pet_menu_under(const uint32_t *v, uint32_t (*shade)(uint32_t c, int y));
 /* Whether the game's next frame may run without its picture: the menu up
  * and taking input for a few frames, the cursor off EXIT */
 bool pet_menu_unshown(void);
-/* The picture: BN6's own frame of its menu `px` (240 x 160, the core's
- * pixels) laid out again, while the menu takes input (pet_menu_frame.c);
- * drawn from what pet_menu_see read, it reads nothing of the game */
-void pet_menu_frame(uint32_t *px);
+/* The picture: BN6's own frame of its menu (emu_picture_pixels) laid out
+ * again, while the menu takes input (pet_menu_frame.c); drawn from what
+ * pet_menu_see read, it reads nothing of the game */
+void pet_menu_frame(void);
 /* Before each frame of the game: BG0 drawn off on the frames the map's
  * field is kept from, so the map's name label is not in the field under
  * the menu (pet_menu_frame.c); called by emu_picture_prepare */

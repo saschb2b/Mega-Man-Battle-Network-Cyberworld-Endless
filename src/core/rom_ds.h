@@ -23,7 +23,9 @@ extern const RomDs rom_ds_us, rom_ds_jp;
  * Only for a verified cartridge. docs/rom/bn5-ds.md */
 typedef struct DsSource DsSource;
 DsSource *rom_ds_source(const RomDs *ds);
-void rom_ds_feed(DsSource *src, uint8_t *view, const uint8_t *data, uint32_t off, uint32_t size);
+/* What the cartridge holds at [off, off + size), put where the view keeps
+ * it. False where nothing there is wanted, which NULL data only asks. */
+bool rom_ds_feed(DsSource *src, uint8_t *view, const uint8_t *data, uint32_t off, uint32_t size);
 bool rom_ds_prepare(uint8_t *view, const DsSource *src);
 
 /* Unmapped storage in the verified view, a page of ROM_SPARE_PAGE bytes at

@@ -174,6 +174,11 @@ static bool pad_split(int x, int y) {
 
 /* A floor cell beside the void or another look's piece (8 ways): a rim. */
 static bool edge(int x, int y) {
+	int w = nm_cur->gw;
+	if (!(picking && split_pads) && x >= 1 && y >= 1 && x + 1 < w && y + 1 < nm_cur->gh) {
+		const uint8_t *c = nm_cur->cell + y * w + x;
+		return !(c[0] && c[-1] && c[1] && c[-w] && c[w] && c[-w - 1] && c[-w + 1] && c[w - 1] && c[w + 1]);
+	}
 	bool p = pad_split(x, y);
 	for (int dy = -1; dy <= 1; ++dy)
 		for (int dx = -1; dx <= 1; ++dx)

@@ -1,9 +1,9 @@
 ---
 type: Tool
 title: "Profiling: where a start's instructions go"
-description: "How the time to the first layer is profiled (Valgrind's callgrind on the host build, in the build image, counting each function's instructions), what the profile of 14 November 2026 found, what was made faster, and the hot spots left."
+description: "How the time to the first layer is profiled (Valgrind's callgrind on the host build, in the build image, counting each function's instructions), what the profiles of November and December 2026 found, the last of them on a PSP, what was made faster, and the hot spots left."
 tags: [devtools, performance, layers]
-generated: { by: antigravity/gemini, at: 2026-12-10T20:10:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T22:15:00Z }
 ---
 
 # Profiling: where a start's instructions go
@@ -189,13 +189,71 @@ The same warm-start profile with BN6, BN5 and BN4 (`--headless --rom-dir /rom --
   - `src/map/netmap.c`: `has_cell()` replaces `nm_kind() != K_VOID` inside `walkway()`, `edge()`, and `has_middle()`, `walkway()` uses a direct interior pointer fast path, and `legal_clean()` queries a material-only `floor_mat()` path (`nm_kind` `93M -> 23M`).
   - `src/map/tiles.c` & `src/map/tiles_pick.c`: inlined `tl_misses()` and `ask()`, direct pointer walks in `look_up()`, 14-bit row bitmasks in `tl_expect_for()`, and per-class `picture_diff()` checked before `unplain_kept()`/`tiles_trouble()` (`tl_expect_look` + `px_panel` + `ask` `202M -> 147M`; `tiles_trouble` `21M -> 15M`).
 
+## What the PSP's profile found, 23 December 2026
+
+A layer of a later area took a PSP 53 to 75 seconds, so its making was profiled
+there ([the PSP's build played in PPSSPP](psp-play.md), `--profile`). A
+PSP's 333 MHz make a cost plain that a computer hides: a division of
+doubles is a call of some hundred instructions, and a table filled with
+zeros for each tile is a tenth of a second.
+
+It takes [8 to 12 seconds since](../engine/emulation/small-handhelds.md#the-psps-time).
+On a computer the lab above has the same round over 235 layers, a seed a
+layout, in milliseconds:
+
+| | Before | Since |
+| --- | --- | --- |
+| Making the layers | 20,455 | 7,837 |
+| ... the tiles picked, summed over the threads | 21,813 | 6,717 |
+| ... the floor made drawable | 2,087 | 1,418 |
+| ... the coordinate data | 691 | 340 |
+| Learning the areas' maps beside it | 13,054 | 4,174 |
+
+Every one of the 235 layers stayed the same byte for byte, towns and a
+Glitch layer's looks as well. What was done, by where the time was:
+
+- **A tile's pixel test** (`tiles_look.c`). A tile looks at some ten panels,
+  and the tiles of a map lie among theirs in sixteen ways. Each panel is
+  asked for once, no longer by each of a thousand pixels, and the answer is
+  kept by what those panels are: ten thousand tiles have a few hundred
+  tests. They are kept from map to map while one layer is made
+  (`netmap_make_begin`), as a Glitch layer's looks and a floor's pieces ask
+  the same again.
+- **The best pair for a tile** (`tiles_best.c`). All but how a pair meets the
+  tiles beside it is the same for every tile among the same panels. So the
+  nearest pairs that fit are ranked once for those panels, and a pick asks
+  only these few how they meet its neighbours. They are found nearest
+  neighbourhood first, a floor weighed once for all the classes that share
+  it, and nothing farther than the best so far is looked at.
+- **A map's own floor art** (`tiles_art.c`), followed over the map past
+  whatever is blank, and the source maps read a word at a time: a row of a
+  tile is one.
+- **A floor in pieces** (`tilemap.c`). The Aquarium's pads or Green's
+  platforms are picked each as if the others were not there. Each was
+  picked on the whole map, and is now on the stretch it lies in.
+- **The maps' whole panels** (`panels_seek.c`). A panel that cannot beat the
+  best so far is left at once, the ones alike in what suits them are asked
+  once, and what lies round the place is asked once for all of them.
+- **Walls, tops and rims** (`coords.c`, `voids.c`, `decor.c`, `sides.c`), a
+  row at a time and only where there can be one.
+- **An act's battles** (`src/core/groups.c`, `group_arc.c`). Choosing its
+  families fitted every pair of the pool to learn which can pair at all,
+  and added pressure and cost up in doubles. Now a family found in one pair
+  is asked after no more, and the sums are whole numbers, the doubles kept
+  for the few that lie on a rounding's edge. Every arc and every rebuilt
+  Net the [pacing report](pacing-report.md) asks for is the same.
+
+Two costs stay out of the counts here, as they are a start's: the ROMs'
+hashes, whose loop is written out now ([the DS cartridge](../rom/bn5-ds.md#preparing-the-bn5-input)
+is hashed whole once), and the claims, which a PSP no longer keeps.
+
 ## What is left
 
-On a warm start with BN6, BN5 and BN4: **1.26 billion** instructions (with 0.13 billion in mGBA's own ROM `crc32`). Over a layer:
+On a computer's warm start with BN6, BN5 and BN4 it was **1.26 billion** instructions before the PSP's round (0.13 billion of it in mGBA's own ROM `crc32`), not counted again since. Over a layer:
 
-- **Picking the tiles** (`tiles_pick` and `tl_expect_look`), `best`'s own comparisons and in another game's areas, laying the maps' panels (`panels_lay`: `suits`, the neighbours a suiting panel would meet, after the grid and the shapes' lists).
-- **Learning the area's original maps** (`nm_learn`), done again when a run comes back to an area (`3ds/README.md`, "learned again"): ~4.4 seconds summed over every area.
-- **mGBA's CRC32 of the ROM copy** as the core loads it (0.13 billion for its 16 MB), in mGBA's own code.
+- **Learning the area's original maps** (`nm_learn`), on a PSP half to two thirds of the wait for an area's first layer: 2.8 seconds of 5.8 on a run's first, up to 7.5 of 11.7 later. It is done again when a run comes back to an area. What was learned could be kept on the memory stick, which nothing does yet.
+- **Picking the tiles**, half of it asking how the ranked pairs meet their neighbours.
+- **mGBA's CRC32 of the ROM copy** as the core loads it (0.13 billion for its 16 MB), in mGBA's own code. The PSP has no mGBA.
 
 The game's frames themselves are measured by the [frame log](frame-log.md),
 not here.

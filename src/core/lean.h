@@ -37,6 +37,10 @@
  * learned as the layer begins, a second on a New 3DS) */
 #define LEAN_TWO_LOOKS (LEAN_LEVEL >= 1)
 
+/* a Glitch layer's cuts, pulse and circuit on its floor and sky as they
+ * are, no darkness, echo or falling data over the rest (glitch_sparse.c) */
+#define LEAN_SPARSE_GLITCH (LEAN_LEVEL >= 1)
+
 /* the way into the Net in blocks of four pixels, half as many of MegaMan
  * trailing behind him; and in Dr. Hikari's scenes a room's light worked
  * out once for eight, a torn display's rows shown twice */
@@ -67,6 +71,13 @@
 /* smaller tables of answers and of decoded tiles, asked again where one
  * does not fit: 1 MB as a map is made, 200 KB always */
 #define LEAN_SMALL_TABLES (LEAN_LEVEL >= 2)
+
+/* ---- a developer's checks ---- */
+
+/* the bytes each installer writes are not kept to find two of them over
+ * each other's: half a second of every start and 64 KB. The other builds
+ * keep them, with the same ROMs and the same installers */
+#define LEAN_NO_CLAIMS (LEAN_LEVEL >= 2)
 
 /* ---- what only the network needs ---- */
 

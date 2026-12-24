@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "The chips' code"
 description: "Issue #82's C2 and C3: BN5's chips proved against BN5's own battle frame by frame, and BN5's code for those BN6 lacks moved in as units (`tools/xchiprecipe.py`, `src/emu/xchips_code.c`), DarkInvs and Program Advances among them."
 tags: [multirom, bn5]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-20T15:35:45Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:52:14Z }
 ---
 
 # The chips' code
@@ -25,6 +25,64 @@ games agree through the support spawn at t33. Their boost state
 layouts differ from t34. The test checks the object's presence on
 every frame through deletion in each game, separately from that
 initial comparison.
+
+## A chip's power on a card
+
+Two players traded NumbrBl N on the Net Square and both cards read 1021.
+That is what its record holds, and it is no damage: from 1000 on the
+number names the routine that computes the power (Computed powers,
+below). BN6's own card in the PET knows better. It reads the record in
+this order ([the routine](../rom/chips-code.md), What BN6's cards show of a
+chip's power):
+
+| The record | The card shows | Such as |
+| --- | --- | --- |
+| Flag 0x10 | `???` | NumbrBl and Muramasa, whose power MegaMan's HP decides in the battle; BN5's Navi chips DS, CustSwrd and CusVolt; BN4's NumbrBl1 to 3 and DrkCanon |
+| Flag 0x02 not set | nothing, whatever the record holds | AreaGrab (10), RockCube (200), Atk+10, the recovery chips |
+| A power up to 1000 | the number | JustcOne's 220 |
+| 1001 and up | the Navi's power by MegaMan's best time against that Navi, the last of its row where there is none | ProtoMnSP, 190 on a new save |
+
+Every card, list and sort the engine draws asks `src/core/chip_power.c`,
+which reads the record the same way: [Trade Central's two screens](../online/trade-central.md#the-two-screens),
+the [Library](../game/meta/library.md) and every prize to pick, which has the
+Library's card, the second screen, Real Operation's buttons and the
+[Order Service](../world/home/home-shop.md)'s Attack sort.
+
+- MegaMan's best times are the running game's. The update reads them after
+  each of its frames (`xchips_shown_see`), since
+  [nothing drawn reads the game](../engine/emulation/thread.md).
+- BN5's and BN4's Navis have no time in BN6's save, so their chips show the
+  last of their row, and BN4's RedSun and BlueMoon the 100 and 200 their
+  routines start from. That is what the routines moved into BN6 answer in
+  the PET.
+- BN4's NumbrBl1 to 3 and DrkCanon read `0` in Folder Edit until 23 December
+  2026: their routines look for MegaMan in a battle and find none. Their
+  records now carry BN6's flag 0x10. BN4's own PET shows `???` for every
+  computed power, its Navi chips' too. Ours keep the number BN6 would show.
+- BN6's DarkChips show their base chip's power until MegaMan holds a BugFrag.
+  The engine writes that into the game's records and tells the cards
+  (`chip_power_written`).
+- In a battle BN6's Custom screen gives a `???` chip its number of the
+  moment (NumbrBl 47 at 2047 HP). The second screen keeps the card's `???`.
+
+The rolls read no save, so a seed makes the same picks for everybody:
+
+- A Server offers [the hardest hitting of four](../game/progression/structure.md#risk-the-player-chooses).
+  It goes by `ChipInfo.power`, and asks only about chips that hit outright
+  (`chip_direct`). A Navi chip SP counts there as its card stands on a new
+  save. Until 23 December 2026 HeatManSP counted as 10 and BN5's CosmoMnSP
+  as 1145. A `???` chip keeps its record's 1000 and up, so Muramasa, BN4's
+  NumbrBl1 to 3 and BN5's Navi chips DS still rank above any number, and
+  BN6's NumbrBl counts as no attack.
+- Tab's box to hit with takes the chips whose card has a number
+  (`chip_power_fresh`). Recov150, Recov200, PoisSeed, GrabBnsh and Navi+20
+  were in it by their HP or their record's 10 and 20. They are in the box
+  that helps now.
+
+`build.py scenarios trade-chip-power` runs BN6's own routine for the pack's
+Attack sort, which reads a record as the card does, for every chip id, and
+for BN6's 18 Navi chips SP on both sides of each time limit: 1,408 powers,
+and no card says otherwise.
 
 ## Earlier chip work
 

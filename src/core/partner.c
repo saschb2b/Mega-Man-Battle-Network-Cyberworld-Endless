@@ -5,9 +5,9 @@
 #include "data.h"
 #include "save.h"
 
-bool partner_open(int ai) {
-	return partner_family(ai) && (profile.btlr_card & BTLR_CARD_HELD) && (profile.btlr_data >> ai & 1);
-}
+bool partner_card(void) { return (profile.btlr_card & (BTLR_CARD_HELD | BTLR_CARD_LENT)) == BTLR_CARD_HELD; }
+
+bool partner_open(int ai) { return partner_family(ai) && partner_card() && (profile.btlr_data >> ai & 1); }
 
 int partner_next(int ai, int dir, bool none) {
 	for (int i = 0; i <= PARTNER_FAMILIES; ++i) {

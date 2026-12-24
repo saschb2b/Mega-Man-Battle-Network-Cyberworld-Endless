@@ -192,26 +192,64 @@ static int16_t biased(int s) {
 	return (int16_t)(((s - G.bias) * 0x100 * 3) >> 4);
 }
 
-static void slot(int ds_right, int ds_left) {
-	int16_t pl = 0, pr = 0;
-	GBAudioRun(&G.psg, (int32_t)(G.slot_end - SLOT), 0xF);
-	GBAudioSamplePSG(&G.psg, &pl, &pr);
-	int l = pl >> G.psg_shift, r = pr >> G.psg_shift;
+/* The output's level from here on: the PSG's and the two FIFOs' samples */
+static void level(int psg_left, int psg_right, int ds_right, int ds_left) {
+	int l = psg_left >> G.psg_shift, r = psg_right >> G.psg_shift;
 	int a = G.mute & 1 ? 0 : (ds_right * 4) >> !G.a_full, b = G.mute & 2 ? 0 : (ds_left * 4) >> !G.b_full;
 	if (G.a_left) l += a;
 	if (G.a_right) r += a;
 	if (G.b_left) l += b;
 	if (G.b_right) r += b;
 	int16_t ol = biased(l), or_ = biased(r);
-	blip_add_delta(G.left, (unsigned)G.blip_clock, ol - G.last_left);
-	blip_add_delta(G.right, (unsigned)G.blip_clock, or_ - G.last_right);
+	if (ol != G.last_left) blip_add_delta(G.left, (unsigned)G.blip_clock, ol - G.last_left);
+	if (or_ != G.last_right) blip_add_delta(G.right, (unsigned)G.blip_clock, or_ - G.last_right);
 	G.last_left = ol;
 	G.last_right = or_;
-	G.blip_clock += SLOT;
-	if (G.blip_clock >= BLIP_CHUNK) {
-		blip_end_frame(G.left, BLIP_CHUNK);
-		blip_end_frame(G.right, BLIP_CHUNK);
-		G.blip_clock -= BLIP_CHUNK;
+}
+
+/* ---- when the PSG steps next ----
+ *
+ * GBAudioRun, asked before a channel's next step is due, changes nothing
+ * (its own conditions, below), so it is asked only then: asked for each of
+ * a frame's 1,097 slots it took a PSP a tenth of its time, silence too. */
+
+static uint32_t sooner(uint32_t a, uint32_t b) { return (int32_t)(a - b) < 0 ? a : b; }
+
+/* (one that is not heard is brought up to date before its time runs over) */
+static uint32_t square_due(const struct GBAudioSquareChannel *ch, bool playing) {
+	bool heard = playing && ch->envelope.dead != 2;
+	return (uint32_t)ch->lastUpdate + (heard ? 4u * (2048u - (unsigned)ch->control.frequency) * G.psg.timingFactor : 0x40000001u);
+}
+
+static uint32_t noise_cycles(void) {
+	const struct GBAudioNoiseChannel *ch = &G.psg.ch4;
+	return ((ch->ratio ? 2u * (unsigned)ch->ratio : 1u) << ch->frequency) * 8 * G.psg.timingFactor;
+}
+
+/* the noise at volume 0, for as long as no register is written */
+static bool noise_silent(void) { return G.psg.ch4.envelope.dead == 2 && !G.psg.ch4.sample; }
+
+static uint32_t psg_due(void) {
+	const struct GBAudio *p = &G.psg;
+	uint32_t due = sooner(square_due(&p->ch1, p->playingCh1), square_due(&p->ch2, p->playingCh2));
+	if (p->playingCh3) due = sooner(due, (uint32_t)p->ch3.nextUpdate);
+	if (p->playingCh4 && !noise_silent()) due = sooner(due, p->ch4.lastEvent + noise_cycles());
+	return due;
+}
+
+/* The silent noise's steps up to `at`, up to fourteen at once: the bits
+ * shifted out come back at bits 13 and 14 (in its short pattern at 5 and
+ * 6), too late to be shifted out again among them. MP2K rests the channel
+ * so, at 8,778 steps a frame. */
+static void noise_unheard(uint32_t at) {
+	struct GBAudioNoiseChannel *ch = &G.psg.ch4;
+	if ((int32_t)(at - ch->lastEvent) < 0) return;
+	uint32_t steps = (at - ch->lastEvent) / noise_cycles(), most = ch->power ? 6 : 14;
+	ch->lastEvent += steps * noise_cycles();
+	while (steps) {
+		uint32_t n = steps < most ? steps : most, out = ch->lfsr & ((1u << n) - 1);
+		ch->lfsr = ch->lfsr >> n ^ out << (most - n) ^ out << (most + 1 - n);
+		steps -= n;
 	}
 }
 
@@ -221,20 +259,47 @@ static void tick_to(uint32_t to) {
 	if (by > 0) mTimingTick(&G.timing, by);
 }
 
+/* a slot's time gone by in the output */
+static void slot_out(void) {
+	G.blip_clock += SLOT;
+	if (G.blip_clock < BLIP_CHUNK) return;
+	blip_end_frame(G.left, BLIP_CHUNK);
+	blip_end_frame(G.right, BLIP_CHUNK);
+	G.blip_clock -= BLIP_CHUNK;
+}
+
 void gba_sound_frame(const int8_t *right, const int8_t *left, int n) {
 	if (!G.ready) return;
-	uint32_t end = G.frame_start + FRAME;
+	uint32_t end = G.frame_start + FRAME, due = G.slot_end - SLOT, overflow = G.frame_start + G.phase;
+	int8_t ds_right = G.held_right, ds_left = G.held_left;
+	int16_t psg_left = 0, psg_right = 0;
+	int played = 0;
 	if (n > DS_MAX) n = DS_MAX;
-	while ((int32_t)(G.slot_end - end) <= 0) {
-		tick_to(G.slot_end - 1);
+	for (; (int32_t)(G.slot_end - end) <= 0; G.slot_end += SLOT) {
+		uint32_t last = G.slot_end - 1, at = G.slot_end - SLOT;
+		bool other = false;
+		if ((int32_t)(last - G.psg.frameEvent.when) >= 0) {
+			tick_to(last);
+			due = at;
+		}
+		if ((int32_t)(at - due) >= 0) {
+			GBAudioRun(&G.psg, (int32_t)at, noise_silent() ? 0x7 : 0xF);
+			GBAudioSamplePSG(&G.psg, &psg_left, &psg_right);
+			due = psg_due();
+			other = true;
+		}
 		/* (the FIFOs' sample: the last timer 0 overflow before the slot's end) */
-		int32_t since = (int32_t)(G.slot_end - 1 - G.frame_start - G.phase);
-		int j = since < 0 ? -1 : since / TIMER;
-		if (j >= n) j = n - 1;
-		slot(j >= 0 ? right[j] : G.held_right, j >= 0 ? left[j] : G.held_left);
-		if (j == n - 1) { G.held_right = right[j]; G.held_left = left[j]; }
-		G.slot_end += SLOT;
+		if (played < n && (int32_t)(last - overflow) >= 0) {
+			ds_right = right[played];
+			ds_left = left[played++];
+			overflow += TIMER;
+			other = true;
+		}
+		if (other) level(psg_left, psg_right, ds_right, ds_left);
+		slot_out();
 	}
+	if (played == n) { G.held_right = ds_right; G.held_left = ds_left; }
+	if (G.psg.playingCh4 && noise_silent()) noise_unheard(G.slot_end - 2 * SLOT);
 	tick_to(end);
 	G.frame_start = end;
 }

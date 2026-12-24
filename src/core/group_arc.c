@@ -74,14 +74,6 @@ static bool seek_one(const GroupFam *pool, int n, const GroupLimits *l, Seek s, 
 	return true;
 }
 
-/* (each family's two-family fillings counted) */
-static void pairs_each(const GroupFill *g, void *ctx) {
-	int *pairs = ctx;
-	if (g->n != 2) return;
-	++pairs[g->fam[0]];
-	++pairs[g->fam[1]];
-}
-
 /* The first beat: one of the family, at its highest version inside the
  * eased limits. One alone is the battle the tags measured; two of a kind
  * were its first form, and two panel breakers at a version past their V1
@@ -93,13 +85,13 @@ static bool alone(const GroupFam *pool, int i, const GroupLimits *eased, GroupFi
  * eased limits, and in a pair), one of the area's own or one that is not,
  * by the share; the other side's where its own has none. -1 none. */
 static int signature(const GroupFam *pool, int n, const ArcRules *r, uint32_t roll, bool *home) {
-	int pairs[GROUP_POOL_MAX] = { 0 }, own[GROUP_POOL_MAX], away[GROUP_POOL_MAX], nown = 0, naway = 0;
+	int own[GROUP_POOL_MAX], away[GROUP_POOL_MAX], nown = 0, naway = 0;
+	bool can[GROUP_POOL_MAX], unpaired[GROUP_POOL_MAX];
 	GroupFill g;
-	/* (the two-family templates alone: the three-family one pairs nothing) */
-	for (int t = 0; t < GROUP_TEMPLATES; ++t)
-		if (t != GROUP_SWARM && t != GROUP_PINCER) group_fillings(pool, n, &r->plain, t, pairs_each, pairs);
+	for (int i = 0; i < n; ++i) can[i] = unpaired[i] = alone(pool, i, &r->eased, &g);
+	group_unpaired(pool, n, &r->plain, unpaired);
 	for (int i = 0; i < n; ++i) {
-		if (!pairs[i] || !alone(pool, i, &r->eased, &g)) continue;
+		if (!can[i] || unpaired[i]) continue;
 		if (family_mask_has(r->home, pool[i].family)) own[nown++] = i;
 		else away[naway++] = i;
 	}

@@ -3,7 +3,7 @@ type: Measurement
 title: "The PSP and the DS, measured"
 description: "How gpSP runs the game on PSP, what changed to fit three ROMs and all 39 areas, and why a Nintendo DS has too little memory."
 tags: [engine, emulation, platforms]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:25:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T22:15:00Z }
 ---
 
 # The PSP and the DS, measured
@@ -277,6 +277,71 @@ was left out and made smaller to fit. With PPSSPP held to 51 MB the same
 session now makes its layer, saves, continues and plays the whole show,
 with 33.9 of the heap's 36.4 MB held at most, 1.3 of them the test's own
 script. No PSP has tried it yet.
+
+### A frame in the PSP's own pixels
+
+The GBA has five bits a channel, and so has every texture with an alpha
+that SDL makes on a PSP (ABGR1555). Between the two, each of gpSP's frames
+was made 32 bits a pixel for the engine and 16 again for the screen, the
+second in a loop of SDL's that takes 70 instructions a pixel. Since 23
+December 2026:
+
+- **gpSP keeps the GBA's own pixels**, red in the low bits
+  (`USE_XBGR1555_FORMAT` in `docker/gpsp-cyberworld.patch`). A frame nothing
+  is drawn into goes to its texture two pixels at a time, only the alpha
+  bit set: SDL's renderer draws no pixel without it. The town's hour is a
+  table of 32 values a channel.
+- **32 bits are made when something asks for them**: `emu_video` for the
+  frame as the core left it, `emu_picture_pixels` for the picture that is
+  drawn into. Both kinds share one buffer and turn into each other in
+  place. Making the 32 bits takes 1.7 ms of a frame, so what has nothing to
+  draw must not ask. The way back took 1.9 and takes 0.4 since the PSP's
+  vector unit does it, which has an instruction for four such pixels
+  (`vt5551.q`). What paints all of the picture over, as the way into the
+  Net does, takes the buffer unfilled (`emu_picture_blank`).
+- **What lays whole colours on the picture** asks for the PSP's own pixels
+  instead (`emu_picture_inks`, `src/emu/picture_ink.h`): Lan's footprints
+  and his TV, a Crosstalk layer, a Glitch layer, Dr. Hikari's scenes.
+  `emu_video_inks` is the core's own frame in them, where BN6's chat box is
+  found by its outline and kept as it is (`chat_box.c`). On mGBA's builds
+  an ink is the 32 bit pixel it always was.
+- **A room's light is two looks into tables** (`camp_light.c`). Each colour
+  met has a number, and each light of the frame a table of what the numbers
+  come to in it: few of either fall into one room. It takes 96 KB while a
+  scene is lit.
+- **SDL's own way to 1555** is a short loop now (`docker/sdl2-psp.patch`),
+  for the textures the engine still makes from 32 bits. The title went from
+  52 to 55 frames a second to 60 with it.
+
+The rest of a frame's gain is work nobody needed: the GBA's sound chip was
+asked for each of a frame's 1,097 slots and is asked now when one of its
+channels steps (`src/audio/gba_sound.c`), a Crosstalk layer's lines are
+drawn panel by panel along them, not by asking each pixel of the floor
+(`crosstalk_field.c`), a field's mask is marked four pixels at a time
+(`gba_layers.c`), and gpSP's translator looks a hook up in its bucket alone
+(`hook_gpsp.c`). The way into the Net looks at a floor's columns only where
+no nearer floor has filled them (`net_picture.c`), and at MegaMan's pose
+only where it can be (`jack_in_diver.c`).
+
+The program is compiled for size. What every frame's sound runs in, what a
+layer is made with, and what paints the story's scenes and the way into the
+Net are compiled for speed (the Makefile's list), 46 KB more. A root is the
+one instruction the PSP has for it and not a call (`-fno-math-errno`), and
+a drawing's minimum, maximum and next whole number are its own
+(`jack_in_art.h`): the library asks first what kind of number it was given.
+
+gpSP drops all its translations when the engine writes into the ROM, and
+making them anew takes two frames' time. What the game only reads there is
+written as data, which leaves them standing (`emu_write_data`). A Glitch
+layer's copy wrote its script as code, each frame of its mosaic: 226 of the
+244 times gpSP started over in that session, where the other layers have
+10 to 17.
+
+A texture is 512 pixels wide and high at most. SDL refuses a larger one,
+draws nothing in its place and says so in a log nobody read: the engine's
+two fonts lay on strips of 2,048 pixels, so **none of its own words was ever
+drawn on a PSP** until 23 December 2026. They lie in rows of 32 letters
+now, and SDL's errors are lines of `log.txt` (`psp: SDL:`).
 
 ## The DS
 

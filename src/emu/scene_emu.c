@@ -166,6 +166,7 @@ static uint32_t frame_keys(void) {
  * hooks' events still queued. */
 static void after_frame(void) {
 	if (save_masked()) return;
+	xchips_shown_see();
 	TIMED("online", online_visit_update());
 	if (online_visit_away()) { pet_away(); music_ds_frame(); TIMED("second", second_update()); emu_debug_frame(); return; }
 	if (director_keynote_on()) { TIMED("keynote", director_keynote_frame()); music_ds_frame(); TIMED("second", second_update()); emu_debug_frame(); return; }

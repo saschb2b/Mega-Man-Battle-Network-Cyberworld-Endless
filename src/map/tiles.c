@@ -11,38 +11,21 @@
  * area's usual floor panels. Tiles of the original that fail the first two
  * in their own place are not learned.
  *
- * Here the pixel tests and what a panel should look like; learning an
- * area's tiles is tiles_learn.c's, picking one for a cell tiles_pick.c's. */
+ * Here what a panel is and should look like; the pixel tests are
+ * tiles_look.c's, learning an area's tiles tiles_learn.c's, picking one for
+ * a cell tiles_pick.c's. */
 #include "tiles.h"
 
 #include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 
-#include "lean.h"
 #include "panels.h"
 #include "tiles_art.h"
 #include "tiles_learn.h"
 #include "tiles_parts.h"
 
-/* Every tile of an original map is classified by where its centre falls
- * inside a panel (in 4-unit steps) and which of the 3x3 panels around it are
- * floor, keeping only panels of the area's chosen style. A generated map
- * takes, tile by tile, a pair seen with the same or the nearest neighbours.
- *
- * Classes alone let through pieces made for one place in the original: a
- * corner cut for a bridge, decoration hanging off an edge, a hole where
- * another layer covered it. So each tile also has a pixel test: where the
- * floor and the side faces under it are, it must be drawn; away from them,
- * it must be empty; and well inside the floor it must look like one of the
- * area's usual floor panels. Tiles of the original that fail the first two
- * in their own place are not learned. */
-
-#define IN    2    /* pixels inside the floor's edge that must be drawn */
-/* (OUT, the pixels beyond it that may be: tiles_parts.h) */
-#define DEEP  10   /* pixels inside the floor's edge where it must look plain */
 #define HANG_BELOW_FACE 12   /* how far past a face legs may hang */
-#define FACE_SOLID 12   /* pixels of a side face that must be drawn */
 #define FACE_MAX 64     /* the tallest side face measured (the story comps' run to 30 and more) */
 #define PLAIN_SHARE 8   /* a plain look is seen at least 1/8 as often as the most common */
 
@@ -236,6 +219,13 @@ int tl_src_panel(const Src *s, int A, int B) {
 	return *st;
 }
 
+/* ... of every panel, by rows of B */
+const int8_t *tl_src_panels(const Src *s) {
+	for (int i = 0; i < SPAN * SPAN; ++i)
+		if (s->state[i] < 0) s->state[i] = (int8_t)measure_panel(s, i % SPAN - SPAN / 2, i / SPAN - SPAN / 2);
+	return s->state;
+}
+
 /* as the pixel test sees it: floor of another style is floor too */
 int tl_src_floor(int A, int B, const void *ctx) {
 	int st = tl_src_panel(ctx, A, B);
@@ -251,16 +241,17 @@ int tl_src_floor(int A, int B, const void *ctx) {
 uint8_t *tl_find_pads(const Src *s) {
 	uint8_t *block = calloc(SPAN * SPAN, 1), *pad = calloc(SPAN * SPAN, 1);
 	if (!block || !pad) { free(block); free(pad); return NULL; }
-	int H = SPAN / 2;
+	const int8_t *st = tl_src_panels(s);
 	for (int j = 0; j + 1 < SPAN; ++j)
-		for (int i = 0; i + 1 < SPAN; ++i)
-			if (tl_src_panel(s, i - H, j - H) && tl_src_panel(s, i + 1 - H, j - H) && tl_src_panel(s, i - H, j + 1 - H) && tl_src_panel(s, i + 1 - H, j + 1 - H))
-				block[j * SPAN + i] = block[j * SPAN + i + 1] = block[(j + 1) * SPAN + i] = block[(j + 1) * SPAN + i + 1] = 1;
-	static int q[SPAN * SPAN];
+		for (int i = j * SPAN, was = 0, two; i < (j + 1) * SPAN; ++i, was = two) {
+			two = st[i] && st[i + SPAN];
+			if (two && was) block[i - 1] = block[i] = block[i + SPAN - 1] = block[i + SPAN] = 1;
+		}
+	static uint16_t q[SPAN * SPAN];
 	for (int start = 0; start < SPAN * SPAN; ++start) {
 		if (block[start] != 1) continue;
 		int n = 0, h = 0;
-		q[n++] = start;
+		q[n++] = (uint16_t)start;
 		block[start] = 2;
 		while (h < n) {
 			int c = q[h++], x = c % SPAN, y = c / SPAN;
@@ -269,7 +260,7 @@ uint8_t *tl_find_pads(const Src *s) {
 				int nx = x + d[k][0], ny = y + d[k][1];
 				if (nx < 0 || ny < 0 || nx >= SPAN || ny >= SPAN || block[ny * SPAN + nx] != 1) continue;
 				block[ny * SPAN + nx] = 2;
-				q[n++] = ny * SPAN + nx;
+				q[n++] = (uint16_t)(ny * SPAN + nx);
 			}
 		}
 		if (s->styles & TILES_SQUARE_PADS ? n >= 9 && n <= 16 : n <= PAD_PANELS)
@@ -286,10 +277,26 @@ TileStats tiles_stats;
 void tile_class(const TileGrid *g, int tx, int ty, int *phase, int *A, int *B) {
 	int u = tx * 8 + 4 - g->tw * 4, v = ty * 8 + 4 - g->th * 4;
 	int X = (u - 2 * v) / 2, Y = (u + 2 * v) / 2;
-	*A = tl_floordiv(X - g->ex, 32);
-	*B = tl_floordiv(Y - g->ey, 32);
+	*A = tl_floor_shift(X - g->ex, 5);
+	*B = tl_floor_shift(Y - g->ey, 5);
 	int fx = X - g->ex - 32 * *A, fy = Y - g->ey - 32 * *B;
 	*phase = (fx / 4) * 8 + fy / 4;
+}
+
+void tl_panels_box(const TileGrid *g, int past, int *A0, int *B0, int *w, int *h) {
+	int phase, A, B, A1 = INT_MIN, B1 = INT_MIN;
+	*A0 = *B0 = INT_MAX;
+	for (int k = 0; k < 4; ++k) {   /* (its corners reach furthest) */
+		tile_class(g, k & 1 ? g->tw - 1 : 0, k & 2 ? g->th - 1 : 0, &phase, &A, &B);
+		if (A < *A0) *A0 = A;
+		if (B < *B0) *B0 = B;
+		if (A > A1) A1 = A;
+		if (B > B1) B1 = B;
+	}
+	*w = A1 - *A0 + 1 + 2 * past;
+	*h = B1 - *B0 + 1 + 2 * past;
+	*A0 -= past;
+	*B0 -= past;
 }
 
 /* The panels nearest a tile at `phase`: the centre and the two nearest
@@ -312,311 +319,19 @@ void tl_occupancy(TileFloor floor, const void *ctx, int A, int B, unsigned *a, u
 	}
 }
 
-/* ---- the pixel test ---- */
-
-/* The floor map pixel (px, py) shows at z 0 (0 none, else its material):
- * the world point under its centre, in quarter units (X = (u - 2v) / 2,
- * Y = (u + 2v) / 2), with the floor drawn dv pixels below it. */
-static void px_panel(const TileGrid *g, int px, int py, int *A, int *B) {
-	int u2 = 2 * px + 1 - g->tw * 8, v2 = 2 * (py - g->dv) + 1 - g->th * 8;
-	int X4 = u2 - 2 * v2, Y4 = u2 + 2 * v2;
-	*A = tl_floordiv(X4 - 4 * g->ex, 128);
-	*B = tl_floordiv(Y4 - 4 * g->ey, 128);
-}
-
-void tl_pixel_panel(const TileGrid *g, int px, int py, int *A, int *B) { px_panel(g, px, py, A, B); }
-
 unsigned tl_tile_panels(const TileGrid *g, int tx, int ty, int out, int up, int down) {
-	int phase, A, B, a, b;
+	int phase, A, B, a0, b0;
 	tile_class(g, tx, ty, &phase, &A, &B);
+	tl_pixel_place(g, tx * 8, ty * 8, &a0, &b0);
+	a0 -= 128 * (A - 1);
+	b0 -= 128 * (B - 1);
 	unsigned m = 0;
-	for (int py = ty * 8 - out / 2 - up; py < ty * 8 + 8 + out / 2 + down; ++py)
-		for (int px = tx * 8 - out; px < tx * 8 + 8 + out; ++px) {
-			px_panel(g, px, py, &a, &b);
-			if (abs(a - A) <= 1 && abs(b - B) <= 1) m |= 1u << ((b - B + 1) * 3 + a - A + 1);
+	for (int y = -out / 2 - up; y < 8 + out / 2 + down; ++y)
+		for (int x = -out; x < 8 + out; ++x) {
+			unsigned a = (unsigned)tl_floor_shift(a0 + 2 * x - 4 * y, 7), b = (unsigned)tl_floor_shift(b0 + 2 * x + 4 * y, 7);
+			if (a <= 2 && b <= 2) m |= 1u << (b * 3 + a);
 		}
 	return m;
-}
-
-static int floor_px_raw(const TileGrid *g, TileFloor floor, const void *ctx, int px, int py) {
-	int A, B;
-	px_panel(g, px, py, &A, &B);
-	return TILE_MATERIAL(floor(A, B, ctx));
-}
-
-/* floor_px_raw pixel after pixel, the last panel's floor kept in `last`
- * (A, B and its floor; A INT_MIN at first): a map's calibration asks after
- * each of its pixels, and asking their panel's floor anew for each was 40%
- * of its time */
-static int floor_px_on(const TileGrid *g, TileFloor floor, const void *ctx, int px, int py, int last[3]) {
-	int A, B;
-	px_panel(g, px, py, &A, &B);
-	if (A != last[0] || B != last[1]) {
-		last[0] = A;
-		last[1] = B;
-		last[2] = TILE_MATERIAL(floor(A, B, ctx));
-	}
-	return last[2];
-}
-
-/* floor_px's answers kept per map pixel through a map's pick
- * (tiles_keep_begin): each tile's test asks after a thousand pixels, most
- * of them its neighbours', and again as the pick goes back over it */
-#define STRIP_ROWS (LEAN_SMALL_TABLES ? 128 : 0)   /* (0: the map's own) */
-static struct {
-	int8_t *px;   /* (-1: not asked yet) */
-	int x0, y0, w, h;
-	int rows[STRIP_ROWS ? STRIP_ROWS : 1];
-	TileFloor floor;
-	const void *ctx;
-	int tw, th, ex, ey, dv;
-} kept;
-
-/* Whether the kept pixels are this grid's and floor's. */
-static bool keeps(const TileGrid *g, TileFloor floor, const void *ctx) {
-	return kept.px && floor == kept.floor && ctx == kept.ctx && g->dv == kept.dv && g->ex == kept.ex && g->ey == kept.ey &&
-		g->tw == kept.tw && g->th == kept.th;
-}
-
-/* floor_px where `k` says whether the kept pixels serve (a tile's test
- * asks keeps once, then a thousand times here) */
-static inline int floor_px_k(const TileGrid *g, TileFloor floor, const void *ctx, bool k, int px, int py) {
-	if (k) {
-		unsigned x = (unsigned)(px - kept.x0), y = (unsigned)(py - kept.y0);
-		if (x < (unsigned)kept.w && y < (unsigned)kept.h) {
-			if (STRIP_ROWS && kept.h > STRIP_ROWS) {
-				unsigned row = y % (STRIP_ROWS ? STRIP_ROWS : 1);
-				if (kept.rows[row] != (int)y) {
-					memset(kept.px + row * kept.w, 0xff, (size_t)kept.w);
-					kept.rows[row] = (int)y;
-				}
-				y = row;
-			}
-			int8_t *m = &kept.px[y * kept.w + x];
-			if (*m < 0) *m = (int8_t)floor_px_raw(g, floor, ctx, px, py);
-			return *m;
-		}
-	}
-	return floor_px_raw(g, floor, ctx, px, py);
-}
-
-static int floor_px(const TileGrid *g, TileFloor floor, const void *ctx, int px, int py) {
-	return floor_px_k(g, floor, ctx, keeps(g, floor, ctx), px, py);
-}
-
-uint64_t tl_above_floor(const TileGrid *g, int tx, int ty, TileFloor floor, const void *ctx, int band) {
-	bool k = keeps(g, floor, ctx);
-	uint64_t m = 0;
-	for (int i = 0; i < 64; ++i)
-		for (int d = 1; d <= band; ++d)
-			if (floor_px_k(g, floor, ctx, k, tx * 8 + i % 8, ty * 8 + i / 8 + d)) { m |= 1ull << i; break; }
-	return m;
-}
-
-PlainMemo *tl_plain_memo;
-
-void tiles_keep_begin(const TileGrid *g, TileFloor floor, const void *ctx, bool picking) {
-	tiles_keep_end();
-	if (picking) tl_plain_memo = calloc(MEMO_SIZE, sizeof *tl_plain_memo);
-	/* (the map and a margin round it: a tile looks 40 pixels up at most) */
-	kept.x0 = -64;
-	kept.y0 = -96;
-	kept.w = g->tw * 8 + 128;
-	kept.h = g->th * 8 + 160;
-	/* A scan goes across each row and asks mostly for nearby rows. */
-	size_t bytes = (size_t)kept.w * (STRIP_ROWS && kept.h > STRIP_ROWS ? STRIP_ROWS : kept.h);
-	if (!(kept.px = malloc(bytes))) return;
-	memset(kept.rows, 0xff, sizeof kept.rows);
-	memset(kept.px, 0xff, bytes);
-	kept.floor = floor;
-	kept.ctx = ctx;
-	kept.tw = g->tw; kept.th = g->th; kept.ex = g->ex; kept.ey = g->ey; kept.dv = g->dv;
-}
-
-void tiles_keep_end(void) {
-	free(kept.px);
-	kept.px = NULL;
-	free(tl_plain_memo);
-	tl_plain_memo = NULL;
-}
-
-#define FACE_SIDE 1         /* pixels beside a side face a tile may draw */
-/* What a tile's pixel test finds whatever the faces (expect_look), then the
- * test for one book's faces and legs (expect_for): a tile's pick tests it
- * for each book's, and looking at its floor again for each was a third of
- * making a layer. */
-#define NO_FLOOR (INT_MAX / 2)
-
-/* how far up a tile's pixels look for floor, for faces and legs so deep */
-int tl_reach_of(int face, int hang) {
-	int solid = face - 2 < FACE_SOLID ? face - 2 : FACE_SOLID, hangs = hang + OUT;
-	return hangs > solid ? hangs : solid;
-}
-
-/* A tile's floor asked: floor_px_k with what it needs */
-typedef struct { const TileGrid *g; TileFloor floor; const void *ctx; bool k; } Ask;
-
-static inline int ask(const Ask *a, int px, int py) { return floor_px_k(a->g, a->floor, a->ctx, a->k, px, py); }
-
-/* Each column's nearest floor at or above each of the tile's rows (up):
- * above the tile only where its top row has none, looked for upwards and
- * no further than the first; fast direct pointer walk over kept.px when
- * the tile window lies inside kept's margins (all normal map tiles). */
-static void look_up(const Ask *a, int tx, int ty, int reach, Look *l) {
-	int x0 = tx * 8 - OUT, y0 = ty * 8;
-	if (a->k && !STRIP_ROWS && x0 >= kept.x0 && x0 + WIN <= kept.x0 + kept.w && y0 - reach >= kept.y0 && y0 + 8 <= kept.y0 + kept.h) {
-		int kw = kept.w;
-		int8_t *base = kept.px + (size_t)(y0 - kept.y0) * kw + (x0 - kept.x0);
-		for (int c = 0; c < WIN; ++c) {
-			int x = x0 + c, last = -NO_FLOOR;
-			int8_t *kp = base + c;
-			int8_t top = *kp;
-			if (top < 0) top = *kp = (int8_t)floor_px_raw(a->g, a->floor, a->ctx, x, y0);
-			if (!top) {
-				int8_t *up = kp - kw;
-				for (int py = y0 - 1; py >= y0 - reach; --py, up -= kw) {
-					int8_t v = *up;
-					if (v < 0) v = *up = (int8_t)floor_px_raw(a->g, a->floor, a->ctx, x, py);
-					if (v) { last = py; break; }
-				}
-			}
-			for (int y = 0; y < 8; ++y, kp += kw) {
-				int8_t v = *kp;
-				if (v < 0) v = *kp = (int8_t)floor_px_raw(a->g, a->floor, a->ctx, x, y0 + y);
-				if (v) last = y0 + y;
-				l->up[y][c] = last == -NO_FLOOR ? NO_FLOOR : y0 + y - last;
-			}
-		}
-		return;
-	}
-	for (int c = 0; c < WIN; ++c) {
-		int x = x0 + c, last = -NO_FLOOR;
-		if (!ask(a, x, y0))
-			for (int py = y0 - 1; py >= y0 - reach; --py)
-				if (ask(a, x, py)) { last = py; break; }
-		for (int y = 0; y < 8; ++y) {
-			int py = y0 + y;
-			if (ask(a, x, py)) last = py;
-			l->up[y][c] = last == -NO_FLOOR ? NO_FLOOR : py - last;
-		}
-	}
-}
-
-/* Floor or none beside and below a pixel of the tile, read from `up` (0
- * where floor is) and asked only past the tile's top and bottom rows */
-_Static_assert(OUT / 2 == 1 && IN / 2 == 1 && IN <= OUT, "below and inner read up's neighbours");
-
-static bool floor_below(const Ask *a, const Look *l, int tx, int ty, int x, int y) {
-	/* BN6's Undernet clamps rise three pixels above the calibrated rim.
-	 * A side pin lies on the same diamond shifted nine pixels out and
-	 * four down. Only a platform can carry either, never a bridge. */
-	if (a->g->undernet && l->up[y][x + OUT]) {
-		int px = tx * 8 + x, py = ty * 8 + y;
-		if (ask(a, px, py + 3) == TILE_A || ask(a, px + 9, py - 4) == TILE_A || ask(a, px - 9, py - 4) == TILE_A) return true;
-	}
-	return y < 7 ? !l->up[y + 1][x + OUT] : ask(a, tx * 8 + x, ty * 8 + y + OUT / 2) != 0;
-}
-
-static bool inner_at(const Ask *a, const Look *l, int tx, int ty, int x, int y) {
-	int c = x + OUT;
-	return !l->up[y][c - IN] && !l->up[y][c + IN] && (y > 0 ? !l->up[y - 1][c] : ask(a, tx * 8 + x, ty * 8 + y - IN / 2) != 0) &&
-		(y < 7 ? !l->up[y + 1][c] : ask(a, tx * 8 + x, ty * 8 + y + IN / 2) != 0);
-}
-
-void tl_expect_look(const TileGrid *g, int tx, int ty, TileFloor floor, const void *ctx, int cm, int reach, Look *l) {
-	const Ask a = { g, floor, ctx, keeps(g, floor, ctx) };
-	look_up(&a, tx, ty, reach, l);
-	l->inner = l->below = l->deep = 0;
-	for (int y = 0; y < 8; ++y)
-		for (int x = 0; x < 8; ++x) {
-			int px = tx * 8 + x, py = ty * 8 + y;
-			uint64_t bit = 1ull << (y * 8 + x);
-			if (floor_below(&a, l, tx, ty, x, y)) l->below |= bit;
-			if (l->up[y][x + OUT] || !inner_at(&a, l, tx, ty, x, y)) continue;   /* (not on the floor, or at its edge) */
-			l->inner |= bit;
-			if (ask(&a, px, py) == cm && ask(&a, px - DEEP, py) == cm && ask(&a, px + DEEP, py) == cm && ask(&a, px, py - DEEP / 2) == cm &&
-				ask(&a, px, py + DEEP / 2) == cm) l->deep |= bit;
-		}
-}
-
-/* The pixels of the tile that must be drawn (inside the floor and on the
- * side faces under it) and those that must not (away from the floor and
- * what hangs under it, but for an outline a pixel beside a face), for side
- * faces `face` deep over legs `hang` (a map drawn with faces `map_face`:
- * outlines beside them no deeper). The look reached at least as far. */
-void tl_expect_for(const Look *l, int face, int hang, int map_face, uint64_t *must, uint64_t *never) {
-	/* (only its top need be solid: CopyBot's pods leave gaps lower down) */
-	int solid = face - 2 < FACE_SOLID ? face - 2 : FACE_SOLID;
-	int hangs = hang + OUT, reach = tl_reach_of(face, hang);
-	/* (beside a raised view's faces, which reach down to the ground, their
-	 * tops alone; and no deeper than the faces of the map being drawn) */
-	int side = face <= FACE_TALL ? face : solid;
-	if (map_face && map_face < side) side = map_face;
-	*must = l->inner;
-	*never = 0;
-	_Static_assert(OUT == 3 && FACE_SIDE == 1 && WIN <= 16, "tl_expect_for bitmasks");
-	for (int y = 0; y < 8; ++y) {
-		int lim = reach + y;
-		uint16_t zmask = 0, smask = 0;
-		for (int c = 0; c < WIN; ++c) {
-			int d = l->up[y][c];
-			if (d == 0) zmask |= (uint16_t)(1u << c);
-			if (d <= side && d <= lim) smask |= (uint16_t)(1u << c);
-		}
-		for (int x = 0; x < 8; ++x) {
-			uint64_t bit = 1ull << (y * 8 + x);
-			int a = l->up[y][x + OUT];
-			if (a > lim) a = NO_FLOOR;
-			/* under a bottom edge: its side face, then nothing */
-			if (a && a <= solid) { *must |= bit; continue; }
-			if (l->inner & bit) continue;
-			/* near the floor or under it (its faces, legs and pedestals), and
-			 * beside its faces: the originals' outlines stand a pixel beyond a
-			 * face's side at the panels' corners */
-			bool near = a <= hangs || (l->below & bit) || ((zmask >> x) & 0x7Fu) || ((smask >> (x + OUT - FACE_SIDE)) & 0x7u);
-			if (!near) *never |= bit;
-		}
-	}
-}
-
-/* The pixels of tile (tx, ty) that must be drawn, those that must not, and
- * those well inside floor of material `cm`. */
-void tl_expect(const TileGrid *g, int tx, int ty, TileFloor floor, const void *ctx, int cm, uint64_t *must, uint64_t *never, uint64_t *deep) {
-	Look l;
-	tl_expect_look(g, tx, ty, floor, ctx, cm, tl_reach_of(g->face, g->hang), &l);
-	tl_expect_for(&l, g->face, g->hang, g->side, must, never);
-	*deep = l.deep;
-}
-
-bool tiles_in_front(const TileGrid *g, int tx, int ty, TileFloor fa, const void *ca, TileFloor fb, const void *cb) {
-	/* votes: pixels on one floor's top within a side face's height under
-	 * the other's */
-	int va = 0, vb = 0;
-	for (int y = 0; y < 8; ++y)
-		for (int x = 0; x < 8; ++x) {
-			int px = tx * 8 + x, py = ty * 8 + y;
-			bool ta = floor_px(g, fa, ca, px, py) != 0, tb = floor_px(g, fb, cb, px, py) != 0;
-			if (ta == tb) continue;
-			TileFloor fo = ta ? fb : fa;
-			const void *co = ta ? cb : ca;
-			for (int k = 1; k <= g->face; ++k)
-				if (floor_px(g, fo, co, px, py - k)) { ++*(ta ? &va : &vb); break; }
-			/* (and one floor's top just behind the other's upper edge lies
-			 * behind the wall that may stand on it) */
-			for (int k = 1; k <= g->wall; ++k)
-				if (floor_px(g, fo, co, px, py + k)) { ++*(ta ? &vb : &va); break; }
-		}
-	if (va != vb) return va > vb;
-	/* only faces meet here: the floor lower on screen in front (panel
-	 * (A + k % 3 - 1, B + k / 3 - 1) lies k / 3 - k % 3 rows further down) */
-	int phase, A, B, sa = 0, na = 0, sb = 0, nb = 0;
-	tile_class(g, tx, ty, &phase, &A, &B);
-	for (int k = 0; k < 9; ++k) {
-		int down = k / 3 - k % 3;
-		if (TILE_MATERIAL(fa(A + k % 3 - 1, B + k / 3 - 1, ca))) { sa += down; ++na; }
-		if (TILE_MATERIAL(fb(A + k % 3 - 1, B + k / 3 - 1, cb))) { sb += down; ++nb; }
-	}
-	return sa * nb >= sb * na;
 }
 
 /* ---- learning ---- */
@@ -641,15 +356,47 @@ bool tl_filler(const Src *src, const TileGrid *g, int tx, int ty, bool walkway) 
  * where the second strays). */
 uint64_t tl_drawn(const AreaSrc *a, bool first, int tx, int ty, uint16_t px[64]) {
 	int W = a->tw * 8;
-	const uint8_t *pic = first ? a->idx0 : a->idx;
-	uint64_t m = 0;
-	for (int y = 0; y < 8; ++y)
+	const uint8_t *row = (first ? a->idx0 : a->idx) + (size_t)(ty * 8) * W + tx * 8;
+	uint32_t half[2] = { 0, 0 };
+	for (int y = 0; y < 8; ++y, row += W, px += 8) {
+		unsigned drawn = 0;
+		if (area_src_none(area_src_eight(row))) { memset(px, 0, 8 * sizeof *px); continue; }
 		for (int x = 0; x < 8; ++x) {
-			uint32_t c = area_src_colour(a, pic, (size_t)(ty * 8 + y) * W + tx * 8 + x);
-			px[y * 8 + x] = (uint16_t)((c >> 19 & 31) | (c >> 11 & 31) << 5 | (c >> 3 & 31) << 10);
-			if (c >> 24) m |= 1ull << (y * 8 + x);
+			px[x] = row[x] ? a->gba[row[x]] : 0;
+			drawn |= (row[x] ? 1u : 0u) << x;
 		}
-	return m;
+		half[y / 4] |= drawn << y % 4 * 8;
+	}
+	return (uint64_t)half[1] << 32 | half[0];
+}
+
+/* The edges down column x of the map, counted: in `top` how far below a
+ * panel's top edge the first drawn pixel is, in `face` how many follow each
+ * other under a bottom edge. Down a column the floor changes only where it
+ * crosses a panel's side, every sixteen pixels or so: `step` pixels to the
+ * next. */
+static void column_edges(const AreaSrc *a, const Src *src, const TileGrid *g, int x, int *top, int *face) {
+	const int W = a->tw * 8, H = a->th * 8;
+	int a4, b4;
+	tl_pixel_place(g, x, 0, &a4, &b4);
+	bool above, here = tl_src_floor(tl_floor_shift(a4, 7), tl_floor_shift(b4, 7), src);
+	for (int y = 0;;) {
+		int past_a = (a4 & 127) / 4 + 1, past_b = (131 - (b4 & 127)) / 4, step = past_a < past_b ? past_a : past_b;
+		y += step;
+		a4 -= 4 * step;
+		b4 += 4 * step;
+		if (y + 8 >= H) break;
+		above = here;
+		here = tl_src_floor(tl_floor_shift(a4, 7), tl_floor_shift(b4, 7), src);
+		if (!above && here && !a->idx[(size_t)(y - 1) * W + x])
+			for (int d = 0; d <= 8; ++d)
+				if (a->idx[(size_t)(y + d) * W + x]) { top[d]++; break; }
+		if (above && !here) {
+			int d = 0;
+			while (d < FACE_MAX && y + d < H && a->idx[(size_t)(y + d) * W + x]) ++d;
+			face[d]++;
+		}
+	}
 }
 
 /* How the map draws its floor: how far below the panels' top edges it
@@ -658,25 +405,9 @@ uint64_t tl_drawn(const AreaSrc *a, bool first, int tx, int ty, uint16_t px[64])
  * drawn pixels there) and how far below it the map still draws often (legs
  * and pedestals: the longest run seen at least a quarter as often). */
 void tl_calibrate(const AreaSrc *a, const Src *src, TileGrid *g) {
-	int top[9] = { 0 }, face[FACE_MAX + 1] = { 0 }, W = a->tw * 8, H = a->th * 8;
+	int top[9] = { 0 }, face[FACE_MAX + 1] = { 0 }, W = a->tw * 8;
 	g->dv = g->face = g->hang = 0;
-	for (int x = 0; x < W; ++x) {
-		/* (each pixel asked after once, here, then as the next one's above) */
-		int last[3] = { INT_MIN, 0, 0 };
-		bool above, here = floor_px_on(g, tl_src_floor, src, x, 0, last);
-		for (int y = 1; y + 8 < H; ++y) {
-			above = here;
-			here = floor_px_on(g, tl_src_floor, src, x, y, last);
-			if (!above && here && !a->idx[(size_t)(y - 1) * W + x])
-				for (int d = 0; d <= 8; ++d)
-					if (a->idx[(size_t)(y + d) * W + x]) { top[d]++; break; }
-			if (above && !here) {
-				int d = 0;
-				while (d < FACE_MAX && y + d < H && a->idx[(size_t)(y + d) * W + x]) ++d;
-				face[d]++;
-			}
-		}
-	}
+	for (int x = 0; x < W; ++x) column_edges(a, src, g, x, top, face);
 	for (int d = 1; d <= 8; ++d) if (top[d] > top[g->dv]) g->dv = d;
 	/* (edges with nothing drawn under them, beside panels of other styles,
 	 * say nothing of the faces) */

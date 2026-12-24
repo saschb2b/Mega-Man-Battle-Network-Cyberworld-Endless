@@ -237,7 +237,8 @@ MANY = {
     'netbattle': dict(START='CYBERWORLD_STATE_POS=1 ' + start('onehit,god,hp=900', 2, 1, 8), STEPS=[
         ('expect', 'clearance=1'),
         *TAKE,
-        ('expect', 'rung=2'),                 # no race: ProtoMan himself
+        ('expect', 'rung=2'),                 # no race: ProtoMan himself,
+        ('expect', 'bustingby=boss'),         # judged by a boss's times
         *OK,
         ('do', 'wait 320'),                   # no Blink in the batch
         ('repeat', SHOOT, 'phase=results', 30),
