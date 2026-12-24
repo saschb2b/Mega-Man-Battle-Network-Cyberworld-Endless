@@ -71,6 +71,7 @@ static struct {
 	/* how his battle stands, its last frame his record's (rivals.h):
 	 * MegaMan's form while he stands, and each side's HP and max */
 	int form, hp, max, g_hp, g_max;
+	bool tengu;              /* ... that form TenguCross, not a Soul on its number */
 	/* the Navi fought and his version: the guardian's */
 	int foe, foe_version, practice_version;
 } B;
@@ -192,6 +193,7 @@ void boss_party_dev(int n, int hp_per, int steps) {
 
 void boss_begin_layer(uint32_t archive, const GuardianStage *g) {
 	ambush_reset();
+	caller_begin(g);
 	boss_stage_frame(ARENA_OFF, 0);
 	B.archive = archive;
 	B.g = *g;
@@ -313,16 +315,16 @@ static void fight_begin(void) {
 	Encounter e = moved ? xguardian_encounter(B.foe, version) : make_boss(run.depth, run.biome, B.foe);
 	if (!moved) e.foes[0].version = party_version(e.foes[0].version, BN6_VERSIONS);
 	/* (BN5's last boss to its Final Battle, his story records' song, where it is copied in: docs/multirom/music.md) */
-	if (guardian_nebula_grey(B.foe)) e.song = guardian_nebula_grey_song;
+	if (guardian_nebula_grey(B.foe) || (caller_here() && guardian_nebula_grey_song)) e.song = guardian_nebula_grey_song;
 	emu_encounters_hold(false);
 	/* (no running from a guardian, as from BN6's story bosses: a
 	 * playtester ran from CircusMan at 5 HP, healed beside the arena and
 	 * came back to a fresh fight) */
 	e.held = true;
 	/* (a tenth more HP each notch of the Net's clock, docs/world/home/: on his
-	 * own HP, or on BN5's held to the act's band, as he spawns) */
+	 * own HP, or on what the act's band holds him to, as he spawns) */
 	int own = moved ? xguardian_hp(B.foe, version) : navi_hp(e.foes[0].family, e.foes[0].version);
-	int fought = moved ? xguardian_hp_fought(B.foe, version, run.depth) : own;
+	int fought = moved ? xguardian_hp_fought(B.foe, version, run.depth) : navi_hp_fought(e.foes[0].family, e.foes[0].version, run.depth);
 	/* (a special route's last boss at the endless Nest: the Cybeast's HP) */
 	if (run.biome == BIOME_NEST && run.side_kind == LAYER_NORMAL) fought = run_nest_hp(run.depth, B.g.navi, fought);
 	B.fought_hp = ambush_hp(party_hp(pacing_clock_hp(fought, run.clock)));
@@ -354,6 +356,16 @@ static void enter_update(void) {
 	if (grand ? grand_enter(B.t, there) : boss_stage_enter(B.t, there)) to(B_TITLE);
 }
 
+/* His last word read: a guardian logs out, BN6's beam beside him (a
+ * super boss's fall boss_grand.c's); no flash, which BN6 never gives a
+ * Navi's log-out */
+static void last_word_done(void) {
+	cinema_input(CINEMA_HOLD);
+	cinema_letterbox(true);
+	if (!super_grand(B.g.navi)) flag_set(LAYER_BOSS_GONE_FLAG);
+	to(B_LOGOUT);
+}
+
 /* Back on the map after the battle: bars and silence, then his last word.
  * The game starts the map's theme a frame after the battle, over a hush
  * run before it: the hush runs while a song plays (BN6_MUSIC_STATUS read
@@ -369,6 +381,8 @@ static void after_update(void) {
 		if (music_on()) run_script(B.g.hush);
 		return;
 	}
+	/* (nobody's last word: the body goes, and what was in it stays, boss_caller.c) */
+	if (caller_here()) { last_word_done(); return; }
 	cinema_letterbox(false);
 	cinema_input(CINEMA_LINES);
 	if (!ambush_active()) run_script(B.g.defeat);
@@ -376,22 +390,12 @@ static void after_update(void) {
 	to(B_LAST_WORD);
 }
 
-/* His last word read: a guardian logs out, BN6's beam beside him (a
- * super boss's fall boss_grand.c's); no flash, which BN6 never gives a
- * Navi's log-out */
-static void last_word_done(void) {
-	cinema_input(CINEMA_HOLD);
-	cinema_letterbox(true);
-	if (!super_grand(B.g.navi)) flag_set(LAYER_BOSS_GONE_FLAG);
-	to(B_LOGOUT);
-}
-
 /* He logs out; a beat after, what he leaves behind shows, and MegaMan goes
  * to take it, the area's theme back (after the Cybeast the Net stays
  * quiet) */
 static void logout_update(void) {
 	bool grand = super_grand(B.g.navi);
-	if (grand ? !grand_fall(B.t) : B.t < (ambush_active() ? AMBUSH_RELEASE : SEAL_DATA)) return;
+	if (caller_here() ? !caller_farewell() : grand ? !grand_fall(B.t) : B.t < (ambush_active() ? AMBUSH_RELEASE : SEAL_DATA)) return;
 	flag_set(LAYER_REWARD_FLAG);
 	to(B_DROP);
 }
@@ -413,8 +417,9 @@ static void title_done(void) {
 	/* the bars make way for the chat box */
 	cinema_letterbox(false);
 	cinema_input(CINEMA_LINES);
-	if (!ambush_active()) run_script(B.g.intro);
-	else if (!ambush_speak(false)) return;
+	bool stranger = ambush_active();
+	if (caller_here() ? !caller_speak() : stranger && !ambush_speak(false)) return;
+	if (!stranger && !caller_here()) run_script(B.g.intro);
 	to(B_TALK);
 }
 
@@ -453,7 +458,7 @@ static void stage_update(void) {
 	switch (B.state) {
 	case B_ENTER: boss_stage_frame(ARENA_SEAL, B.t); break;
 	case B_TITLE: boss_stage_frame(ARENA_TITLE, B.t); break;
-	case B_TALK: boss_stage_frame(guardian_battle_body(B.g.navi) || ambush_active() ? ARENA_TITLE : ARENA_OFF, B.t); break;
+	case B_TALK: boss_stage_frame(guardian_battle_body(B.g.navi) || ambush_active() || caller_here() ? ARENA_TITLE : ARENA_OFF, B.t); break;
 	case B_AFTER: boss_stage_frame(ARENA_AFTER, B.t); break;
 	case B_LAST_WORD: boss_stage_frame(ARENA_AFTER, SEAL_SILENCE); break;
 	case B_LOGOUT: boss_stage_frame(ARENA_FALL, B.t); break;
@@ -478,6 +483,7 @@ void boss_update(void) {
 		if (!chat_done()) break;
 		fight_begin();
 		B.form = B.hp = B.max = B.g_hp = B.g_max = 0;
+		B.tengu = false;
 		to(B_FIGHT);
 		break;
 	case B_FIGHT:
@@ -547,7 +553,10 @@ void boss_battle_frame(void) {
 			mine = true;
 			B.hp = hp;
 			B.max = max;
-			if (hp > 0) B.form = emu_read8(BN6_BATTLE_FORM);
+			if (hp > 0) {
+				B.form = emu_read8(BN6_BATTLE_FORM);
+				B.tengu = B.form == BN6_FORM_PROXY && !emu_read8(BN6_SOULS + BN6_SOUL_ID);
+			}
 		} else if (side == 1 && max >= B.g_max) {
 			if (copied_hp(o, hp, max)) hp = max = B.fought_hp;
 			B.g_hp = hp;
@@ -561,6 +570,12 @@ const Encounter *boss_battle(int *hp) {
 	return &B.fought;
 }
 
+/* The battle's end for his record: the winner's HP of its max */
+static void remember(int result, int hp, int max) {
+	RivalEnd end = { B.tengu ? RIVAL_FORM_TENGU : B.form, hp, max };
+	rival_result(B.foe, result, &end, profile.runs + 1);
+}
+
 void boss_battle_over(bool won) {
 	if (B.state != B_FIGHT) return;
 	if (!won) {
@@ -569,7 +584,7 @@ void boss_battle_over(bool won) {
 		return;
 	}
 	friends_result(B.foe, B.practice_version, RIVAL_MEGAMAN_WON);
-	rival_result(B.foe, RIVAL_MEGAMAN_WON, &(RivalEnd){ B.form, B.hp, B.max }, profile.runs + 1);
+	remember(RIVAL_MEGAMAN_WON, B.hp, B.max);
 	achievements_refresh(false);
 	/* Only super bosses still require a win for each Lab copy. */
 	int beaten = B.fought.nfoes ? B.fought.foes[0].version : -1;
@@ -585,8 +600,9 @@ void boss_battle_over(bool won) {
 
 void boss_lost(void) {
 	if (B.state != B_FIGHT) return;
+	caller_lost();
 	friends_result(B.foe, B.practice_version, RIVAL_NAVI_WON);
-	rival_result(B.foe, RIVAL_NAVI_WON, &(RivalEnd){ B.form, B.g_hp, B.g_max }, profile.runs + 1);
+	remember(RIVAL_NAVI_WON, B.g_hp, B.g_max);
 }
 
 int boss_foe(void) { return B.foe; }
@@ -650,6 +666,8 @@ void boss_describe(FILE *f) {
 	bool taken = B.state >= B_OPEN || flag_get(LAYER_REWARD_TAKEN_FLAG);
 	fprintf(f, "version %d\nknown %s\ndata %s\n", B.g.version, guardian_known(B.g.navi) ? "yes" : "no",
 		taken ? "taken" : B.state != B_REWARD ? "hidden" : boss_reward_fresh() ? "fresh" : "waiting");
+	/* (MegaMan's form as his record keeps it from their last battle: rivals.h) */
+	fprintf(f, "guardianform %d\n", rival(B.foe)->form);
 	if (B.state == B_FIGHT) fprintf(f, "guardianhp %d\n", B.fought_hp);
 	/* (the version he is fought at and the party he is scaled for: a party's the solo's version, issue #754) */
 	if (B.state == B_FIGHT && B.fought.nfoes) fprintf(f, "guardianfought version %d party %d\n", B.fought.foes[0].version, B.party);

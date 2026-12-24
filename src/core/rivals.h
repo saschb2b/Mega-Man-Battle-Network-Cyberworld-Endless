@@ -20,10 +20,15 @@ enum { RIVAL_NONE, RIVAL_MEGAMAN_WON, RIVAL_NAVI_WON };
  * this; 0 not known: a record from before they were kept) */
 #define RIVAL_LEFT_FULL 64
 
+/* TenguCross in a record: BN6_BATTLE_FORM's 8 is the Souls' proxy's too,
+ * and a record that says 8 (all of them, once) may be a Soul's */
+#define RIVAL_FORM_TENGU 0x20
+
 typedef struct {
 	int met, megaman_won, navi_won;
 	int last;        /* RIVAL_*: how their last battle ended, */
-	uint8_t form;    /* ... MegaMan's form in it (BN6_BATTLE_FORM: a Cross 1-5, Beast Out 11 and up), 0 none, */
+	uint8_t form;    /* ... MegaMan's form in it (BN6_BATTLE_FORM: a Cross 1-10, Beast Out 11 and up; 8 a Soul,
+	                  * RIVAL_FORM_TENGU for TenguCross), 0 none, */
 	uint8_t left;    /* ... the winner's HP left (RIVAL_LEFT_FULL), */
 	uint16_t run;    /* ... and the run it was fought in, profile.runs + 1; 0 not known */
 } Rival;

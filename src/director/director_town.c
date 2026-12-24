@@ -310,6 +310,7 @@ void home_update(void) {
 	home_talk();
 	home_saves();
 	if (camp_tonight()) return;
+	home_calls_frame();
 	link_portal();
 	portal_taken();
 	leave_home_frame();

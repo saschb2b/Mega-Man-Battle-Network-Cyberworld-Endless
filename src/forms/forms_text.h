@@ -6,6 +6,7 @@
 #ifndef CW_FORMS_TEXT_H
 #define CW_FORMS_TEXT_H
 
+#include <stdbool.h>
 #include <stddef.h>
 
 #include "forms_screen.h"
@@ -27,8 +28,9 @@ const char *forms_word(FormsWord w);
 
 /* "3/5": CROSSSELECT's rows filled */
 void forms_count_words(char *out, size_t n, int five);
-/* The box on a Cross: its name and weakness, then what it does more ("Fire chips +50, Buster +1") */
-void forms_cross_words(char *out, size_t n, const char *name, const char *weak, const char *strong);
+/* The box on a Cross, two lines: what it does more ("Fire chips +50, Buster +1"), then its weakness, on the
+ * same line's end where the first takes more than one (`runs_on`). Its name is its row's */
+void forms_cross_words(char *out, size_t n, const char *weak, const char *strong, bool runs_on);
 /* ... on a Cross taken up, the cursor on the other side: what A does there */
 void forms_taken_words(char *out, size_t n, const char *taken, const char *there);
 /* ... on a Soul: its name and the chip it takes */

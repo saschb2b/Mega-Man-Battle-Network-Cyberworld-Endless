@@ -3,7 +3,7 @@ type: Design
 title: "The structure"
 description: "The progression structure: depth decides difficulty, the short and endless nets, per-act HP and damage targets, how battles, BN5's records, areas and guardians are chosen, the battle floor, growth, risk the player chooses, the Cybeast, later cycles."
 tags: [game, progression]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:06:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T00:57:51Z }
 ---
 
 # The structure
@@ -249,7 +249,10 @@ when none does, from all Navis in the band; only then the pool's nearest.
 Acts 1-3 fight V1, acts 4-6 EX where it fits and V1 otherwise. Act 1 meets
 BlastMan, DiveMan or SpoutMan, alike, and a new run from the title draws
 the next seed's run where its act 1 guardian is the last run's (the
-profile keeps it). A later act draws again where it met an earlier act's
+profile keeps it). Act 2 meets HeatMan, SpoutMan and CircusMan at their own
+HP, and SlashMan, TenguMan and JudgeMan, 800 at V1, at its band's top, 700
+(`pacing_guardian_hp`; on later cycles and in every other act a guardian of
+BN6's has his own HP). A later act draws again where it met an earlier act's
 guardian and another fits (SpoutMan lies in both of the first two bands).
 Colonel appears from act 4 on. Over 500
 drawn runs every guardian lies in its act's band (`build.py pacing`).

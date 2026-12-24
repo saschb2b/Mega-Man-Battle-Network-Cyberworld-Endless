@@ -3,7 +3,7 @@ type: Design
 title: "SciLab's keynote"
 description: "The show that introduces what the game adds to BN6's PET (`src/director/keynote_show.c`): a mail from SciLab once MegaMan is out on the Net, a hall of our own played by BN6's own characters, who gets it and how often, its scenes, and how the run is kept meanwhile."
 tags: [game, pet, home, onboarding]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T14:01:47Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:20:00Z }
 sources:
   - resource: src/director/keynote_show.h
   - resource: src/director/keynote_script.c
@@ -34,7 +34,7 @@ the title, whatever he had to say there is said, and for 40 frames nothing
 else goes on. Then the PET rings in BN6's own box ("\*beep beep!\*", its
 effect and its sound), MegaMan says who wrote, and the capsule offers it:
 NEW MAIL, The new PET, WATCH on its button. The mail is a week old, he
-adds. A new player has just seen Dad up all night with
+adds, and SciLab still had their old address. A new player has just seen Dad up all night with
 [a copied Net](base-camp.md), so the show has to be from before it.
 
 | | |

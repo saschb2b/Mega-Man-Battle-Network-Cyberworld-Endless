@@ -115,6 +115,7 @@ static void souls_window(int x, int y, const FormsView *v) {
 static void info(int x, int y, const FormsView *v) {
 	SDL_Rect r = look_info(x + FIVE_X, y + INFO_Y, W - 2 * FIVE_X, INFO_H, forms_word(FT_INFORMATION));
 	fill_rect(r.x + 1, r.y + 1, r.w - 2, r.h - 1, LOOK_PAGE);
+	LookLines at = { r.x + 4, r.y + 1, r.w - 8, 0, 2, LOOK_INK, LOOK_INK_SHADE };
 	char s[160];
 	snprintf(s, sizeof s, "%s", forms_word(FT_NONE));
 	if (v->page == FORMS_PAGE_SOULS && v->run.n_souls) {
@@ -124,9 +125,8 @@ static void info(int x, int y, const FormsView *v) {
 		const FormsCross *c = &v->run.crosses[v->col[v->side][v->row]];
 		if (v->taken_side >= 0 && v->taken_side != v->side)
 			forms_taken_words(s, sizeof s, v->run.crosses[v->col[v->taken_side][v->taken_row]].name, c->name);
-		else forms_cross_words(s, sizeof s, c->name, c->weak, c->strong);
+		else forms_cross_words(s, sizeof s, c->weak, c->strong, c->strong && look_wrapped_lines(c->strong, at.w) > 1);
 	}
-	LookLines at = { r.x + 5, r.y + 1, r.w - 10, 0, 2, LOOK_INK, LOOK_INK_SHADE };
 	look_wrapped_from(s, &at);
 }
 

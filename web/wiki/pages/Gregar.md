@@ -10,7 +10,7 @@ infobox:
   Kind: Super boss
   Game: Battle Network 6
   ROM needed: BN6's alone (Cybeast Gregar)
-  Card: It copies everything
+  Card: The beast within
   Waits in: The endless net's [[Nest]], layer 19 and every nineteenth after
   Arena: Seven panels by seven, where the layer has room
   HP:

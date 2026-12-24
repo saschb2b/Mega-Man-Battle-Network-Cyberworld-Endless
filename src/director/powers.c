@@ -38,15 +38,18 @@ static const struct { int navi, flag; const char *name, *weak, *strong, *navis; 
 	 * DustCross's Cursor, data.c's bits; their strengths Gregar's chips'
 	 * bonuses by form, 0x0800EF34: Wind chips +10 in TenguCross, Breaker
 	 * chips +10 in GroundCross, the chip classes 8 and 9 that Falzar's
-	 * own Cross tutorials name, assumed; none for the other three, whose
-	 * gifts are their charged shots and passives, not yet put in words.
+	 * own Cross tutorials name, assumed; the other three's as seen in
+	 * Gregar's battles: an Aqua chip gives SpoutCross 5% of its max HP
+	 * back, an Aqua chip charged in it and a Wood chip in TomahawkCross
+	 * do twice as much, and DustCross's button on the Custom screen drops
+	 * the chips picked and draws as many, once a turn.
 	 * TenguCross stands on form 8, the Souls' proxy's too: soulproxy.c
 	 * gives the form to whichever is chosen, never both in one battle) */
-	{ 6, BN6_FLAG_SPOUT_CROSS, "SpoutCross", "Elec", NULL },
-	{ 7, BN6_FLAG_SPOUT_CROSS + 1, "TomahawkCross", "Fire", NULL },
+	{ 6, BN6_FLAG_SPOUT_CROSS, "SpoutCross", "Elec", "Aqua chips heal, charged 2x" },
+	{ 7, BN6_FLAG_SPOUT_CROSS + 1, "TomahawkCross", "Fire", "Charged Wood chips do 2x" },
 	{ 8, BN6_FLAG_SPOUT_CROSS + 2, "TenguCross", "Sword", "Wind chips +10" },
 	{ 9, BN6_FLAG_SPOUT_CROSS + 3, "GroundCross", "Cursor", "Breaker chips +10" },
-	{ 10, BN6_FLAG_SPOUT_CROSS + 4, "DustCross", "Cursor", NULL },
+	{ 10, BN6_FLAG_SPOUT_CROSS + 4, "DustCross", "Cursor", "Trade picked chips for new" },
 };
 
 /* Whether the run has beaten `navi` as an earlier act's guardian (its

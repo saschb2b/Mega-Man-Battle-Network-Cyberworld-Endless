@@ -84,7 +84,7 @@ void cinema_input(int mode) {
 int cinema_input_mode(void) { return C.input; }
 void cinema_walk(uint32_t keys) { C.walk = keys; }
 void cinema_letterbox(bool on) { C.bars = on; }
-bool cinema_bars(void) { return C.bars || C.bar > 0; }
+bool cinema_staged(void) { return C.bars || C.bar > 0 || C.input == CINEMA_HOLD; }
 void cinema_whiteout(int in, int hold, int out) { C.white_t = 0; C.white_in = in; C.white_hold = hold; C.white_out = out; }
 void cinema_shake(int frames, int amplitude) { C.shake = frames; C.shake_amp = amplitude; }
 bool cinema_busy(void) { return C.card != CARD_NONE; }

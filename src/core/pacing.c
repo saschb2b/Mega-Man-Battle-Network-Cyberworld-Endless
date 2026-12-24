@@ -130,8 +130,16 @@ void pacing_guardian_band(int act, int *lo, int *hi) {
 	*hi = band[act][1];
 }
 
+int pacing_guardian_hp(int navi, int act, int loop, int version, int hp) {
+	bool held = navi == 3 || navi == 8 || navi == 15;   /* SlashMan, TenguMan, JudgeMan */
+	if (!held || act != 1 || loop > 0 || version != 0) return hp;
+	int lo, hi;
+	pacing_guardian_band(act, &lo, &hi);
+	return hp > hi ? hi : hp;
+}
+
 static int miss_at(int navi, int act, int version, int (*hp)(int, int)) {
-	int h = hp(navi, version), lo, hi;
+	int h = pacing_guardian_hp(navi, act, 0, version, hp(navi, version)), lo, hi;
 	if (h < 0) return 100000;
 	pacing_guardian_band(act, &lo, &hi);
 	return h < lo ? lo - h : h > hi ? h - hi : 0;

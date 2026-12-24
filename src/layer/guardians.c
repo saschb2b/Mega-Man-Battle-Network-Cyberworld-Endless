@@ -39,7 +39,7 @@ static const Guardian guardians[] = {
 	 * and cloaked sprite, and the Cybeast, its face and its beast on the
 	 * map; their poses super_body's */
 	[19] = { "Bass", "The Strongest Navi", 0x5B, -1, 232, 176, 40 },
-	[20] = { "Gregar", "It copies everything", 0x58, -1, 248, 128, 40 },
+	[20] = { "Gregar", "The beast within", 0x58, -1, 248, 128, 40 },
 	/* BN5's last boss, Nebula Grey. His battle body rises out of the flame (boss_actor.c). */
 	[22] = { "NebulaGrey", "Darkness of Nebula", GUARDIAN_NO_MUGSHOT, -1, 120, 112, 136 },
 	/* BN5's DarkMegaMan, mission 4's Darkloid (guardians.h GUARDIAN_DARKMEGA): no overworld sprite of his read yet */
@@ -307,7 +307,7 @@ const char *guardian_area_motto(int biome) {
 		[BIOME_CENTRAL] = "Where every Net path begins", [BIOME_SEASIDE] = "Currents of the aquarium Net",
 		[BIOME_SKY] = "Above the clouds of data", [BIOME_GREEN] = "Wild data, overgrown",
 		[BIOME_GRAVEYARD] = "Where deleted data rests", [BIOME_UNDERNET] = "The lawless depths",
-		[BIOME_SECRET] = "Where the strongest wait", [BIOME_NEST] = "Lair of the Cybeasts",
+		[BIOME_SECRET] = "Where the strongest wait", [BIOME_NEST] = "What it keeps at the bottom",
 		[BIOME_COMP] = "Circuits of a home comp", [BIOME_HOMEPAGE] = "The aquarium's own homepage",
 		[BIOME_COMP_B] = "Deep in the lab's machines",
 		[BIOME_ROBOT_COMP] = "The city's robots run here", [BIOME_AQUARIUM_COMP] = "Mazes of water and light",

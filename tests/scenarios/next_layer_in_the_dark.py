@@ -10,6 +10,8 @@ as MegaMan gets there, not once he has walked off."""
 
 RUN = 'CYBERWORLD_STATE_POS=1 --scene emu --dev quiet'
 MIDDLE = f'{RUN} --seed 3 --run-depth 2'      # an act's middle layer
+TOLD = MIDDLE.replace('quiet', 'quiet,story=99')   # the same in a run that tells the story (docs/game/unknown-caller.md)
+KNOWN = TOLD.replace('99', f'99,storytold={1 << 22}')   # ... and in one that knows whose light it is (camp.h's CAMP_DOOR)
 RACED = f'{RUN} --seed 3 --run-depth 1'       # the one before it, whose exit leads to Chaud's first call
 # (act 2's first layer: its exit pad forks; Liberation and the Glitch layer off, so its second row is the Undernet's)
 FORK = f'{RUN} --seed 4 --run-depth 4 --setup endless,0,0,0,0,5'
@@ -41,6 +43,35 @@ MANY = {
         ('expect', 'layer=2'),
         *IN_THE_DARK,
         ('expect', 'layer=3'),
+        *ARRIVED,
+        ('expect', 'layer=3'),
+    ]),
+    'a-light-on-the-pad': dict(NEEDS=('bn4', 'bn5'), START=TOLD, STEPS=ARRIVE + [
+        ('do', 'by exit'),
+        ('repeat', 'wait 1', 'leaving!=no', 30),
+        ('expect', 'padlight=none'),
+        ('repeat', 'wait 1', 'padlight=comes', 60),
+        ('expect', 'leaving=fade'),
+        ('expect', 'fade<100%'),
+        ('repeat', 'wait 1', 'padlight=there', 60),
+        ('expect', 'leaving=fade'),
+        ('repeat', 'wait 2', 'leaving=made', 60),
+        ('expect', 'padlight=there'),        # (it stands in the dark the next layer is made in)
+        ('repeat', 'wait 1', 'padlight=drops', 60),
+        ('expect', 'fade=100%'),
+        ('repeat', 'wait 1', 'fade<100%', 60),
+        ('expect', 'padlight=none'),         # (and is gone before he is seen again)
+        *ARRIVED,
+        ('expect', 'layer=3'),
+    ]),
+    'the-light-in-time': dict(NEEDS=('bn4', 'bn5'), START=KNOWN, STEPS=ARRIVE + [
+        ('do', 'by exit'),
+        ('repeat', 'wait 1', 'leaving!=no', 30),
+        ('repeat', 'wait 1', 'padlight=comes', 3),
+        ('repeat', 'wait 1', 'padlight=there', 11),
+        ('expect', 'fade<100%'),
+        *IN_THE_DARK,
+        ('expect', 'padlight=there'),
         *ARRIVED,
         ('expect', 'layer=3'),
     ]),

@@ -13,14 +13,17 @@ Lan's friends come along.
   Dad. Now you see his night at SciLab. The Net does something it
   shouldn't, and at six in the morning he calls Lan out of bed. You're
   back in his lab when you come home between dives, and after MegaMan's
-  first deletion. If you've played before, you get the opening once, as a
-  look back. START skips it.
+  first deletion. Not everything you see is talked about, so keep your
+  eyes open. If you've played before, you get the opening once, as a look
+  back. START skips it.
 - **The Short Net's end.** It closes with a scene now, your results in the
   middle of it, and you'll see why there's an Endless Net under it. It
   plays after every Short Net you win, so you haven't missed it.
 - **The other MegaMan.** He remembers you now. He waits on the layer your
   last Endless Net run was lost on, and whether you send him HP or not, a
-  run can bring him home. Dad will tell you where to look.
+  run can bring him home. Dad will tell you where to look. Once he lives at
+  the lab the story goes on, an evening a run. Somebody keeps calling, and
+  one day it stands at the end of an act and waits for you.
 - **Jacking in.** MegaMan rides the line into the Net, takes shape and
   dives past the areas your run has won.
 - **Lan's friends.** Mayl writes to Lan after a guardian fight. Meet her at
@@ -206,10 +209,26 @@ Lan's friends come along.
   again. Since 0.29.0 it knew only one.
 - **Nobody blinks.** When somebody on the Net started to talk, MegaMan and
   his HP were gone for one frame. They stay now.
+- **The other MegaMan's blue face.** On some maps the face in his box went
+  back and forth between his blue and MegaMan's own colours while you read.
+  It stays blue now.
 - **R at every corner of the PC.** At one end of Lan's desk R did nothing.
   He takes the step to his PC and jacks in from there, too.
 - **The PSP's chat box in town.** It went orange in the evening and dark
   blue at night along with the street. It stays white at any hour now.
+- **EraseMan's ghosts.** The Navi in a Glitch layer turns into another one
+  mid-battle. When he stopped being EraseMan, the ghosts kept coming. They
+  stop with him now.
+- **An S in the Graveyard.** The Graveyard mixed up the time and Busting
+  LV of the battle you had just won there. Every win counted for Honor
+  Roll's level 9, and an S never earned Top marks. Both are right now.
+- **Act 2's guardians.** On the first Net, act 2 was HeatMan, SpoutMan or
+  CircusMan nearly every time. SlashMan, TenguMan and JudgeMan guard it
+  now, too, with 700 HP.
+- **What a Cross is good for.** The setup, Forms and Dad's mail had no
+  word on SpoutCross, TomahawkCross and DustCross beyond their weakness.
+  They tell you now. And a guardian you beat in one of Falzar's Crosses
+  remembers it: "Your DustCross won't work twice!"
 
 ## 0.29.2 (2026-12-21)
 

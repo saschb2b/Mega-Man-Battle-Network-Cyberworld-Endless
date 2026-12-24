@@ -3,7 +3,7 @@ type: Process
 title: "The voice review"
 description: "The voice review (issue #135): `tools/voice_catalog.py` reads every line of the words files into `docs/voice/catalog.json`, the owner judges them on the review dashboard, whose db keeps verdicts and directions, and a voice pass applies them."
 tags: [voice]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:36:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T22:00:00Z }
 ---
 # The voice review
 
@@ -49,7 +49,8 @@ line is one line of the diff. A line holds:
   file's own (`DOMAINS` and `OVERRIDES` in the tool). `@E` marks the
   [other MegaMan](../game/progression/structure.md#the-last-command).
   He speaks in MegaMan's voice and has his own portrait treatment. `@V` is
-  [whoever has his words](../game/both-of-them.md#the-voice) once he's home.
+  [whoever has his words](../game/both-of-them.md#the-voice) once he's home,
+  a small light for a face [at the lab](../game/unknown.md#no-face).
   **`pages`** is the box
   as the game wraps it: twenty characters a line, three lines a page,
   pages spread as src/layer/text.c's `wrap()` spreads them; a placeholder

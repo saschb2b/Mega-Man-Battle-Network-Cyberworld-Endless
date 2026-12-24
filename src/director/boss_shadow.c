@@ -41,7 +41,7 @@ int ambush_resume(int navi) {
 
 static bool waiting(void) {
 	int navi = D.objs.guardian.navi;
-	return D.echo.rescue.stage == RESCUE_TAKEN && run.depth >= profile_loss().depth + 2 &&
+	return D.echo.rescue.stage == RESCUE_TAKEN && !caller_here() && run.depth >= profile_loss().depth + 2 &&
 		run.mode == RUN_ENDLESS && run.side_kind == LAYER_NORMAL && !layer.dark &&
 		run.biome != BIOME_NEST && navi && !super_grand(navi) && !guardian_legend(navi);
 }
@@ -73,7 +73,7 @@ int ambush_hp(int scheduled) {
 	if (!A.active) return scheduled;
 	if (A.dark) {
 		const GuardianStage *g = &D.objs.guardian;
-		int hp = guardian_moved(g->navi) ? xguardian_hp_fought(g->navi, g->version, run.depth) : navi_hp(g->navi, g->version);
+		int hp = guardian_moved(g->navi) ? xguardian_hp_fought(g->navi, g->version, run.depth) : navi_hp_fought(g->navi, g->version, run.depth);
 		scheduled = pacing_clock_hp(hp, run.clock);
 	}
 	int base = profile_loss().max > scheduled ? profile_loss().max : scheduled;

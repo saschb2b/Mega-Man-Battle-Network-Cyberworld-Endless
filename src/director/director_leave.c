@@ -54,7 +54,7 @@ void leave_unwatched(bool on) { W.unwatched = on; }
 
 void leave_describe(FILE *f) {
 	const char *way = leave_homeward() ? "home" : W.how ? "fade" : D.warping || D.portal_taken ? "made" : "no";
-	fprintf(f, "leaving %s\nfade %d%%\n", way, emu_read16(BN6_FADE_LEVEL) * 100 / 0x100);
+	fprintf(f, "leaving %s\nfade %d%%\npadlight %s\n", way, emu_read16(BN6_FADE_LEVEL) * 100 / 0x100, leave_light_is());
 }
 
 bool leave_homeward(void) { return W.how == LEAVE_PAD && (home_due() || run.side_kind == LAYER_BACK); }
@@ -62,6 +62,7 @@ bool leave_homeward(void) { return W.how == LEAVE_PAD && (home_due() || run.side
 /* The warp begins: nothing of the engine's over it */
 static void begin(int how, int to) {
 	leave_forget();
+	leave_light(how == LEAVE_PAD || how == LEAVE_SIDE);
 	W.how = how;
 	W.to = to;
 	D.warping = !D.town;
@@ -123,6 +124,7 @@ static void run_left(void) {
 	if (run.side_kind == LAYER_NORMAL && lib_route_found()) run_route_keep(run.depth);
 	/* (the act's dark layer left: its choice spent; a route its board kept is marked for the fork at home) */
 	if (run.side_kind == LAYER_NORMAL && layer_in_act(run.depth) == 1) run.dark_taken = lib_route_hidden() ? RUN_ROUTE_MISSED : 0;
+	camp_story_left();
 	runlog_layer_left(D.battles, D.objs.guardian.navi);
 }
 

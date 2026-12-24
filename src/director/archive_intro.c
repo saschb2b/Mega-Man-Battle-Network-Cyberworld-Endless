@@ -39,6 +39,15 @@ bool home_archive_greet(bool taught) {
 	return greeting;
 }
 
+bool home_archive_tells(void) {
+	bool asks = camp_story_noted(NOTE_GIFT) && camp_story_noted(NOTE_THANKED), knows = camp_story_noted(NOTE_FILED);
+	int note = knows ? NOTE_FETCHED : NOTE_FILED;
+	if (!camp_story_on() || !(knows ? camp_story_told(CAMP_DREW) : asks) || camp_story_noted(note)) return false;
+	if (!talk_start(knows ? home_fetched_words : home_filed_words, FACE_PROG)) return false;
+	camp_story_note(note);
+	return true;
+}
+
 void home_archive_end_pan(void) {
 	if (!greeting) return;
 	camera_focus(0, 0, 0);
