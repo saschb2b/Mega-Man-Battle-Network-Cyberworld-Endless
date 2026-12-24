@@ -10,7 +10,8 @@
 
 /* His offer: the BtlrCard first where the profile holds none (BN6's own
  * key item, Mettaur's and Gunner's data on it), his rules then said in
- * full; his first pair, the stake, a question that starts on No, and on
+ * full, in short to a player whose own waits at home on the week's dive;
+ * his first pair, the stake, a question that starts on No, and on
  * Yes the stake taken and `flag` set (not enough zenny: he says so).
  * BATTLER_TOLD_FLAG set, a later talk is his pair and the question; once
  * BATTLER_DONE_FLAG is set, his word that the series is over. */
@@ -21,6 +22,7 @@ typedef struct {
 	bool card;           /* the profile holds the BtlrCard */
 	int face;            /* his own Mr.Prog's mugshot (battler_sprite: BN6's face for a Navi of list 6 is his sprite's) */
 	bool dive;           /* on the week's dive: the card he gives goes with it */
+	bool home;           /* ... and the player's own waits at home, with its den */
 } BattlerOffer;
 int ta_battler(TextArchive *t, const BattlerOffer *b);
 

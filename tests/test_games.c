@@ -1,6 +1,6 @@
 /* The areas' games (net_games.h): the layers that play one, and where a
- * layer's lookouts, its vegetables and its steel cubes stand. See
- * docs/game/field-games.md. */
+ * layer's lookouts, its vegetables, its steel cubes, and Sky's rounds,
+ * batteries and switches stand. See docs/game/field-games.md. */
 #include "test_games.h"
 
 #include <stdio.h>
@@ -10,6 +10,7 @@
 #include "cross_tricks.h"
 #include "game.h"
 #include "map_bodies.h"
+#include "net_blackout.h"
 #include "net_firestorm.h"
 #include "net_games.h"
 #include "net_gen.h"
@@ -28,7 +29,7 @@ static void chosen(bool *weekly) {
 	run.seed = 0x5EED;
 	for (int d = 1; d <= CYCLE_LAYERS; ++d) {
 		int biome = biome_for_depth(d), want = is_boss_depth(d) ? GAME_NONE : biome == BIOME_UNDERNET ? GAME_LOOKOUTS :
-			biome == BIOME_GREEN || biome == BIOME_GREEN_HP ? GAME_KITCHEN : biome == BIOME_ROBOT_COMP ? GAME_FIRESTORM : GAME_NONE;
+			biome == BIOME_GREEN || biome == BIOME_GREEN_HP ? GAME_KITCHEN : biome == BIOME_ROBOT_COMP ? GAME_FIRESTORM : biome == BIOME_SKY ? GAME_BLACKOUT : GAME_NONE;
 		CHECK(layer_game(d, biome, LAYER_NORMAL) == want, "layer %d plays %s", d, layer_game_name(layer_game(d, biome, LAYER_NORMAL)));
 	}
 	CHECK(layer_game(5, BIOME_UNDERNET, LAYER_UNDERNET) == GAME_LOOKOUTS, "a fork's Undernet has its lookouts");
@@ -275,6 +276,110 @@ static void cubes(const LayerKit *kit) {
 	CHECK(stand * 3 >= full * 2, "%d cubes stand of %d", stand, full);
 }
 
+/* ---- the rounds, and what is left in the dark ---- */
+
+/* (no panel of a round is within one of (x, y)) */
+static bool off_rounds(int x, int y, int before) {
+	uint8_t at[ROUND_PANELS][2];
+	for (int i = 0; i < before && layer.game.spot[i].what == SKY_ROUND; ++i)
+		for (int n = layer_round_panels(&layer.game.spot[i], at); n-- > 0;)
+			if (apart(at[n][0], at[n][1], x, y) < 2) return false;
+	return true;
+}
+
+static void patrol(int i, unsigned seed, int depth) {
+	const GameSpot *p = &layer.game.spot[i];
+	static uint8_t his[MAP_H][MAP_W];
+	uint8_t at[ROUND_PANELS][2];
+	RoundLeg leg[4];
+	int n = layer_round_panels(p, at), legs = layer_round_legs(p, leg), x = p->x, y = p->y;
+	for (int k = 0; k < legs; ++k) {
+		x += step[leg[k].dir][0] * leg[k].panels;
+		y += step[leg[k].dir][1] * leg[k].panels;
+	}
+	CHECK(n >= 3 && x == p->x && y == p->y, "seed %u, layer %d: round %d of %d panels ends at %d %d", seed, depth, i, n, x, y);
+	memset(his, 0, sizeof his);
+	for (int k = 0; k < n; ++k) {
+		x = at[k][0];
+		y = at[k][1];
+		his[y][x] = 1;
+		CHECK(layer.cell[y][x] == C_PATH && layer.level[y][x] == layer.level[p->y][p->x] && walk[y][x] >= QUIET,
+			"seed %u, layer %d: round %d goes over no floor, another height or the arrival", seed, depth, i);
+		CHECK(off_rounds(x, y, i), "seed %u, layer %d: round %d beside another", seed, depth, i);
+		for (int o = 0; o < layer.nobj; ++o) CHECK((int)layer.obj[o].x != x || (int)layer.obj[o].y != y, "seed %u, layer %d: round %d over object %d", seed, depth, i, o);
+	}
+	/* (where he goes along with the way there is floor beside him to let him by) */
+	for (int k = 0; k + 1 < n; ++k) {
+		int ax = at[k][0], ay = at[k][1], bx = at[k + 1][0], by = at[k + 1][1], sides = 0;
+		if (ng_way_band[ay][ax] != 2 || ng_way_band[by][bx] != 2) continue;
+		for (int s = -1; s <= 1; s += 2) {
+			int dx = (by - ay) * s, dy = (bx - ax) * s;
+			sides += layer.cell[ay + dy][ax + dx] == C_PATH && layer.cell[by + dy][bx + dx] == C_PATH && !his[ay + dy][ax + dx] && !his[by + dy][bx + dx];
+		}
+		CHECK(sides, "seed %u, layer %d: round %d fills the way at %d %d", seed, depth, i, ax, ay);
+	}
+}
+
+static void lit(int i, unsigned seed, int depth) {
+	const GameSpot *p = &layer.game.spot[i];
+	const char *name = p->what == SKY_BATTERY ? "battery" : "switch";
+	CHECK(layer.cell[p->y][p->x] == C_PATH && walk[p->y][p->x] >= QUIET, "seed %u, layer %d: %s %d is over no floor or at the arrival", seed, depth, name, i);
+	CHECK(off_rounds(p->x, p->y, i), "seed %u, layer %d: %s %d on a round", seed, depth, name, i);
+	for (int k = 0; k < layer.nobj; ++k)
+		CHECK(apart(p->x, p->y, (int)layer.obj[k].x, (int)layer.obj[k].y) > 1, "seed %u, layer %d: %s %d beside object %d", seed, depth, name, i, k);
+}
+
+/* (the map's build keeps every panel of a round) */
+static void rounds_kept(void) {
+	static uint8_t keep[MAP_H][MAP_W];
+	uint8_t at[ROUND_PANELS][2];
+	memset(keep, 0, sizeof keep);
+	layer_keep_game(keep);
+	for (int i = 0; i < layer.game.n && layer.game.spot[i].what == SKY_ROUND; ++i)
+		for (int n = layer_round_panels(&layer.game.spot[i], at); n-- > 0;) CHECK(keep[at[n][1]][at[n][0]], "a round's panel may lose its floor");
+}
+
+static void rounds(const LayerKit *kit) {
+	static Layer with;
+	int walkers = 0, layers = 0, dark = 0, few = 0;
+	for (unsigned s = 1; s <= 2 * SEEDS; ++s) {
+		static const struct { int depth, kind; } on[] = { { 4, LAYER_NORMAL }, { 5, LAYER_NORMAL }, { 27, LAYER_NORMAL }, { 7, LAYER_BACK } };
+		memset(&run, 0, sizeof run);
+		run.seed = s * 2654435761u;
+		for (int k = 0; k < 4; ++k) {
+			int depth = on[k].depth, has[3] = { 0 };
+			uint32_t seed = run.seed ^ (uint32_t)depth;
+			layer_generate(seed, depth, BIOME_SKY, on[k].kind, kit);
+			CHECK(layer.game.kind == GAME_BLACKOUT && layer.game.level == (depth != 4), "seed %u, layer %d: %s", s, depth, layer_game_name(layer.game.kind));
+			CHECK(layer_holds(seed, depth, BIOME_SKY, on[k].kind) & (layer.game.level ? HOLDS_BLACKOUT : HOLDS_PATROLS), "seed %u, layer %d: the fork reads no rounds", s, depth);
+			measure_walk();
+			for (int i = 0; i < layer.game.n; ++i) {
+				int what = layer.game.spot[i].what;
+				CHECK(i == 0 || what >= layer.game.spot[i - 1].what, "seed %u, layer %d: a round after what lies there", s, depth);
+				++has[what];
+				if (what == SKY_ROUND) patrol(i, s, depth);
+				else lit(i, s, depth);
+			}
+			rounds_kept();
+			CHECK(has[SKY_ROUND] >= 1 && has[SKY_ROUND] <= 3 + layer.game.level, "seed %u, layer %d: %d rounds", s, depth, has[SKY_ROUND]);
+			CHECK(layer.game.level ? has[SKY_BATTERY] >= 1 && has[SKY_BATTERY] <= 2 && has[SKY_SWITCH] <= 2 : !has[SKY_BATTERY] && !has[SKY_SWITCH],
+				"seed %u, layer %d: %d batteries and %d switches", s, depth, has[SKY_BATTERY], has[SKY_SWITCH]);
+			walkers += has[SKY_ROUND];
+			++layers;
+			dark += layer.game.level;
+			few += layer.game.level && (has[SKY_BATTERY] < 2 || !has[SKY_SWITCH]);
+			with = layer;
+			run.extras_off = 1 << EXTRA_GAMES;
+			layer_generate(seed, depth, BIOME_SKY, on[k].kind, kit);
+			run.extras_off = 0;
+			CHECK(!memcmp(with.cell, layer.cell, sizeof layer.cell) && with.nobj == layer.nobj && !memcmp(with.obj, layer.obj, (size_t)layer.nobj * sizeof *layer.obj),
+				"seed %u, layer %d: more than the rounds changed without them", s, depth);
+		}
+	}
+	CHECK(walkers >= layers * 3, "%d rounds on %d layers", walkers, layers);
+	CHECK(few * 20 < dark, "%d of %d dark layers short of a battery or without a switch", few, dark);
+}
+
 /* What MegaMan can touch from where he stands keeps its place among BN6's
  * bodies (his furthest spot is 8 ahead of him and 8 wide, and he runs 2 a
  * frame), what stands two panels off loses it. */
@@ -291,8 +396,8 @@ static void bodies(void) {
  * won from the last guardian alike, and a Soul run has none. */
 static void crosses(void) {
 	static const struct { int navi, game; const char *name; } has[] = {
-		{ 1, GAME_FIRESTORM, "HeatCross" }, { 3, GAME_KITCHEN, "SlashCross" }, { 4, GAME_LOOKOUTS, "EraseCross" },
-		{ 6, GAME_FIRESTORM, "SpoutCross" }, { 7, GAME_KITCHEN, "TomahawkCross" }, { 10, GAME_LOOKOUTS, "DustCross" },
+		{ 1, GAME_FIRESTORM, "HeatCross" }, { 2, GAME_BLACKOUT, "ElecCross" }, { 3, GAME_KITCHEN, "SlashCross" }, { 4, GAME_LOOKOUTS, "EraseCross" },
+		{ 6, GAME_FIRESTORM, "SpoutCross" }, { 7, GAME_KITCHEN, "TomahawkCross" }, { 8, GAME_BLACKOUT, "TenguCross" }, { 10, GAME_LOOKOUTS, "DustCross" },
 	};
 	memset(&run, 0, sizeof run);
 	run.depth = 4;
@@ -318,6 +423,7 @@ int test_games(const LayerKit *kit, bool *weekly) {
 	lookouts(kit);
 	kitchens(kit);
 	cubes(kit);
+	rounds(kit);
 	bodies();
 	run = before;
 	return failures;

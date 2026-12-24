@@ -7,6 +7,7 @@
 #include "backup.h"
 #include "game.h"
 #include "meta.h"
+#include "partner.h"
 #include "rivals.h"
 #include "run.h"
 #include "save.h"
@@ -68,11 +69,14 @@ void weekly_intro_mark(void) {
 
 bool weekly_intro_first(void) { return weekly_on() && !weekly_record()->intro_week; }
 
-bool weekly_told(void) { return weekly_record()->told != 0; }
+/* (what there is to say: 1 that the player's net waits, 2 their den too) */
+static uint8_t tells(void) { return partner_card() ? 2 : 1; }
+
+bool weekly_told(void) { return weekly_record()->told >= tells(); }
 
 void weekly_tell(void) {
 	if (weekly_told()) return;
-	W.told = 1;
+	W.told = tells();
 	record_write();
 }
 
@@ -124,6 +128,9 @@ static void standard_profile(void) {
 	p.duel_beat = 0;
 	p.duel_last = (DuelFinish){ 0 };
 	p.beast &= (uint8_t)~BEAST_OPEN;
+	/* (the Virus Den and its partners stay home: docs/game/virus-partner.md, Closed on a weekly dive) */
+	p.btlr_card = partner_card() || (p.btlr_card & BTLR_CARD_HOME) ? BTLR_CARD_HOME : 0;
+	p.btlr_data = 0;
 	p.last_lost_to = p.last_won = p.last_job = 0;
 	p.seeded_on = 0;
 	profile = p;

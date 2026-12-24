@@ -304,11 +304,13 @@ static void ids_set(const XNavi *n, const Game *g, uint8_t kind) {
 			end += rec.name_len[v];
 		} else if (!xv_failed() && xn_name(id & 0xFF, off, rec.name[v], rec.name_len[v]))
 			off += rec.name_len[v];
-		uint32_t from = g->rows - BUS + 2u * ENEMY_DROPS * f->names[v];
+		/* (BN5's ids past its rows, DarkMegaMan's and the Dark Soul's, have none: the bytes there are other data, 9216 zenny in them) */
+		bool none = g->bn5 && f->names[v] >= BN5_REWARD_ROW_COUNT;
+		uint32_t from = none ? 0 : g->rows - BUS + 2u * ENEMY_DROPS * f->names[v];
 		if (from + 2u * ENEMY_DROPS > ROM_SIZE) { xv_fail("its reward row %d", v); return; }
 		uint8_t row[2 * ENEMY_DROPS];
 		for (uint32_t k = 0; k < ENEMY_DROPS; ++k) {
-			uint16_t e = get16(g->rom + from + 2 * k);
+			uint16_t e = none ? REWARD_NONE : get16(g->rom + from + 2 * k);
 			rec.drops[v][k] = g->bn5 ? xchips_reward_bn6(e) : g->bn4 ? xchips_reward_bn4(e) : e;
 			put16(row + 2 * k, rec.drops[v][k]);
 		}

@@ -1274,6 +1274,7 @@ static uint32_t set_pieces_hash(uint32_t h) {
 		const GameSpot *p = &layer.game.spot[i];
 		h = mix(mix(mix(h, p->x), p->y), p->dir);
 		for (int d = 0; d < 4; ++d) h = mix(h, p->reach[d]);
+		if (p->what) h = mix(h, p->what);
 	}
 	return h;
 }
@@ -9966,6 +9967,10 @@ static void test_virus_partner(void) {
 	int chip = partner_current();
 	CHECK(chip == 768 && partner_next(1, 1, false) == 23 && partner_next(23, 1, true) == 0,
 	      "only recorded families and none");
+	profile.btlr_card |= BTLR_CARD_LENT;
+	CHECK(!partner_card() && !partner_current() && !partner_open(23) && !partner_next(0, 1, false), "a card lent for a dive opens no partner");
+	profile.btlr_card = BTLR_CARD_HELD;
+	CHECK(partner_card() && partner_current() == chip, "the player's own card opens them");
 	partner_battle(chip, 40, 0, 0, FEAT_WIN);
 	partner_battle(chip, 40, 2, 0, FEAT_WIN);
 	PartnerTrip *t = &partner_run()->family[1];

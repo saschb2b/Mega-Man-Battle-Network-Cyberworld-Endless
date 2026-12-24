@@ -16,6 +16,7 @@ enum {
 	GAME_LOOKOUTS,   /* the Undernet's: Navis on watch in place of random battles */
 	GAME_KITCHEN,    /* Green's: vegetables to cut in place of the Recovery Mr. Prog's patch */
 	GAME_FIRESTORM,  /* Robot Control's: fire over the floor and steel cubes to get behind */
+	GAME_BLACKOUT,   /* Sky's: Navis on their rounds in place of random battles, and then the power out */
 	GAME_KINDS
 };
 
@@ -25,13 +26,21 @@ enum {
 /* A piece of the game, on panel (x, y). A lookout's: the way he keeps
  * (DIR_*) and the panels he sees each way, 0 where he turns away from the
  * floor, GAME_BLIND where he never turns. A vegetable's: the side MegaMan
- * cuts it from. A cube's: the side behind it as its fire flies. */
-typedef struct { uint8_t x, y, dir, reach[4]; } GameSpot;
-typedef struct { int kind, n, level; GameSpot spot[GAME_SPOTS]; } LayerGame;   /* (level: how far it goes, net_games.c's game_level) */
+ * cuts it from. A cube's: the side behind it as its fire flies. A round's
+ * (net_blackout.h): the way he sets out from there, the panels he goes and,
+ * round a box, those of its other side and the way of it (0 panels: there
+ * and back). */
+typedef struct { uint8_t x, y, dir, reach[4], what; } GameSpot;
+/* `what` one of Sky's is: a Navi on his round, a cyberbattery, a floor switch */
+enum { SKY_ROUND, SKY_BATTERY, SKY_SWITCH };
+typedef struct { int kind, n, level; GameSpot spot[GAME_SPOTS]; } LayerGame;   /* (level: how far it goes, layer_game_level) */
 
 /* The game of a layer of kind `kind` (LAYER_*) in area `biome`, GAME_NONE
  * most often: nothing on an act's guardian's layer. */
 int layer_game(int depth, int biome, int kind);
+/* ... and how far it goes there: gentle (0) on an act's first layer, in
+ * full (1) on its second, on a risked one in its place and on a trip back */
+int layer_game_level(int depth, int kind);
 /* ... as the state's words and the atlas name it */
 const char *layer_game_name(int game);
 /* (dev: --dev game=K) game K on every layer that can hold it, -1 none anywhere, 0 the run's own */

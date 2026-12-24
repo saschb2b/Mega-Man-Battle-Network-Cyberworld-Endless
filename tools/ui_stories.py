@@ -123,7 +123,6 @@ def stories():
         Story('energy-converter', 'NetCafe · Energy Converter', shop['START'], 'convert~play', tab + cafe.CONVERT + [cafe.pick(1), cafe.PAIR], 12, 4),
         Story('cafe-shift', 'NetCafe · Cafe Shift', cafe.HOME, 'brew~step 1', cafe.SHIFT + ['press A; wait 24'], 12, 3),
         Story('den', 'Virus Den', den.HOME, 'screen=den', den.ENTER + ['press L; wait 36'], 12, 6),
-        Story('den-dive', "Virus Den · on the week's dive", week.DIVE, 'screen=den', week.ARRIVED + week.CARD + week.DEN, 12, 6),
         Story('school', 'Den · echo the call', games.SCHOOL, 'school~0 notes 2', games.OPEN, 10, 4),
         Story('duel', 'Rival encounter', duel.MANY['won']['START'], 'chat=open',
               ['wait 150; mash A 300; wait 20', ('repeat', 'mash A 60; wait 30', 'chat=closed'),

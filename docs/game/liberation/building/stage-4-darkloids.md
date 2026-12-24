@@ -3,7 +3,7 @@ type: Feature
 title: "Stage 4, as built: BN5's Darkloids"
 description: "Stage 4, BN5's Darkloids: each mission's, BlizzardMan, ShadeMan, CosmoMan, CloudMan and DarkMegaMan moved into BN6's engine and proven frame by frame, the board's Darkloid picked by act (`run_darkloid`) in his own sprite, fought at the act's band."
 tags: [game, liberation, bn5]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-07T23:30:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T20:38:00Z }
 ---
 
 # Stage 4, as built: BN5's Darkloids (25 October 2026)
@@ -89,8 +89,11 @@ BN6's is, whose rival record and Battle Lab byte both saves kept
 already, so neither grows. No overworld sprite of his in BN5's lists 6
 and 8 has been read: he stands in a HeelNavi's body and speaks without
 a face, as Nebula's two do. He has no chip of his own, so his board pays
-a Server's prize at par, as a BN6 Navi's did. A dark layer's Darkloid
-differs where he is drawn, so `LAYER_MAKE` is bumped.
+a Server's prize at par, as a BN6 Navi's did. Nor has BN5 a reward row for
+his ids (its rows end at 376, `BN5_REWARD_ROW_COUNT`): his battle pays the
+act's zenny, as the other four's do. Until 23 December 2026 it paid by the
+bytes past the rows, 9216 zenny among them from level 7 up. A dark layer's
+Darkloid differs where he is drawn, so `LAYER_MAKE` is bumped.
 
 **Left:** CosmoMan's attack
 below half his HP, which no spec reaches; the
