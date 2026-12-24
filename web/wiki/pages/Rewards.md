@@ -24,7 +24,7 @@ A run's **rewards** are what MegaMan gathers on the way down: chips, zenny, HPMe
 | [[Mystery_Data]] | Chips, [[Zenny|zenny]], BugFrags; from the rich blue ones an HPMemory now and then; the run's Spin, an Unlocker, ScrtData |
 | The gift | On the first layer a Mr.Prog offers one of three: two HPMemory, a ★3 chip or a NaviCust program. If the last run ended before its first guardian, he gives one HPMemory first |
 | A [[Guardians|guardian]] | His Guardian Data, below |
-| A Server | A pick of one from four: three chips, each the hardest hitting of four rolled two layers deeper, in the folder's codes or \*, and a [[NaviCust]] program that fits the board |
+| A Server | A pick of one from four: a chip that attacks, a chip that helps, one of either kind and a [[NaviCust]] program that fits the board. Each chip is the most useful of four rolled two layers deeper, where one in the folder's codes or \* counts three times as much |
 | A collector's vault | Three rare chips, one to take |
 | A sealed gate's SP Navi | His SP chip |
 | Bass | One of BN6's GigaChips ([[Super_bosses]]) |

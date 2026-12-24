@@ -403,6 +403,9 @@ seen; the opening plan of 21 October is still unplayed by a person.
   chooses): three chips named in the offer, the pick after the win, B
   leaving them at the Server; no skip that pays. A NaviCust program stands
   beside the three since 23 December 2026 ([the NaviCust](navicust.md), 2).
+  Since 24 December one of the three attacks, one helps and one is of either
+  kind, each there for [what it is worth](progression/chip-worth.md) and not
+  for its power.
 - **MegaMan reads the next layer at a fork** (an exit pad beside a dark
   flame, a Liberation way): a strong virus signal, someone selling
   programs. Hades' doors, with no new screen. Built 26 October 2026
