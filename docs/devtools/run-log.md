@@ -3,7 +3,7 @@ type: Tool
 title: "Run log"
 description: "`runlog.txt` in the data folder (`src/director/runlog.c`) records every battle (seed, depth, area, kind, HP before and after, foes, busting level, reward), each layer left with its random battles, and each run's end with its economy's counts, on the handheld too."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T23:11:33Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T03:05:00Z }
 ---
 
 # Run log
