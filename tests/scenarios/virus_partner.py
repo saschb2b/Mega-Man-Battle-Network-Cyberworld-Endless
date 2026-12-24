@@ -404,6 +404,8 @@ MANY = {
             ('expect', 'partner~1 chip 769 A hp 80 form V2'), ('do', 'wait 180'),
             ('expect', 'growth~scene 245'), ('do', 'press A; wait 16'),
             ('expect', 'growth~1 care 0 food 0'), ('expect', 'den~1 action 2'), ('expect', 'emblems~[Growing up]'),
+            ('do', 'press DOWN; wait 8; press A; wait 12'), ('expect', 'growth~goal V3 row 0'),
+            ('do', 'press UP; wait 8; press RIGHT; wait 8'), ('expect', 'growth~goal Rare row 3'),    # (the row stays, to weigh the two)
             ('restart', '--scene title'), ('repeat', 'press START; wait 40', 'title=menu'),
             ('expect', 'cursor=continue'), ('repeat', 'press A; wait 40', 'scene=emu'),
             ('until', 'place=Virus Den', 1200), ('do', 'wait 120'), ('expect', 'partner~1 chip 769 A hp 80 form V2'),

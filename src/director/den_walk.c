@@ -8,6 +8,7 @@
 #include "bn6_fields.h"
 #include "bn6_families.h"
 #include "bn6_expression.h"
+#include "capsule.h"
 #include "controls_prompt.h"
 #include "den_game.h"
 #include "den_habitat.h"
@@ -625,7 +626,7 @@ void den_walk_draw(void) {
 	}
 	for (int k = 0; k < W.n; ++k) draw_pet(order[k], u, v);
 	if (W.prompts) {
-		hints(P.core_x + 240, P.core_y + 2);
+		if (!capsule_alerts()) hints(P.core_x + 240, P.core_y + 2);   /* (an Emblem's notice takes the same corner) */
 		den_pond_hints(P.core_x, P.core_y);
 	}
 	gfx_clip(NULL);
