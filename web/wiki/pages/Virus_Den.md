@@ -59,7 +59,7 @@ The number on the chip is the whole strike’s, so Gunner’s shots and StarFish
 | Swordy | Range 2, and Finds foe as V3 and Rare 2 | 110 | 130 | 150 | 210 | 160 | 190 |
 | Quaker, HntdCndl, Puffy, ErthDrgn, BombCorn, HonyBmbr, DarkMech, SnakeArm, Cragger | Finds foe | 80 | 110 | 140 | 180 | 140 | 180 |
 | BigHat, Nghtmare | Finds foe | 100 | 130 | 160 | 200 | 160 | 200 |
-| WindBox | Blows, and Pulls as V2, SP and Rare 2 | 6 sec. | 8 sec. | 10 sec. | 12 sec. | 10 sec. | 12 sec. |
+| WindBox | Blows, and Pulls as V2, SP and Rare 2 | 6s | 8s | 10s | 12s | 10s | 12s |
 
 ## Evolution
 

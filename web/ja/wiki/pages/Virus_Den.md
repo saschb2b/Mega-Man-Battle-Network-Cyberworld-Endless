@@ -59,7 +59,7 @@ Lで仲間のカードを開き、**Team**でチップコードを選びます�
 | Swordy | Range 2（V3とRare 2はFinds foe） | 110 | 130 | 150 | 210 | 160 | 190 |
 | Quaker、HntdCndl、Puffy、ErthDrgn、BombCorn、HonyBmbr、DarkMech、SnakeArm、Cragger | Finds foe | 80 | 110 | 140 | 180 | 140 | 180 |
 | BigHat、Nghtmare | Finds foe | 100 | 130 | 160 | 200 | 160 | 200 |
-| WindBox | Blows（V2、SP、Rare 2はPulls） | 6秒 | 8秒 | 10秒 | 12秒 | 10秒 | 12秒 |
+| WindBox | Blows（V2、SP、Rare 2はPulls） | 6s | 8s | 10s | 12s | 10s | 12s |
 
 ## 進化
 
