@@ -253,8 +253,10 @@ Move the bracket with the pad. A makes the first swap and starts the
 rain. Match a falling jewel to one in its column. A grey block stops
 a match, but two grey blocks can clear each other. Keep matching
 before the bar empties to add to the chain. When it empties, MegaMan
-fires. The fight continues on the same board after each knockout.
-Overflow ends the round. The best score lasts through replays that visit.
+fires. The fight continues on the same board after each knockout, and
+the rain gets faster with every third, up to the ninth. An empty column
+still catches what falls on it. Overflow ends the round. The best score
+lasts through replays that visit.
 
 The [original matching game](https://news.capcomusa.com/capkel/blog/2019/12/03/original-mini-games-join-brand-new-art-by-keisuke-mizuno-in-mega-man-zerozx-legacy-collection)
 and the owner's 30-second clip provided the pattern. At 22 seconds

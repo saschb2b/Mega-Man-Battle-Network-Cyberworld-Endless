@@ -96,13 +96,20 @@ MANY = {
             ('until', 'convert~over', 50000), ('do', 'wait 48; press A; wait 45'), ask(2), pick(1),
             ('expect', 'convert~ready at 2 1 hp 30 score 0'), ('same', 'friend4 chips folder'),
         ] + LEAVE),
-    'last-smash': dict(
-        GUARDS="Overflow while the fourth virus is disappearing. The final pair cannot knock it out again.",
-        # Start on BN6 frame 2928. The next clear and overflow fall within the knockout's 32 frames.
+    'arcade-floor': dict(
+        GUARDS="Nobody at the stick. From the third knockout on a piece falls six units a frame, and one over an empty column still lands, so the round ends.",
+        # Start on BN6 frame 2954. The board used to empty after the third knockout and stay so for good.
         START=HOME, STEPS=WITH_TAB + CONVERT + [
-            ('do', 'wait 458'), pick(1), PAIR, ('do', 'wait 9880'),
-            ('expect', 'convert~hp 0 score 1131 best 1131 smash 4'),
-            ('do', 'wait 21'), ('expect', 'convert~over'), ('expect', 'convert~smash 4'),
+            ('do', 'wait 484'), pick(1), ('do', 'press A'),
+            ('until', 'convert~over', 12000), ('expect', 'convert~smash 3'), ('same', 'friend4 chips folder'),
+        ]),
+    'last-smash': dict(
+        GUARDS="Overflow while the third virus is disappearing. The final pair cannot knock it out again.",
+        # Start on BN6 frame 5424. The next clear and overflow fall within the knockout's 32 frames.
+        START=HOME, STEPS=WITH_TAB + CONVERT + [
+            ('do', 'wait 2954'), pick(1), ('do', 'press A; press RIGHT; press RIGHT; press A; press LEFT; press LEFT; press A; wait 4948'),
+            ('expect', 'convert~hp 0 score 759 best 759 smash 3'),
+            ('do', 'wait 21'), ('expect', 'convert~over'), ('expect', 'convert~smash 3'),
             ('same', 'friend4 chips folder'),
         ] + LEAVE),
     'wash': dict(
