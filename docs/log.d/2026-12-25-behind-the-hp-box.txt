@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-6
-at: 2026-12-25T01:45:00Z
-* **Update**: engine/voxel.md (a piece of somebody in the HP's corner is a body; the only two priorities people have, by BN6's own routine), devtools/headless-shot.md (a take's upper left corner).

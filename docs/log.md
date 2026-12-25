@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-25
+* **Update**: engine/voxel.md (a piece of somebody in the HP's corner is a body; the only two priorities people have, by BN6's own routine), devtools/headless-shot.md (a take's upper left corner).
 * **Update**: project/agent-guide.md and project/youtube.md (two kinds of trailer, the cinematic one for a release with a name), code/tools.md (a cinematic trailer's kit and its orchestra), code/platforms.md (the orchestra's image), devtools/headless-shot.md (`--film`, a trailer's take).
 * **Update**: engine/voxel.md (which sprites are the HUD's: the PET's icon in town and an area game's gauge, in the two upper corners of a map, are no bodies any more).
 
