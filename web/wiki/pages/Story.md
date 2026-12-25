@@ -68,3 +68,7 @@ Once the first run is over a mail offers [[SciLab's_keynote]]. That show is from
 - Nothing in a scene changes the run: no reward, price or rule depends on one.
 - The lab is a room of this game's own, built from pieces of BN5's SciLab and BN4's control room. The crew are BN6's people. Dr. Hikari is BN5's, whose portraits can be troubled or hurt where BN6's only smile. All of it is read from the player's own [[ROMs]].
 - Nothing in the pictures flashes more than three times a second.
+
+## History
+
+- {{v|0.30.0}}: the opening at SciLab, the short net's end and the evenings after a run.

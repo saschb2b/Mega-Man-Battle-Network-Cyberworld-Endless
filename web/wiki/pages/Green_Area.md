@@ -29,6 +29,8 @@ A layer is a ladder, four or five parallel planks joined by rungs with grass blo
 
 Its signature room is a grove, a field with the giant cybertree at its back as in Green Area 2, or a grass plaza with holes in it, after Green Area 1. The giant tree stands in a walled hole one panel in from the back rim, cybertrees past the rim on both sides of it. Rows of three cybertrees stand past other rooms' rims, potted bushes in the gaps between parallel planks, plain and in flower in turn, and the WELCOME sign by the Net Dealer's counter, which is Green Area 2's NetCafe desk.
 
+The Recovery Mr.Prog here has vegetables to cut against the clock in place of his patch ([[Area_games#Green's_vegetables]]).
+
 ## Set pieces
 
 A layer holds the [[Set_pieces|set pieces]] BN6's own maps of the area hold: none on a run's first layer, one on half of an act's first layers, always two on its middle layer, one of them a lock, and one on four guardian layers in ten. This area's, the likeliest first:
@@ -55,3 +57,4 @@ Where another game's area stands in for it, a Navi of that game guards it in abo
 
 - {{v|0.1.0}}: the area is in the first version.
 - {{v|0.11.0}}: each layer gets its signature room, here the grove or the plaza; the giant cybertree stands on four layers in five.
+- {{v|0.30.0}}: vegetables to cut in place of the Recovery Mr.Prog's patch.

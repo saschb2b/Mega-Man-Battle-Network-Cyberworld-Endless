@@ -21,7 +21,7 @@ A run's **battles** are BN6's: its random encounters, its Custom screen, its Bus
 
 | Battle | Where |
 | --- | --- |
-| A random battle | Rolled by BN6's step counter as MegaMan walks. Its formation is one of the area's own, or the act's [[Encounter_groups|encounter group]] |
+| A random battle | Rolled by BN6's step counter as MegaMan walks. Its formation is one of the area's own, or the act's [[Encounter_groups|encounter group]]. In the Undernet and Sky Area HeelNavis start it instead ([[Area_games]]) |
 | A Server's challenge | A marked, optional battle, from the second layer of a run on |
 | A [[Guardians|guardian]] | The arena at an act's end, BN6's own boss battle |
 | A gate's Navi | A sealed gate's SP Navi; Bass behind the golden gate ([[Super_bosses]]) |
@@ -29,7 +29,7 @@ A run's **battles** are BN6's: its random encounters, its Custom screen, its Bus
 
 In an area of [[Battle_Network_5]] or [[Battle_Network_4]] the random battles are that game's own records, fought in BN6's engine.
 
-Every layer without a guardian has at least one random battle: a layer still without one a quarter of the way through has BN6's roll read at its best odds, and on the few that still miss it the exit pad stays shut until the battle it owes is fought.
+Every other layer without a guardian has at least one random battle: a layer still without one a quarter of the way through has BN6's roll read at its best odds, and on the few that still miss it the exit pad stays shut until the battle it owes is fought.
 
 ## How they scale
 
@@ -82,3 +82,4 @@ Three things are added:
 - {{v|0.3.0}}: the green Mystery Data on a battlefield.
 - {{v|0.17.0}}: a Server pays a pick of three chips.
 - {{v|0.21.0}}: encounter groups.
+- {{v|0.30.0}}: lookouts and patrols in place of the random battles in the Undernet and Sky Area.

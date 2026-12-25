@@ -96,6 +96,7 @@ The EXTRAS page holds what the run adds to BN6, each on unless switched off. A r
 | DarkChips | flame of darkness offering a [[DarkChips|DarkChip]] |
 | Older nets | areas, Navis and viruses of [[Battle_Network_5]] and [[Battle_Network_4]]; shown only where another game's ROM is read |
 | Seasonal | season: a run begun in December has snow on Central Town, icy battlefields, Dad's holiday mail and the Holiday [[Colours|colours]], and the town in a holiday mood |
+| Area games | [[Area_games|area games]], from the Undernet's lookouts to the EvilSpirits above a Nest, and no train of ChargeMan's |
 
 ## How a run tells you
 
@@ -126,3 +127,4 @@ The closest goal is said plainly ("Win a short net to open the endless net.") bu
 - {{v|0.26.0}}: the Seasonal switch and the Holiday palette.
 - {{v|0.27.0}}: RECORDS shows the setup when nothing unlocked. Meeting a Link Relay opens Real-Op in the Battle Lab.
 - {{v|0.29.0}}: Virus Pets keep their care, food, battle feats and evolved forms across runs.
+- {{v|0.30.0}}: the Area games switch.

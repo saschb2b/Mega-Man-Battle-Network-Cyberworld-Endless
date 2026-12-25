@@ -26,6 +26,8 @@ The **Android** app of Cyberworld Endless is one APK for phones, tablets and And
 
 Android 11 and later keep apps out of the Download folder itself. Put the ROMs in a folder inside it, such as Download/ROMs, or tap **ADD FILES** and pick BN6 and the others together (hold one to select more).
 
+With the game open on a computer on the same network no file is needed: **COPY FROM** on the ROMs screen brings all three over ([[ROMs_screen#From_another_computer]]).
+
 [Recompa](https://recompa.app) and [Obtainium](https://obtainium.imranr.dev), two Android apps that install other apps from their releases, install it too, and then each new version from the game's GitHub releases, with no trip to the download page. Each keeps the saves, as an update from the download page does.
 
 ## ROMs and saves
@@ -59,6 +61,7 @@ On a handheld with a second display, above all the AYN Thor, the lower screen is
 - {{v|0.10.0}}: a second screen is the PET beside the game.
 - {{v|0.22.0}}: the app updates itself.
 - {{v|0.29.1}} brought **Open site** to Android in place of in-game installation.
+- {{v|0.30.0}}: COPY FROM brings the ROMs over from a computer on the same network.
 
 ## Gallery
 

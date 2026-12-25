@@ -58,6 +58,10 @@ Seven more pass on cards while the show runs fast: always running and A's reach 
 
 Nothing of the run goes on while the show is on. At its end MegaMan stands where he stood, the music goes on at its bar, and E-Mail is still open if the letter was read there. Quitting the game in the middle saves the run as always.
 
+## History
+
+- {{v|0.30.0}}: the keynote.
+
 ## Gallery
 
 ![The PET rings and the capsule offers the mail](shots/ui-mail-news.png)

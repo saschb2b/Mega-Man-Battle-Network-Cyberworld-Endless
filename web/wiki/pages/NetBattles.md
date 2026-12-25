@@ -125,6 +125,7 @@ Anyone else in the channel on a supported device can watch a NetBattle from the 
 - {{v|0.25.0}}: each player's own delay, down to none; a NetBattle's keys over UDP beside the WebSocket. Game and server both need the new version.
 - {{v|0.28.0}}: chips in a carried folder appear correctly on the Custom screen again.
 - {{v|0.29.0}}: the Square lends a BugChain.
+- {{v|0.30.0}}: a late press holds up one game for a moment and never both.
 
 ## Gallery
 

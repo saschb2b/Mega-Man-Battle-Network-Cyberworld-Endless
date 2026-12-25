@@ -20,6 +20,13 @@ The players' notes of each release, which the site's versions page renders (`too
 - Pictures are whole frames of the game or pages of the site from scripted runs (`build.py screenshots`, `build.py clips`), never a sprite cropped out; paths are relative (`../screenshots/`), which `tools/release_notes.py` rewrites to the tag's raw files.
 - The words are the CHANGELOG's voice: short, for players who know Battle Network, never explaining BN6's own mechanics.
 
+## In preparation
+
+[Lifeline](unreleased.md) is the illustrated draft for 0.30.0, with a place
+left for Dream Land. The versions page takes only numbered files. At the
+release the draft becomes `v0.30.0.md`, its title and its source lose the
+draft's words, and it joins the list below.
+
 ## The releases
 
 - [Cyberworld Endless 0.29.2](v0.29.2.md) - Hotfix 0.29.2 and a voice beyond the golden gate.

@@ -44,7 +44,7 @@ A layer holds the [[Set_pieces|set pieces]] BN6's own maps of the area hold: non
 
 ## Battles
 
-The random battles are the area's own in BN6, with its battlefields: its panels and, where BN6 set them, rocks and cubes. How hard they are is the act's doing, not the area's: each formation comes at the highest virus version that keeps it inside the act's band ([[Battles]]). One battle a layer is the act's signature family instead, which can be another game's ([[Encounter_groups]]).
+There are no random battles here. HeelNavis stand watch over the walkways, and a battle starts when one of them sees MegaMan or he walks into one ([[Area_games#The_Undernet's_lookouts]]). What he fights is the area's own in BN6, with its battlefields: its panels and, where BN6 set them, rocks and cubes. How hard they are is the act's doing, not the area's: each formation comes at the highest virus version that keeps it inside the act's band ([[Battles]]). One battle a layer is the act's signature family instead, which can be another game's ([[Encounter_groups]]).
 
 With the other games' ROMs read, its layers can come as [[Undernet_(BN5)|BN5's Undernet]] or [[Undernet_(BN4)|BN4's Undernet]] instead.
 
@@ -59,3 +59,4 @@ In the endless net's act 5 the guardian fights at EX where that fits the act's b
 - {{v|0.1.0}}: the area is in the first version.
 - {{v|0.11.0}}: each layer gets its signature room; the statue stands in its court on about half the layers, where it had stood on almost none.
 - {{v|0.28.0}}: bridges gained spikes, with clamps on the rims and pins at the corners of platforms.
+- {{v|0.30.0}}: lookouts in place of its random battles.

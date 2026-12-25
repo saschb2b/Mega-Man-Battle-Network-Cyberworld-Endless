@@ -33,6 +33,8 @@ Where he stands:
 | A guardian's layer | Always, at the last stop before the arena |
 | Any other layer | Three times in ten |
 
+In Green Area and Green HP two vegetables stand beside him in place of the patch, each cut against the clock and worth up to a third of max HP ([[Area_games#Green's_vegetables]]).
+
 ## The way to him
 
 While MegaMan is below three quarters of his HP and the layer's patch is unspent, the way-on arrow is green and leads to the Mr.Prog first, and the map draws its way to the Heal mark in the same green ([[Layers#The_way_on]]). Walking on to the exit turns the arrow back.
@@ -76,3 +78,4 @@ The Busting folder opens by clearing an act without a Recovery chip ([[Starting_
 - {{v|0.1.0}}: Recovery Mr.Progs, and the full heal with Guardian Data.
 - {{v|0.9.0}}: one patch a layer, half of max HP, and to full before the arena.
 - {{v|0.22.0}}: walking away from the heal turns the arrow back to the exit.
+- {{v|0.30.0}}: vegetables in place of the patch in Green Area and Green HP.

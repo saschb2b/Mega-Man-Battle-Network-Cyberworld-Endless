@@ -51,3 +51,4 @@ The three COMP marks count BN6's classes alone, over the chips a run can hand ou
 - {{v|0.2.0}}: BN6's title marks stand for milestones.
 - {{v|0.3.0}}: STD, MEGA and GIGA COMP, with the Library.
 - {{v|0.21.0}}: the COMP marks stay BN6's classes as the Library gains its pages for BN5 and BN4.
+- {{v|0.30.0}}: the marks stand in one row above the logo, whole and in BN6's colours.

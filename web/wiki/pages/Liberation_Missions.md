@@ -138,6 +138,7 @@ The route pays in the run's shape, not in power: a way's guardian fits the act l
 - {{v|0.21.0}}: CosmoMan and CloudMan as Darkloids; a board pays its Darkloid's own chip.
 - {{v|0.25.0}}: a dark layer is now a choice at the first exit of an act, in place of its middle layer.
 - {{v|0.26.0}}: DarkMegaMan can lead a dark layer in acts 5 and 6. December favours BlizzardMan.
+- {{v|0.30.0}}: L moves the view over the board, the BonusPanel's roulette shows its prizes, and nobody slips between two dark panels that touch at a corner.
 
 ## Gallery
 

@@ -11,8 +11,9 @@ infobox:
   Element: None
   Weak to: Nothing
   In the pools of: Sky Area, Lab Comps, Judge Tree Comp
-  Acts, first trip: 3, 4 and 5
+  Acts, first trip: 2, 3, 4 and 5
   HP:
+  Act 2: 700 (V1)
   Act 3: 800 (V1)
   Act 4: 1100 (EX)
   Act 5: 1100 (EX)
@@ -21,7 +22,7 @@ infobox:
   Navi chip: JudgeMan (V1, EX, SP)
   Since: {{v|0.1.0}}
 ---
-**JudgeMan** is one of BN6's seventeen [[Guardians|guardians]]: a copy of the Navi, set by the Endless Net in the arena at the end of an [[Acts|act]]. His title card calls him "Voice of Verdict". He guards the third act at 800 HP and the fourth and fifth at EX, 1100; the sixth act's band begins above that, so he is not its guardian.
+**JudgeMan** is one of BN6's seventeen [[Guardians|guardians]]: a copy of the Navi, set by the Endless Net in the arena at the end of an [[Acts|act]]. His title card calls him "Voice of Verdict". He guards the second act at 700 HP, the third at 800 and the fourth and fifth at EX, 1100; the sixth act's band begins above that, so he is not its guardian.
 
 ## Where he guards
 
@@ -29,6 +30,7 @@ JudgeMan is in the pool of [[Sky_Area]], [[Lab_Comps]] and [[Judge_Tree_Comp]]. 
 
 | Act | The act's band | Version | HP |
 | --- | --- | --- | --- |
+| 2 | 600 to 700 | V1 | 700 |
 | 3 | 800 to 1000 | V1 | 800 |
 | 4 | 1000 to 1300 | EX | 1100 |
 | 5 | 1100 to 1500 | EX | 1100 |
@@ -76,6 +78,7 @@ What lasts beyond the run is his record. Deleting him twice as a guardian, in an
 
 - {{v|0.1.0}}: a guardian.
 - {{v|0.11.0}}: he stands as himself on his arena; he had stood as a white ball, his compressed sprite never loaded.
+- {{v|0.30.0}}: he guards the first Net's act 2 as well, with 700 HP.
 
 ## Gallery
 

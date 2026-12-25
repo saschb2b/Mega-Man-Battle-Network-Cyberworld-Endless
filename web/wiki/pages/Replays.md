@@ -12,7 +12,7 @@ infobox:
   File: `.mov` with stereo sound
   Since: {{v|0.29.0}}
 ---
-**Replays** are videos of [[Battles|run battles]] you save on **RESULT**, win or lose. Open **Navi Log** from the title menu or your PET, then press **SELECT** or tap **Replays**. You can come back after closing the game.
+**Replays** are videos of [[Battles|run battles]] you save on **RESULT**, win or lose. Open the **[[Navi_Log]]** from the title menu or your PET, then press **SELECT** or tap **Replays**. You can come back after closing the game.
 
 ## Watch and share
 

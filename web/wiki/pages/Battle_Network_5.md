@@ -117,6 +117,7 @@ In a [[NetBattles|NetBattle]] a MegaMan fights with the BN5 chips in his folder 
 - {{v|0.25.0}}: SOUL BN5 became a form for the whole run.
 - {{v|0.26.0}}: DarkMegaMan joined the dark layers. Bass and Nebula Grey can appear on the crowned route.
 - {{v|0.29.0}}: five more of its chips turn up in a run: Otenko, GunDelEX, LeaderR, OmegaRkt and ChaosL.
+- {{v|0.30.0}}: Japan's *Twin Leaders* works, too. The music and sounds play as on a DS.
 
 ## Gallery
 

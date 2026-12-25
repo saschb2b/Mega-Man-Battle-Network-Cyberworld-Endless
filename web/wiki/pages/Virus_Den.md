@@ -96,6 +96,7 @@ Finish a round to leave a keepsake at the pond. After a guardian, check the bank
 ## History
 
 - {{v|0.29.0}}: the Virus Den, partner calls, pond games and branching evolutions.
+- {{v|0.30.0}}: a partner strikes as soon as it is called, for the power on its chip, and Grow shows what the next form is worth.
 
 ## Gallery
 

@@ -115,6 +115,7 @@ The ten are DrkCanon, DarkBomb, DrkVulcn, DrkSpred, DrkStage, Hole, DrkLine, Ele
 - {{v|0.12.0}}: all twelve kinds in BN6's battles; DarkInvs and DarkPlus by BN5's rule; Chaos Unison.
 - {{v|0.21.0}}: the price counts for Battle Network 4's dark chips; they stay out of a run.
 - {{v|0.29.0}}: BN4's flames offer ten of its dark chips, and a BN4 Navi beaten with dark power leaves his DS chip.
+- {{v|0.30.0}}: BN5's Navis leave their DS chips, too, when they are beaten with dark power.
 
 ## Gallery
 

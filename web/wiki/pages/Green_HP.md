@@ -27,6 +27,8 @@ It is one of the eight middle areas. The run's seed draws [[Acts|act]] 2 from th
 
 A layer is a lattice of plus-shaped platforms, a winding route, or a hub, an octagon centre with spokes to pods. Its signature room is an octagonal plaza or a great plus. It has a single random battle of its own, so two battles in three come from [[Green_Area]].
 
+The Recovery Mr.Prog here has vegetables to cut against the clock in place of his patch ([[Area_games#Green's_vegetables]]).
+
 ## Set pieces
 
 A layer holds the [[Set_pieces|set pieces]] BN6's own maps of the area hold: none on a run's first layer, one on half of an act's first layers, always two on its middle layer, one of them a lock, and one on four guardian layers in ten. This area's, the likeliest first:
@@ -48,3 +50,4 @@ The area's own Navis are SlashMan, GroundMan, TomahawkMan. Its [[Guardians|guard
 
 - {{v|0.1.0}}: the area is in the first version.
 - {{v|0.29.0}}: its layers can come as BN4's Lime HP or Grid HP.
+- {{v|0.30.0}}: vegetables to cut in place of the Recovery Mr.Prog's patch.

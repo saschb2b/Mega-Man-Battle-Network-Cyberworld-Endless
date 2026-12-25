@@ -23,7 +23,7 @@ infobox:
 | A [[Jobs|request]] taken, or a battle or a layer that moved it on | Its title and its count | Opens the player |
 | A song found in [[Mystery_Data]] | NEW SONG and its title | Plays it on the run |
 | The run's song changes | Its title | Opens the player |
-| An Emblem earned | NEW EMBLEM and its name | Opens the Navi Log on it |
+| An Emblem earned | NEW EMBLEM and its name | Opens the [[Navi_Log]] on it |
 | A virus that joins the BtlrCard | Its way home to the [[Virus_Den]] | Opens the player |
 | SciLab's mail about the new PET, until it has been watched | NEW MAIL and The new PET | Starts [[SciLab's_keynote|the keynote]] |
 
@@ -53,6 +53,10 @@ On a layer the song picked plays at once. In Lan's HP and in town it is picked f
 ## Its button
 
 The controls screen has a **CAPSULE** row for it, which may be left empty ([[Controls#The_controls_screen]]). Where the button had been given to something else before the capsule came, it stays with that, and the capsule has none until one is picked there.
+
+## History
+
+- {{v|0.30.0}}: the capsule and its player.
 
 ## Gallery
 

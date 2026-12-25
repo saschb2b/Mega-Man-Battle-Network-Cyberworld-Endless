@@ -13,7 +13,7 @@ hatnote: For the ROM files themselves, see [[ROMs]]. For building the game from 
 ## What every install needs
 
 - **The system's file.** Every release carries all of them on its [releases page](https://github.com/saschb2b/Mega-Man-Battle-Network-Cyberworld-Endless/releases). The site's [download page](site:download/) leads with the system it is visited from and lists every other. All of them are free.
-- **The ROMs.** Bring unmodified copies of BN6 Cybeast Gregar, [[Battle_Network_5|BN5 Double Team DS]] and [[Battle_Network_4|BN4 Red Sun or Blue Moon]], each from the USA or Japan. File names do not matter. The game checks the contents.
+- **The ROMs.** Bring unmodified copies of BN6 Cybeast Gregar, [[Battle_Network_5|BN5 Double Team DS]] and [[Battle_Network_4|BN4 Red Sun or Blue Moon]], each from the USA or Japan. File names do not matter. The game checks the contents. A computer that has them can hand them to an Android device, a PortMaster handheld or another computer on the same network ([[ROMs_screen#From_another_computer]]).
 - **Custom firmware on the consoles.** A game that runs and patches another game's ROM cannot be a signed title, so on Nintendo's and Sony's systems homebrew is the only way.
 
 A computer, a phone or a tablet opens on the [[ROMs_screen|ROMs screen]] at its first start, where the files are chosen. A handheld or a console has a folder the ROMs are copied into, and also looks where its players keep GBA and DS games.

@@ -112,6 +112,7 @@ BN4's chips can be [[Trade_Central|traded]] and fought with in a [[NetBattles|Ne
 - {{v|0.25.0}}: SOUL BN4 became a form for the whole run. The tournament moved to its own ring.
 - {{v|0.26.0}}: LaserMan and the December guest ColdMan can guard deep acts. Four more Navis joined the tournament. Bass and Duo can appear on a crowned route.
 - {{v|0.29.0}}: BN4's comps, homepages and Black Earth join the areas, and six more families the viruses. The rest of its chips play, all nineteen Program Advances form, and every guardian of BN4's leaves a Navi chip of their own.
+- {{v|0.30.0}}: Japan's Red Sun and Blue Moon work, too, and Moloko comes with Blue Moon as well.
 
 ## Gallery
 

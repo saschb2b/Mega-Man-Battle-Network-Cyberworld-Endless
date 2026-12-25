@@ -1,17 +1,17 @@
 ---
 title: PET
-summary: ランの中のPETはエグゼ6のもの。STARTで開くメニューは2列に並べなおされ、Save、E-Mail、KeyItem、Library、Forms、Colours、Optionsにランのための役目がある。
+summary: ランの中のPETはエグゼ6のもの。STARTで開くメニューは2列に並べなおされ、Save、E-Mail、KeyItem、Library、Forms、Colours、NaviLog、Optionsにランのための役目がある。
 categories: PET
-sources: docs/game/pet.md, docs/game/pet-menu.md, docs/GUIDE.md, docs/game/meta/library.md, docs/game/meta/forms-screen.md, docs/game/looks.md, docs/game/looks-earning.md, docs/game/meta/rumors.md, docs/game/meta/compression-codes.md, docs/game/fidelity.md
+sources: docs/game/pet.md, docs/game/pet-menu.md, docs/GUIDE.md, docs/game/meta/library.md, docs/game/meta/forms-screen.md, docs/game/looks.md, docs/game/looks-earning.md, docs/game/meta/rumors.md, docs/game/meta/compression-codes.md, docs/game/meta/achievements.md, docs/game/fidelity.md
 redirects: PET_menu, Start_menu, E-Mail, KeyItem
-image: shots/pet-menu-columns.png
+image: shots/pet-menu-30.png
 caption: 暗くなったレイヤーの上のメニュー。2列で、Saveの下にEXIT
 infobox:
   種類: メニュー
   開き方: マップ上でSTART
-  項目: 10とEXIT
+  項目: 11とEXIT
   エグゼ6のまま: ChipFolder、SubChip、MegaMan、E-MailとKeyItemの画面
-  ランのもの: Library、Forms、Colours、Options、Save
+  ランのもの: Library、Forms、Colours、NaviLog、Options、Save
   2列になったのは: {{v|0.24.0}}
 ---
 **PET**は熱斗の端末で、エグゼ6と同じくマップ上のSTARTで開きます。[[Run|ラン]]はエグゼ6の項目と画面をそのまま使い、エグゼ6がグレーにしている項目や、ランでは使い道のない項目に、ランのための役目を持たせています。メニューの文字は、北米版のROMでは英語、日本版のROMでは日本語です。
@@ -22,6 +22,7 @@ infobox:
 | Library | ランの画面。ゲームごとのページ（[[Library|ライブラリ]]） |
 | Forms | ランのクロス（クロス選択に出す5つの印つき）とソウル（[[Forms|フォーム]]） |
 | Colours | ロックマンの見た目（[[Colours|ロックマンのカラー]]） |
+| NaviLog | プロフィールのエンブレムと、保存したバトルの動画（[[Navi_Log|ナビログ]]、[[Replays|リプレイ]]） |
 | E-Mail | エグゼ6の画面に、研究室からのメール |
 | KeyItem | エグゼ6の画面に、ランのアイテムとプロフィールのアイテム |
 | Options | このゲームの[[Options|オプション]]。エグゼ6ではCommがある行 |
@@ -34,17 +35,17 @@ infobox:
 
 | 左 | 右 |
 | --- | --- |
-| ChipFolder | E-Mail |
-| SubChip | KeyItem |
-| Library | Options |
-| MegaMan | Save |
-| Forms | EXIT |
-| Colours | |
+| ChipFolder | NaviLog |
+| SubChip | E-Mail |
+| Library | KeyItem |
+| MegaMan | Options |
+| Forms | Save |
+| Colours | EXIT |
 
 エグゼ6のリストを左の列、次に右の列へと折りたたんでいるので、ChipFolderから数えたエグゼ6の押す回数は、上からも下からも変わりません。下に3回でMegaMan、上に1回でSaveのままです。
 
 - 上と下は、折りたたんだリストを進み、端でつながります。EXITは、エグゼ6の列と同じく、その輪の外です。
-- 左と右は、となりの列の同じ行へ。Forms、Colours、右の列からの右はEXITへ。
+- 左と右は、となりの列の同じ行へ。Coloursと右の列からの右はEXITへ。
 - Aで項目を開きます。EXITの上なら閉じます。BとSTARTも閉じます。
 - STARTで開くと、カーソルはいつもChipFolder。画面から出ると、メニューはその項目にもどります。
 
@@ -108,6 +109,7 @@ SaveはPETを閉じ、レイヤーに着いたときと同じように、ロッ�
 - {{v|0.14.1}}：KeyItemにジュークボックス。
 - {{v|0.21.0}}：Libraryの行が、ランのライブラリを開く。
 - {{v|0.24.0}}：メニューが2列に。FormsとColoursが加わる。
+- {{v|0.29.0}}：ChipFolderのとなりに[[Navi_Log|ナビログ]]。
 
 ## ギャラリー
 

@@ -86,6 +86,7 @@ Nothing else carries a ROM away either. A save file holds none ([[Saves]]), and 
 - {{v|0.24.1}}: the New 3DS reads both optional ROMs; before, one of them.
 - {{v|0.27.0}}: the desktop, PortMaster handhelds and consoles can read .gba files inside .zip archives.
 - {{v|0.29.0}}: The browser reads ZIPs. On New 3DS the extra ROMs can stay zipped too.
+- {{v|0.30.0}}: the Japanese releases of all three games, alone or mixed with the USA ones.
 
 ## See also
 

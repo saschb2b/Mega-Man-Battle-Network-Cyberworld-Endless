@@ -35,7 +35,7 @@ The [[Set_pieces|set pieces]] are Sky Area's: Rush's gaps, Link Navi obstacles, 
 
 ## Battles
 
-The random battles are BN5's own formations for the area, fought in BN6's engine, where every Cross, chip and Soul of the run works. BN5's viruses are taken up their families as far as the act allows (to V1EX where the act allows V1) and the formations that fit the act's band are the pool ([[Battles]]). The battles stand in front of the area's own BN5 background. The bystanders are BN5's purple HeelNavis, half the chips its [[Mystery_Data]], shops and traders hand out are BN5's, and its flame of darkness is BN5's, offering BN5's [[DarkChips]].
+HeelNavis walk their rounds here as in Sky Area, and there are no random battles ([[Area_games#Sky's_patrols]]). The formations are BN5's own for the area, fought in BN6's engine, where every Cross, chip and Soul of the run works. BN5's viruses are taken up their families as far as the act allows (to V1EX where the act allows V1) and the formations that fit the act's band are the pool ([[Battles]]). The battles stand in front of the area's own BN5 background. The bystanders are BN5's purple HeelNavis, half the chips its [[Mystery_Data]], shops and traders hand out are BN5's, and its flame of darkness is BN5's, offering BN5's [[DarkChips]].
 
 ## Guardians
 

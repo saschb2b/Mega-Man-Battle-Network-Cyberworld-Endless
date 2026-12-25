@@ -42,7 +42,7 @@ A layer is made from the run's seed alone, so a CONTINUE finds it as it was. An 
 | [[Tournament]] | With BN4, a Mr.Prog can hold a three-round tournament on a side path from act 2. |
 | RegUp | One on each layer before a guardian's, behind a lock or at a detour's end |
 
-BN6's own obstacles stand in the detours' mouths: Rush's gaps, Security Cubes, the Link Navis' obstacles, invisible paths, teleports, arrow lanes and the Undernet's doors. [[Set_pieces]] describes each and its key.
+BN6's own obstacles stand in the detours' mouths: Rush's gaps, Security Cubes, the Link Navis' obstacles, invisible paths, teleports, arrow lanes and the Undernet's doors. [[Set_pieces]] describes each and its key. Some areas play a game of BN6's on their floor, from the Undernet's lookouts to Sky's dark layer ([[Area_games]]).
 
 ## Kinds of layer
 
@@ -73,6 +73,7 @@ From the second [[Acts|act]], every act forks once inside it, at its first layer
 
 - **The first row** is the act's second layer as it is: its [[Shops|Net Dealer]], its heal and the NaviCust vendor.
 - **The second row** is a risked layer in its place: the [[Undernet]]'s (tougher viruses, richer data), a dark layer ([[Liberation_Missions]]) where the act offers one, or the run's [[Glitch_layer|Glitch layer]]. Its price stands in gold at the row's right end: no shop, no heal.
+- **A third row**, once a cycle, is ChargeMan's **Rescue train**, past the act's second layer to the guardian's ([[Area_games#ChargeMan's_train]]).
 
 Either way the next layer is the guardian's. The picture at the foot shows it: the two layers side by side, both traces meeting under the one guardian, his Navi chip's icon where MegaMan knows him and his signal, a moving wave, where he does not. Beside it MegaMan says what he senses of the row under the cursor, with his HP on the box's edge. The cursor starts on the first row. A takes the row; B closes the screen, and the pad asks again when MegaMan steps on it anew. Before this the Undernet's and the Glitch layer were a layer more behind a second pad on the floor, and the dark layer stood behind one of the two ways in [[Lan's_HP]].
 
@@ -80,7 +81,7 @@ Tap SELECT to keep the map open while walking, or hold it for a quick look. It s
 
 ## Battles on a layer
 
-Every layer without a guardian has at least one random battle. Where BN6's roll has given none by about a quarter of the layer's walk, its odds are read at their best; on the few layers that still miss it, the exit pad stays shut and stepping onto it starts the battle the layer owes. [[Battles]] says how they are chosen.
+Every layer without a guardian has at least one random battle, but for the areas where HeelNavis take their place ([[Area_games]]). Where BN6's roll has given none by about a quarter of the layer's walk, its odds are read at their best; on the few layers that still miss it, the exit pad stays shut and stepping onto it starts the battle the layer owes. [[Battles]] says how they are chosen.
 
 ## History
 
@@ -94,6 +95,7 @@ Every layer without a guardian has at least one random battle. Where BN6's roll 
 - {{v|0.27.0}}: the map shows the height of paths and an animated route. A Link Relay can appear on the first layer of an act.
 - {{v|0.28.0}}: areas gained their own landmarks and platform shapes. MegaMan warns of an arena even at full HP after shopping.
 - {{v|0.29.0}}: The Glitch layer has a broken circuit. On guardian layers the exit is visible behind a barrier until MegaMan takes the Guardian Data.
+- {{v|0.30.0}}: each area plays its own game of BN6's, and ChargeMan's train can skip an act's second layer.
 
 ## Gallery
 

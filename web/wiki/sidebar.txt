@@ -12,11 +12,11 @@ World | 世界
 Chips and foes | チップと敵
   Chips, Program_Advances, Viruses, Guardians, Super_bosses, Team_ProtoMan
 Events | イベント
-  Liberation_Missions, Glitch_layer, Tournament, Link_Relay, Virus_Battler, Rival, Jobs
+  Liberation_Missions, Glitch_layer, Tournament, Link_Relay, Virus_Battler, Area_games, Rival, Jobs
 Online | オンライン
   Net_Square, Trade_Central, NetBattles, DeepNet, Servers
 Between runs | ランのあいだ
-  Unlocks, Starting_folders, Library, Battle_Lab, PET, Jukebox
+  Unlocks, Starting_folders, Library, Battle_Lab, PET, Navi_Log, Jukebox
 Project | プロジェクト
   Cyberworld_Endless, Frequently_asked_questions, Fidelity, Engine, Battle_Network_5, Battle_Network_4
 Community | コミュニティ

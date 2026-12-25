@@ -28,7 +28,7 @@ infobox:
 
 ## ROMとセーブ
 
-この機種に[[ROMs_screen|ROMの画面]]はありません。`ports/cyberworld/rom/`、`gba/`、`nds/`を起動時に探します。[[Saves|セーブ]]は`ports/cyberworld/savedata/`、`settings.ini`は`ports/cyberworld/`、最後の起動の出力は`ports/cyberworld/log.txt`にあります。
+この機種に[[ROMs_screen|ROMの画面]]はありません。`ports/cyberworld/rom/`、`gba/`、`nds/`を起動時に探します。足りないときに出るROM CHECKの画面では、ゲームを開いている同じネットワークのパソコンからコピーできます。Aを押し、パソコンの側でYesと答えてください（[[ROMs_screen#From_another_computer|ほかのパソコンから]]）。[[Saves|セーブ]]は`ports/cyberworld/savedata/`、`settings.ini`は`ports/cyberworld/`、最後の起動の出力は`ports/cyberworld/log.txt`にあります。
 
 ## この機種でのちがい
 
@@ -51,3 +51,4 @@ infobox:
 - {{v|0.7.0}}：PortMasterの動くすべてのファームウェア向けの名前に。ファイルは`cyberworld-endless-portmaster.zip`。
 - {{v|0.22.0}}：ポートが自分でアップデート。
 - {{v|0.29.0}}：`ports`と同じ階層の`gba`フォルダも検索先に追加。
+- {{v|0.30.0}}：ROM CHECKで、同じネットワークのパソコンからROMをコピーできるように。

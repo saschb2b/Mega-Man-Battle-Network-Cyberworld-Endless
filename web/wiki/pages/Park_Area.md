@@ -1,6 +1,6 @@
 ---
 title: Park Area
-summary: BN4's Park Area stands in for Green Area with either US BN4 ROM beside BN6's: pink walkways, peach platforms and orange roads, and WoodMan as its guardian in half the runs.
+summary: BN4's Park Area stands in for Green Area with either BN4 ROM beside BN6's: pink walkways, peach platforms and orange roads, and WoodMan as its guardian in half the runs.
 categories: Areas, BN4_areas
 sources: docs/multirom/bn4.md, docs/game/bosses/bn4-navis.md, docs/world/level-design/roads.md, docs/world/level-design/identity.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 image: shots/bn4-park-road.png

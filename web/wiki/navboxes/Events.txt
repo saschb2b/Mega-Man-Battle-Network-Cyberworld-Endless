@@ -7,5 +7,5 @@ Special layers | 特別なレイヤー
   Liberation_Missions, Glitch_layer, Tournament, Link_Relay, Virus_Battler
 People | 人びと
   Rival, Jobs, Rumors
-Set pieces | 仕掛け
-  Set_pieces
+On the floor | 床の上
+  Set_pieces, Area_games

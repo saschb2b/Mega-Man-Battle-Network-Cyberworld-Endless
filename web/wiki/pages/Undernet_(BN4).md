@@ -1,6 +1,6 @@
 ---
 title: Undernet (BN4)
-summary: BN4's Undernet stands in for BN6's Undernet with either US BN4 ROM beside BN6's: orange cushion paths and steel-framed plates over horns, BN4's Undernet theme, and SearchMan or JunkMan among its guardians.
+summary: BN4's Undernet stands in for BN6's Undernet with either BN4 ROM beside BN6's: orange cushion paths and steel-framed plates over horns, BN4's Undernet theme, and SearchMan or JunkMan among its guardians.
 categories: Areas, BN4_areas
 sources: docs/releases/v0.26.0.md, docs/multirom/bn4.md, docs/game/bosses/bn4-navis.md, docs/world/level-design/roads.md, docs/world/level-design/identity.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 hatnote: This page is about Battle Network 4's Undernet. For BN6's, see [[Undernet]]; for Battle Network 5's, [[Undernet_(BN5)]].
@@ -36,7 +36,7 @@ The [[Set_pieces|set pieces]] are the Undernet's: purple Mystery Data, Rush's ga
 
 ## Battles
 
-The random battles are BN6's, those of the Undernet: BN4's own battle records are not used yet. They are fought in front of the map's own BN4 background, to BN4's battle music. The bystanders are BN6's. BN4's viruses come as an act's signature family ([[Encounter_groups]]), and BN4's chips are among the finds on its areas and in the deep acts.
+HeelNavis stand watch here as in BN6's Undernet, and there are no random battles ([[Area_games#The_Undernet's_lookouts]]). The formations are the Undernet's in BN6: BN4's own battle records are not used yet. They are fought in front of the map's own BN4 background, to BN4's battle music. The bystanders are BN6's. BN4's viruses come as an act's signature family ([[Encounter_groups]]), and BN4's chips are among the finds on its areas and in the deep acts.
 
 ## Guardians
 
@@ -49,3 +49,4 @@ In about half the runs it dresses (a coin of its own per area), a Navi BN4's net
 - {{v|0.22.0}}: its horns stand below its catwalks.
 - {{v|0.26.0}}: LaserMan joined the pool of guardians for deep acts.
 - {{v|0.29.0}}: Undernet 4's look joins, and SearchMan and JunkMan leave Navi chips of their own.
+- {{v|0.30.0}}: lookouts in place of its random battles.

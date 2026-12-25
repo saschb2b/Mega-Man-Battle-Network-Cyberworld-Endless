@@ -74,3 +74,4 @@ A does nothing until the screen has been up a second and a half, so that a press
 - {{v|0.1.0}}: a guardian leaves five HPMemory, his Navi chip and a full heal; the gift.
 - {{v|0.17.0}}: a won Server pays a pick of three chips.
 - {{v|0.21.0}}: reward picks on a screen of their own.
+- {{v|0.30.0}}: a Server offers a NaviCust program beside three chips, one that attacks, one that helps and one of either kind.
