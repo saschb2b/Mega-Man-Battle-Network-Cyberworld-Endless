@@ -451,10 +451,16 @@ static void mind_budget(uint64_t took) {
  * all but MegaMan's HP and the layer's name, in the corners across from
  * each other (area_picture.c lets the dark over both) */
 static void film_hud(uint8_t *hud) {
+	if (!display_film()) return;
 	bool chat = emu_read8(BN6_CHATBOX);
 	if (display_film_bare()) memset(hud, 0, (size_t)(chat ? CHAT_TOP : VOX_H) * VOX_W);
 	for (int y = 0; y < VOX_HP_BOTTOM; ++y) memset(hud + y * VOX_W, 0, VOX_HP_RIGHT);
 	for (int y = NAME_TOP; y < VOX_H && !chat; ++y) memset(hud + y * VOX_W + NAME_LEFT, 0, VOX_W - NAME_LEFT);
+}
+
+/* ... and who stood under a battle's signs, whole */
+static void film_bare(VoxFrame *f) {
+	if (f->battle && display_film_bare()) voxel_bare(f, &V.layers, &(GbaVideo){ V.vram, V.oam, V.io, V.pal, NULL }, V.lut);
 }
 
 static bool lit_frame(void) { return vox && V.out && V.live == P.frame + 1; }
@@ -502,6 +508,7 @@ bool voxel_scene_frame(const uint32_t *shown, SDL_Point at, uint8_t *hud) {
 	V.cam_u = cam_u;
 	V.cam_v = cam_v;
 	V.kind = kind;
+	film_bare(&frame);
 	voxel_lift(&frame, &V.ground, &V.scene);
 	VoxLook look = voxel_look_default();
 	look.debug = display_voxel() == DISPLAY_VOXEL_DEBUG;
@@ -514,7 +521,7 @@ bool voxel_scene_frame(const uint32_t *shown, SDL_Point at, uint8_t *hud) {
 	V.live = P.frame + 1;
 	voxel_ours_open(true);
 	memcpy(hud, V.scene.hud, VOX_N);
-	if (display_film()) film_hud(hud);
+	film_hud(hud);
 	return true;
 }
 

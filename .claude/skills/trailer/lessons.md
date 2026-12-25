@@ -996,6 +996,12 @@ What went wrong on the way:
   Navi without a head behind the hidden HP box, bodies cut off at a layer's
   edge, and warp pads on end since 0.29.2. Seen in the takes they would
   have cost one more filming. Seen in the cut they cost three, and a render.
+- The owner approved the third cut with MegaMan headless for the first 24
+  frames of GutsMan's shot. BATTLE START! had stood over him and went with the
+  HUD, and all seven battle shots had such holes, a meteor's tail among them.
+  Every cut's first frame had been looked at, a few hundred pixels wide. It
+  was seen while a frame was picked for a thumbnail. The light now fills in
+  whoever the HUD covered (`docs/engine/voxel.md`, A film's take).
 - The hall was 8 dB too loud until it was measured apart from the parts, and
   the hit drove the limiter: to 11 dB in the first piece, to 7 in the second,
   where a boom at the band's own level had 40% of the energy. 6 dB less of it

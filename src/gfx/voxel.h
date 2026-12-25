@@ -131,6 +131,15 @@ typedef struct {
 /* `scene`'s map (its `map` and `sky` read already) placed over `ground`, and
  * the frame's sprites on it */
 void voxel_lift(const VoxFrame *frame, const VoxGround *ground, VoxScene *scene);
+/* Whether the sprite of OAM's entry `n` is the HUD's */
+bool voxel_hud_obj(const VoxFrame *frame, int n);
+
+/* The frame as a film's take without the HUD wants it: who stands under a
+ * sign of it is whole. `layers` (the frame's) are read again without the
+ * HUD's sprites, and the frame's colours are its own but for those it
+ * covered, which show theirs by `lut`: what each of the 32768 colours of
+ * `video`'s palettes shows as. The next call's take the place of them. */
+void voxel_bare(VoxFrame *frame, GbaLayers *layers, const GbaVideo *video, const uint32_t *lut);
 
 /* What the sun is set to */
 typedef struct {

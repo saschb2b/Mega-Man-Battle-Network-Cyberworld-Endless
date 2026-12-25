@@ -322,6 +322,17 @@ Weighed and left out: reflections in the floor (it is drawn as metal, glass
 and grass alike), a sky darker than BN6's (each area's colour is its own),
 shadows of the scenery (below).
 
+## A film's take
+
+A trailer's take has no HUD over the world
+([`--film`](../devtools/headless-shot.md)). The light is laid on what the
+frame shows, and under the HUD that is the HUD: in 0.30.0's cut MegaMan stood
+without his head for as long as BATTLE START! was over it, until somebody
+looked at the shot frame by frame. `voxel_bare.c` reads a battle's frame again
+with the HUD's sprites switched off, and gives whoever stood under one, or
+under a window of BG0, their own colours from the sprites' palettes. A
+player's picture has the HUD in front of that and pays for none of it.
+
 ## Its cost
 
 Half the first look's. Measured in the running game on 25 December 2026, the
@@ -387,8 +398,9 @@ on who stands in one, and that of somebody of ours equal to BN6's own pixel
 for pixel), the sides, the lamps (the floor lit, the light left
 behind by none, a flame and somebody bright), the sky, the world's pixels
 whole at 3x, a fade to white over the lit picture (white alone at its end,
-each pixel halfway at half of it) and a flash over the field and the sky alone.
-Each of forty-eight single lines of the renderer broken on purpose makes one of
+each pixel halfway at half of it), a flash over the field and the sky alone,
+and a film's frame without its HUD (who stood under a sign or a window whole).
+Each of sixty-four single lines of the renderer broken on purpose makes one of
 them fail. On a layer the redrawn map
 equals the frame's own pixels wherever a map layer shows (26,538 of 26,538 on
 a Sky Area layer, 14,350 of 14,350 on RoboDog Comp, measured with a dev print
