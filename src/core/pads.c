@@ -293,9 +293,21 @@ static void open_raw(int s, int i, SDL_JoystickID id) {
 		slot[s].pov >= 0 ? ", its hat an axis" : "");
 }
 
+/* A headless game is a test's: the machine's own controllers belong to
+ * whoever plays on them, and are neither read nor shaken. The one a test
+ * plugs in (--pad) is a virtual one. */
+static bool somebody_elses(int i) {
+#if SDL_VERSION_ATLEAST(2, 24, 0)
+	return P.headless && !SDL_JoystickIsVirtual(i);
+#else
+	(void)i;
+	return P.headless;
+#endif
+}
+
 static void open_one(int i) {
 	SDL_JoystickID id = SDL_JoystickGetDeviceInstanceID(i);
-	if (slot_of(id) >= 0) return;
+	if (slot_of(id) >= 0 || somebody_elses(i)) return;
 	int s = 0;
 	while (s < SLOTS && used(s)) ++s;
 	if (s == SLOTS) return;

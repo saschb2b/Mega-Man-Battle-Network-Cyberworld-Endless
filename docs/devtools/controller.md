@@ -39,3 +39,8 @@ Until 24 December 2026 the game did, too. On such a laptop its hints named
 buttons ("BTN 10") until the first key was pressed.
 What the game sends it, rumble and a DualSense's trigger effects, it says
 on stdout: [The controller's feel: what was sent](feel.md).
+
+A headless game opens no other controller. One that is plugged into the
+machine stays with whoever plays on it, neither read nor shaken. Until 25
+December 2026 a test's battle sent its rumble to it, and
+`screens-controls/half-a-keyboard` failed while one was connected.
