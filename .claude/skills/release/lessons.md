@@ -53,6 +53,20 @@ learnt again. SKILL.md is the order; this is what bit on the way.
   artifact's screenshot), the macOS server's asyncio timing test, macOS's
   `hdiutil verify` (EAGAIN). `gh run rerun ID --failed` after the run
   completes.
+- **GitHub can be out of Macs** (0.30.0). The iOS job then ends as
+  cancelled after 16 minutes, no step run ("The job was not acquired by
+  Runner of type hosted"), and the Release and `main`'s CI fail with all
+  else green. `gh run rerun ID --failed` on both keeps the finished
+  builds. A job that still waits while a later one got its Mac is stuck:
+  `gh run cancel ID`, then the rerun, which started in seconds. The
+  Release first: Pages goes out with `main`'s CI and names the new version
+  before its files are there.
+- A background watch reports the exit status of its last command, so an
+  `echo` after `gh run watch` turns a failed run into a 0: keep `rc=$?`
+  and end with `exit $rc`.
+- `git fetch --tags` fails here, as the nightly's tag moves ("would
+  clobber existing tag"), and whatever follows its `&&` is skipped:
+  `git fetch origin refs/tags/vX.Y.Z:refs/tags/vX.Y.Z`.
 - "Closes #N" fires only on `main`, the default branch: issues closed by
   PRs into `dev` are closed by hand or by the owner's watchdog.
 
@@ -62,6 +76,14 @@ learnt again. SKILL.md is the order; this is what bit on the way.
   download --clobber -D DIR`: a line with `rm -rf $VAR` or `cd X && rm -f
   *` is refused by the safety check. The sums file is `SHA256SUMS.txt`;
   `gh release view --json assets` gives each asset's `digest` too.
+- The Linux files play without a screen as the host build does, so
+  `debian:bookworm` can show more than that they start: `dpkg -i` the
+  .deb, unpack the tar.gz, run the AppImage with
+  `APPIMAGE_EXTRACT_AND_RUN=1`, each with `--headless --rom-dir /rom
+  --data-dir D --scene title --frames 90 --shot 80:/out/title.bmp`, and
+  with `--scene emu --seed 5 --run-depth 3 --frames 1300 --shot
+  1200:/out/layer.bmp`. The title names the version, and the three
+  packages draw the same frames.
 - itch.io: new channels need `push --hidden` once, then their names and
   positions on the edit page; itch attaches every updated upload to a new
   devlog, keep only "Play in the browser X.Y.Z". A first Save by ref may
