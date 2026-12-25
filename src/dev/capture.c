@@ -32,6 +32,7 @@
 #include "soulproxy.h"
 #include "swap_dev.h"
 #include "talk.h"
+#include "walk_watch.h"
 #include "xbracket.h"
 
 /* ---- scripted input and captures for headless tests ---- */
@@ -262,6 +263,7 @@ static void write_state(const char *path) {
 	fprintf(f, "screen %s\n", screen_name());
 	fprintf(f, "uidensity %d\n", P.density ? P.density : 1);
 	if (scene_current() == &scene_emu) director_describe(f);
+	walk_watch_describe(f);
 	/* (online play's lines: the visit, the Square, a trade, a NetBattle) */
 	if (scene_current() == &scene_emu) online_screen_describe(f);
 	/* (the title's step and its menu's row: a scenario's way through it) */
@@ -460,6 +462,7 @@ static void script_key(int key) {
 }
 
 void capture_input(void) {
+	walk_watch_frame();
 	if (bot_seed) { bot_tick(); return; }
 #ifdef REMOTE_PLAY
 	if (remote_in >= 0) remote_tick();
@@ -574,6 +577,22 @@ static void watch_save(void) {
 	fclose(f);
 }
 
+/* The wiggles in the frames --shot-range recorded: a recording with one is
+ * none (the owner, 25 December 2026), and the run ends saying so */
+static int range_wiggles;
+
+static void range_walk(void) {
+	static int before;
+	if (P.frame == range.a) before = walk_wiggles();
+	range_wiggles = walk_wiggles() - before;
+}
+
+int capture_code(void) {
+	if (!range_wiggles) return 0;
+	fprintf(stderr, "--shot-range: he wiggles %d times in it (docs/devtools/headless-shot.md, A walk recorded)\n", range_wiggles);
+	return 3;
+}
+
 void (*capture_drawn)(void);
 /* a 3D shot (stereo_scene.h, set by the emu layer, which dev may read) */
 extern void (*stereo_shot_drawn)(void);
@@ -591,6 +610,7 @@ void capture_shots(void) {
 	if (range_path(&range, path, sizeof path)) {
 		save_picture(path);
 		if (watch_len) watch_save();
+		range_walk();
 	}
 	if (range_path(&second_range, path, sizeof path)) platform_save_second_screen(path);
 }

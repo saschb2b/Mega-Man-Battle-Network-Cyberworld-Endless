@@ -270,5 +270,5 @@ int frame_loop(bool headless, uint64_t max_frames) {
 	cores_quit();
 #endif
 	platform_shutdown();
-	return 0;
+	return capture_code();
 }

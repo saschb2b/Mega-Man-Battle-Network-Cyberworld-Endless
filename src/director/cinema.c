@@ -14,6 +14,7 @@
 #include "fork_panel.h"
 #include "gfx.h"
 #include "minifont.h"
+#include "pad_walk.h"
 #include "pet_look.h"
 #include "pixfont.h"
 #include "platform.h"
@@ -47,6 +48,7 @@ static struct {
 	bool b_latch;   /* a B held as a talk took the keys: kept from it until let go */
 	bool b_prev, b_fresh;   /* B down the last frame; B pressed while the staging held MegaMan, held since */
 	uint32_t walk;
+	int leg;                 /* the way the leg of his steps keeps, WAY_NONE none yet */
 	bool bars;
 	int bar;                 /* 0 .. BAR_FRAMES */
 	int white_t, white_in, white_hold, white_out;   /* a slow fade to white and back, its frame and its parts */
@@ -79,10 +81,25 @@ void cinema_reset(void) {
 void cinema_input(int mode) {
 	if ((mode == CINEMA_TALK || mode == CINEMA_LINES) && C.input != mode) C.b_latch = !C.b_fresh;
 	if (mode == CINEMA_FREE) C.b_fresh = false;
+	if (mode == CINEMA_WALK) C.leg = WAY_NONE;
 	C.input = mode;
 }
 int cinema_input_mode(void) { return C.input; }
-void cinema_walk(uint32_t keys) { C.walk = keys; }
+
+/* A leg keeps its way (pad_walk.h) while the place still lies ahead along
+ * it, and only then turns; one ended within twice `near` is there. */
+bool cinema_walk_to(int x, int y, int near) {
+	int dx = x - bn6_player_x(), dy = y - bn6_player_y();
+	long left = (long)dx * dx + (long)dy * dy;
+	bool ahead = way_ahead(C.leg, dx, dy);
+	C.walk = 0;
+	if (left <= (long)near * near || (!ahead && C.leg != WAY_NONE && left <= 4L * near * near)) return true;
+	if (!ahead) C.leg = way_best(dx, dy);
+	C.walk = way_keys(C.leg);
+	return false;
+}
+
+void cinema_walk_stop(void) { C.walk = 0; }
 void cinema_letterbox(bool on) { C.bars = on; }
 bool cinema_staged(void) { return C.bars || C.bar > 0 || C.input == CINEMA_HOLD; }
 void cinema_whiteout(int in, int hold, int out) { C.white_t = 0; C.white_in = in; C.white_hold = hold; C.white_out = out; }

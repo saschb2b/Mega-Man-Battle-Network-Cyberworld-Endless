@@ -13,7 +13,7 @@ enum {
 	CINEMA_FREE,   /* the player plays */
 	CINEMA_TALK,   /* a locked conversation, including the pad for questions */
 	CINEMA_HOLD,   /* MegaMan holds still */
-	CINEMA_WALK,   /* MegaMan walks where the staging leads him (cinema_walk) */
+	CINEMA_WALK,   /* MegaMan walks where the staging leads him (cinema_walk_to) */
 	CINEMA_LINES,  /* A and B alone, for scripted lines without a question */
 };
 
@@ -32,8 +32,11 @@ void cinema_on_map(bool on_map);
 
 void cinema_input(int mode);
 int cinema_input_mode(void);
-/* The keys MegaMan walks by this frame, in CINEMA_WALK. */
-void cinema_walk(uint32_t keys);
+/* MegaMan's steps in CINEMA_WALK: this frame's towards world (x, y), in
+ * straight legs as BN6's cutscenes walk him, true once he is within `near`
+ * units; and none. */
+bool cinema_walk_to(int x, int y, int near);
+void cinema_walk_stop(void);
 void cinema_letterbox(bool on);
 /* ... on, or still on their way out, or MegaMan held still without them for
  * something to be seen: no news of the PET's comes into it */
