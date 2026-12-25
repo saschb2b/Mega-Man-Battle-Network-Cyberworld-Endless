@@ -73,7 +73,7 @@ def coffee(im, f, shot, work):
     """The maker's own note beside a counter with coffee on it. The address in
     full and its code stand still for all four bars."""
     much, left = min(c.eased((f + 1) / 16), c.eased((shot.frames - f) / 14)), 1090
-    im = c.aside(im, 860, 1110)
+    im = c.aside(im, 930, 1110)
     letters.paste(im, letters.drawn('FROM SASCHB2B'), left - 8, 150, much, pixel=4)
     for i, words in enumerate(THANKS):
         c.lay(im, letters.line(words, 38), (left, 236 + 50 * i), much=0.95 * much)
