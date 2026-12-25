@@ -48,7 +48,7 @@ REST = [                               # the rest, quickly: two beats each
     Shot('capsule', 48, 'capsule', 60, push=(6.6, 6.5), label='Your own songs'),
     Shot('starfish', 48, 'starfish', 39, push=(6.45, 6.6), label='Virus Pets'),
     Shot('keynote', 48, 'keynote', 351, push=(6.6, 6.5), label="SciLab's keynote"),
-    Shot('dream', 96, 'graves', 60, push=(6.4, 6.6)),
+    Shot('dream', 96, 'dream', 0, push=(6.4, 6.6)),                            # (so does this one)
     Shot('light', 72, 'light', 6, push=(6.6, 6.6), speed=0.42),
     Shot('deep', 72, 'deep', 24, push=(6.5, 6.74)),
 ]
