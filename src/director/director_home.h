@@ -43,10 +43,18 @@ uint32_t home_cafe_keys(uint32_t keys, bool l, bool r);
  * words, in the house (`mom` what she is at, walks or busy, where), reads
  * only. */
 void home_mom_visit(void);
+/* His house made anew with all of them at breakfast, as he dreams of that
+ * morning, or as the run has it again: the game stands in no room of it */
+void home_mom_dreamt(bool on);
 void home_mom_frame(void);
 const char *home_mom_reads(const char *says);
 bool home_mom_records(void);
 void home_mom_describe(FILE *f);
+/* Lan's bed (home_bed.c, docs/game/dream-land.md): A at it, true where he
+ * is asked whether he takes a nap; and each frame at home, true as he lies
+ * down. BN6's own words stand where he has nothing to dream of. */
+bool home_bed_check(void);
+bool home_bed_frame(void);
 /* Words begun with Lan or MegaMan turned `way` first, one of the pad's
  * eight, who stays so after them; `face` for unmarked boxes. */
 bool home_speak_up(const char *words, int face, int way);

@@ -1,6 +1,7 @@
 /* The bold capitals the title's CYBERWORLD ENDLESS is set in, leaning like
  * the logo (scene_title.c). The endless net's name comes in them where the
- * short net ends (src/director/camp_fall.c). */
+ * short net ends (src/director/camp_fall.c), and so does the place Lan is
+ * in once he is asleep (src/director/dream_land.c). */
 #ifndef CW_CAPITALS_H
 #define CW_CAPITALS_H
 

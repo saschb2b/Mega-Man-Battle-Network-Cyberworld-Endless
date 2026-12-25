@@ -3,7 +3,7 @@ type: Design
 title: "Base camp"
 description: "Dr. Hikari's night crew at SciLab, seen between Lan's dives: the night the Net was copied, why he calls his two boys, what he watches while they're down there, and a short net whose end opens the endless one."
 tags: [game, design, story, friends, home]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T21:04:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T22:45:00Z }
 sources:
   - resource: "Owner's request of 22 December 2026 for Dr. Hikari at work before the first dive, his call to Lan, his calls to Lan's friends as the dives go on, and a short net that ends on a cliffhanger"
     author: human:saschb2b
@@ -314,6 +314,7 @@ with Dad's own call about it in place of the opening.
 | Has dived before the story was there | The opening once, as "The night it all began...". The rest as it comes |
 | Has been past the endless net's first Nest | The same opening. The scenes at home only in a short net, until its end has been told: they've met the other MegaMan, so in the endless net it would be told backwards. Where he waits they see at their next deletion there. Once he lives at the lab, everything from before him is over |
 | Wins another short net | The ending every time, as "The night it didn't end..." |
+| Has been told any of it | All of that again, whenever Lan lies down for a nap: his bed has the scenes as [dreams](dream-land.md) |
 | The week's net, a typed seed | Nothing. Someone may be racing it |
 
 START ends a scene's part and never more than that. In the opening it
@@ -413,8 +414,8 @@ that won't fit) is skipped and the run goes on as it did before.
 
 `camp_scenes.c` holds each scene as a list of beats, one a line, those of
 the endless net and the friends are in `camp_endless.c`, those [after the
-other MegaMan's first call](unknown.md) in `camp_unknown.c`, and `camp_words.c`
-has every word. `--dev story=N` rehearses scene N as a run
+other MegaMan's first call](unknown.md) in `camp_unknown.c`, [the nap's](dream-land.md)
+in `dream_scenes.c`, and `camp_words.c` has every word. `--dev story=N` rehearses scene N as a run
 begins and leaves the profile alone, `story=99` tells a headless run the
 story as one of the title's gets it, `storytold=BITS` says what it has
 been told and `storynoted=BITS` what else has been (both numbered in `src/core/story.h`). The [state's words](../devtools/scenarios.md#the-screens-lines)
@@ -445,5 +446,3 @@ from its first frame to its last:
 - **The other MegaMan is seen early.** The short net's end shows him ten
   layers before anyone meets him. Told to the owner with the storyboard
   on 22 December 2026, no objection so far.
-- **The scenes on demand.** Lan's bed could play them as dreams. An idea,
-  not built.

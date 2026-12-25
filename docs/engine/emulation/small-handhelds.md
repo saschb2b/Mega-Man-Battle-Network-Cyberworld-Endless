@@ -3,7 +3,7 @@ type: Engine Mechanism
 title: "Small handhelds"
 description: "The owner's rule that no handheld is dropped for being old or small: what the PSP and the New 3DS leave out (`src/core/lean.h`), the PSP's 51 MB, and what a new feature is held to."
 tags: [engine, emulation, platforms]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T12:50:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T22:45:00Z }
 ---
 
 # Small handhelds
@@ -157,7 +157,7 @@ Seconds that showed fewer than 55 frames:
 - Time counts like room. `frame_log = on` splits a frame into its parts, and
   a new drawing over the whole picture wants under 6 ms on a PSP. Nothing is
   drawn for a frame nobody sees (`P.skip_present` without `P.blend`).
-- **`tools/psp_play.py` holds it**: it plays [eleven sessions](../../devtools/psp-play.md)
+- **`tools/psp_play.py` holds it**: it plays [twelve sessions](../../devtools/psp-play.md)
   in PPSSPP with a PSP's 51 MB, not the 56 PPSSPP gives by itself, and
   fails one that runs out of room or shows fewer than 55 frames in a second
   outside a layer's making.

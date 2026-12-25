@@ -62,6 +62,7 @@
 #include "test_keynote.h"
 #include "test_mom.h"
 #include "test_other.h"
+#include "test_dream.h"
 #include "test_duty_tab.h"
 #include "test_programs.h"
 #include "test_cartridge.h"
@@ -2722,7 +2723,7 @@ static void test_camp_words(void) {
 			char what[40];
 			snprintf(what, sizeof what, "the base camp's line %d", i);
 			const char *s = camp_line(i);
-			CHECK(s || (i >= SAY_CAME_OFF && !camp_story_clean()), "%s is left out", what);
+			CHECK(s || i == SAY_TOLD_BY || (i >= SAY_CAME_OFF && !camp_story_clean()), "%s is left out", what);
 			if (!s) continue;
 			CHECK(strcmp(s, "...") && s[0] == '@', "%s: no words, or nobody to say them", what);
 			check_breath(what, s);
@@ -11093,6 +11094,7 @@ int main(int argc, char **argv) {
 	failures += test_keynote(check_talk);
 	failures += test_mom(check_talk);
 	failures += test_other(check_breath);
+	failures += test_dream(check_breath);
 	failures += test_transfer_code();
 	failures += test_rom_file();
 	failures += test_rom_spare();

@@ -2,7 +2,7 @@
 title: Story
 summary: The story of Cyberworld Endless is told in short scenes before, between and after dives. Most play at SciLab, where Dr. Hikari and his night crew watch the copied Net.
 categories: Gameplay, Home
-sources: docs/GUIDE.md, docs/game/base-camp.md, docs/world/home/mom.md, docs/game/progression/structure.md, src/director/camp_story.c, src/director/camp_scenes.c, src/director/camp_unknown.c, src/director/camp_drawing.c, src/director/camp_kitchen.c, src/director/boss_caller.c, src/director/layer_story.c, src/map/sci_lab.c
+sources: docs/GUIDE.md, docs/game/base-camp.md, docs/game/dream-land.md, docs/world/home/mom.md, docs/game/progression/structure.md, src/director/camp_story.c, src/director/camp_scenes.c, src/director/camp_unknown.c, src/director/camp_drawing.c, src/director/camp_kitchen.c, src/director/dream_land.c, src/director/boss_caller.c, src/director/layer_story.c, src/map/sci_lab.c
 redirects: Opening, Dr._Hikari
 image: shots/story-lab.png
 caption: SciLab at 4:12 in the morning
@@ -40,6 +40,14 @@ A scene at home plays once MegaMan has said his words in [[Lan's_HP]], one a vis
 
 The scenes at home, the calls and those after a deletion play once a profile. The short net's end plays every time a short net is won, from the second time on as a look back.
 
+### Dream Land
+
+![Dream Land: the third dream of six](shots/story-dream.png)
+
+Lan's bed has all of them again. Press A there, say yes to a nap, and he dreams of the scenes the profile has seen so far, in the order of the story. Lan counts Mettaurs, and each one is a dream. Calls aren't among them.
+
+Every run that has the story has the bed, before the first dive and at each way home. On the morning the opening ends on, Lan has only just got up. A nap takes no time and changes nothing in the run.
+
 A profile that was playing before the game had a story sees the opening once, as a look back, before its next new run. One that has been past the endless net's first Nest gets the scenes at home in a short net, until it has seen how that ends.
 
 One guardian belongs to the story. If you lose to him or don't get that far, he waits an act earlier in your next run, until that's the first act.
@@ -52,6 +60,10 @@ Quit in the middle of a scene and it starts over next time. A dive of the week's
 | --- | --- |
 | A | The next page |
 | START | Ends this part of the scene |
+| Left, right | In Dream Land: another dream |
+| A | In Dream Land: this one |
+| START in a dream | Back to Dream Land |
+| B | In Dream Land: Lan wakes up |
 
 The opening has two parts, the lab and Lan's room, and so has the first of the last two. The short net's end has the lab, the run's results and what comes after them. [[Fast_forward]] works in all of them.
 

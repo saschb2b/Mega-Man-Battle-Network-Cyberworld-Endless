@@ -535,5 +535,5 @@ static const CampBeat asleep[] = {
 
 const CampBeat *camp_unknown_beats(int scene) {
 	static const CampBeat *const of[] = { typed, album, rises, stopped, door, drew, breakfast, asleep };
-	return scene >= CAMP_TYPED && scene <= CAMP_SHH ? of[scene - CAMP_TYPED] : NULL;
+	return scene >= CAMP_TYPED && scene <= CAMP_SHH ? of[scene - CAMP_TYPED] : camp_nap_beats(scene);
 }

@@ -34,6 +34,7 @@
 #define BN6_MD_GOLD_BANK      3
 
 #define BN6_HOUSE_TV_CHECK    0xF3        /* Lan's house, coordinate section 3 (docs/rom/world.md) */
+#define BN6_ROOM_BED_CHECK    0xF0        /* ... and his bed's, in his room's */
 
 /* Lan's HP (docs/rom/net-maps.md, Lan's HP garden). The native
  * tracks run through the rim tiles of both pads. */

@@ -1,0 +1,4 @@
+{
+  "date": "2026-12-24",
+  "what": "BN6_ROOM_BED_CHECK is the check of Lan's bed in his room in Gregar (docs/rom/world.md). CYBERWORLD_TOWN_DEBUG showed eight cells of value 0xF0 on map 01:02, from (-16, 40) to (16, 64). A from beside them, from three sides, opened BN6's own \"You don't have to sleep yet,right,Lan?\"."
+}
