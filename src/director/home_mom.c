@@ -15,6 +15,8 @@
 #include "home_places.h"
 #include "house_tape.h"
 #include "keynote_mail.h"
+#include "lan_house.h"
+#include "lanhp.h"
 #include "mom.h"
 #include "mom_words.h"
 #include "npc.h"
@@ -44,8 +46,10 @@ static int upstairs, downstairs, ran;             /* frames he is free there; an
 static Hers reads;                                /* what BN6 has him look at */
 static bool read_out, told_off;                   /* its words are up; she has told him not to run, once a session */
 
+static bool dreamt;                               /* the house is that morning's once more, for as long as Lan dreams of it */
+
 /* The hour in the house: the run's, but for the morning he has made breakfast */
-static int hour(void) { return town_call == TOWN_CALL_FED ? MOM_BREAKFAST : home_hour(); }
+static int hour(void) { return dreamt || town_call == TOWN_CALL_FED ? MOM_BREAKFAST : home_hour(); }
 /* ... and whether they are all at the table tonight */
 static bool dinner(void) { return mom_husband_home() && hour() == MOM_NIGHT; }
 
@@ -65,7 +69,16 @@ void home_mom_visit(void) {
 	}
 	upstairs = downstairs = ran = 0;
 	reads = NOTHING;
+	dreamt = false;
 	mom_day(hour(), news());
+}
+
+void home_mom_dreamt(bool on) {
+	int x, y;
+	dreamt = on;
+	mom_day(hour(), news());
+	lanhp_arrival(&x, &y);
+	lan_house_install(LANHP_GROUP, LANHP_NUMBER, x, y);
 }
 
 static MomKnows knows(void) {
@@ -75,7 +88,8 @@ static MomKnows knows(void) {
 		.seen = keynote_seen(), .mailed = keynote_offered() > 0, .recorded = V.recorded, .call = town_call,
 		.five = other_home() && !(profile.mom & MOM_FIVE), .copies = story_told(CAMP_ALBUM) && !(profile.mom & MOM_COPIES),
 		.rang = story_told(CAMP_RISES) && !(profile.mom & MOM_RANG), .letter = story_told(CAMP_DREW) && !(profile.mom & MOM_LETTER), .moved = story_told(CAMP_DREW),
-		.six = story_told(CAMP_BREAKFAST) && !(profile.mom & MOM_SIX) };
+		.six = story_told(CAMP_BREAKFAST) && !(profile.mom & MOM_SIX),
+		.nap = camp_story_dreams() && hour() != MOM_BREAKFAST && !camp_morning() && !(profile.mom & MOM_NAP) };
 }
 
 static bool say(const char *words) { return talk_start(words, FACE_MOM); }
@@ -130,8 +144,9 @@ static void answer(bool husband) {
 	bool door = walks && (at == MOM_DOOR || at == MOM_SHOES);
 	const char *mind = V.asked++ % 2 || door ? NULL : mom_mind(&m, V.mind);
 	if (mind && say(mind)) {
+		static const struct { const char *said; int bit; } marks[] = { { mom_copies, MOM_COPIES }, { mom_rang, MOM_RANG }, { mom_letter, MOM_LETTER }, { mom_nap, MOM_NAP } };
+		for (size_t i = 0; i < sizeof marks / sizeof *marks; ++i) if (mind == marks[i].said) once(marks[i].bit);
 		++V.mind;
-		if (mind == mom_copies || mind == mom_rang || mind == mom_letter) once(mind == mom_copies ? MOM_COPIES : mind == mom_rang ? MOM_RANG : MOM_LETTER);
 	} else if (mind) return;
 	else if (walks && !door) say(mom_walking_words(V.walking++));
 	else say(mom_chore_words(&m, at, V.chore[at]++));
@@ -240,5 +255,5 @@ void home_mom_describe(FILE *f) {
 	mom_place(&x, &y);
 	fprintf(f, "mom %s %s at %d %d\nmomasked %d told %d dined %d\n", names[at], walks ? "walks" : "busy", x, y, V.asked,
 		(profile.mom & MOM_TOLD) != 0, (profile.mom & MOM_DINED) != 0);
-	fprintf(f, "momfive %d\nmomheard %d\ndad %s\ntv %s\n", (profile.mom & MOM_FIVE) != 0, profile.mom & (MOM_COPIES | MOM_RANG | MOM_LETTER | MOM_SIX), mom_husband_home() ? "home" : "out", home_mom_records() ? "keynote" : "opening");
+	fprintf(f, "momfive %d\nmomheard %d\ndad %s\ntv %s\n", (profile.mom & MOM_FIVE) != 0, profile.mom & (MOM_COPIES | MOM_RANG | MOM_LETTER | MOM_SIX | MOM_NAP), mom_husband_home() ? "home" : "out", home_mom_records() ? "keynote" : "opening");
 }

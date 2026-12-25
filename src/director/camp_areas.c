@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "camp_screens.h"
 #include "emu.h"
 #include "net_picture.h"
 #include "rom.h"

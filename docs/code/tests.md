@@ -3,7 +3,7 @@ type: Code Map
 title: "The tests"
 description: "What the ROM-free unit tests cover (`tests/test_core.c`, `test_backup.c`, `test_saves.c`, the transfer, discovery and map-slot tests, the Android saves and Steam scripts, the voice catalog) and the lint baselines."
 tags: [code]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T21:04:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T22:45:00Z }
 ---
 
 # The tests
@@ -69,6 +69,8 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T21:04:00Z }
 | `tests/test_cartridge.c`, `test_cartridge.h` | In test_core, a ROM told by its header whatever its file's size, [another DS game](../rom/bn5-ds.md) passed over, and a cartridge's [label](../rom/graphics.md) printed from a made-up title, a GBA one's and the DS's. |
 | `tests/test_other.c`, `test_other.h` | In test_core, what [the other MegaMan](../game/both-of-them.md) says on a layer, on the way home and on the phone, in every state he can be met in: BN6's chat box, a breath a box, and [the voice](../game/both-of-them.md#the-voice)'s face only once he's home. |
 | `tests/scenarios/both_of_them.py` | [The other MegaMan brought home](../game/both-of-them.md): the lab after an endless loss, Dad's call, HP or none, the way home, the lab again after a quit, his calls, a fifth plate, and the call that isn't his. |
+| `tests/scenarios/dream_land.py` | [Dream Land](../game/dream-land.md): a nap from the question to the jack-in after it, every dream there is, the kitchen's put away, START at each step, a quit in a dream, the first morning, a run without the story, who tells him, and Lan's mother. |
+| `tests/test_dream.c`, `test_dream.h` | In test_core, [the dreams](../game/dream-land.md#the-dreams): each scene has a name of its own that fits, and what Lan mumbles of it is said there word for word. |
 | `tests/scenarios/unknown_caller.py` | [The caller nobody knows](../game/unknown.md): its three evenings at the lab a dive apart, the one after an early deletion, nothing from before the other MegaMan once he's home, its two calls on a layer, the Nest's words and Lan's mother. |
 | `tests/scenarios/at_the_door.py` | [Whoever came up](../game/unknown.md#it-stands-there): the morning it has stopped, the last fight with a quit before its words are read and one after, a loss to it, the act it has come up by then, a legend in its place, the lab's door, and its name. |
 | `tests/scenarios/what_it_drew.py` | [What it draws](../game/unknown.md#what-it-drew) at a run's end once it has a name: after a loss, in the place of a won short net's look back, with START through it, and never before the name. Then what's said of it, once each: as a run begins, on an act's last layer, by the Archiver and by Lan's mother. |
