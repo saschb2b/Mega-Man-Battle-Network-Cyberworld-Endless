@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-6
-at: 2026-12-25T02:32:05Z
-* **Update**: engine/voxel.md (the sprites past the frame's edge on a layer: how far BN6 keeps them in OAM, how it parks an entry, a body the edge cuts; a pad found by its object, whatever its priority; the floor's shadow on the sky up to the picture's edge), engine/stereo.md and rom/graphics.md (the same pads), code/emu.md.
