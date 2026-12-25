@@ -104,7 +104,7 @@ On 13 November 2026, 0.20.0's and 0.21.0's runs:
 
 0.24.0's candidate (24 November) continued 0.23.0's and 0.22.2's runs: both ok (two battles won and layer 3 reached), IWRAM's routines the same bytes, and of the 61 words that point into the free space after the CONTINUE none was the release's own still where this build's run has another.
 
-0.30.0's draft (25 December, before the release's last merges) continued 0.29.2's and 0.29.1's runs: both ok (a battle won and layer 3 reached), IWRAM's routines the same bytes, and each release's boot state began its NEW GAME (two battles won, layer 2 reached). Of the 64 words five were the release's own still: three of `FREE_RECORDS` (its other slot) and the two of `SOULS_FACE_PALS`, which lies 0x60 further on now (`0x08C825F0`).
+0.30.0's draft (25 December, before the release's last merges) continued 0.29.2's and 0.29.1's runs: both ok (a battle won and layer 3 reached), IWRAM's routines the same bytes, and each release's boot state began its NEW GAME (two battles won, layer 2 reached). Of the 64 words five differ from this build's own run, and all five are right in this build, too, as neither table has moved since 0.29.1: three name `FREE_RECORDS`' other slot, two another mood's row of `SOULS_FACE_PALS`.
 
 ## What a state holds of the engine's
 
