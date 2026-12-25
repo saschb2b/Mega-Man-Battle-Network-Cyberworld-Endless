@@ -362,6 +362,8 @@ And **CONTINUE** works. About one saved run in ten closed the game there, every 
 
 <p align="center"><img src="../screenshots/depth-icon-30.png" width="640" alt="Lan's room in Depth lighting, the PET's icon in the corner dim before and clear now"></p>
 
+The trailer is filmed with Depth lighting on. You'll find it in Options, under Display, on everything but a 3DS, a Vita and a PSP.
+
 The PET's icon stood in the room like a person and threw a shadow. It lies flat on the screen now, and warp pads lie flat on the floor again. Whoever walked off the top of a layer lost their head a little early. They keep it now. On a PS5 LCD 3x or Depth lighting slowed the whole game down. It keeps its full speed with them now. Thanks to Cubones.
 
 ### And the small things
