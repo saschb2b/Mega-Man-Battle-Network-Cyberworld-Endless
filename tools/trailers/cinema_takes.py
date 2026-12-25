@@ -16,8 +16,9 @@ A take is a dict:
     needs   the other games' ROMs it plays with, both as they come
     roms    'empty' for a folder with no ROM in it (the ROMs screen)
 
-Its frames are WORK/name/00000.png on. Two games run at once and no more:
-the machine is somebody's (AGENTS.md)."""
+Its frames are WORK/name/00000.png on. A take MegaMan wiggles in is refused
+(docs/devtools/headless-shot.md, A walk recorded). Two games run at once and
+no more: the machine is somebody's (AGENTS.md)."""
 import os
 import shutil
 import sys
@@ -76,6 +77,10 @@ def film(work, name, take):
             with open(path, 'w'):       # (emptied, not removed: play.py numbers its pictures by how many lie there)
                 pass
             made += 1
+
+    def walked(state, word):
+        """`wiggles`, how often he has so far, or `wiggled`, the frame he last did (src/dev/walk_watch.h)"""
+        return int(scenarios.words(state, [word])[word].split()[1])
     try:
         state, _ = scenarios.start(game, take['start'] + _flags(take), not take.get('files'), roms)
         kept = {}
@@ -83,14 +88,17 @@ def film(work, name, take):
             if step[0] == 'restart':
                 step = ('restart', step[1] + _flags(take))
             state, _ = scenarios.step_run(game, step, state, kept, roms)
+        before = walked(state, 'wiggles')
         for command in _pieces(take['film']):
             # (a step of no frames has no picture: it would take the last one's place)
-            _, _, shots, _, _ = cw.batch(game, command, every=1, picture=command.split()[0] not in play.DEV_STEPS)
+            end, _, shots, _, state = cw.batch(game, command, every=1, picture=command.split()[0] not in play.DEV_STEPS)
             waiting += [path for _, path in shots]
             keep(waiting[:-1])          # (a film's picture is written as the next frame is shown)
             waiting = waiting[-1:]
         cw.batch(game, 'wait 1', picture=False)
         keep(waiting)
+        if walked(state, 'wiggles') > before:
+            raise ValueError(f'he wiggles {walked(state, "wiggles") - before} times in it, the last at {made - 1 - end + walked(state, "wiggled"):05d}.png')
     finally:
         play.stop(game)
         shutil.rmtree(game, ignore_errors=True)

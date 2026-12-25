@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-6
-at: 2026-12-25T03:40:00Z
-* **Update**: game/base-camp.md (At the window: Lan asks whether his dad is home and falls asleep on his feet; the owner's words on the lines before it), game/unknown-caller.md (call 2's lines at the window).

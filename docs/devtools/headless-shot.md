@@ -46,8 +46,38 @@ over seeds 1-12 on both builds, each with a fresh `--data-dir`
 a day tuned on seeds 1-3 chased noise. `.build/data/runlog.txt`, the
 default data folder's, gathers runs of many builds, modes and profiles
 and once led a whole bisect after a regression that never was: never
-cite it for a build. The `weak` autopilot stays frame-identical, since the
-README's and release's screenshots, the clips, the trailer and
-`tools/before_after.py` are timed by its rhythm and walk: compare a weak
-run's `--shot` pictures and runlog with the base build's. The pacing
-report plays the same tally for its battles ([Pacing report](pacing-report.md)).
+cite it for a build. The README's and release's screenshots, the clips and
+`tools/before_after.py` are timed by the `weak` autopilot's rhythm and walk:
+compare a weak run's `--shot` pictures with the base build's. Its walk
+changed once, on the owner's word ([A walk recorded](#a-walk-recorded)), so a
+frame number from before 25 December 2026 that follows a walk may lie some
+frames off: look at the picture it takes. The pacing report plays the same
+tally for its battles ([Pacing report](pacing-report.md)).
+
+## A walk recorded
+
+The owner of the first scene of 0.30.0's trailer, 25 December 2026: MegaMan
+walks "wiggly which we have often in recordings and i want that gone for good
+and for future". BN6's pad has eight ways and the net's floors run along four
+of them. The autopilot picked the best of the eight afresh each frame, so
+between two of them it swung every other frame, and BN6 begins his walk again
+at each turn: he slid and shook.
+
+- **Who walks him** asks `src/emu/pad_walk.h`: over panels straight on, a
+  corner turned on its panel's middle, over free ground his way kept while
+  it leads there within 40 degrees. The autopilot, a dark layer's board and
+  a guardian's staging do, and `tools/square_tour.py` has the rule in
+  Python. Among the shortest paths the autopilot takes the one that keeps
+  his way, or he went down a wide floor in stairs. A new tool that steers
+  him uses these, or holds one way at a time.
+- **What tells a wiggle**: every headless run counts them
+  (`src/dev/walk_watch.h`): a turn taken back, or a stop walked on from,
+  within 12 frames. The state says `wiggles N`, and `wiggled FRAME` for the
+  last. With `CYBERWORLD_EMU_DEBUG=1` the log names each with its place.
+- **What refuses it**: a `--shot-range` with a wiggle in it ends the run with
+  exit code 3, where `build.py clips`, `tools/trailer.py` and
+  `tools/before_after.py` stop, and a cinematic trailer's take is thrown
+  away (`tools/trailers/cinema_takes.py`), its picture named.
+- **What keeps it so**: the scenarios `straight-walks/…`, a layer of each
+  game, the clips' autopilot, a guardian's arena, Lan's house, a town and a
+  board. On the old walk every one of them failed, with 28 to 422 wiggles.

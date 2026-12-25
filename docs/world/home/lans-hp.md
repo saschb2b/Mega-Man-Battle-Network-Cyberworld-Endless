@@ -3,7 +3,7 @@ type: Feature
 title: "Lan's HP after an act, the warp zone"
 description: "Lan's HP at jack-in and after each act, with a boardwalk between the pads, the courier, archive and Online Gate below and a garden shared by the two practice rooms above."
 tags: [world, home]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T22:34:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-25T03:05:00Z }
 ---
 
 # Lan's HP after an act, the warp zone
@@ -111,6 +111,18 @@ BN6 has unpacked one room before we build the other. The warps and
 people of both rooms stay installed. R in the washroom returns to
 the café. A checkpoint keeps
 the visit and moves a landing away from the pad or a new guest.
+
+The slots are given out beside the layer of the first way, which is
+made before MegaMan comes home. [Another way's layer](../../game/ways-on.md)
+or a [trip back's](going-back.md) is made as he leaves and can stand on
+one of them: ACDC HP on slot 1, the homepage on 3, Green HP on 5 and Sky
+HP on 6. The map is the layer's from then on, and home has no such room
+until it is set up again (`lanhp_portal`).
+Home knows its rooms by their map alone, so before this the layer opened
+as the Virus Den, with its song and residents, and nothing led out of it
+(issue #1439). The layer also takes back the homepage's own backdrop,
+which a room had changed, on a later visit's first way too
+(`xbackdrop_layer`).
 
 The two main pads and their trigger cells move three panels outward at
 each end, leaving open sky between the landing and the nearest court.

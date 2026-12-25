@@ -140,6 +140,9 @@ def run_game(work, scene, g, url, roms):
                                env=dict(os.environ, CYBERWORLD_EMU_DEBUG='1'))
     if code:
         print(f'{scene}-{name}: the game ended with {code} ({data}/log.txt)')
+    if code == 3:   # (a walk he wiggles in, docs/devtools/headless-shot.md, A walk recorded: no picture of it is kept)
+        shutil.rmtree(out)
+        return
     if g.get('first') is None:
         os.rmdir(out)
         return
@@ -322,6 +325,8 @@ class Remote:
                 self.proc.wait(20)
             except subprocess.TimeoutExpired:
                 self.proc.kill()
+        if self.proc.returncode == 3:   # (docs/devtools/headless-shot.md, A walk recorded)
+            print(f'{self.name}: he wiggles somewhere in it, look before using it ({self.log})')
         self.alive = False
         self.threads[1].join()
 

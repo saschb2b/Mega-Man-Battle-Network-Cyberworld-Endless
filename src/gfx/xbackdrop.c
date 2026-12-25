@@ -606,6 +606,14 @@ void xbackdrop_map(int area) {
 	}
 }
 
+/* Map `n` of a native group at BN6's own backdrop, animations and scroll:
+ * a room of home's that borrowed the homepage (lanhp.c) left its own. */
+static void home_leaves(const MapTables *t, uint32_t n) {
+	emu_write32(t->records + 4 * n, entry_at(R.data, t->records, n));
+	emu_write32(t->lists + 4 * n, entry_at(R.data, t->lists, n));
+	emu_write(t->scroll + 16 * n, R.data + (t->scroll - BUS) + 16 * n, 16);
+}
+
 /* Native layers can use the backdrop and palette cycles of another map
  * of the same kind. The Pavilion floors share their Comp's tiles and
  * palette. Sky 3 has its own moving colours. Read both pointers from the
@@ -613,11 +621,12 @@ void xbackdrop_map(int area) {
 void xbackdrop_layer(int area, uint32_t seed) {
 	xbackdrop_map(area);
 	const NetAreaDef *a = net_area_def(area);
-	if (!R.data || !a || !a->alt_bg[0] || !(seed & (1u << 16))) return;
 	MapTables host, donor;
-	if (!map_tables(R.data, R.layout->map_enters, R.layout->map_anims, a->group, &host)
-		|| !map_tables(R.data, R.layout->map_enters, R.layout->map_anims, a->alt_bg[0], &donor)) return;
+	if (!R.data || !a || a->xrom || !map_tables(R.data, R.layout->map_enters, R.layout->map_anims, a->group, &host)) return;
 	uint32_t h = a->host ? a->host - 1u : a->number, n = a->alt_bg[1];
+	home_leaves(&host, h);
+	if (!a->alt_bg[0] || !(seed & (1u << 16))
+		|| !map_tables(R.data, R.layout->map_enters, R.layout->map_anims, a->alt_bg[0], &donor)) return;
 	M.native_record = host.records + 4 * h;
 	M.native_list = host.lists + 4 * h;
 	emu_write32(M.native_record, entry_at(R.data, donor.records, n));

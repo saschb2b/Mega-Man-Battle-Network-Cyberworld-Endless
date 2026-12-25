@@ -14,6 +14,7 @@ tools/trailer_online.py's scenes.
     python3 build.py linux && python3 build.py server
     python3 tools/square_tour.py [SEED ...]     (120 121 122: Central, Sky, Green)
 """
+import math
 import os
 import re
 import shutil
@@ -117,11 +118,20 @@ class Square:
         return self.cx - 32 * p[1], self.cy + 32 * p[0]
 
 
+def way_on(way, dx, dy):
+    """The pad's way towards (dx, dy): `way` for as long as it leads there
+    within 40 degrees, else the best (src/emu/pad_walk.c: one picked afresh
+    each step swings between two neighbours, and he slides and shakes)"""
+    def along(k):
+        return (WAYS[k][0] * dx + WAYS[k][1] * dy) / math.hypot(*WAYS[k])
+    return way if way and along(way) > math.cos(math.radians(40)) * math.hypot(dx, dy) else max(WAYS, key=along)
+
+
 def steer(g, to, shots=None, until=None, most=900):
     """Kei run by the pad towards world `to` (B held, two frames a step, as
     a player holds it), until within a few units or `until(pos)`: the
     frames it took; every second frame into `shots` (a folder) where given"""
-    start = g.frame
+    start, way = g.frame, None
     while g.frame - start < most:
         x, y = g.pos()
         if until and until((x, y)):
@@ -129,7 +139,7 @@ def steer(g, to, shots=None, until=None, most=900):
         dx, dy = to[0] - x, to[1] - y
         if not until and abs(dx) <= 8 and abs(dy) <= 8:
             return g.frame - start
-        way = max(WAYS, key=lambda k: (WAYS[k][0] * dx + WAYS[k][1] * dy) / (WAYS[k][0] ** 2 + WAYS[k][1] ** 2) ** 0.5)
+        way = way_on(way, dx, dy)
         if shots:
             g.batch(f'2 {way}+B;shot {os.path.join(shots, "f%05d.bmp" % g.frame)}')
         else:
