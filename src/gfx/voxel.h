@@ -148,6 +148,7 @@ typedef struct {
 	bool debug;              /* what each pixel was taken for, in flat colours */
 	uint32_t veil;           /* what a fade of BN6's to white has over every colour of the scene, 0x00BBGGRR: what black shows as (0
 	                          * none). The light is for what lies under it: at the fade's end the picture is white alone */
+	uint32_t white;          /* what white shows as, 0x00BBGGRR: a field and a sky next to it all over are under a flash of their own */
 } VoxLook;
 VoxLook voxel_look_default(void);
 

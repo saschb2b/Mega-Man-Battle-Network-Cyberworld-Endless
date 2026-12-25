@@ -758,17 +758,17 @@ static uint32_t faded(uint32_t c, unsigned by) {
 	return f;
 }
 
-/* The scene, its every colour that far faded, lit and drawn */
-static void fade_draw(unsigned by, uint32_t *to) {
+/* The scene lit and drawn, its bodies faded by `by`, its floor and sky by `field` */
+static void fade_draw(unsigned by, unsigned field, uint32_t *to) {
 	scene_make();
 	for (int i = 0; i < VOX_WN; ++i) {
-		scene.sky[i] = faded(scene.sky[i], by);
-		if (scene.map[i]) scene.map[i] = faded(scene.map[i], by);
+		scene.sky[i] = faded(scene.sky[i], field);
+		if (scene.map[i]) scene.map[i] = faded(scene.map[i], field);
 	}
 	for (int i = 0; i < VOX_N; ++i) frame[i] = faded(frame[i], by);
 	lift();
 	VoxLook look = voxel_look_default();
-	look.veil = by * 0x010101u;
+	look.veil = (by < field ? by : field) * 0x010101u;
 	voxel_light(&scene, &ground, &look, &lit);
 	voxel_draw(&lit, 1, to);
 }
@@ -779,17 +779,36 @@ static void fade_draw(unsigned by, uint32_t *to) {
  * is halfway */
 static void test_white_fade(void) {
 	static uint32_t whole[VOX_N], fading[VOX_N];
-	fade_draw(0, whole);
-	fade_draw(128, fading);
+	fade_draw(0, 0, whole);
+	fade_draw(128, 128, fading);
 	int off = 0, grey = 0;
 	for (int i = 0; i < VOX_N; ++i) {
 		uint32_t want = faded(whole[i], 128);
 		for (int s = 0; s < 24; s += 8) off += abs((int)(want >> s & 0xFF) - (int)(fading[i] >> s & 0xFF)) > 2;
 	}
-	fade_draw(255, fading);
+	fade_draw(255, 255, fading);
 	for (int i = 0; i < VOX_N; ++i) grey += fading[i] != 0xFFFFFFFFu;
 	CHECK(!off, "fade: %d channels of the half-faded picture are not halfway to white", off);
 	CHECK(!grey, "fade: %d pixels of a picture faded to white are not white", grey);
+}
+
+/* A flash over the field and its sky alone (Beast Out's) lies over their
+ * light as well, and whoever stands there is lit as ever: at its end no
+ * shadow and no platform's edge shows on the white */
+static void test_field_flash(void) {
+	static uint32_t whole[VOX_N], flash[VOX_N];
+	fade_draw(0, 0, whole);
+	for (unsigned by = 225; by <= 255; by += 30) {
+		int off = 0, bodies = 0;
+		fade_draw(0, by, flash);
+		for (int i = 0; i < VOX_N; ++i) {
+			bool body = scene.sprite[vox_sprite(i % VOX_W, i / VOX_W)] != 0;
+			uint32_t want = body ? whole[i] : faded(whole[i], by);
+			bodies += body;
+			for (int s = 0; s < 24; s += 8) off += abs((int)(want >> s & 0xFF) - (int)(flash[i] >> s & 0xFF)) > (body || by == 255 ? 0 : 4);
+		}
+		CHECK(!off && bodies > 100, "flash: at %u of 255 %d channels are off, %d pixels a body's", by, off, bodies);
+	}
 }
 
 int test_voxel(void) {
@@ -814,5 +833,6 @@ int test_voxel(void) {
 	test_lamps();
 	test_picture();
 	test_white_fade();
+	test_field_flash();
 	return failures;
 }
