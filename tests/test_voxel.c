@@ -1,6 +1,7 @@
 #include "test_voxel.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "gba_layers.h"
@@ -439,6 +440,51 @@ static void test_sky_shade(void) {
 	CHECK(edge <= next + 3 && next + 8 < open, "draw: the floor's shadow on the sky up to the edge: %u, %u beside it, %u out of it", edge, next, open);
 }
 
+/* `c` as BN6's fade to white leaves it, `by` of 255 */
+static uint32_t faded(uint32_t c, unsigned by) {
+	uint32_t f = c & 0xFF000000u;
+	for (int s = 0; s < 24; s += 8) f |= ((c >> s & 0xFF) + (255 - (c >> s & 0xFF)) * by / 255) << s;
+	return f;
+}
+
+#define FADE_SCALE 3   /* (large enough for each voxel's edges) */
+static uint32_t whole[VOX_N * FADE_SCALE * FADE_SCALE], fading[VOX_N * FADE_SCALE * FADE_SCALE];
+
+/* The scene, its every colour that far faded, lit and drawn */
+static void fade_draw(unsigned by, float pitch, uint32_t *to) {
+	scene_make();
+	for (int i = 0; i < VOX_WN; ++i) {
+		scene.sky[i] = faded(0xFF604020u, by);
+		if (scene.map[i]) scene.map[i] = faded(scene.map[i], by);
+	}
+	for (int i = 0; i < VOX_N; ++i) frame[i] = faded(frame[i], by);
+	voxel_lift(&layers, NULL, 0, frame, &ground, &scene);
+	VoxLook look = voxel_look_default();
+	look.veil = by * 0x010101u;
+	voxel_light(&scene, &ground, &look, lit_map, lit_sprite);
+	voxel_draw(&scene, lit_map, lit_sprite, &look, &(VoxCamera){ pitch, 1.0f, 0.0f, 120.0f, 70.0f, 0.0f }, FADE_SCALE, to);
+}
+
+/* BN6's fade to white lies over the lit picture, not under its light: at
+ * its end the picture is white and nothing else (a jack-in's flash showed
+ * Lan's room as white card with grey shadows), and halfway there each pixel
+ * is halfway */
+static void test_white_fade(void) {
+	for (int pitch = 25; pitch <= 30; pitch += 5) {
+		fade_draw(0, (float)pitch, whole);
+		fade_draw(128, (float)pitch, fading);
+		int off = 0, grey = 0;
+		for (int i = 0; i < VOX_N * FADE_SCALE * FADE_SCALE; ++i) {
+			uint32_t want = faded(whole[i], 128);
+			for (int s = 0; s < 24; s += 8) off += abs((int)(want >> s & 0xFF) - (int)(fading[i] >> s & 0xFF)) > 3;
+		}
+		fade_draw(255, (float)pitch, fading);
+		for (int i = 0; i < VOX_N * FADE_SCALE * FADE_SCALE; ++i) grey += fading[i] != 0xFFFFFFFFu;
+		CHECK(!off, "fade: at %d degrees %d channels of the half-faded picture are not halfway to white", pitch, off);
+		CHECK(!grey, "fade: at %d degrees %d pixels of a picture faded to white are not white", pitch, grey);
+	}
+}
+
 int test_voxel(void) {
 	failures = 0;
 	test_layers();
@@ -453,5 +499,6 @@ int test_voxel(void) {
 	test_cut_by_the_edge();
 	test_light_and_draw();
 	test_sky_shade();
+	test_white_fade();
 	return failures;
 }
