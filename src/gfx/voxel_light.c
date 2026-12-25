@@ -83,12 +83,18 @@ static float contact(const VoxScene *s, int x, float gy) {
 	return 1.0f - 0.22f * dark * dark;
 }
 
-static uint32_t shaded(uint32_t c, float light, float sun) {
+static inline uint32_t byte(float v) {
+	int i = (int)(v + 0.5f);
+	return i > 255 ? 255u : i < 0 ? 0u : (uint32_t)i;
+}
+
+/* `c` in so much light and sun, the veil over it (VoxLook's) left as it is */
+static uint32_t shaded(uint32_t c, float light, float sun, uint32_t veil) {
 	/* (a shadow is the sky's light: a little blue) */
-	float cool = 1.0f - sun;
-	float r = (float)(c & 0xFF) * light * (1.0f - 0.05f * cool), gr = (float)(c >> 8 & 0xFF) * light * (1.0f - 0.02f * cool), b = (float)(c >> 16 & 0xFF) * light * (1.0f + 0.05f * cool);
-	int ir = (int)(r + 0.5f), ig = (int)(gr + 0.5f), ib = (int)(b + 0.5f);
-	return 0xFF000000u | (uint32_t)(ib > 255 ? 255 : ib) << 16 | (uint32_t)(ig > 255 ? 255 : ig) << 8 | (uint32_t)(ir > 255 ? 255 : ir);
+	float cool = 1.0f - sun, vr = (float)(veil & 0xFF), vg = (float)(veil >> 8 & 0xFF), vb = (float)(veil >> 16 & 0xFF);
+	float r = ((float)(c & 0xFF) - vr) * light * (1.0f - 0.05f * cool) + vr, g = ((float)(c >> 8 & 0xFF) - vg) * light * (1.0f - 0.02f * cool) + vg;
+	float b = ((float)(c >> 16 & 0xFF) - vb) * light * (1.0f + 0.05f * cool) + vb;
+	return 0xFF000000u | byte(b) << 16 | byte(g) << 8 | byte(r);
 }
 
 static const uint32_t kinds[3] = { 0xFF4D1F1Au, 0xFF59D940u, 0xFF2673E6u };
@@ -155,7 +161,7 @@ static void light_rows(int from, int to, void *ctx) {
 			int at = j * VOX_WW + i, kind = s->kind[at], x = i - VOX_LEFT, y = j - VOX_UP;
 			uint32_t px = s->map[at];
 			if (!px || kind == VOX_SKY) { c->map[at] = k->debug && px ? kinds[0] : px; continue; }
-			if (k->debug) { c->map[at] = shaded(kinds[kind], (float)(0.4 + 0.6 * ((px & 0xFF) + (px >> 8 & 0xFF)) / 510.0), 1.0f); continue; }
+			if (k->debug) { c->map[at] = shaded(kinds[kind], (float)(0.4 + 0.6 * ((px & 0xFF) + (px >> 8 & 0xFF)) / 510.0), 1.0f, 0); continue; }
 			float h = (float)(s->gy[at] - y), face = 1.0f, sun = 1.0f - lost[at];
 			if (kind == VOX_TOP) {
 				face = contact(s, x, (float)s->gy[at]);
@@ -167,7 +173,7 @@ static void light_rows(int from, int to, void *ctx) {
 				sun *= 0.9f;
 				face = k->wall * (1.0f - 0.011f * (under > 30.0f ? 30.0f : under));
 			}
-			c->map[at] = shaded(px, face * (k->ambient + (1.0f - k->ambient) * sun), sun);
+			c->map[at] = shaded(px, face * (k->ambient + (1.0f - k->ambient) * sun), sun, k->veil);
 		}
 }
 
@@ -190,6 +196,6 @@ void voxel_light(const VoxScene *s, const VoxGround *g, const VoxLook *k, uint32
 		const VoxBody *b = &s->bodies[s->body[i]];
 		float sun = 1.0f - shade_at(s, g, k, (float)(i % VOX_W), (float)b->gy, (float)(b->gy - (i / VOX_W - GBA_OVER)) + 0.5f, s->body[i]);
 		/* (one who stands in a shadow keeps more of its light than the floor: it is the eye's mark) */
-		sprite[i] = shaded(c, 0.80f + 0.20f * sun, sun);
+		sprite[i] = shaded(c, 0.80f + 0.20f * sun, sun, k->veil);
 	}
 }

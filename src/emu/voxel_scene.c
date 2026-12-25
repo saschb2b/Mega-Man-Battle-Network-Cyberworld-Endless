@@ -339,6 +339,21 @@ static void all_by_lut(uint32_t *px, int n) {
 		if (px[i]) px[i] = by_lut(px[i]);
 }
 
+/* What a fade of BN6's to white has over the picture (a battle's way in, a
+ * jack-in, the arrival after it): it lifts each of the palettes' 512
+ * colours alike, the unused black ones too, so what the darkest of them
+ * shows as (0 where one is black: no fade). Read from the palettes and not
+ * from BN6_FADE_LEVEL, which they follow a frame later. */
+static uint32_t veil(void) {
+	unsigned least = 31;
+	for (int i = 0; i < 0x400 && least; i += 2) {
+		unsigned c = V.pal[i] | (unsigned)V.pal[i + 1] << 8;
+		for (int s = 0; s < 15; s += 5)
+			if ((c >> s & 31u) < least) least = c >> s & 31u;
+	}
+	return least ? V.lut[least | least << 5 | least << 10] & 0xFFFFFFu : 0;
+}
+
 /* ---- the picture, and its place under the canvas ---- */
 
 static bool under(const SDL_Rect *canvas, PlatformPicture *out) {
@@ -473,6 +488,7 @@ bool voxel_scene_frame(const uint32_t *shown, uint8_t *hud) {
 	look.debug = display_voxel() == DISPLAY_VOXEL_DEBUG;
 	/* (a battle is read whole: nothing of it out of focus) */
 	if (kind == SCENE_BATTLE) look.focus = 0;
+	look.veil = veil();
 	voxel_light(&V.scene, &V.ground, &look, V.lit_map, V.lit_sprite);
 	if (!voxel_draw(&V.scene, V.lit_map, V.lit_sprite, &look, &cam, V.scale, V.out)) return false;
 	++V.made;

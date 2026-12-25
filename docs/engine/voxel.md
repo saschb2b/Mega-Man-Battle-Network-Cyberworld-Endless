@@ -163,6 +163,20 @@ seams of up to two voxels between a top and its side closed (they showed the sky
 panels, what is far from MegaMan out of focus, and a vignette. Past 4x
 the picture is made at half the screen's scale.
 
+BN6 fades to white by its palettes (a battle's way in, a jack-in out of
+Lan's room, the arrival after it), so the frame's colours come already
+lifted. The light and the lens are for what lies under that: each factor
+above works on a pixel less the **veil** (`VoxLook`'s `veil`), and the
+veil goes back on top as it was. It is what the darkest of the palettes'
+512 entries shows as, since the fade lifts every one of them alike, the
+unused black ones too ([measured](../rom/game-state.md)); taken through
+the colour table, it has the screen's correction and the town's hour in
+it. Until 25 December 2026 the light darkened the white itself: the 72
+frames BN6 holds it before a battle showed the field's backdrop as a grey
+pattern, and the 20 of a jack-in's flash Lan's room as white card with
+grey shadows, the darkest pixel at 100 of 255 (found in the trailer's
+cut).
+
 ## Its cost
 
 Measured on the development machine (16 cores) on a layer, the picture
@@ -235,8 +249,9 @@ the lift. The borrowed tiles go through the same colour table.
 memory of the test's own making (a tile, a sprite, priorities, a blended
 sprite, a pad's halves, the sprites past the screen's edge, a fade, the
 map's place), the lift (a top, a side, the scenery, a stair's height, a
-body on its feet, one the edge cuts, the HUD), a shadow behind a body,
-and the camera (BN6's angle leaves every pixel in place; a lower one
+body on its feet, one the edge cuts, the HUD), a shadow behind a body, a
+fade to white over the lit picture (white alone at its end, each pixel
+halfway at half of it), and the camera (BN6's angle leaves every pixel in place; a lower one
 brings the floor's rows closer). On a layer the redrawn map equals the
 frame's own pixels wherever a map layer shows (26,538 of 26,538 on a Sky
 Area layer, 14,350 of 14,350 on RoboDog Comp, measured with a dev print

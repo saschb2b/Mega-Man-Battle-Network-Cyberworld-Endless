@@ -225,6 +225,10 @@ Lan's friends come along.
   the screen's left edge.
 - **Warp pads in Depth lighting.** They stood up a little and threw a
   shadow. They lie flat on the floor again, in a 3DS's 3D too.
+- **The way into a battle with Depth lighting.** For a good second you saw
+  a grey pattern where BN6 has a white flash, and Lan's room in grey and
+  white when MegaMan jacked in. The whole screen goes white now, and the
+  battlefield comes up out of it.
 - **It fits a PSP again.** With three games on board it had outgrown a
   PSP's memory, and a run could stay black there. Now it fits with room to
   spare. A few effects are thinner on a PSP, and BN5's songs come from
