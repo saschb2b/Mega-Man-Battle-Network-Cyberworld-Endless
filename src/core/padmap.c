@@ -104,7 +104,7 @@ int padmap_gba(const char *name) {
 }
 
 /* The words on a pad's buttons per style: generic (a handheld's own: L1,
- * Select), Xbox, PlayStation, Nintendo */
+ * Select), Xbox, PlayStation (the 4's; the others' below), Nintendo */
 static const char *const words[PAD_INPUTS][4] = {
 	[PAD_A] = { "A", "A", "Cross", "A" },
 	[PAD_B] = { "B", "B", "Circle", "B" },
@@ -139,9 +139,26 @@ static const char *const words[PAD_INPUTS][4] = {
 	[PAD_RIGHTTRIGGER] = { "R2", "RT", "R2", "ZR" },
 };
 
+static const struct { uint8_t style, input; const char *word; } renamed[] = {
+	{ PAD_STYLE_PS3, PAD_BACK, "Select" }, { PAD_STYLE_PS3, PAD_START, "Start" }, { PAD_STYLE_PS5, PAD_BACK, "Create" },
+	{ PAD_STYLE_PSP, PAD_BACK, "Select" }, { PAD_STYLE_PSP, PAD_START, "Start" },
+	{ PAD_STYLE_PSP, PAD_LEFTSHOULDER, "L" }, { PAD_STYLE_PSP, PAD_RIGHTSHOULDER, "R" },
+};
+
+int padmap_marks(int style) { return style >= PAD_STYLE_PS3 && style < PAD_STYLES ? PAD_STYLE_PLAYSTATION : style; }
+
+const char *padmap_style_name(int style) {
+	static const char *const names[] = { "a pad", "an Xbox pad", "a PlayStation pad", "a Nintendo pad", "a PlayStation 3 pad", "a PlayStation 5 pad", "a handheld PlayStation" };
+	_Static_assert(sizeof names / sizeof *names == PAD_STYLES, "a style without its name");
+	return names[style >= 0 && style < PAD_STYLES ? style : PAD_STYLE_GENERIC];
+}
+
 const char *padmap_label(int style, int input) {
-	if (style < 0 || style > PAD_STYLE_NINTENDO || input < 0 || input >= PAD_INPUTS || !words[input][style]) return "?";
-	return words[input][style];
+	int marks = padmap_marks(style);
+	if (marks < 0 || marks > PAD_STYLE_NINTENDO || input < 0 || input >= PAD_INPUTS || !words[input][marks]) return "?";
+	for (size_t i = 0; i < sizeof renamed / sizeof *renamed; ++i)
+		if (renamed[i].style == style && renamed[i].input == input) return renamed[i].word;
+	return words[input][marks];
 }
 
 const char *padmap_label_of(int family, int style, int input) {

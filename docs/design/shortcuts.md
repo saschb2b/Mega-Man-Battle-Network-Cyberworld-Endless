@@ -37,7 +37,7 @@ Never collect commands in a footer. Keep familiar navigation, confirm and back i
 
 ## Behaviour
 
-Read the last device and active binding. A keyboard key, controller disc and PlayStation symbol have distinct silhouettes. Keep confirm and cancel implicit on PET lists. Leave out button footers. Put a less familiar shortcut beside the item it affects, as the [Navi Log](progress.md) does with Share. Let focus carry the prompt. Clear it during a committed move, a disabled state or a result. Move the touch target with its action. Show the timed input at the target only while meaningful.
+Read the last device and active binding. A keyboard key, controller disc and PlayStation symbol have distinct silhouettes. A PlayStation’s words go by its age: Options and Share on a PlayStation 4 pad, Create on the 5’s, Start and Select on a PlayStation 3 pad, a PSP and a Vita. Keep confirm and cancel implicit on PET lists. Leave out button footers. Put a less familiar shortcut beside the item it affects, as the [Navi Log](progress.md) does with Share. Let focus carry the prompt. Clear it during a committed move, a disabled state or a result. Move the touch target with its action. Show the timed input at the target only while meaningful.
 
 ## Accessibility
 

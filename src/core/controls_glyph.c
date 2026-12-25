@@ -25,6 +25,7 @@ int controls_glyph(int style, const char *name) {
 		{ PAD_STYLE_NINTENDO, PLUS, "Plus" }, { PAD_STYLE_NINTENDO, MINUS, "Minus" },
 	};
 	if (!name || !*name) return PLAIN;
+	style = padmap_marks(style);
 	for (size_t i = 0; i < sizeof symbols / sizeof symbols[0]; ++i)
 		if (style == symbols[i].style && !strcmp(name, symbols[i].name)) return symbols[i].glyph;
 	if (style == GLYPH_KEYBOARD) return !name[1] && strchr("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", name[0]) ? KEY : PLAIN;
