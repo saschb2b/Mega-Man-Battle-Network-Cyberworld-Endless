@@ -22,6 +22,7 @@
 #include "rivals.h"
 #include "screen_maps.h"
 #include "scripts.h"
+#include "xbackdrop.h"
 
 /* whether panel (px, py) is one of the `len` panels that lead from (x, y) along `dir` */
 static bool on_run(int px, int py, int x, int y, int dir, int len) {
@@ -97,6 +98,9 @@ void layer_describe(FILE *f) {
 	fprintf(f, "on %s\n", standing_on());
 	/* (the floor's picture against its tile map, screen_maps.h) */
 	if (on_map()) fprintf(f, "staletiles %d\n", screen_maps_stale());
+	/* (the backdrop its area's own map has, or another's: the matching
+	 * map's a seed may bring, or a room of home's left behind, issue #1439) */
+	fprintf(f, "backdrop %s\n", xbackdrop_map_record(D.group, D.number) == xbackdrop_area_record(D.layer_tiles) ? "own" : "other");
 	hp_cap_describe(f);
 	program_describe(f);
 }

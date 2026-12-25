@@ -381,8 +381,20 @@ void lanhp_arrival(int *x, int *y) {
 	*y = H.arrive_y;
 }
 
+/* The rooms were given their slots beside the first way's layer. Another
+ * way's, or a trip back's, is made as MegaMan leaves and can take one of
+ * them over: the map is the layer's then, and no room of home's until
+ * the next visit (issue #1439). */
+static void slot_taken(int group, int number) {
+	if (group != LANHP_GROUP) return;
+	if (den_slot == number) den_slot = -1;
+	if (cafe_slot == number) cafe_slot = -1;
+	if (wash_slot == number) wash_slot = -1;
+}
+
 void lanhp_portal(int k, int group, int number, int x, int y, int facing) {
 	if (k < 0 || k >= LANHP_PORTALS) return;
+	slot_taken(group, number);
 	mapslot_warp(H.warps, portal_entry[k], group, number, x, y, facing);
 }
 

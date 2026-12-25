@@ -112,6 +112,18 @@ people of both rooms stay installed. R in the washroom returns to
 the café. A checkpoint keeps
 the visit and moves a landing away from the pad or a new guest.
 
+The slots are given out beside the layer of the first way, which is
+made before MegaMan comes home. [Another way's layer](../../game/ways-on.md)
+or a [trip back's](going-back.md) is made as he leaves and can stand on
+one of them: ACDC HP on slot 1, the homepage on 3, Green HP on 5 and Sky
+HP on 6. The map is the layer's from then on, and home has no such room
+until it is set up again (`lanhp_portal`).
+Home knows its rooms by their map alone, so before this the layer opened
+as the Virus Den, with its song and residents, and nothing led out of it
+(issue #1439). The layer also takes back the homepage's own backdrop,
+which a room had changed, on a later visit's first way too
+(`xbackdrop_layer`).
+
 The two main pads and their trigger cells move three panels outward at
 each end, leaving open sky between the landing and the nearest court.
 The blue pad keeps warp 1 and the original jack-out. The Net link keeps
