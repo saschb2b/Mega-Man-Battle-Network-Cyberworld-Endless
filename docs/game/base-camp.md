@@ -168,18 +168,28 @@ December 2026.
 Lan makes a joke of it every time his father doesn't come home. This is
 the one time we see him wait.
 
-> **MegaMan** · Bed,Lan. Dad's going to be late.
+> **Lan** · ...Is Dad home yet?
+>
+> **MegaMan** · Not yet. Go to bed,Lan.
 >
 > **Lan** · I'm not waiting for him!
 >
-> **MegaMan** · ...You're at the window.
+> **Lan** · ...I'm just not tired.
 >
-> **Lan** · ...It's a nice window.
+> **MegaMan** · ...Good night,Lan.
 
-It's his own room, dark but for the PET on the headboard and the city in
-the panes, and he has his back to us. It says nothing about the Net.
+It's his own room, dark but for the city in the panes, and he has his back
+to us. He asks it into the dark, and the PET on the headboard lights up:
+MegaMan is awake, too. Between his last line and MegaMan's he falls asleep on
+his feet, and the light goes out over him. It says nothing about the Net.
 Two of the people in this story have told a small lie that day, and both
 of them out of love.
+
+Until 25 December 2026 it was "Bed,Lan. Dad's going to be late." "I'm not
+waiting for him!" "...You're at the window." "...It's a nice window." The
+owner heard two of those lines in a trailer: "doesn't feel human. nor
+something lan would say. not even sure what that line even means." Now he
+first says what he wants, so the lie after it can be heard as one.
 
 ## The Mr.Prog on layer 1
 
