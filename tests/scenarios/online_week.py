@@ -435,8 +435,11 @@ MANY['drawn-over-nothing'] = dict(CAST, START=LOUD, GAMES={'beta': LOUD}, STEPS=
     soon('party~fight', 'beta', 900),
     ('@beta', 'expect', 'band=none'),                   # never over the field's Custom screen
     ('@beta', 'do', 'wait 20; shot'),
-    # (the Custom screen closed on both: whose battle on the field, each mark under its MegaMan)
+    # (the Custom screen closed on both, each pressed once it takes keys as in crew-battle-named: whose battle on the
+    # field, each mark under its MegaMan)
+    soon('partycustom=chips', '', 600),
     ('do', 'press START; wait 10; press A; wait 10'),
+    soon('partycustom=chips', 'beta', 600),
     ('@beta', 'do', 'press START; wait 10; press A; wait 10'),
     soon("band=Alpha's battle!", 'beta', 600),
     ('@beta', 'do', 'wait 20; shot'),
