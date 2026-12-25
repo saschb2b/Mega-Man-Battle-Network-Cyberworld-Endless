@@ -294,7 +294,8 @@ On the blueprint:
 - `--frames A,B,...` draws only those frames (seconds); `sheets.py pick`
   shows them large. Iterate there.
 - A whole render takes about 80 seconds, a cinematic one (4000 frames at
-  1080p) two to three minutes. Then `sheets.py frames VERSION` (every 12
+  1080p) three minutes to `review.mp4` and four more for the other files,
+  twice that on a busy machine. Then `sheets.py frames VERSION` (every 12
   frames) and look at all of it: overflowing text, a shot frozen or caught
   on a banner, words over the subject, a cut that reads as a glitch, a dead
   stretch, and anything the story keeps back.
