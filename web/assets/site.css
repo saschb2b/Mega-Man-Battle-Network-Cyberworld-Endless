@@ -25,7 +25,8 @@
 	--gutter: clamp(18px, 5vw, 64px);
 }
 
-* { box-sizing: border-box; }
+/* (Pixelify Sans joins f and i into what reads as an A; every font shorthand turns that on again) */
+* { box-sizing: border-box; font-variant-ligatures: no-common-ligatures !important; }
 html { scroll-padding-top: 86px; }
 body {
 	margin: 0;

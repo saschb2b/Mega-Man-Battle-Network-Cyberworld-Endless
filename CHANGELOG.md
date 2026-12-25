@@ -79,6 +79,12 @@ Lan's friends come along.
   Advance cartridge. The game looks in `roms/nds` beside `roms/gba` now,
   so Double Team DS can stay with your DS games. The browser player has
   the same three.
+- **ROMs from your computer.** A new handheld or phone no longer needs the
+  files copied to it by hand. If a computer on your network has all three
+  ROMs and the game open, the ROMs screen shows COPY FROM and its name.
+  Press it, answer Yes on the computer, and they come over, checked.
+  Linux, Windows and macOS share. They, Android and PortMaster handhelds
+  can copy. It all stays on your network, and every copy asks first.
 - **The Data Capsule.** News on the map comes up in one small box at the
   top of the screen: the run saved, how far your request is, a new song, a
   new Emblem, a virus on its way to your Den. Then it shrinks back. Press
@@ -204,6 +210,11 @@ Lan's friends come along.
   his board. Now they open, and one you beat before counts too.
 - **The BonusPanel's roulette.** The heart, the Order Point and the chip
   turn up on it now. Their slots were empty.
+- **Two dark panels at a corner.** On a dark layer's board MegaMan could
+  slip through where two dark panels only touch at a corner. BN5 lets
+  nobody through there, and now it's shut until you liberate one of them.
+  Panels a Bladia darkens on its way block you as well. Thanks to
+  HUB3180.
 - **LCD 3x and Depth lighting on a PS5.** Either one slowed the whole game
   down there. It keeps its full speed with them now. Thanks to Cubones.
 - **It fits a PSP again.** With three games on board it had outgrown a
