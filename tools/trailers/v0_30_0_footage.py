@@ -64,7 +64,7 @@ TAKES = {
         ('until', 'chat=open', 900), ('until', 'echoface=voice', 200)] + [('do', 'press A; wait 60')] * 4, film='press A; wait 150; press A; wait 100'),
     'light': dict(lit=True, start=dark.TOLD, steps=dark.ARRIVE + [('do', 'by exit'), ('repeat', 'wait 1', 'leaving!=no', 30)], film='wait 70'),
     # ---- the Net, wide ----
-    'net': walk('x0', 8, 340, 260),                       # (what the film begins with: down a path to a warp, and out)
+    'net': walk('x0', 8, 370, 260),                       # (what the film begins with: down a path to a warp, and out)
     'endless': dict(lit=True, start='--scene emu --seed 4 --run-depth 1 --net-biome x0 --dev quiet', steps=[('do', 'wait 250')],
                     film='wait 170'),                      # "Whoa... So this is the Endless Net." (the box opens some ten frames in)
     'galaxy': walk('x22', 5, 640, 260),
