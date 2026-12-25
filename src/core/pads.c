@@ -638,6 +638,7 @@ static int SDLCALL virtual_effect(void *user, const void *data, int size) {
 bool pads_virtual(const char *kind) {
 	static const struct { const char *kind, *name; Uint16 vendor, product; } kinds[] = {
 		{ "xbox", "Xbox 360 Controller", 0x045e, 0x028e },
+		{ "ps3", "PLAYSTATION(R)3 Controller", 0x054c, 0x0268 },
 		{ "playstation", "PS4 Controller", 0x054c, 0x09cc },
 		{ "ps5", "DualSense Wireless Controller", 0x054c, 0x0ce6 },
 		{ "nintendo", "Nintendo Switch Pro Controller", 0x057e, 0x2009 },

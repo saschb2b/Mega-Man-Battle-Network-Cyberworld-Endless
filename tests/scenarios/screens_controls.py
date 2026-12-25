@@ -15,6 +15,7 @@ OPEN = [   # Options' Game page, its Controls line, A
     ('expect', 'screen=controls'),
 ]
 KEYBOARD = [*OPEN, ('repeat', 'press L; wait 6', 'device=keyboard', 2)]
+SONY = '--scene title --dev settings --pad '
 
 
 def on(button, slot='main'):
@@ -23,6 +24,12 @@ def on(button, slot='main'):
         ('repeat', 'press DOWN; wait 6', f'button={button}', 12),
         ('repeat', 'press RIGHT; wait 6', f'slot={slot}', 2),
     ]
+
+
+def words(start, select):
+    """Controls opened on the pad used last: what it calls START and SELECT."""
+    return [('do', 'wait 60; press PAD.dpup; wait 6'), *OPEN, ('expect', 'device=controller'),
+            *on('start'), ('expect', f'bound={start}'), *on('select'), ('expect', f'bound={select}')]
 
 
 MANY = {
@@ -123,6 +130,14 @@ MANY = {
     ]),
     # the part of a keyboard that Linux takes for a joystick is no controller: the screen opens on the keyboard's tab
     'half-a-keyboard': dict(START=f'{TITLE} --pad keyboard', STEPS=[*OPEN, ('expect', 'device=keyboard')]),
+    # a PlayStation's words go by its age: each of its pads says what is printed on it (a PSP says what the 3's does)
+    'a-playstations-words': dict(START=SONY + 'ps3', STEPS=[
+        *words('Start', 'Select'),
+        ('restart', SONY + 'playstation'),
+        *words('Options', 'Share'),
+        ('restart', SONY + 'ps5'),
+        *words('Options', 'Create'),
+    ]),
     # a controller (a virtual Xbox pad, used last): its preset turned gives B another button,
     # kept with the pad's new A, and there after a restart (pad.ini)
     'a-controller-preset-kept': dict(START=PAD, STEPS=[
