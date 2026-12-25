@@ -105,6 +105,20 @@ static bool claim(VoxScene *s, int i, int bank, int id) {
 	return true;
 }
 
+/* A pixel more of `b`, at (x, y) */
+static void grown(VoxBody *b, int x, int y) {
+	++b->n;
+	if (x < b->x0) b->x0 = x;
+	if (x > b->x1) b->x1 = x;
+	if (y < b->y0) b->y0 = y;
+	if (y > b->y1) b->y1 = y;
+}
+
+/* ... and one with none yet */
+static VoxBody nobody(void) { return (VoxBody){ .x0 = VOX_W, .y0 = VOX_H + GBA_BELOW, .x1 = -GBA_ASIDE - 1, .y1 = -GBA_OVER - 1, .there = 1 }; }
+
+static inline bool on_lattice(int x, int y) { return x >= -GBA_ASIDE && y >= -GBA_OVER && x < VOX_W && y < VOX_H + GBA_BELOW; }
+
 /* One body: the pixels of one palette joined to (x, y), 8-connected, behind
  * what covers them too (what BN6 draws over somebody in a palette of its
  * own, a flame about them, is another's) */
@@ -118,15 +132,11 @@ static void body_fill(VoxScene *s, int x, int y, int id) {
 	while (n) {
 		y = stack[--n];
 		x = stack[--n];
-		++b->n;
+		grown(b, x, y);
 		b->shown += s->body[vox_sprite(x, y)] == id;
-		if (x < b->x0) b->x0 = x;
-		if (x > b->x1) b->x1 = x;
-		if (y < b->y0) b->y0 = y;
-		if (y > b->y1) b->y1 = y;
 		for (int k = 0; k < 9; ++k) {
 			int nx = x + k % 3 - 1, ny = y + k / 3 - 1;
-			if (nx < -GBA_ASIDE || ny < -GBA_OVER || nx >= VOX_W || ny >= VOX_H + GBA_BELOW || !claim(s, vox_sprite(nx, ny), b->bank, id)) continue;
+			if (!on_lattice(nx, ny) || !claim(s, vox_sprite(nx, ny), b->bank, id)) continue;
 			stack[n++] = (int16_t)nx;
 			stack[n++] = (int16_t)ny;
 		}
@@ -157,7 +167,7 @@ static int held_by(const VoxScene *s, int id) {
 			if (s->body[vox_sprite(x, y)] != id) continue;
 			for (int k = 1; k < 9; k += 2) {
 				int nx = x + k % 3 - 1, ny = y + k / 3 - 1;
-				if (nx < -GBA_ASIDE || ny < -GBA_OVER || nx >= VOX_W || ny >= VOX_H + GBA_BELOW) continue;
+				if (!on_lattice(nx, ny)) continue;
 				int o = s->body[vox_sprite(nx, ny)];
 				if (o && o != id && s->bodies[o].stands && ++touch[o] > touch[best]) best = o;
 			}
@@ -181,7 +191,10 @@ static void lift_body(const VoxFrame *f, VoxScene *s, int i, int bank) {
 	bool more = s->nbodies < VOX_BODIES;
 	int id = more ? ++s->nbodies : VOX_BODIES, x = i % VOX_SW - GBA_ASIDE, y = i / VOX_SW - GBA_OVER;
 	VoxBody *b = &s->bodies[id];
-	if (more) *b = (VoxBody){ VOX_W, VOX_H + GBA_BELOW, -GBA_ASIDE - 1, -GBA_OVER - 1, 0, 0, 0, 0, 0, x >= 0 && y >= 0 && y < VOX_H && f->layers->prio[y * VOX_W + x] == 3, false, 0 };
+	if (more) {
+		*b = nobody();
+		b->back = x >= 0 && y >= 0 && y < VOX_H && f->layers->prio[y * VOX_W + x] == 3;
+	}
 	b->bank = bank;
 	body_fill(s, x, y, id);
 }
@@ -208,6 +221,47 @@ static void lift_bodies(const VoxFrame *f, const VoxGround *g, VoxScene *s) {
 		if (by) { b->gy = s->bodies[by].gy; b->z = s->bodies[by].z; }
 		else if (!b->stands) stand(g, b, blob_under(b, blobs, nblobs, false));
 	}
+}
+
+/* Whether a pixel of somebody of ours at the lattice's `i` is theirs: behind
+ * whoever is there, or where nobody is and nothing shows */
+static bool claim_behind(VoxScene *s, int i, int id) {
+	if (!s->body2[i]) s->body2[i] = (uint8_t)id;
+	else if (!s->body[i] && !s->sprite[i]) s->body[i] = (uint8_t)id;
+	else return false;
+	return true;
+}
+
+static void blob_at(VoxScene *s, int x, int y) {
+	if (x >= 0 && x < VOX_W && y >= 0 && y < VOX_H) s->blob[y * VOX_W + x] = 1;
+}
+
+/* What lies under somebody of ours: the blob BN6 would lay there, or their shape, which is one */
+static void lift_blob(const VoxActor *a, VoxScene *s) {
+	if (a->there < 1) return;
+	for (int i = 0; a->blob < 0 && i < a->w * a->h; ++i)
+		if (a->shape[i]) blob_at(s, a->x + i % a->w, a->y + i / a->w);
+	for (int y = a->feet_y - 2; y <= a->feet_y + 2; ++y) {
+		int half = abs(y - a->feet_y) == 2 ? a->blob / 3 : a->blob / 2;
+		for (int x = a->feet_x - half; x < a->feet_x + half; ++x) blob_at(s, x, y);
+	}
+}
+
+/* Somebody of ours: in the lattice for their shadow, and what lies under them */
+static void lift_actor(const VoxGround *g, const VoxActor *a, VoxScene *s) {
+	lift_blob(a, s);
+	if (a->blob < 0 || s->nbodies >= VOX_BODIES) return;
+	int id = s->nbodies + 1;
+	VoxBody *b = &s->bodies[id];
+	*b = nobody();
+	b->there = a->there;
+	for (int i = 0; i < a->w * a->h; ++i) {
+		int x = a->x + i % a->w, y = a->y + i / a->w;
+		if (a->shape[i] && on_lattice(x, y) && claim_behind(s, vox_sprite(x, y), id)) grown(b, x, y);
+	}
+	if (!b->n) return;
+	s->nbodies = id;
+	stand(g, b, &(Blob){ .y0 = a->feet_y, .y1 = a->feet_y });
 }
 
 /* A sprite of the HUD: all of it in the rows from `hud_rows` down (an open
@@ -274,4 +328,5 @@ void voxel_lift(const VoxFrame *f, const VoxGround *g, VoxScene *s) {
 		}
 	voxel_in_bands(place_rows, VOX_WH, &(Lift){ g, s });
 	lift_bodies(f, g, s);
+	for (int n = 0; n < f->nactors; ++n) lift_actor(g, &f->actors[n], s);
 }

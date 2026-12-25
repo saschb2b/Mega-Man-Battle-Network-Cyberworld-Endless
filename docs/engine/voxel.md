@@ -58,10 +58,12 @@ The owner asked for the town and battles on 2026-11-13, after a first
 version that drew layers alone.
 
 The HUD stays BN6's own pixels on the canvas, and so does everything the
-engine draws over the picture; the canvas is clear where the world
-shows, and the platform lays it over the lit picture
-(`platform_set_under`). That picture goes under any present that shows
-its frame: with smooth motion on, the present comes after the frames it
+engine draws over the picture (of [who stands on its
+floor](#the-shadows) the light has the shadow); the canvas is clear
+where the world shows, and the platform lays it over the lit picture
+(`platform_set_under`), which moves with a boss's landing as the canvas's
+own does. Until 25 December 2026 the HUD alone shook. The lit picture goes
+under any present that shows its frame: with smooth motion on, the present comes after the frames it
 mixes have ended, so the picture of the last frame or the one before it
 is taken. Held to the frame under way alone, the world showed black
 there and only the HUD drew (0.22.0 to 0.27.0, reported on Windows on
@@ -193,6 +195,19 @@ the wider its edge, a twentieth of a pixel for each row.
   its side, there are none.
 - **A raised floor's slab** throws one eight rows thick, its edge spread over a
   pixel each way.
+- **Those the engine draws itself** lie on the canvas over the lit picture:
+  GutsMan in a battle, a [lost Navi and the
+  viruses](../game/last-one-back.md#where-they-stand) about them, a
+  [giant](../game/bosses/sequence.md) in the arena. The light has their shape
+  alone. `voxel_ours.c` takes each one's as it is drawn, and the next
+  frame's picture throws their shadow from where the camera has them then. It
+  stands in for the blob they are drawn on elsewhere, or for the black shadow
+  a battle's sprite has painted in; the one under Gregar, a part of its own,
+  becomes what BN6's blob is under MegaMan. Where he stands before one of
+  them, his own pixels go over them again from the lit picture
+  (`voxel_scene_pixel`). Until 25 December 2026 GutsMan flew into the
+  trailer's battle on a hard black blob, and on a layer he covered the
+  MegaMan who stood in front of him.
 - **Who stands in one takes half of it**: they are the eye's mark.
 - **None from** less than 24 pixels (a spark, a mote) and from what
   [shines](#what-shines).
@@ -300,7 +315,17 @@ shadows of the scenery (below).
 
 ## Its cost
 
-COSTS
+Half the first look's. Measured in the running game on 25 December 2026, the
+same 900 frames of a layer, the picture at 2x (480x320), a frame's time as
+`--frame-log` says it, on an 8-core Ryzen 9 7940HS:
+
+| The cores it may use | The first look | This one |
+|---|---|---|
+| all | 1.9 ms | 1.2 ms |
+| four | 3.8 ms | 2.0 ms |
+| one | 11.6 ms | 5.4 ms |
+
+What makes it so:
 
 - **What shows, no more.** The world is read over 256x184 pixels, a little more
   than the frame (the lower camera needed 432x368, later 249x210 of them).
@@ -349,10 +374,11 @@ screen's edge, a fade, the map's place, a battle's backdrop), the lift (a
 raised floor, a side, scenery, a stair's height, one body under what covers
 it, on their blob, in the air, cut by the edge, the HUD and a battle's marks),
 the shadows (where one falls and where none does, a box's, the front layer's,
-on who stands in one), the sides, the lamps (the floor lit, the light left
+on who stands in one, and that of somebody of ours equal to BN6's own pixel
+for pixel), the sides, the lamps (the floor lit, the light left
 behind by none, a flame and somebody bright), the sky, the world's pixels
 whole at 3x, and a fade to white over the lit picture (white alone at its end,
-each pixel halfway at half of it). Each of thirty-two single lines of the
+each pixel halfway at half of it). Each of forty-two single lines of the
 renderer broken on purpose makes one of them fail. On a layer the redrawn map
 equals the frame's own pixels wherever a map layer shows (26,538 of 26,538 on
 a Sky Area layer, 14,350 of 14,350 on RoboDog Comp, measured with a dev print
@@ -360,7 +386,9 @@ since removed).
 
 `tests/scenarios/depth_lighting.py` holds where it runs, by the state's `lit`: a
 layer, not the PET over it, a battle to its results, Lan's room, and ChargeMan's
-train, which rode unlit from its first day until 25 December 2026.
+train, which rode unlit from its first day until 25 December 2026. `litours`
+counts those of ours whose shadow it has: four about a lost Navi, GutsMan alone
+as he swings into the battle.
 
 To see it as it moves, film it ([`--film`](../devtools/headless-shot.md));
 `--depth-lighting debug` shows what each pixel was taken for.

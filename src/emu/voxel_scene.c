@@ -25,6 +25,7 @@
 #include "netmap.h"
 #include "platform.h"
 #include "voxel.h"
+#include "voxel_ours.h"
 
 /* The map's scroll (docs/rom/net-maps.md, BN6's map drawing): BG1's, the
  * world's x + y and (y - x) / 2 at the picture's middle */
@@ -68,6 +69,7 @@ static struct Vox {
 	int cam_u, cam_v, kind;   /* the last picture's camera, and what it was of */
 	uint32_t *out;
 	int scale, out_scale;
+	SDL_Point at;             /* where it goes on the canvas */
 	/* the tile map's place: its pixel at the frame's (0, 0) less the camera's, found by matching */
 	int place_x, place_y, placed_tw, placed_th;
 	uint64_t live;        /* P.frame + 1 of the frame the picture is of */
@@ -365,7 +367,7 @@ static bool under(const SDL_Rect *canvas, PlatformPicture *out) {
 	 * to this frame alone, smooth motion's world showed black) */
 	if (!vox || !V.out || V.live + 1 < P.frame) return false;
 	*out = (PlatformPicture){ V.out, VOX_W * V.scale, VOX_H * V.scale,
-		{ canvas->x + P.core_x * canvas->w / P.w, canvas->y + P.core_y * canvas->h / P.h, VOX_W * canvas->w / P.w, VOX_H * canvas->h / P.h }, V.made };
+		{ canvas->x + V.at.x * canvas->w / P.w, canvas->y + V.at.y * canvas->h / P.h, VOX_W * canvas->w / P.w, VOX_H * canvas->h / P.h }, V.made };
 	return true;
 }
 
@@ -455,17 +457,27 @@ static void film_hud(uint8_t *hud) {
 	for (int y = NAME_TOP; y < VOX_H && !chat; ++y) memset(hud + y * VOX_W + NAME_LEFT, 0, VOX_W - NAME_LEFT);
 }
 
-bool voxel_scene_frame(const uint32_t *shown, uint8_t *hud) {
+static bool lit_frame(void) { return vox && V.out && V.live == P.frame + 1; }
+
+uint32_t voxel_scene_pixel(int at) { return lit_frame() ? voxel_pixel(&V.picture, at) : 0; }
+
+bool voxel_scene_frame(const uint32_t *shown, SDL_Point at, uint8_t *hud) {
 	int kind = display_voxel() ? lit_now() : SCENE_NONE;
 	if (kind == SCENE_NONE) return false;
+	if (vox) V.at = at;
 	/* (a frame the loop plays to catch up is not shown: the core makes no
 	 * picture for it, emu.c, and the last one's world stays too. Made for it
 	 * as well, the world took the time to catch up in, and a system a little
 	 * short of it stayed at 30 frames a second) */
-	if (P.skip_present && !P.blend && vox && V.live == P.frame) { V.live = P.frame + 1; return true; }
+	if (P.skip_present && !P.blend && vox && V.live == P.frame) {
+		V.live = P.frame + 1;
+		voxel_ours_open(false);
+		return true;
+	}
 	if (!vox) {
 		vox = calloc(1, sizeof *vox);
 		if (!vox) return false;
+		V.at = at;
 		platform_set_under(under);
 		voxel_bands(on_threads);
 	}
@@ -483,7 +495,8 @@ bool voxel_scene_frame(const uint32_t *shown, uint8_t *hud) {
 		V.ground_ok = false;
 	}
 	/* (a battle's field stands still, its backdrop is what scrolls) */
-	VoxFrame frame = { &V.layers, in_battle ? NULL : &V.past, shown, voxel_scene_hud_rows(kind), in_battle ? 0 : cam_u, in_battle ? 0 : cam_v, fought, V.live != P.frame || V.kind != kind };
+	VoxFrame frame = { &V.layers, in_battle ? NULL : &V.past, shown, voxel_scene_hud_rows(kind), in_battle ? 0 : cam_u, in_battle ? 0 : cam_v, fought, V.live != P.frame || V.kind != kind, NULL, 0 };
+	if (!frame.first) frame.nactors = voxel_ours(&frame.actors, in_battle ? 0 : V.cam_u - cam_u, in_battle ? 0 : V.cam_v - cam_v);
 	V.cam_u = cam_u;
 	V.cam_v = cam_v;
 	V.kind = kind;
@@ -496,6 +509,7 @@ bool voxel_scene_frame(const uint32_t *shown, uint8_t *hud) {
 	++V.made;
 	mind_budget(SDL_GetPerformanceCounter() - t0);
 	V.live = P.frame + 1;
+	voxel_ours_open(true);
 	memcpy(hud, V.scene.hud, VOX_N);
 	if (display_film()) film_hud(hud);
 	return true;
@@ -506,4 +520,5 @@ void voxel_scene_describe(FILE *f) {
 	if (!display_voxel()) return;
 	int kind = vox && V.out && V.live + 1 >= P.frame ? V.kind : SCENE_NONE;
 	fprintf(f, "lit %s\n", kind == SCENE_BATTLE && !V.scene.battle ? "train" : of[kind]);
+	fprintf(f, "litours %d\n", kind == SCENE_NONE ? 0 : voxel_ours(&(const VoxActor *){ NULL }, 0, 0));
 }

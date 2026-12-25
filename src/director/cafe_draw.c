@@ -19,6 +19,7 @@
 #include "guts_quake.h"
 #include "hp_tiles.h"
 #include "lcd_canvas.h"
+#include "patrol_floor.h"
 #include "people.h"
 #include "pet_look.h"
 #include "platform.h"
@@ -132,9 +133,9 @@ void cafe_actor(int face, int pose, int time, int x, int y, int jump) {
 	while (pose >= 8 && !sprite_frame_count(s, pose)) pose -= 8;
 	int count = sprite_frame_count(s, pose);
 	if (!count) return;
-	int hold = pose >= 16 ? 4 : pose >= 8 ? 6 : 12;
-	cafe_blob(x, y);
-	sprite_draw_frame(s, pose, time / hold % count, x, y - jump, false, people_field_palette(face), FX_NO_SHADOW);
+	int hold = pose >= 16 ? 4 : pose >= 8 ? 6 : 12, frame = time / hold % count;
+	patrol_floor_under(s, pose, frame, false, 0, (SDL_Point){ x, y }, jump);
+	sprite_draw_frame(s, pose, frame, x, y - jump, false, people_field_palette(face), FX_NO_SHADOW);
 }
 
 /* Red Sun and Blue Moon share the BN4 slot. Only partial test

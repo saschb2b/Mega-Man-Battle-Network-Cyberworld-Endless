@@ -598,6 +598,86 @@ static void test_sides(void) {
 	CHECK(most * 9 < (int)top, "sides: a band of %d beside what hangs from one", most);
 }
 
+/* Somebody of ours over those columns and rows, all of it theirs */
+static VoxActor actor(int x0, int y0, int x1, int y1, int blob, float there) {
+	VoxActor a = { x0, y0, x1 - x0 + 1, y1 - y0 + 1, (x0 + x1 + 1) / 2, y1 - 1, blob, there, { 0 } };
+	memset(a.shape, 1, (size_t)(a.w * a.h));
+	return a;
+}
+
+/* The scene as it is, those of ours on it, lit */
+static void light_ours(const VoxActor *actors, int n) {
+	voxel_lift(&(VoxFrame){ .layers = &layers, .shown = frame, .first = true, .actors = actors, .nactors = n }, &ground, &scene);
+	light();
+}
+
+/* Those the engine draws over the picture itself (GutsMan in a battle, the
+ * patrol): the floor and who stands before them have the shadow one of BN6's
+ * would throw from there, and of themselves the picture has nothing */
+static void test_ours(void) {
+	static VoxPicture theirs;
+	static VoxActor two[2];
+	floor_make();
+	lift();
+	light();
+	unsigned open = red_at(120, 60);
+	sprite_put(0, 116, 50, 123, 69, 0x00204060u, 1);
+	lift();
+	light();
+	theirs = lit;
+	floor_make();
+	two[0] = actor(116, 50, 123, 69, 0, 1);
+	light_ours(two, 1);
+	int off = 0;
+	for (int i = 0; i < VOX_N; ++i) {
+		int x = i % VOX_W, y = i / VOX_W;
+		off += !(x >= 116 && x <= 123 && y >= 50 && y <= 69) && lit.lit[i] != theirs.lit[i];
+	}
+	CHECK(!off && red_at(120, 60) == open, "ours: a shadow as BN6's own has it: %d pixels are not", off);
+	/* (their blob, once they are there wholly) */
+	unsigned bare = red_at(112, 68), thrown = red_at(126, 71);
+	two[0] = actor(116, 50, 123, 69, 18, 1);
+	light_ours(two, 1);
+	CHECK(red_at(112, 68) * 10 < bare * 8, "ours: a blob at their feet: %u, %u without", red_at(112, 68), bare);
+	two[0].there = 0.5f;
+	light_ours(two, 1);
+	CHECK(red_at(112, 68) == bare && red_at(126, 71) > thrown + 10 && red_at(126, 71) + 10 < open, "ours: half there, half a shadow and no blob: %u, %u whole", red_at(126, 71), thrown);
+	/* (the shadow a battle draws under a giant is their blob, not somebody) */
+	two[0] = actor(100, 62, 140, 74, -1, 1);
+	light_ours(two, 1);
+	CHECK(!scene.nbodies && red_at(112, 68) * 10 < bare * 8 && red_at(136, 65) * 10 < open * 8, "ours: a giant's own shadow under them: %u, %u without", red_at(136, 65), open);
+	/* (two, one before the other, and one of BN6's who stands in their shadow) */
+	two[0] = actor(116, 50, 123, 69, 0, 1);
+	two[1] = actor(119, 54, 126, 73, 0, 1);
+	light_ours(two, 2);
+	CHECK(scene.nbodies == 2 && scene.bodies[1].n == 160 && scene.bodies[2].n == 160, "ours: each whole where they meet: %d and %d pixels", scene.bodies[1].n, scene.bodies[2].n);
+	floor_make();
+	sprite_put(1, 122, 52, 136, 74, 0x00C0C0C0u, 2);
+	light_ours(NULL, 0);
+	unsigned alone = red_at(132, 72);
+	two[0] = actor(116, 20, 123, 69, 0, 1);
+	light_ours(two, 1);
+	CHECK(red_at(132, 72) * 100 < alone * 92 && scene.nbodies == 2, "ours: on who stands in it: %u, %u alone", red_at(132, 72), alone);
+	/* (over a blended sprite of BN6's, which stays as it is, and past the frame's edge) */
+	memset(layers.sheer, 0, sizeof layers.sheer);
+	for (int i = 0; i < VOX_N; ++i) if (layers.obj[i]) layers.sheer[i] = 1;
+	two[0] = two[1] = actor(122, 52, 136, 74, 0, 1);
+	light_ours(two, 2);
+	CHECK(lit.lit[60 * VOX_W + 130] == 0xFFC0C0C0u, "ours: a blended sprite stays as BN6 has it: %08x", (unsigned)lit.lit[60 * VOX_W + 130]);
+	floor_make();
+	two[0] = actor(-GBA_ASIDE - 6, -GBA_OVER - 9, -1, 40, 0, 1);
+	light_ours(two, 1);
+	CHECK(scene.nbodies == 1 && scene.bodies[1].x0 == -GBA_ASIDE && scene.bodies[1].y0 == -GBA_OVER, "ours: cut where the lattice ends");
+	/* (on a raised floor their feet are at its height) */
+	floor_make();
+	ground.z[1] = 32;
+	for (int gy = 80; gy < 100; ++gy)
+		for (int x = 160; x < 180; ++x) floor_put(x, gy, 2);
+	two[0] = actor(166, 40, 173, 59, 0, 1);
+	light_ours(two, 1);
+	CHECK(scene.bodies[1].z == 32 && scene.bodies[1].gy == 92, "ours: on a raised floor: %d high at row %d", scene.bodies[1].z, scene.bodies[1].gy);
+}
+
 /* What shines: a light throws no shadow and lights the floor about it, which
  * stays where it is as the camera goes; somebody is none, however bright */
 static void test_lamps(void) {
@@ -612,6 +692,8 @@ static void test_lamps(void) {
 	CHECK(scene.bodies[1].shine >= 1.0f && red_at(130, 70) > dim + 20, "lamps: the floor by it lit: %u, was %u", red_at(130, 70), dim);
 	CHECK(red_at(125, 70) * 20 > red_at(110, 70) * 19, "lamps: ... no shadow on it: %u, %u on the other side", red_at(125, 70), red_at(110, 70));
 	CHECK(lit.lit[60 * VOX_W + 118] == 0xFF40E0FFu && lit.glows && (lit.glow[60 * VOX_W + 125] & 0xFF), "lamps: its own colour kept, a glow about it");
+	voxel_draw(&lit, 1, out);
+	CHECK(voxel_pixel(&lit, 60 * VOX_W + 125) == out[60 * VOX_W + 125] && out[60 * VOX_W + 125] != lit.lit[60 * VOX_W + 125], "lamps: a pixel by itself with the glow over it");
 	for (int y = 60; y < 100; ++y)
 		for (int x = 100; x < 140; ++x) scene.map[vox_at(x, y)] = 0xFFFFFFFFu;
 	lift();
@@ -727,6 +809,7 @@ int test_voxel(void) {
 	test_cut_by_the_edge();
 	test_shadow();
 	test_box();
+	test_ours();
 	test_sides();
 	test_lamps();
 	test_picture();
