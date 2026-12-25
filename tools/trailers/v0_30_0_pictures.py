@@ -28,7 +28,7 @@ ROOT = Path(build.ROOT)
 WORK = ROOT / '.build' / 'trailer-0.30.0'
 SHOTS = ROOT / 'docs' / 'screenshots'
 CLIPS = ROOT / 'docs' / 'clips'
-MEDIA = 'fcb5e2280c61bafbc38014c37b30dc84e4d0f6e0:prs/'
+MEDIA = '6d4dbb6658d06836e0e250c0a41f87b580be6b94:prs/'
 GAME = (240, 160)
 BIG = (480, 320)
 
@@ -194,7 +194,7 @@ PICTURES = {
     'liberation-roulette': lambda: pair('liberation-roulette', *halves('fix/liberation-roulette-strip/roulette.gif', frame=50)),
     'floors': lambda: pair('floors', *halves('fix/liberation-roulette-strip/strip.png')),
     'psp': lambda: save('psp', recorded('feat/psp-memory/after-battle.png').convert('RGB')),
-    'depth-icon': lambda: pair('depth-icon', *(recorded('fix/depth-lighting-corners/pet-icon.png').convert('RGB').crop((x, 30, x + 960, 670)) for x in (0, 968))),
+    'depth': lambda: pair('depth', *(recorded(f'feat-depth-lighting-look/cafe-{w}.png').convert('RGB') for w in ('before', 'now'))),
     'busting': lambda: pair('busting', *(whole(recorded(f'fix/busting-rank/{w}.png'), (24, 48), 3) for w in ('before', 'after'))),
     'ghosts': lambda: pair('ghosts', *(whole(recorded(f'fix/graveyard-level-eraseman-ghosts/ghosts-{w}.png')) for w in ('before', 'after'))),
 }

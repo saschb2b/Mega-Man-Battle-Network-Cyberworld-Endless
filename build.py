@@ -1837,6 +1837,7 @@ N25A_ARRIVE = '150:,' + '4:A,6:,' * 40 + '30:,'
 N25A_PAD = HP_PAGED + '0:place 267 0 1,10:,25:UP+RIGHT,'
 N25A_TOURNEY = ['--scene', 'emu', '--seed', '6', '--run-depth', '7', '--setup', 'short,0,0,0,0,32', '--dev']
 N25A_STUDY = N25A_ARRIVE + '0:by tourney3,60:,6:A,60:,6:A,60:,6:A,100:'
+DEPTH_NET = ['--scene', 'emu', '--run-depth', '1', '--dev', 'quiet', '--net-biome', '2', '--seed', '2', '--size', '720x480', '--depth-lighting']
 SCREENSHOTS = [
     ('title', ['--scene', 'title'], [(80, 'title')], {}),
     # (the setup after NEW GAME at its Folder row, and the title with the
@@ -2555,6 +2556,13 @@ SCREENSHOTS += [
     # Area's layer 4 of seed 2, MegaMan up its yellow stair on the terrace)
     ('depth-climb', ['--scene', 'emu', '--run-depth', '4', '--seed', '2', '--net-biome', '3', '--dev', 'quiet', '--size', '720x480',
                      '--depth-lighting', 'on', '--input', N22_ARRIVE + '100:UP+RIGHT,60:'], [(600, 'depth-climb')], {}, 1),
+    # 0.30.0
+    # (its new look, the whole screen at 3x: a room of Sky Area's first layer off and on, and a battle with a
+    # green Mystery Data behind the viruses)
+    ('depth-net-off-30', DEPTH_NET + ['off'], [(600, 'depth-net-off-30')], {'CYBERWORLD_AUTOPILOT': 'weak'}, 1),
+    ('depth-net-30', DEPTH_NET + ['on'], [(600, 'depth-net-30')], {'CYBERWORLD_AUTOPILOT': 'weak'}, 1),
+    ('depth-gem-30', ['--scene', 'emu', '--run-depth', '8', '--seed', '5', '--net-biome', '2', '--setup', 'endless,0,0,4', '--dev', 'quiet,god,hp=1000,game=-1,gem',
+                      '--size', '720x480', '--depth-lighting', 'on', '--input', '419:,0:battle,400:'], [(560, 'depth-gem-30')], {'CYBERWORLD_AUTOPILOT': '1'}, 1),
     ('lab-leave', LAB + ['--input', LAB_METS + '6:B,60:'], [(936, 'lab-leave')], {}),
     ('title-best', N22_SAVED + ['--input', N22_TITLE + '60:,6:START,150:'], [(840, 'title-best')], {}),
     ('jukebox-bn5-towns', JUKEBOX_SHOT + [BN5_TOWNS], [(1080, 'jukebox-bn5-towns')], {}),

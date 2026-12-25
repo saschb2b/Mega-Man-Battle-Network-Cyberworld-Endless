@@ -72,9 +72,9 @@ VBA, DS and PSP are libretro's handheld colour shaders as RetroArch runs them. C
 
 ## Depth lighting
 
-![Depth lighting on](shots/depth-on.png)
+![Depth lighting on](shots/depth-net-30.png)
 
-**Depth lighting** lights the world in 3D as the game runs: a sun with soft shadows, shaded sides, a glow, and the far distance out of focus, on the net, in town and in battle. The picture is drawn anew at the screen's scale, on a net layer under a camera a little lower than BN6's. The HUD, chat boxes and BN6's menus stay the game's own pixels. It is off until it is turned on (`depth_lighting = on`), and not offered on the [[PS_Vita]] or the [[PSP]].
+**Depth lighting** lights the world as the game runs, on the net, in town, in battle and on ChargeMan's train. Everybody has a soft shadow in their own shape. Platforms have a lit and a dark side. Flames, crystals and a charged buster light the floor around them, and the sky behind lies a little out of focus. The game's pixels stay where they are and as sharp as without it. The HUD, chat boxes and BN6's menus are not lit. It is off until it is turned on (`depth_lighting = on`), and not offered on the [[PS_Vita]] or the [[PSP]].
 
 ### 3D depth
 
@@ -93,6 +93,7 @@ It is BN6 itself, run on a second GBA of the game's own from the player's ROM, u
 - {{v|0.19.0}}: Colour correction, Frame blending and LCD 3x.
 - {{v|0.21.1}}: Depth lighting.
 - {{v|0.22.0}}: 3D depth on the New 3DS.
+- {{v|0.30.0}}: Depth lighting's new look: the game's own sharp pixels, one shadow each, light from what shines, and ChargeMan's train lit.
 
 ## Gallery
 
@@ -103,5 +104,5 @@ It is BN6 itself, run on a second GBA of the game's own from the player's ROM, u
 ![PSP](shots/gba-psp.png)
 ![LCD 3x](shots/gba-lcd3x.png)
 ![Frame blending on a flickering MegaMan](clips/gba-blend.gif)
-![Depth lighting off](shots/depth-off.png)
+![Depth lighting off](shots/depth-net-off-30.png)
 ![On a New 3DS](shots/3ds.png)

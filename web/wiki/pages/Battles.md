@@ -74,7 +74,7 @@ Three things are added:
 - **BugFrags.** A battle won with bugs on the [[NaviCust]]'s board pays a BugFrag a bug level, five at most.
 - **A green Mystery Data on the field.** In about one battle in forty a green [[Mystery_Data]] sits on the enemies' side. It breaks at the first hit, from either side; still there when the battle ends, it gives a rare find besides the reward.
 
-![A green Mystery Data on the enemies' side](shots/depth-battle.png)
+![A green Mystery Data on the enemies' side](shots/depth-gem-30.png)
 
 ## History
 

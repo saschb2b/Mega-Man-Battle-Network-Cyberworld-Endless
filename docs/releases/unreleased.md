@@ -10,7 +10,7 @@ sources:
     title: "Changes since 0.29.2"
 ---
 <p align="center">
-<a href="../clips/trailer.mp4"><img src="../clips/trailer-play.png" width="640" alt="Watch Lifeline, the 70-second trailer for Cyberworld Endless 0.30.0, with sound"></a>
+<a href="../clips/trailer.mp4"><img src="../clips/trailer-play.png" width="640" alt="Watch Lifeline, the 83-second trailer for Cyberworld Endless 0.30.0, with sound"></a>
 </p>
 
 <h2 align="center">Lifeline.</h2>
@@ -358,13 +358,15 @@ A new area could keep you waiting for more than a minute. Now it's about 12 seco
 
 And **CONTINUE** works. About one saved run in ten closed the game there, every time you tried, and was lost. A run that's still stuck goes on again. The DarkMegaMan who takes a guardian's place has the right HP, and the game sees your buttons a frame sooner.
 
-### Depth lighting
+### Depth lighting has a new look
 
-<p align="center"><img src="../screenshots/depth-icon-30.png" width="640" alt="Lan's room in Depth lighting, the PET's icon in the corner dim before and clear now"></p>
+<p align="center"><img src="../screenshots/depth-30.png" width="640" alt="The NetCafe in Depth lighting: blurred, dim and with two shadows each before, sharp and bright with one soft shadow each now"></p>
 
-The trailer is filmed with Depth lighting on. You'll find it in Options, under Display, on everything but a 3DS, a Vita and a PSP.
+It used to blur the picture, hang a haze over it and give MegaMan two shadows. Now the game's pixels stay as sharp as without it, and only the light changes. Everybody has one soft shadow in their own shape. Flames, crystals and a charged buster light the floor around them, and the light reaches ChargeMan's train, too. It also takes half the time it did.
 
-The PET's icon stood in the room like a person and threw a shadow. It lies flat on the screen now, and warp pads lie flat on the floor again. Whoever walked off the top of a layer lost their head a little early. They keep it now. On a PS5 LCD 3x or Depth lighting slowed the whole game down. It keeps its full speed with them now. Thanks to Cubones.
+The trailer is filmed with it. You'll find it in Options, under Display, on everything but a 3DS, a Vita and a PSP.
+
+A battle's way in and a jack-in flash plain white again, where you saw a grey pattern or a grey room. The PET's icon no longer stands in the room like a person, and whoever walks off the top of a layer keeps their head until they're gone. On a PS5 LCD 3x or Depth lighting slowed the whole game down. It keeps its full speed with them now. Thanks to Cubones.
 
 ### And the small things
 
@@ -380,6 +382,7 @@ The PET's icon stood in the room like a person and threw a shadow. It lies flat 
 - **START is START on a PSP.** The prompts there told you to press Options, and a PSP has no such button. They say Start and Select now, and L and R. A Vita and a PS3's controller get their own words, too.
 - **The PSP's chat box in town.** It went orange in the evening and dark blue at night along with the street. It stays white at any hour now.
 - **Tab's arcade cabinet.** After your third knockout in the Energy Converter, jewels could fall right through an empty column. Clear the whole board and nothing ever landed again. Now they land.
+- **A layer that thought it was the Virus Den.** Leave home for ACDC HP or Green HP and your Den could open where the layer should be, viruses and all. EXIT gave you a black screen. It's a layer again now, and a run that was stuck there goes on. Thanks to Hominghead.
 - **An S in the Graveyard.** The Graveyard mixed up the time and Busting LV of the battle you had just won there. Every win counted for Honor Roll's level 9, and an S never earned Top marks. Both are right now.
 
 ---
