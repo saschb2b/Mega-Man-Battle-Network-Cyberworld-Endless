@@ -41,7 +41,7 @@ static float body_shade(const VoxScene *s, const VoxLook *k, float x, float gy, 
 			if (d <= 0.25f || d > BODY_REACH) continue;
 			float t = d / k->sun_g;
 			int px = (int)floorf(x - k->sun_x * t + 0.5f), py = (int)floorf((float)b->gy - (h + k->sun_h * t));
-			if (px < b->x0 || px > b->x1 || py < b->y0 || py > b->y1 || s->body[py * VOX_W + px] != id) continue;
+			if (px < b->x0 || px > b->x1 || py < b->y0 || py > b->y1 || s->body[vox_sprite(px, py)] != id) continue;
 			if (left_after(t) > most) most = left_after(t);
 		}
 	}
@@ -183,12 +183,12 @@ void voxel_light(const VoxScene *s, const VoxGround *g, const VoxLook *k, uint32
 	voxel_in_bands(soften_across, rows, &light);
 	voxel_in_bands(soften_down, rows, &light);
 	voxel_in_bands(light_rows, rows, &light);
-	for (int i = 0; i < VOX_N; ++i) {
+	for (int i = 0; i < VOX_SN; ++i) {
 		uint32_t c = s->sprite[i];
 		if (!c) { sprite[i] = 0; continue; }
 		if (k->debug) { sprite[i] = 0xFF40E6F2u; continue; }
 		const VoxBody *b = &s->bodies[s->body[i]];
-		float sun = 1.0f - shade_at(s, g, k, (float)(i % VOX_W), (float)b->gy, (float)(b->gy - i / VOX_W) + 0.5f, s->body[i]);
+		float sun = 1.0f - shade_at(s, g, k, (float)(i % VOX_W), (float)b->gy, (float)(b->gy - (i / VOX_W - GBA_OVER)) + 0.5f, s->body[i]);
 		/* (one who stands in a shadow keeps more of its light than the floor: it is the eye's mark) */
 		sprite[i] = shaded(c, 0.80f + 0.20f * sun, sun);
 	}

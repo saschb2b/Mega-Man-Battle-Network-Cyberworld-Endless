@@ -41,7 +41,7 @@ core.app = core/main.c core/frame_loop.* core/startup.* core/start_*
 # the game's scene: the frame that runs the core, the director and the screens over it
 emu.game = emu/battle_clip.* emu/clip_card.* emu/clip_match.c emu/scene_emu.* emu/emu_picture.* emu/game_hooks.* emu/fast_forward_game.* emu/feel_game.* emu/feel_sound.*
 emu.game = emu/autopilot* emu/showcase.*
-emu.game = emu/voxel_scene.* emu/stereo_scene.*
+emu.game = emu/voxel_scene.* emu/stereo_scene.* emu/floor_sprites.*
 
 # Discord's presence: the setting and the pipe below Options; what it reads of the game above the scenes
 discord.game = discord/discord_game.*

@@ -3,7 +3,7 @@ type: Tool
 title: "build.py shot: a headless capture's options"
 description: "`build.py shot`'s options for a headless capture in the build image: the scenes, run depth, area, guardian, seed, setup and marks, `--talk`, scripted `--input` and `--taps`, and the frames saved."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:09:14Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-25T01:45:00Z }
 ---
 
 # build.py shot: a headless capture's options
@@ -23,7 +23,7 @@ run on the game, `--run-depth N` at depth N, `--net-biome N` in one area (`xN` a
 scale over `settings.ini`'s (Options' Display), `--colour-correction off|gba|vba|nds|psp`,
 `--interframe-blending off|simple|smart|lcd_ghosting|lcd_ghosting_fast` and
 `--depth-lighting on|off|debug` (`--voxel` too) [depth lighting](../engine/voxel.md) (debug: what each pixel was taken for, in flat colours; `--voxel-pitch DEGREES`, `--voxel-zoom` and `--voxel-depth` its camera; it shows only in a `--screen-shot`),
-`--film on|hud` a trailer's take: `--shot`'s and `--shot-range`'s pictures are the screen's, depth lighting drawn at the screen's own scale however long a frame takes (`--size 1440x960`: six pixels a pixel), and the world stands there without the HUD, the layer's name, a story scene's START prompt and the name under a dream (`hud`: without the HP and the name alone, for an area whose game counts something in the corner; `tools/trailers/cinema_takes.py`), `CYBERWORLD_STEREO_SHOT=FRAME:PATH` saves that frame's two eyes of the 3DS's [3D depth](../engine/stereo.md) side by side, `--lcd3x on|off` the GBA's screen's ([The GBA's screen](../engine/lcd.md); lcd3x
+`--film on|hud` a trailer's take: `--shot`'s and `--shot-range`'s pictures are the screen's, depth lighting drawn at the screen's own scale however long a frame takes (`--size 1440x960`: six pixels a pixel), and the world stands there without the HUD, the layer's name, a story scene's START prompt and the name under a dream, whoever walks behind the HP or the PET's icon whole (`hud`: without the HP and the name alone, for an area whose game counts something in the corner; `tools/trailers/cinema_takes.py`), `CYBERWORLD_STEREO_SHOT=FRAME:PATH` saves that frame's two eyes of the 3DS's [3D depth](../engine/stereo.md) side by side, `--lcd3x on|off` the GBA's screen's ([The GBA's screen](../engine/lcd.md); lcd3x
 shows only in a `--screen-shot`), `--touch` the touch controls from the
 start (as on a phone; with `--size` a phone's screen and `--dpi N` its density), `--talk NAME:FRAME,...` opens a
 layer's chats at its frames (npc, shop, heal, programs, gift, challenge,

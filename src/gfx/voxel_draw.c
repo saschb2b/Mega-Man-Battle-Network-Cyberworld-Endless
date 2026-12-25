@@ -30,8 +30,8 @@ static uint32_t *soft8, *glow8;
 /* A column (or row) of the picture on the frame's: the frame's two it lies
  * between and how far toward the second, its share of the vignette, and
  * the frame's column (row) the floor's shadow on the sky is read from
- * there. Made with the target: worked out at each pixel, the last pass
- * was the picture's dearest. */
+ * there (the first, where that lies past the edge). Made with the target:
+ * worked out at each pixel, the last pass was the picture's dearest. */
 typedef struct { int a, b, shade; float f, vig; unsigned w; } Tap;
 static Tap *across, *down;
 /* each column's of the window the sky is read from */
@@ -42,8 +42,8 @@ static int *gap;
 static void taps(Tap *t, int n, int len, int shade) {
 	for (int o = 0; o < n; ++o) {
 		float u = ((float)o + 0.5f) / (float)T.scale, w = u - 0.5f, edge = (u / (float)len - 0.5f) * 2.0f;
-		int a = (int)floorf(w);
-		t[o] = (Tap){ a < 0 ? 0 : a, a + 1 < len ? a + 1 : len - 1, (int)u - shade, w - (float)a, edge * edge, (unsigned)((w - (float)a) * 256.0f + 0.5f) };
+		int a = (int)floorf(w), from = (int)u - shade;
+		t[o] = (Tap){ a < 0 ? 0 : a, a + 1 < len ? a + 1 : len - 1, from < 0 ? 0 : from, w - (float)a, edge * edge, (unsigned)((w - (float)a) * 256.0f + 0.5f) };
 	}
 }
 
@@ -184,6 +184,7 @@ static void upright(const Lens *l, int x, int y, float g, uint32_t c, int what) 
  * same one's */
 typedef struct { const VoxScene *s; const uint32_t *map, *sprite; const Lens *l; VoxSpan sp; } Faces;
 static int16_t row_lo[VOX_WH], row_hi[VOX_WH];
+static bool row_stands[VOX_ROWS];   /* whether a row of the sprites has any */
 
 static bool row_reaches(const Lens *l, int j, int from, int to) {
 	if (row_lo[j] > row_hi[j]) return false;
@@ -219,8 +220,11 @@ static void faces_band(int from, int to, void *ctx) {
 			} else upright(&l, i - VOX_LEFT, j - VOX_UP, (float)s->gy[at], map[at], IS_MAP);
 		}
 	}
-	for (int i = 0; i < VOX_N; ++i)
-		if (c->sprite[i]) upright(&l, i % VOX_W, i / VOX_W, (float)s->bodies[s->body[i]].gy, c->sprite[i], IS_SPRITE);
+	for (int j = 0; j < VOX_ROWS; ++j)
+		for (int x = 0; row_stands[j] && x < VOX_W; ++x) {
+			int i = j * VOX_W + x;
+			if (c->sprite[i]) upright(&l, x, j - GBA_OVER, (float)s->bodies[s->body[i]].gy, c->sprite[i], IS_SPRITE);
+		}
 }
 
 static void faces(const VoxScene *s, const uint32_t *map, const uint32_t *sprite, const Lens *l) {
@@ -236,6 +240,9 @@ static void faces(const VoxScene *s, const uint32_t *map, const uint32_t *sprite
 		row_lo[j] = (int16_t)lo;
 		row_hi[j] = (int16_t)hi;
 	}
+	memset(row_stands, 0, sizeof row_stands);
+	for (int i = 0; i < VOX_SN; ++i)
+		if (sprite[i]) row_stands[i / VOX_W] = true;
 	voxel_in_bands(faces_band, T.oh, &(Faces){ s, map, sprite, l, sp });
 }
 
@@ -486,7 +493,7 @@ static void finish(int from, int to, void *ctx) {
 	const Lens *l = ((const Finish *)ctx)->l;
 	for (int oy = from; oy < to; ++oy) {
 		const Tap *y = &down[oy];
-		const float *shade = y->shade < 0 ? NULL : &cover[y->shade * VOX_W];
+		const float *shade = &cover[y->shade * VOX_W];
 		for (int ox = 0; ox < T.ow; ++ox) {
 			int i = oy * T.ow + ox;
 			const Tap *x = &across[ox];
@@ -494,7 +501,7 @@ static void finish(int from, int to, void *ctx) {
 			float mix, light = 1.0f, vig = 1.0f - 0.09f * (x->vig + y->vig);
 			if (T.what[i] == IS_SKY) {
 				mix = 0.62f;
-				light = k->sky * (1.0f - 0.40f * (shade && x->shade >= 0 ? shade[x->shade] : 0.0f));
+				light = k->sky * (1.0f - 0.40f * shade[x->shade]);
 			} else {
 				mix = fabsf(T.z[i] - l->near0) * k->focus - 0.22f;
 				mix = mix < 0 ? 0 : mix > 0.85f ? 0.85f : mix;

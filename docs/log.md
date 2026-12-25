@@ -1,5 +1,10 @@
 # The knowledge base's log
 
+## 2026-12-25
+* **Update**: engine/voxel.md (a piece of somebody in the HP's corner is a body; the only two priorities people have, by BN6's own routine), devtools/headless-shot.md (a take's upper left corner).
+* **Update**: project/agent-guide.md and project/youtube.md (two kinds of trailer, the cinematic one for a release with a name), code/tools.md (a cinematic trailer's kit and its orchestra), code/platforms.md (the orchestra's image), devtools/headless-shot.md (`--film`, a trailer's take).
+* **Update**: engine/voxel.md (which sprites are the HUD's: the PET's icon in town and an area game's gauge, in the two upper corners of a map, are no bodies any more).
+
 ## 2026-12-24
 * **Update**: design/shortcuts.md (what a PlayStation's START and SELECT are called on each of them: `padmap.c`), devtools/controller.md (`--pad ps3`; a headless game leaves the machine's own controllers alone).
 * **Update**: game/dream-land.md (new: a nap in Lan's bed plays the story's scenes again, how, why it isn't a list, what a dream knows, who tells him, and what is checked), game/base-camp.md (a row of who sees it again, the idea out of Open), game/unknown-caller.md (it tells Lan stories: its character, a clue, and what they say of it), world/home/mom.md (she has him lie down once), world/home/central-town.md (A at Lan's bed), rom/world.md (the bed's check), rom/sound.md (the house's song as a lullaby), engine/emulation/layer.md (flag 0x1470 is the nap's Yes, 0x146F and 0x1471 free), code/director.md (the nap's files, and those split from the base camp's), code/tests.md (its scenarios and unit test), devtools/dev-menu.md (story=26 and 27, a new note), devtools/scenarios.md (Dream Land's lines), design/activities.md (Dream Land's row), devtools/psp-play.md, devtools/index.md, code/tools.md and engine/emulation/small-handhelds.md (a twelfth session, `dream`).

@@ -170,12 +170,12 @@ static void lift_window(const VoxGround *g, VoxScene *s) {
 
 /* One body: the sprite pixels joined to (x, y), 8-connected */
 static void body_fill(VoxScene *s, int x, int y, int id) {
-	static int16_t stack[VOX_N * 2];
+	int16_t *stack = s->fill;
 	VoxBody *b = &s->bodies[id];
 	int n = 0;
 	stack[n++] = (int16_t)x;
 	stack[n++] = (int16_t)y;
-	s->body[y * VOX_W + x] = (uint8_t)id;
+	s->body[vox_sprite(x, y)] = (uint8_t)id;
 	while (n) {
 		y = stack[--n];
 		x = stack[--n];
@@ -184,8 +184,8 @@ static void body_fill(VoxScene *s, int x, int y, int id) {
 		if (y < b->y0) b->y0 = y;
 		if (y > b->y1) b->y1 = y;
 		for (int k = 0; k < 9; ++k) {
-			int nx = x + k % 3 - 1, ny = y + k / 3 - 1, j = ny * VOX_W + nx;
-			if (nx < 0 || ny < 0 || nx >= VOX_W || ny >= VOX_H || !s->sprite[j] || s->body[j]) continue;
+			int nx = x + k % 3 - 1, ny = y + k / 3 - 1, j = vox_sprite(nx, ny);
+			if (nx < 0 || ny < -GBA_OVER || nx >= VOX_W || ny >= VOX_H + GBA_BELOW || !s->sprite[j] || s->body[j]) continue;
 			s->body[j] = (uint8_t)id;
 			stack[n++] = (int16_t)nx;
 			stack[n++] = (int16_t)ny;
@@ -196,15 +196,15 @@ static void body_fill(VoxScene *s, int x, int y, int id) {
 static void lift_bodies(const VoxGround *g, VoxScene *s) {
 	s->nbodies = 0;
 	memset(s->body, 0, sizeof s->body);
-	for (int i = 0; i < VOX_N; ++i) {
+	for (int i = 0; i < VOX_SN; ++i) {
 		if (!s->sprite[i] || s->body[i]) continue;
 		/* (past the most, the rest join the last) */
 		int id = VOX_BODIES;
 		if (s->nbodies < VOX_BODIES) {
 			id = ++s->nbodies;
-			s->bodies[id] = (VoxBody){ VOX_W, VOX_H, -1, -1, 0, 0 };
+			s->bodies[id] = (VoxBody){ VOX_W, VOX_H + GBA_BELOW, -1, -GBA_OVER - 1, 0, 0 };
 		}
-		body_fill(s, i % VOX_W, i / VOX_W, id);
+		body_fill(s, i % VOX_W, i / VOX_W - GBA_OVER, id);
 	}
 	for (int id = 1; id <= s->nbodies; ++id) {
 		VoxBody *b = &s->bodies[id];
@@ -217,33 +217,36 @@ static void lift_bodies(const VoxGround *g, VoxScene *s) {
 	}
 }
 
-/* A sprite of the HUD: all of it in the HP's corner, or in the rows from
- * `hud_rows` down (an open chat box's frame, face and arrow), or in the
- * first -`hud_rows` (a battle's gauge and numbers along the top) */
+/* A sprite of the HUD: all of it in the rows from `hud_rows` down (an open
+ * chat box's frame, face and arrow), or in the first -`hud_rows` (a
+ * battle's gauge and numbers along the top) */
 static bool hud_obj(const GbaLayers *l, int n, int hud_rows) {
 	if (!l->w[n]) return false;
-	if (l->x[n] + l->w[n] <= VOX_HP_RIGHT && l->y[n] + l->h[n] <= VOX_HP_BOTTOM) return true;
 	return hud_rows > 0 ? l->y[n] >= hud_rows : hud_rows < 0 && l->y[n] + l->h[n] <= -hud_rows;
 }
 
 /* A sprite's pixel in one of a map's two upper corners, in front of
- * everybody there (people have priority 2): the PET's icon, an area game's
- * gauge. As bodies they stood in the world a few pixels off and threw
- * shadows on it. */
+ * everybody there (people have priority 2 or 3): MegaMan's HP, the PET's
+ * icon, an area game's gauge. As bodies they stood in the world a few pixels
+ * off and threw shadows on it. Whoever walks behind them stays a body, every
+ * piece of them. */
 static bool in_corner(const GbaLayers *l, int i, int hud_rows) {
 	int x = i % VOX_W, y = i / VOX_W;
 	return hud_rows >= 0 && l->prio[i] <= 1 && (x < VOX_HP_RIGHT ? y < PET_BOTTOM : x >= GAME_LEFT && y < GAME_BOTTOM);
 }
 
-void voxel_lift(const GbaLayers *l, int hud_rows, const uint32_t *frame, const VoxGround *ground, VoxScene *s) {
+/* What lies on the floor at (x, y) is the floor's: its colour there, and
+ * floor where the map has none */
+static void lay(VoxScene *s, int x, int y, uint32_t c) {
+	int at = (y + VOX_UP) * VOX_WW + x + VOX_LEFT;
+	if (!c) return;
+	if (!s->map[at] || s->kind[at] == VOX_SKY) { s->kind[at] = VOX_TOP; s->gy[at] = (int16_t)y; }
+	s->map[at] = c;
+}
+
+void voxel_lift(const GbaLayers *l, const GbaPast *past, int hud_rows, const uint32_t *frame, const VoxGround *ground, VoxScene *s) {
 	lift_window(ground, s);
-	/* (what lies on the floor is the floor's: its colour there, and floor where the map has none) */
-	for (int i = 0; i < VOX_N; ++i) {
-		int at = (i / VOX_W + VOX_UP) * VOX_WW + i % VOX_W + VOX_LEFT;
-		if (!l->lying[i]) continue;
-		if (!s->map[at] || s->kind[at] == VOX_SKY) { s->kind[at] = VOX_TOP; s->gy[at] = (int16_t)(i / VOX_W); }
-		s->map[at] = l->lying[i];
-	}
+	for (int i = 0; i < VOX_N; ++i) lay(s, i % VOX_W, i / VOX_W, l->lying[i]);
 	bool hud[GBA_OBJS];
 	for (int n = 0; n < GBA_OBJS; ++n) hud[n] = hud_obj(l, n, hud_rows);
 	for (int i = 0; i < VOX_N; ++i) {
@@ -251,7 +254,13 @@ void voxel_lift(const GbaLayers *l, int hud_rows, const uint32_t *frame, const V
 		/* (a sprite on BG0 sits on a window of the HUD) */
 		s->hud[i] = obj ? hud[l->obj[i] - 1] || l->hud[i] || in_corner(l, i, hud_rows) : l->hud[i];
 		/* (a blended sprite, a shadow or a light, is left out: the sun casts its own) */
-		s->sprite[i] = obj && !s->hud[i] && !l->sheer[i] ? frame[i] | 0xFF000000u : 0;
+		s->sprite[vox_sprite(0, 0) + i] = obj && !s->hud[i] && !l->sheer[i] ? frame[i] | 0xFF000000u : 0;
+	}
+	/* (past the frame's edge the rest of whoever it cuts, down to their feet, and who is about to come in) */
+	for (int i = 0; i < VOX_W * GBA_PAST; ++i) {
+		int x = i % VOX_W, y = gba_past_row(i / VOX_W);
+		if (past) lay(s, x, y, past->lying[i]);
+		s->sprite[vox_sprite(x, y)] = past && past->obj[i] && !hud[past->obj[i] - 1] ? past->stand[i] : 0;
 	}
 	lift_bodies(ground, s);
 }

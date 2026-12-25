@@ -23,6 +23,7 @@
 #include <string.h>
 
 #include "bn6.h"
+#include "bn6_map.h"
 #include "display.h"
 #include "emu.h"
 #include "pet_options.h"
@@ -333,6 +334,18 @@ static bool have_field, field_dark;
 
 bool pet_menu_field_kept(void) { return have_field; }
 
+/* A film's take has no HP on the net and no PET's icon in town. Their tiles,
+ * laid down once as the map is made, are emptied before the frame, so BN6
+ * draws whoever walks behind them whole. Taken off the picture afterwards
+ * they left a Navi without a head. */
+#define CORNER_TILE 912            /* the first of them: the box's end, its digits and its blank on the net, the icon in town */
+#define CORNER_HP 26
+#define CORNER_PET 16
+static void film_corner(void) {
+	static const uint8_t none[CORNER_HP * 32];
+	emu_write(OBJ_TILES + CORNER_TILE * 32, none, (emu_read8(BN6_MAP_GROUP) < BN6_GROUP_INTERNET ? CORNER_PET : CORNER_HP) * 32);
+}
+
 /* BN6 draws the map's name ("Layer 1") at the bottom right on BG0 every map
  * frame (the label, docs/rom/graphics.md), and the field the menu stands on
  * is kept from the frame START opens it. Hide BG0 on the map with START
@@ -343,9 +356,10 @@ bool pet_menu_field_kept(void) { return have_field; }
  * the mugshot and words on the floor (issue #1017). */
 #define LABEL_BG 0
 void pet_menu_label(void) {
-	bool hide = (btn_held(BTN_START) || pet_menu_start() || display_film()) && emu_read8(emu_read32(BN6_TOOLKIT)) == BN6_MODE_GAME &&
-		emu_read8(BN6_GAMESTATE) == BN6_SUB_MAP && !emu_read8(BN6_CHATBOX);
-	emu_video_layer(LABEL_BG, !hide);
+	bool map = (btn_held(BTN_START) || pet_menu_start() || display_film()) && emu_read8(emu_read32(BN6_TOOLKIT)) == BN6_MODE_GAME &&
+		emu_read8(BN6_GAMESTATE) == BN6_SUB_MAP;
+	emu_video_layer(LABEL_BG, !map || emu_read8(BN6_CHATBOX));
+	if (map && display_film()) film_corner();
 }
 
 /* a colour darkened as BN6's PET darkens the field: DARKER off each 5-bit channel */
