@@ -236,6 +236,9 @@ Lan's friends come along.
   stuck goes on again. The DarkMegaMan who takes a guardian's place always
   had 800 HP on a PSP and has the right HP now. The game also sees your
   buttons a frame sooner.
+- **START is START on a PSP.** The prompts there told you to press Options.
+  A PSP has no such button, and neither has a Vita or a PS3's controller.
+  They say Start and Select now, and L and R on a PSP and a Vita.
 - **No more little hitches while you explore.** The next layer was built
   the moment you stepped on the exit pad, so the picture and the music
   stood still before MegaMan even jacked out. He jacks out first now, the

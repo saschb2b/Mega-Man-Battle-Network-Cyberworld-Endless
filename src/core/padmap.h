@@ -48,8 +48,16 @@ enum {
  * marked so (a on the right). A map each, so a choice made on one kind of
  * pad keeps its place on the other; and one for the joysticks read raw. */
 enum { PAD_FAMILY_XBOX, PAD_FAMILY_NINTENDO, PAD_FAMILY_RAW, PAD_FAMILIES };
-/* What is printed on the buttons, for the screen's words */
-enum { PAD_STYLE_GENERIC, PAD_STYLE_XBOX, PAD_STYLE_PLAYSTATION, PAD_STYLE_NINTENDO };
+/* What is printed on the buttons, for the screen's words. The last three
+ * have a PlayStation's marks and call some of the others by another name:
+ * the PlayStation 4 has Share and Options, the one before it Select and
+ * Start, the one after it Create, and a PSP's and a Vita's own shoulders
+ * are L and R. */
+enum { PAD_STYLE_GENERIC, PAD_STYLE_XBOX, PAD_STYLE_PLAYSTATION, PAD_STYLE_NINTENDO, PAD_STYLE_PS3, PAD_STYLE_PS5, PAD_STYLE_PSP, PAD_STYLES };
+/* The style whose marks those are: PlayStation's for each of its own; and
+ * what a pad of it is called in the log ("a PlayStation 3 pad") */
+int padmap_marks(int style);
+const char *padmap_style_name(int style);
 
 #define PAD_GBA 10   /* the GBA's buttons, a bit each in buttons.h's order */
 #define PAD_FAST 10  /* ... then the engine's own: fast forward's (BTN_FAST) */
