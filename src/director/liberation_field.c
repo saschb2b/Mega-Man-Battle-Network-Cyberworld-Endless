@@ -17,6 +17,7 @@
 
 #include "bn5_liberation.h"
 #include "bn6_panels.h"
+#include "footing.h"
 #include "liberation_state.h"
 #include "visitor_families.h"
 
@@ -52,17 +53,19 @@ static bool used[3][6];
 
 /* a panel one can stand on: not a hole, nor off the field's own panels */
 static bool open_at(const Encounter *e, int col, int row) {
-	if (col < 0 || col > 5 || row < 0 || row > 2 || used[row][col]) return false;
 	int p = visitor_panel(e, col, row);
 	return p < 0 || p >= 2;
 }
 
-/* the nearest open panel to (col, row) among columns lo-hi, its row first */
-static bool take(const Encounter *e, int lo, int hi, int *col, int *row) {
+/* ... and one MegaMan can begin on */
+static bool sound_at(const Encounter *e, int col, int row) { return footing_sound_at(e, (row + 1) << 4 | (col + 1)); }
+
+/* the nearest panel to (col, row) among columns lo-hi that nobody has and `fits`, its row first */
+static bool take(const Encounter *e, bool (*fits)(const Encounter *, int, int), int lo, int hi, int *col, int *row) {
 	for (int d = 0; d < 6; ++d)
 		for (int r = 0; r < 3; ++r)
 			for (int c = lo; c <= hi; ++c)
-				if (abs(c - *col) + abs(r - *row) == d && open_at(e, c, r)) {
+				if (abs(c - *col) + abs(r - *row) == d && !used[r][c] && fits(e, c, r)) {
 					*col = c;
 					*row = r;
 					used[r][c] = true;
@@ -86,7 +89,7 @@ static void set_megaman(Encounter *e, int sides) {
 	int col = (at & 15) - 1, row = (at >> 4) - 1, lo = 0, hi = sides == BN6_SIDES_NARROW ? 1 : sides == BN6_SIDES_WIDE ? 3 : 2;
 	if (sides == BN6_SIDES_SURROUNDED) lo = 2, hi = 3;
 	if (col > hi) col = hi;
-	if (take(e, lo, hi, &col, &row)) e->player = (row + 1) << 4 | (col + 1);
+	if (take(e, sound_at, lo, hi, &col, &row) || take(e, open_at, lo, hi, &col, &row)) e->player = (row + 1) << 4 | (col + 1);
 }
 
 void lib_field_apply(Encounter *e, int sides) {
@@ -107,10 +110,10 @@ void lib_field_apply(Encounter *e, int sides) {
 			col = 5 - col;
 			foe_columns(sides, true, &lo, &hi);
 		}
-		bool placed = take(e, lo, hi, &col, &row);
+		bool placed = take(e, open_at, lo, hi, &col, &row);
 		if (!placed && left) {
 			foe_columns(sides, false, &lo, &hi);
-			placed = take(e, lo, hi, &col, &row);
+			placed = take(e, open_at, lo, hi, &col, &row);
 		}
 		if (!placed) continue;
 		e->foes[kept] = e->foes[i];

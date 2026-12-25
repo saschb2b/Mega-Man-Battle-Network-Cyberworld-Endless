@@ -39,6 +39,12 @@ void glitch_copy_fight(void) {
 		Encounter f = make_boss(run.depth, run.biome, forms[k]);
 		int id = enemy_id(1, forms[k], f.foes[0].version);
 		if (id > 0) plan[m++] = (SwapForm){ id, 0 };
+		/* (a form's own field, BlastMan's cubes, stands from the start: the forms change on one field) */
+		if (!e.nobj && f.nobj) {
+			f.foes[0].family = forms[0];
+			f.foes[0].version = e.foes[0].version;
+			e = f;
+		}
 	}
 	for (int k = 0; k < m; ++k) plan[k].hp = pool / m;
 	set_encounter(&e, true);

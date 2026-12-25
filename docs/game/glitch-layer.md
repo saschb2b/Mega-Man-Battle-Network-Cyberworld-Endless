@@ -371,6 +371,15 @@ form fighting on under the next) and over clearing every enemy object
 at the swap (a cleaner slate, but it ends objects BN6 never ties to the
 form and takes the seam away). Held by `tests/scenarios/battle_swap_leftovers.py`.
 
+**A form's own field** (25 December 2026). BN6 sets two metal cubes on
+BlastMan's field, the only shelter from his hot wind
+([His field](bosses/guardians.md#his-field)). The copy's forms change on
+one field, so with BlastMan among them the cubes stand from the battle's
+first frame, MegaMan and the first form at the places of his battle
+(`glitch_copy_fight`). The others fight on round them: each of BN6's
+sixteen other Navis was fought twice with the cubes and twice without, up
+to 16,000 frames under the autopilot, and hit MegaMan to the end.
+
 **What it pays** (the owner's call 3): a pick of one of its forms' Navi
 chips, a version above what the act's guardians are fought at (SP at
 most), in the folder's codes (the glitch rewrote its code), on the pick

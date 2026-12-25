@@ -40,7 +40,8 @@ flier over the nearest dark panel) or corner (a clean panel that meets
 another at a corner alone, facing it);
 docs/devtools/scenarios.md), foes SPEC (a battle of these foes at once, in BN6's engine:
 200@52/01@43, each an enemy id in hex at a panel, column 1-6 then row 1-3,
-mm@CR MegaMan's; a family moved into the engine among them, issue #82),
+mm@CR MegaMan's, obj@KK:CR an object of the field's, its kind byte in hex,
+A0 a metal cube; a family moved into the engine among them, issue #82),
 swap FORMS (a battle of one Navi swapped mid-fight for the next: 101:300
 107:300 10D:300, each a Navi's enemy id in hex and its HP, 0 its own:
 src/emu/battle_swap.h),

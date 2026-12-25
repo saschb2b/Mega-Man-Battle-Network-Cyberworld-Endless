@@ -8,6 +8,7 @@
 
 #include "chip_entry.h"
 #include "data.h"
+#include "footing.h"
 #include "group_endless.h"
 #include "group_pool.h"
 #include "groups.h"
@@ -96,9 +97,12 @@ static void measure(const Encounter *e, int *hp, int *hit, int *pressure, int *c
 }
 
 /* Only a rebuilt wall with a clear front panel can share a row.
- * Check the final formation against the field, including winter ice. */
+ * Check the final formation against the field, including winter ice, and
+ * MegaMan's panel: in the middle row, one he can begin on, no trap of a virus's to slide into. */
 static bool misplaced(const Encounter *e, bool rebuilt) {
 	if (!group_field_fair(e->field)) return true;
+	int start = footing_start(e);
+	if (start >> 4 != 2 || (start & 15) > 2 || !footing_sound_at(e, start) || footing_traps(e)) return true;
 	bool cover = false;
 	if (rebuilt && e->group == 1 + GROUP_WALL && e->nfoes >= 2 && e->foes[0].col == 3 && e->foes[1].col == 5) {
 		int target = visitor_panel(e, 3, 0);

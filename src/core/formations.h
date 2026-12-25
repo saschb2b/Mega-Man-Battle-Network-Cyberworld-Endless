@@ -23,5 +23,8 @@ typedef struct {
 
 /* The formations of area `biome`, weighted; 0 without a ROM. */
 int formations_of(int biome, const Formation **out);
+/* One battle's record (a BattleSettings at `rec`, its place in BN6's ROM) as
+ * a formation; false where it lists no enemy. The ROM is read. */
+bool formation_read(uint32_t rec, Formation *f);
 
 #endif

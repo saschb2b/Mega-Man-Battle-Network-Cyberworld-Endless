@@ -22,18 +22,14 @@ static uint32_t origin[BIOME_COUNT][MAX_FORMATIONS];
 static int count[BIOME_COUNT];
 static bool loaded[BIOME_COUNT];
 
-static void add(int biome, uint32_t rec) {
-	for (int i = 0; i < count[biome]; ++i)
-		if (origin[biome][i] == rec) { if (list[biome][i].weight < 255) ++list[biome][i].weight; return; }
-	if (count[biome] >= MAX_FORMATIONS || R.data[rec + 7] == 1) return;
+bool formation_read(uint32_t rec, Formation *f) {
 	uint32_t ents = rom_u32(rec + 12);
-	if (!rom_is_ptr(ents)) return;
-	Formation *f = &list[biome][count[biome]];
+	if (!rom_is_ptr(ents)) return false;
 	memset(f, 0, sizeof *f);
 	f->battlefield = R.data[rec];
 	f->player = 0x22;
 	f->weight = 1;
-	for (uint32_t a = ents & 0x1FFFFFF; R.data[a] != 0xF0 && f->n < FORMATION_MAX_ENTS; a += 4) {
+	for (uint32_t a = ents & 0x1FFFFFF; a + 4 <= ROM_SIZE && R.data[a] != 0xF0 && f->n < FORMATION_MAX_ENTS; a += 4) {
 		/* MegaMan (column 2 row 2, or beside it where the field has a hole) */
 		if (R.data[a] == 0x00) f->player = R.data[a + 1];
 		/* the field's objects: Mystery Data (0x2_), rocks (0x3_), rock and
@@ -52,7 +48,13 @@ static void add(int biome, uint32_t rec) {
 		const uint8_t *t = enemy_triple(id);
 		if (t && t[1] == 1) f->navi = true;
 	}
-	if (!f->n) return;
+	return f->n > 0;
+}
+
+static void add(int biome, uint32_t rec) {
+	for (int i = 0; i < count[biome]; ++i)
+		if (origin[biome][i] == rec) { if (list[biome][i].weight < 255) ++list[biome][i].weight; return; }
+	if (count[biome] >= MAX_FORMATIONS || R.data[rec + 7] == 1 || !formation_read(rec, &list[biome][count[biome]])) return;
 	origin[biome][count[biome]++] = rec;
 }
 

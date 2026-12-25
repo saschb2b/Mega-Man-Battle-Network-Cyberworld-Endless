@@ -22,7 +22,8 @@ unsigned lab_navi_versions(int navi, bool all);
 void lab_navi_name(int navi, int version, char *out, size_t n);
 int lab_navi_hp(int navi, int version);
 const char *lab_navi_version_word(int navi, int version);
-/* His battle, at panel (col, row) from 0; false where he cannot be fought here */
+/* His battle, he at panel (col, row) from 0, or with `col` -1 where his own has him; false where he
+ * cannot be fought here */
 bool lab_navi_encounter(int navi, int version, int col, int row, Encounter *e);
 
 #endif

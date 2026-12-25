@@ -236,5 +236,9 @@ enum { BN6_GREGAR_LIFT = 14, BN6_GREGAR_HOWL = 11 };
 #define BN6_SPOUTMAN_BACK     0x080F8B50u /* SpoutMan's (AI 6) panels in his foe's area, x then y, two by his side (bn6f byte_80F7828,
                                              read by sub_80F77E8): an enemy's (2,2) then (1,2), MegaMan's back middle row, which
                                              his attack 0xC (sub_80F7EA6) lights 35 frames and lands on (BN6's own, docs/rom/battle.md) */
+#define BN6_BLASTMAN_WIND_SIDE   0x080FE69Fu /* the side BlastMan's (AI 12) hot wind comes from, in r0 (bn6f sub_80FD376): 0 his own, always so at
+                                             V1; his later versions by RNG & 15 in the 16 of his side at 0x080FE6CC (BN6's own, docs/rom/battle.md) */
+#define BN6_BLASTMAN_WIND_FLAMES 0x080FEF53u /* its flames (bn6f sub_80FDC2A), one a row from the right (0) or the left (1), one a column from below
+                                             (2) or above (3): they cross every panel, and a metal cube (BN6_T3_METAL_CUBE) alone stops one */
 
 #endif
