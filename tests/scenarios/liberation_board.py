@@ -175,6 +175,37 @@ scene('fence/bladia', """A clean panel a Bladia darkens, stepping onto it, is fe
     PHASED, ('do', 'board guardian; wait 4'), ('expect', 'faces=guardian'), ('do', 'hold AHEAD 40'), ('expect', 'under=clean|under=rim'),
     ('do', 'board guardian; wait 4; hold AHEAD+B 20'), ('expect', 'under=clean|under=rim')).steps)
 
+# (seed 4's act 2 board with ChargeMan, BombLiberation's flier on BN6's ROM alone: a BigBrute whose one walked side is its
+# right, where BN6's walls, 8 units a cell on panels of 32, let him 4 into the guardian's panel; its DarkHole behind it)
+BOMBER = '--scene emu --seed 4 --run-depth 5 --dev dark,god --setup endless,0,0,0,5,0'
+scene('fence/guardian', """A flier pressed into a guardian stands on his own panel still and faces the guardian: Liberation takes
+      it, BombLiberation is not to be had (he was taken for standing on the guardian's panel, bombed it lit from under
+      it, and the guardian stood in the way for good: no Navi pressed into it faced it, and it had no dark panel to
+      step to; before that Liberation took the DarkHole behind its back).""", BOMBER, Course(
+    ('do', 'press R; wait 10'), ('repeat', 'press A; wait 20', 'inplay=ChargeMan', 40), ('repeat', 'press A; wait 20', 'board=move', 40),
+    ('do', 'board guardian; wait 4'), ('expect', 'faces=guardian'), ('keep', 'stands freed orderpoints guardians'),
+    ('do', 'hold AHEAD 40; wait 4'), ('expect', 'under=rim'), ('same', 'stands'), ('expect', 'faces=guardian'),
+    ('do', 'press A; wait 10'), ('expect', 'command=Liberation'), ('expect', 'takes=yes'),
+    ('do', 'press DOWN; wait 4'), ('expect', 'command=BombLiberation'), ('expect', 'takes=no'),
+    ('do', 'press A; wait 30'), ('same', 'freed orderpoints guardians')).steps)
+
+for side, seed in (('right', 1), ('above', 5)):
+    scene(f'fence/bonus-{side}', f"""A BonusPanel walked up to from its {side}, the pad held at it: MegaMan stands before it still, and A opens
+          the window on it (he was taken for standing on it, facing past it, and A did nothing).""",
+          f'--scene emu --seed {seed} --run-depth 5 --dev dark', BRIEFED + [
+              ('do', 'board bonus; wait 4'), ('expect', 'faces=bonus'), ('keep', 'stands'),
+              ('do', 'hold AHEAD 40; wait 4'), ('same', 'stands'), ('expect', 'faces=bonus'), ('expect', 'under=rim'),
+              ('do', 'press A; wait 10'), ('expect', 'command=Liberation'), ('expect', 'takes=yes')])
+
+for side, seed, slide, back, faced in (('right', 16, 'LEFT', 'UP+LEFT', 'item'), ('above', 7, 'DOWN', 'DOWN+LEFT', 'dark')):
+    scene(f'fence/slid-{side}', f"""MegaMan pressed into the dark from its {side}, slid along it to the next clean panel: he stands on that one,
+          and A opens the window on the panel before him (he was still taken for standing where he had pressed in, faced
+          nothing, and A did nothing).""",
+          f'--scene emu --seed {seed} --run-depth 5 --dev dark', BRIEFED + [
+              ('do', f'board dark; wait 4; hold AHEAD 24; wait 2; hold {slide} 34; wait 2; hold {back} 2; wait 4'),
+              ('expect', f'faces={faced}'), ('expect', 'under=rim'),
+              ('do', 'press A; wait 10'), ('expect', 'command=Liberation'), ('expect', 'takes=yes')])
+
 scene('shown', """With BN6's ROM alone the board shows: its dark panels the floor recoloured, the panel MegaMan faces lit
       (the recolouring read BN6's scroll as wrapping at 512, and drew eight layers of nine 256 pixels off or not at
       all); every box of words it draws holds its longest words clear of its frame (the stakes' third line

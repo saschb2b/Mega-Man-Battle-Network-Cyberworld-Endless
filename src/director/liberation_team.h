@@ -75,6 +75,9 @@ int lib_mate_max(int k);
 void lib_mate_hp_set(int k, int hp);
 /* Navi k's place in the world (the player's where he is in play) */
 void lib_mate_world(int k, int *wx, int *wy);
+/* The panel Navi k stands on at that place (lib_stand), kept as his: his
+ * last one where it is none */
+void lib_mate_track(int k);
 /* The Navi nearest panel (x, y) still on the board (BN5's guardians go for
  * the closer first), -1 none */
 int lib_mate_nearest(int x, int y);
@@ -89,7 +92,9 @@ int lib_team_other(void);
 /* A frame of play passing to Navi `k`: BN5's camera to him, his body the
  * player's, the camera following him; true once he is in play */
 bool lib_team_switch_frame(int k);
-/* After a CONTINUE (liberation_save.c): the player's body the Navi in play's */
+/* After a CONTINUE (liberation_save.c), the board's panels and units back:
+ * the player's body the Navi in play's, each Navi on the panel he stands
+ * on (a save from before lib_stand holds some on a guardian's) */
 void lib_team_resume(void);
 
 /* A battle the Navi in play fights: a teammate's with his HP as MegaMan's

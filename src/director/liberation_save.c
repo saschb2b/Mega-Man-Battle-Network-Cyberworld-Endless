@@ -149,13 +149,13 @@ bool lib_resume(void) {
 	LB.in_play = n.in_play;
 	LB.switch_to = n.switch_to >= 0 && n.switch_to < n.nteam ? n.switch_to : 0;
 	LB.switch_after = n.switch_after;
-	lib_team_resume();
 	for (int u = 0; u < LB.b.nunits; ++u) {
 		LB.b.unit[u].x = n.unit[u].x; LB.b.unit[u].y = n.unit[u].y; LB.b.unit[u].gone = n.unit[u].gone != 0;
 		LB.back_in[u] = n.back_in[u];
 		if (LB.hp_max[u]) LB.hp[u] = LB.hp_shown[u] = n.hp[u] < 1 ? 1 : n.hp[u] > LB.hp_max[u] ? LB.hp_max[u] : n.hp[u];
 		netmap_world(LB.b.unit[u].x, LB.b.unit[u].y, &LB.ux[u], &LB.uy[u]);
 	}
+	lib_team_resume();
 	LB.step = resumed_step(n.step, n.after);
 	LB.after = n.after; LB.phase = n.phase; LB.op = n.op; LB.prize = n.prize;
 	LB.fight = n.fight; LB.fight_unit = n.fight_unit; LB.fight_cmd = n.fight_cmd; LB.fx = n.fx; LB.fy = n.fy;

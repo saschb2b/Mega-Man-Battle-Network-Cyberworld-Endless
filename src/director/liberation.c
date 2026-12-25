@@ -698,20 +698,17 @@ static void enemy_update(void) {
 static bool quiet(void) { return !talk_busy() && !emu_read8(BN6_CHATBOX) && !D.area_card && !cinema_busy() && !D.beat[0] && on_map(); }
 bool lib_quiet(void) { return quiet(); }
 
-/* Where MegaMan stands and what he faces, as BN6 walks him: his panel (a
- * walked one: the fence keeps him to them), and the panel beside it his
- * facing points at, a little ahead of him (a diagonal one is none) */
+/* Where MegaMan stands and what he faces, as BN6 walks him: his panel (one
+ * he can stand on, pressed into another's fence or not: lib_stand), and the
+ * panel beside it his facing points at, a little ahead of him (a diagonal
+ * one is none) */
 static const int fwx[8] = { 7, 10, 7, 0, -7, -10, -7, 0 }, fwy[8] = { -7, 0, 7, 10, 7, 0, -7, -10 };
 
 static void track_update(void) {
 	int px = bn6_player_x(), py = bn6_player_y(), x, y;
-	bool flier = lib_mate_command(LB.in_play) == LIB_DO_BOMB;
-	if (netmap_panel(px, py, &x, &y) && x >= 0 && y >= 0 && x < MAP_W && y < MAP_H && (lib_walkable(&LB.b, x, y) || (flier && lib_flown(&LB.b, x, y))) &&
-	    (x != LB.mx || y != LB.my)) {
-		LB.mx = x; LB.my = y;
-		LB.b.mate[LB.in_play].x = (uint8_t)x;
-		LB.b.mate[LB.in_play].y = (uint8_t)y;
-	}
+	lib_mate_track(LB.in_play);
+	LB.mx = LB.b.mate[LB.in_play].x;
+	LB.my = LB.b.mate[LB.in_play].y;
 	int f = emu_read8(BN6_PLAYER_FACING) & 7;
 	LB.tx = LB.ty = -1;
 	for (int d = 12; d <= 40; d += 4) {

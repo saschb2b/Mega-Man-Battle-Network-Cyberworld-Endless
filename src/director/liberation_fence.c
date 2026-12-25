@@ -256,7 +256,7 @@ static void hold_panels(void) {
 	for (int y = 0; y < MAP_H; ++y)
 		for (int x = 0; x < MAP_W; ++x)
 			if (LB.fence[y][x])
-				F.held[y][x] = !open && ((blocking(LB.b.kind[y][x]) && !(flier && lib_flown(&LB.b, x, y))) || lib_unit_at(x, y) >= 0);
+				F.held[y][x] = !open && !lib_stood(&LB.b, x, y, flier);
 }
 
 /* Wall i as the panels are held: up round its own, or across its corner */

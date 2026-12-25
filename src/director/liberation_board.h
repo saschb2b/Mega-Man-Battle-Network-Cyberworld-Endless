@@ -187,6 +187,17 @@ bool lib_command_battles(int command);
 /* Whether panel (x, y) is one BombLiberation's flier hovers over: dark,
  * an item's, a trap (BN5's GyroMan flies over dark panels: the guides) */
 bool lib_flown(const LibBoard *b, int x, int y);
+/* Whether a Navi stands on panel (x, y): a clean one, or a dark one the
+ * flier hovers over (`flier`: his command BombLiberation); none a unit
+ * stands on, nor a BonusPanel till it is opened. The fence holds him off
+ * every other (liberation_fence.c). */
+bool lib_stood(const LibBoard *b, int x, int y, bool flier);
+/* The panel a Navi stands on whose feet are (ox, oy) world units along the
+ * grid from the middle of panel (x, y): that one where he can, else the
+ * nearest he can within LIB_RIM of its edge, the one whose fence he is
+ * pressed into; false where there is none */
+#define LIB_RIM 8   /* the fence's walls are 8 units a cell on panels of 32: on two sides one lets him 4 into the panel it holds */
+bool lib_stand(const LibBoard *b, int x, int y, int ox, int oy, bool flier, int *sx, int *sy);
 /* The shield of KnightMan's StoneBody: no harm on the board to him or a
  * Navi beside him (BN5's guides) */
 bool lib_mate_shielded(const LibBoard *b, int k);
