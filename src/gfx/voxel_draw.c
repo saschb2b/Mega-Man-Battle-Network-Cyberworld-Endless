@@ -80,14 +80,14 @@ static bool target(int scale, uint32_t *out) {
 
 /* ---- the camera ---- */
 
-typedef struct { float ky, kh, cn, sn, zoom, depth, x, gy, h, row, near0, bevel; bool whole; int clip0, clip1; } Lens;
+typedef struct { float ky, kh, cn, sn, zoom, depth, x, gy, h, row, near0, bevel; bool whole; int clip0, clip1; uint32_t veil; } Lens;
 
 static float nearness(const Lens *l, float g, float h) { return 2.0f * g * l->cn + h / COS30 * l->sn; }
 
 static Lens lens(const VoxCamera *c, const VoxLook *k) {
 	float a = c->pitch * RAD;
 	Lens l = { sinf(a) / 0.5f, cosf(a) / COS30, cosf(a), sinf(a), c->zoom, c->depth, c->x, c->gy, c->h, c->gy - c->h, 0, k->debug ? 0 : k->bevel,
-		c->depth == 0.0f, 0, 1 << 30 };
+		c->depth == 0.0f, 0, 1 << 30, k->veil };
 	l.near0 = nearness(&l, c->gy, c->h);
 	return l;
 }
@@ -123,11 +123,13 @@ static void project(const Lens *l, float x, float g, float h, float *px, float *
 	*py = (float)T.scale * (l->row + s * (l->ky * (g - l->gy) - l->kh * (h - l->h)));
 }
 
-static uint32_t scaled(uint32_t c, float f) {
+/* `c` at f times its light, the veil over it (VoxLook's) left as it is */
+static uint32_t scaled(uint32_t c, float f, uint32_t veil) {
 	uint32_t out = 0xFF000000u;
 	for (int s = 0; s < 24; s += 8) {
-		int v = (int)((float)(c >> s & 0xFF) * f);
-		out |= (uint32_t)(v > 255 ? 255 : v) << s;
+		float over = (float)(veil >> s & 0xFF);
+		int v = (int)(((float)(c >> s & 0xFF) - over) * f + over);
+		out |= (uint32_t)(v > 255 ? 255 : v < 0 ? 0 : v) << s;
 	}
 	return out;
 }
@@ -145,7 +147,7 @@ static void face(const Lens *l, const float a[2], const float b[2], float near, 
 	if (l->whole) { x0 = down_to(a[0] + 0.5f); y0 = down_to(a[1] + 0.5f); x1 = down_to(b[0] + 0.5f); y1 = down_to(b[1] + 0.5f); }
 	else { x0 = down_to(a[0] < b[0] ? a[0] : b[0]); y0 = down_to(a[1]); x1 = -down_to(-(a[0] < b[0] ? b[0] : a[0])); y1 = -down_to(-b[1]); }
 	bool edged = l->bevel > 0 && x1 - x0 >= 3 && y1 - y0 >= 3;
-	uint32_t lit = edged ? scaled(c, 1.0f + l->bevel) : c, dim = edged ? scaled(c, 1.0f - l->bevel) : c;
+	uint32_t lit = edged ? scaled(c, 1.0f + l->bevel, l->veil) : c, dim = edged ? scaled(c, 1.0f - l->bevel, l->veil) : c;
 	int fx = x0 < 0 ? 0 : x0, fy = y0 < l->clip0 ? l->clip0 : y0, tx = x1 > T.ow ? T.ow : x1, ty = y1 > l->clip1 ? l->clip1 : y1;
 	for (int y = fy; y < ty; ++y)
 		for (int x = fx; x < tx; ++x) {
@@ -418,11 +420,14 @@ static void boxes(const Box *box, int n) {
 	voxel_in_bands(box_down, VOX_W, &all);
 }
 
-/* The glow: what is brighter than most, spread */
+/* The glow: what is brighter than most, spread (under the veil: what it
+ * lifts is no brighter for it) */
 static void glows(int from, int to, void *ctx) {
-	float bloom = *(const float *)ctx;
+	const VoxLook *k = ctx;
+	float veil[3], bloom = k->bloom;
+	for (int c = 0; c < 3; ++c) veil[c] = (float)(k->veil >> 8 * c & 0xFF) / 255.0f;
 	for (int i = from * VOX_W; i < to * VOX_W; ++i) {
-		const float *o = &low[i * 3];
+		const float *in = &low[i * 3], o[3] = { in[0] - veil[0], in[1] - veil[1], in[2] - veil[2] };
 		float most = o[0] > o[1] ? (o[0] > o[2] ? o[0] : o[2]) : (o[1] > o[2] ? o[1] : o[2]);
 		float over = cover[i] * (most - (o[0] < o[1] ? (o[0] < o[2] ? o[0] : o[2]) : (o[1] < o[2] ? o[1] : o[2])) * 0.75f - 0.62f) * 4.0f;
 		over = over < 0 ? 0 : over > 1 ? 1 : over;
@@ -448,8 +453,9 @@ static void packs(int from, int to, void *ctx) {
 }
 
 static void layers(const VoxLook *k) {
+	VoxLook look = *k;
 	voxel_in_bands(lows, VOX_H, NULL);
-	voxel_in_bands(glows, VOX_H, &(float){ k->bloom });
+	voxel_in_bands(glows, VOX_H, &look);
 	memcpy(soft, low, sizeof *soft * VOX_N * 3);
 	Box glow_once = { glow, tmp, 3, 3 }, all[3] = { { glow, tmp, 3, 3 }, { soft, tmp + VOX_N * 3, 3, 2 }, { cover, tmp + VOX_N * 6, 1, 5 } };
 	boxes(&glow_once, 1);
@@ -467,6 +473,9 @@ static inline uint32_t toward(uint32_t a, uint32_t b, unsigned w) {
 static inline uint32_t times(uint32_t c, unsigned f) {
 	return ((c & 0xFF00FFu) * f >> 8 & 0xFF00FFu) | ((c & 0xFF00u) * f >> 8 & 0xFF00u);
 }
+
+/* ... what is under the veil at f 256ths of its light */
+static inline uint32_t dimmed(uint32_t c, unsigned f, uint32_t veil) { return veil ? toward(veil, c, f) : times(c, f); }
 
 static inline uint32_t plus(uint32_t a, uint32_t b) {
 	uint32_t rb = (a & 0xFF00FFu) + (b & 0xFF00FFu), g = (a & 0xFF00u) + (b & 0xFF00u), over = rb & 0x1000100u, gover = g & 0x10000u;
@@ -507,7 +516,7 @@ static void finish(int from, int to, void *ctx) {
 				mix = mix < 0 ? 0 : mix > 0.85f ? 0.85f : mix;
 			}
 			if (mix > 0) c = toward(c, between(soft8, x, y), (unsigned)(mix * 256.0f + 0.5f));
-			c = times(c, (unsigned)(light * vig * 256.0f + 0.5f));
+			c = dimmed(c, (unsigned)(light * vig * 256.0f + 0.5f), k->veil);
 			uint32_t gl = between(glow8, x, y);
 			T.out[i] = 0xFF000000u | (gl ? plus(c, times(gl, (unsigned)(vig * 256.0f + 0.5f))) : c);
 		}

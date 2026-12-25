@@ -121,6 +121,8 @@ typedef struct {
 	float sky;                   /* the sky's light */
 	float bevel;                 /* each voxel's edges, lit and shaded */
 	int debug;                   /* 1: the kinds as flat colours */
+	uint32_t veil;               /* what a fade of BN6's to white has over every colour of the scene, 0x00BBGGRR: what black shows as (0
+	                              * none). The light and the lens are for what lies under it: at the fade's end the picture is white alone */
 } VoxLook;
 VoxLook voxel_look_default(void);
 
