@@ -38,14 +38,25 @@ def walk(area, seed, first, frames):
                 steps=[('do', f'wait {first}')], film=f'wait {frames}')
 
 
+def battle(area, foes, wait, frames, dev='quiet,god', depth=None, first=100):
+    """A battle the autopilot fights against `foes`, filmed from `wait` frames into it on."""
+    run = f' --run-depth {depth}' if depth else ''
+    return dict(lit=True, start=f'CYBERWORLD_AUTOPILOT=1 --scene emu --net-biome {area}{run} --seed 4 --dev {dev}',
+                steps=[('do', f'wait {first}; foes {foes}; wait {wait}')], film=f'wait {frames}')
+
+
+# (three of BN5's viruses; the custom screen's Beast button, a chip, and OK)
+BEAST_OUT = ('wait 150; mash A 600; wait 30; foes 254@52/20C@41/260@63; wait 260; ' + 'press RIGHT; ' * 5
+             + 'press DOWN; wait 10; press A; wait 90; press START; wait 20; press A')
+# (the scenario's steps up to where Lan speaks to Mayl: WALK[6] as he does it the second time)
+CALLED = max(i for i, s in enumerate(netcafe.MANY['call-roll']['STEPS']) if s == netcafe.WALK[6])
 TAKES = {
     # ---- the story ----
     'night': dict(start=OPENING, film='wait 492; press A; wait 74; press A; wait 98; press A; wait 398; press A; wait 420'),
     'dark': dict(start=OPENING, steps=paged(4700), film='wait 260; ' + 'press A 4; wait 90; ' * 9),
     'morning': dict(start=OPENING, steps=paged(7800), film='wait 420; press A 4; wait 90; press A 4; wait 110; press A 4; wait 100'),
-    'window': dict(start=NIGHT + '16', film='wait 200; ' + 'press A 4; wait 80; ' * 10),
+    'window': dict(start=NIGHT + '16', film='wait 372; press A 4; wait 176; press A 4; wait 130; press A 4; wait 230; press A 4; wait 420; press A 4; wait 200'),
     'stranger': dict(start=NIGHT + '11', film='wait 200; ' + 'press A 4; wait 80; ' * 6),
-    'nine': dict(start=NIGHT + '10', film='wait 200; ' + 'press A 4; wait 80; ' * 6),
     'jack-in': dict(lit=True, start='room', film='place -40 -8 7; wait 10; press R; wait 470'),
     'deep': dict(lit=True, start='room --run-depth 16', steps=[('do', 'place -40 -8 7; wait 10; press R; wait 280')], film='wait 200'),
     'unknown': dict(lit=True, start=unknown.on_layer(2, unknown.TYPED), steps=[
@@ -53,10 +64,14 @@ TAKES = {
         ('until', 'chat=open', 900), ('until', 'echoface=voice', 200)] + [('do', 'press A; wait 60')] * 4, film='press A; wait 150; press A; wait 100'),
     'light': dict(lit=True, start=dark.TOLD, steps=dark.ARRIVE + [('do', 'by exit'), ('repeat', 'wait 1', 'leaving!=no', 30)], film='wait 70'),
     # ---- the Net, wide ----
+    'net': walk('x0', 8, 340, 260),                       # (what the film begins with: down a path to a warp, and out)
+    'endless': dict(lit=True, start='--scene emu --seed 4 --run-depth 1 --net-biome x0 --dev quiet', steps=[('do', 'wait 250')],
+                    film='wait 170'),                      # "Whoa... So this is the Endless Net." (the box opens some ten frames in)
     'galaxy': walk('x22', 5, 640, 260),
     'nebula': walk('x3', 6, 430, 280),
     # ---- the friends ----
-    'bus': dict(lit=True, start='room --run-depth 7 --dev friends=1', steps=netcafe.WALK[:7], film='wait 160'),
+    'call': dict(lit=True, start=netcafe.MANY['call-roll']['START'], steps=[s for s in netcafe.MANY['call-roll']['STEPS'][:CALLED]] + [
+        ('do', 'place 130 102 7; wait 12')], film='press A; wait 60; ' + 'press A; wait 130; ' * 14),     # Dad and Mayl by the bus, Roll last
     'cafe': dict(lit=True, start=netcafe.HOME, steps=netcafe.ENTER,
                  film='hold UP+RIGHT 90; hold RIGHT 60; hold DOWN+RIGHT 60; hold UP+RIGHT 100'),
     'roll': dict(lit=True, start=duty_roll.dive(1), steps=duty_roll.MEET + duty_roll.ring(), film='wait 300'),
@@ -64,6 +79,12 @@ TAKES = {
                     film='wait 10; by patrol; wait 40; ' + 'press A; wait 80; ' * 5),
     'hammer': dict(lit=True, start=netcafe.rescue(4, 7, 'hp=100/100') + ',friends=6', steps=netcafe.FOUND + netcafe.ALARM + [
         netcafe.pick(1), ('do', 'wait 480; press START; wait 10; press A')], film='wait 340'),
+    # ---- battles ----
+    'burner': battle('x15', '3B8@52', 600, 340),
+    'giga': battle('x15', '3B8@52', 420, 120, 'quiet,god,folder=320'),         # (GigaCan1, the answer to it)
+    'meteor': battle('0', '03@52/03@41/03@63', 460, 60, 'quiet,god,folder=674', depth=4, first=460),
+    'volcano': battle('x1', '2F0@42/2F6@53/2FC@63', 780, 100),
+    'beast': dict(start='--scene emu --run-depth 4 --seed 4 --net-biome x1 --dev quiet,god,powers', steps=[('do', BEAST_OUT)], film='wait 200'),
     # ---- the rest ----
     'train': dict(lit=True, start=layer_train.START, steps=layer_train.TO_THE_PAD + layer_train.TAKEN + layer_train.HIS_WORDS + [
         ('do', 'hold ASKED 500')], film='hold ASKED 200'),
