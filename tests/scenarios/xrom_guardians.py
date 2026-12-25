@@ -31,8 +31,8 @@ def start(biome, navi, seed, depth=3, hp=None):
 
 
 # (MegaMan's max HP where a guardian's one hit takes more than a new run's 100, which god mode's refill after the frame
-# cannot answer: DarkProto's slash)
-HP = {'DarkProto': 600}
+# cannot answer: DarkProto's slash, and a hit of GridManV3's on layer 15)
+HP = {'DarkProto': 600, 'GridMan': 600}
 # (the layer's seed where 3's dice keep NumberMan behind his number balls for nine turns)
 SEED = {'NumberMan': 4}
 

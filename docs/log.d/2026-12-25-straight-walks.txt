@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-6
+at: 2026-12-25T05:20:00Z
+* **Update**: devtools/headless-shot.md (A walk recorded: MegaMan walked in straight lines, a wiggle counted, refused and held by scenarios; the weak autopilot's walk changed on the owner's word), devtools/agents-tools.md (the state's `wiggles`), code/emu.md, code/dev.md, code/tests.md (their rows).
