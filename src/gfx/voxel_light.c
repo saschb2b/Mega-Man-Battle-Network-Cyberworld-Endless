@@ -1,201 +1,312 @@
-/* voxel.h's light: each pixel of the scene under the sun
- * (docs/engine/voxel.md, The light). */
+/* voxel.h's light: each pixel of the frame under the sun, the lamps and
+ * the sky (docs/engine/voxel.md, The light). */
 #include "voxel.h"
 
 #include <math.h>
 #include <stdlib.h>
+#include <string.h>
 
-#define SLAB_THICK   8      /* a slab's body under its top, in rows: what it shades */
-#define SUN_STEPS    48
-#define BODY_REACH   90.0f  /* how far a sprite's shadow is looked for, in ground rows */
-#define BODY_DEEP    3      /* a body's depth: its outline again this many rows behind */
-#define FADE_WAY     120.0f /* the way along which a shadow fades to nothing, in steps toward the sun */
-#define SOFT         2      /* a shadow's edge: the rows and columns it is spread over, each way */
+/* So many rows of sky under the map (or over it) are a hole in a grating,
+ * so many its edge over the void; between them, where two platforms meet,
+ * it is one in part */
+#define VOID_HOLE  3
+#define VOID_ALL   14
+/* A platform's side: its last rows over the void, this many at the most and
+ * none of the floor's, which falls away from the light toward the edge (an
+ * area's art goes on past its floor by some rows, and nothing tells the one
+ * from the other: all of it as dark, a line ran along the tops) */
+#define SIDE_MOST  14
+/* How far under a pixel its edge is looked for, and how far beside it for
+ * the way it faces; how much deeper than those there an edge is of
+ * something that hangs under the platform, not its own */
+#define EDGE_MOST  28
+#define BESIDE     5
+#define HANGS      3
+/* ... and how much of its dark a colour's full channel is spared: a yellow
+ * side goes to orange, not to olive (a plain product leaves its hue, which
+ * looks greyer the darker it is) */
+#define FULL_KEEPS 0.45f
+/* What the outline's light adds to a dark body, and how much of a lamp's reaches one who stands in it */
+#define RIM_WHITE  18.0f
+#define ON_BODY    0.7f
+/* How much of a colour's light past white goes to its neighbours: the hue is kept, not all of the light */
+#define TINTS      0.70f
 
 VoxLook voxel_look_default(void) {
-	return (VoxLook){ .sun_x = 0.40f, .sun_g = 0.46f, .sun_h = 0.95f, .ambient = 0.62f, .wall = 0.86f, .bloom = 0.20f,
-		.focus = 0.0045f, .sky = 0.80f, .bevel = 0.045f, .debug = 0 };
+	return (VoxLook){ .sun_x = 0.56f, .sun_g = 0.34f, .reach = 95.0f, .sun = { 1.03f, 1.02f, 0.99f }, .shade = { 0.58f, 0.62f, 0.74f },
+		.contact = 0.42f, .under = { 0.10f, 0.28f, 0.48f }, .edge = 0.10f, .rim = 0.45f, .key = 0.08f, .warm = 0.04f, .lamp = 0.9f, .glow = 0.85f, .sky = 1.0f };
 }
 
-/* What is left of a shadow after `t` steps of its way */
-static float left_after(float t) {
-	float left = 1.0f - t / FADE_WAY;
-	return left < 0.25f ? 0.25f : left;
+static inline float unit(float v) { return v < 0 ? 0.0f : v > 1 ? 1.0f : v; }
+
+/* What a frame's light is worked out in (made with the first) */
+static struct Light {
+	float lost[VOX_N], blob[VOX_N], tone[VOX_N];   /* the sun lost; the blobs; how much lighter or darker a pixel is by the way it faces */
+	int16_t low[VOX_WN];              /* the row of the platform's last pixel under this one (-1: not within reach) */
+	uint16_t sky[2][3 * VOX_WN];      /* the sky's light, its colours squared */
+} *w;
+
+typedef struct { VoxScene *s; const VoxGround *g; const VoxLook *k; const VoxLamps *lamps; VoxPicture *out; float veil[3], left[3]; } Pass;
+
+/* ---- the map's edges ---- */
+
+/* Whether the layer's floor is at the map's pixel (else its rim is, a platform's side, or scenery) */
+static bool on_floor(const Pass *p, int x, int y) {
+	if (y < -VOX_UP) return false;
+	int gy = p->s->gy[vox_at(x, y)];
+	return gy != y || (vox_floor(p->g, x, y) & 1u) || vox_ramp(p->g, x, y);
 }
 
-/* How much of the sun the point (x, gy, h) loses to a sprite on its way
- * there: all of it right behind the body, less the farther its shadow
- * has travelled (the sky's light fills a long shadow in) */
-static float body_shade(const VoxScene *s, const VoxLook *k, float x, float gy, float h, int self) {
-	float most = 0;
-	for (int id = 1; id <= s->nbodies; ++id) {
-		const VoxBody *b = &s->bodies[id];
-		if (id == self || gy >= (float)b->gy || gy < (float)(b->gy - BODY_DEEP + 1) - BODY_REACH) continue;
-		/* (where its shadow can reach from this row at all: most of the window is far from every body) */
-		float tmax = ((float)b->gy - gy) / k->sun_g, tmin = ((float)b->gy - gy - (float)(BODY_DEEP - 1)) / k->sun_g, sw = k->sun_x * tmax;
-		if (tmin < 0) tmin = 0;
-		if (x < (float)b->x0 + (sw < 0 ? sw : 0) - 1.0f || x > (float)b->x1 + (sw > 0 ? sw : 0) + 1.0f) continue;
-		if (h + k->sun_h * tmin > (float)(b->gy - b->y0 + 1) || h + k->sun_h * tmax < (float)(b->gy - b->y1 - 1)) continue;
-		for (int deep = 0; deep < BODY_DEEP; ++deep) {
-			float d = (float)(b->gy - deep) - gy;
-			if (d <= 0.25f || d > BODY_REACH) continue;
-			float t = d / k->sun_g;
-			int px = (int)floorf(x - k->sun_x * t + 0.5f), py = (int)floorf((float)b->gy - (h + k->sun_h * t));
-			if (px < b->x0 || px > b->x1 || py < b->y0 || py > b->y1 || s->body[vox_sprite(px, py)] != id) continue;
-			if (left_after(t) > most) most = left_after(t);
-		}
-	}
-	return most;
-}
+/* How much of an edge so many rows of sky make */
+static inline float void_part(int rows) { return unit((float)(rows - VOID_HOLE) / (float)(VOID_ALL - VOID_HOLE)); }
 
-/* ... and to a raised slab's body or a stair's */
-static float floor_shade(const VoxGround *g, const VoxLook *k, float x, float gy, float h) {
-	/* (a stair casts on what lies beside it, not on its own steps) */
-	bool on_stair = vox_ramp(g, (int)floorf(x + 0.5f), (int)floorf(gy)) != 0;
-	for (int l = 1; l < VOX_LEVELS; ++l) {
-		if (g->z[l] <= 0 || h >= (float)g->z[l]) continue;
-		for (int n = 1; n <= SUN_STEPS; ++n) {
-			float t = (float)n, hh = h + k->sun_h * t;
-			if (hh >= (float)g->z[l]) break;
-			int cx = (int)floorf(x - k->sun_x * t + 0.5f), cg = (int)floorf(gy + k->sun_g * t), ramp = vox_ramp(g, cx, cg) - 1;
-			bool slab = hh > (float)(g->z[l] - SLAB_THICK) && (vox_floor(g, cx, cg) >> l & 1u);
-			if (slab || (!on_stair && ramp > 2 && hh < (float)(ramp - 2) && hh > (float)(ramp - SLAB_THICK))) return left_after(t);
-		}
-	}
-	return 0;
-}
-
-static float shade_at(const VoxScene *s, const VoxGround *g, const VoxLook *k, float x, float gy, float h, int self) {
-	float a = body_shade(s, k, x, gy, h, self), b = floor_shade(g, k, x, gy, h);
-	return a > b ? a : b;
-}
-
-/* The floor a little darker where a body stands on it */
-static float contact(const VoxScene *s, int x, float gy) {
-	float dark = 0;
-	for (int id = 1; id <= s->nbodies; ++id) {
-		const VoxBody *b = &s->bodies[id];
-		float r = (float)(b->x1 - b->x0 + 1) * 0.55f, dx = (float)x - (float)(b->x0 + b->x1) * 0.5f, dg = 2.0f * (gy - (float)b->gy + 1.0f);
-		if (dx >= r || dx <= -r || dg >= r || dg <= -r) continue;
-		float d = (dx * dx + dg * dg) / (r * r);
-		if (d < 1.0f && 1.0f - d > dark) dark = 1.0f - d;
-	}
-	return 1.0f - 0.22f * dark * dark;
-}
-
-static inline uint32_t byte(float v) {
-	int i = (int)(v + 0.5f);
-	return i > 255 ? 255u : i < 0 ? 0u : (uint32_t)i;
-}
-
-/* `c` in so much light and sun, the veil over it (VoxLook's) left as it is */
-static uint32_t shaded(uint32_t c, float light, float sun, uint32_t veil) {
-	/* (a shadow is the sky's light: a little blue) */
-	float cool = 1.0f - sun, vr = (float)(veil & 0xFF), vg = (float)(veil >> 8 & 0xFF), vb = (float)(veil >> 16 & 0xFF);
-	float r = ((float)(c & 0xFF) - vr) * light * (1.0f - 0.05f * cool) + vr, g = ((float)(c >> 8 & 0xFF) - vg) * light * (1.0f - 0.02f * cool) + vg;
-	float b = ((float)(c >> 16 & 0xFF) - vb) * light * (1.0f + 0.05f * cool) + vb;
-	return 0xFF000000u | byte(b) << 16 | byte(g) << 8 | byte(r);
-}
-
-static const uint32_t kinds[3] = { 0xFF4D1F1Au, 0xFF59D940u, 0xFF2673E6u };
-
-typedef struct { const VoxScene *s; const VoxGround *g; const VoxLook *k; uint32_t *map; VoxSpan sp; } Light;
-
-/* The window's shadow, each pixel's share of the sun lost, and its spread */
-static float *lost, *spread;
-
-static void lost_rows(int from, int to, void *ctx) {
-	const Light *c = ctx;
-	const VoxScene *s = c->s;
-	for (int j = c->sp.y0 + from; j < c->sp.y0 + to; ++j)
-		for (int i = c->sp.x0; i < c->sp.x1; ++i) {
-			int at = j * VOX_WW + i, kind = s->kind[at];
-			lost[at] = 0;
-			if (!s->map[at] || kind == VOX_SKY || c->k->debug) continue;
-			float h = (float)(s->gy[at] - (j - VOX_UP));
-			lost[at] = shade_at(s, c->g, c->k, (float)(i - VOX_LEFT), (float)s->gy[at] + (kind == VOX_TOP ? 0.5f : 0.0f), h + 0.5f, 0);
+/* Each column's edges over the void, from below: `low` (what is under the
+ * window is taken for more of the same) */
+static void low_cols(int from, int to, void *ctx) {
+	const VoxScene *s = ((const Pass *)ctx)->s;
+	for (int i = from; i < to; ++i)
+		for (int j = VOX_WH - 1, sky = VOID_ALL, last = -1; j >= 0; --j) {
+			int at = j * VOX_WW + i;
+			w->low[at] = -1;
+			if (!s->map[at]) { ++sky; continue; }
+			if (sky > VOID_HOLE) last = j;
+			sky = 0;
+			if (last >= 0 && last - j < EDGE_MOST) w->low[at] = (int16_t)last;
 		}
 }
 
-/* A shadow's soft edge: each pixel the mean of those about it, across
- * then down (the span's edge held at its last). The rows' middles summed
- * straight, the edges apart, and down five rows at a time: clamped at
- * every look, the two passes took a quarter millisecond. */
-static float soft_tap(const float *row, int i, VoxSpan sp) { return row[i < sp.x0 ? sp.x0 : i >= sp.x1 ? sp.x1 - 1 : i]; }
+/* The side whose last pixel is the window's (i, last): the row it ends at,
+ * and how dark it is there by the way it faces (from its edge on either
+ * side) and by the void under it */
+typedef struct { int last; float dark; } Side;
 
-static void soften_across(int from, int to, void *ctx) {
-	VoxSpan sp = ((const Light *)ctx)->sp;
-	float norm = 1.0f / (float)(2 * SOFT + 1);
-	for (int j = sp.y0 + from; j < sp.y0 + to; ++j) {
-		const float *row = &lost[j * VOX_WW];
-		float *out = &spread[j * VOX_WW];
-		for (int i = sp.x0; i < sp.x1; ++i) {
-			if (i == sp.x0 + SOFT && sp.x1 - sp.x0 > 2 * SOFT) {
-				for (; i < sp.x1 - SOFT; ++i) out[i] = (row[i - 2] + row[i - 1] + row[i] + row[i + 1] + row[i + 2]) * norm;
-				if (i >= sp.x1) break;
+static Side side_of(const Pass *p, int i, int last) {
+	const float *under = p->k->under;
+	int from = last < SIDE_MOST / 2 ? 0 : last - SIDE_MOST / 2, here = last, rows = 0;
+	int l = i >= BESIDE ? w->low[from * VOX_WW + i - BESIDE] : -1, r = i + BESIDE < VOX_WW ? w->low[from * VOX_WW + i + BESIDE] : -1;
+	if (l >= 0 && r >= 0 && here - (l + r) / 2 > HANGS) here = (l + r) / 2;
+	if (l < 0) l = r < 0 ? here : 2 * here - r;
+	if (r < 0) r = 2 * here - l;
+	/* (1 down to the right, which faces left; -1 the other way) */
+	float down = (float)(r - l) / (float)BESIDE, face = 1.0f - (down > 1 ? 1.0f : down < -1 ? -1.0f : down);
+	while (rows < VOID_ALL && last + rows + 1 < VOX_WH && !p->s->map[(last + rows + 1) * VOX_WW + i]) ++rows;
+	if (last + rows + 1 >= VOX_WH) rows = VOID_ALL;
+	return (Side){ here, void_part(rows) * (face < 1 ? under[0] + (under[1] - under[0]) * face : under[1] + (under[2] - under[1]) * (face - 1)) };
+}
+
+/* A column's sides and edges: `tone` */
+static void tone_cols(int from, int to, void *ctx) {
+	const Pass *p = ctx;
+	const VoxScene *s = p->s;
+	for (int x = from; x < to; ++x) {
+		int sky = VOID_ALL, top = 0, low = -1;
+		Side side = { 0, 0 };
+		for (int y = -VOX_UP; y < 0; ++y) sky = s->map[vox_at(x, y)] ? 0 : sky + 1;
+		for (int y = 0; y < VOX_H; ++y) {
+			int at = vox_at(x, y);
+			float *tone = &w->tone[y * VOX_W + x];
+			*tone = 0;
+			if (!s->map[at]) { ++sky; continue; }
+			if (sky) *tone += p->k->edge * void_part(sky);
+			sky = 0;
+			if (s->side[at]) { *tone -= p->k->under[1]; continue; }
+			if (w->low[at] < 0) continue;
+			/* (this edge's side, once: up from its last row to the last of the floor's) */
+			if (low != w->low[at]) {
+				low = w->low[at];
+				side = side_of(p, x + VOX_LEFT, low);
+				side.last -= VOX_UP;
+				for (top = side.last; side.last - top < SIDE_MOST && !(p->g->known && on_floor(p, x, top)); --top) {}
 			}
-			float sum = 0;
-			for (int d = -SOFT; d <= SOFT; ++d) sum += soft_tap(row, i + d, sp);
-			out[i] = sum * norm;
+			if (y <= top || y > side.last) continue;
+			float deep = (float)(y - top) / (float)(side.last - top);
+			*tone -= side.dark * deep * sqrtf(deep);
 		}
 	}
 }
 
-static void soften_down(int from, int to, void *ctx) {
-	VoxSpan sp = ((const Light *)ctx)->sp;
-	float norm = 1.0f / (float)(2 * SOFT + 1);
-	for (int j = sp.y0 + from; j < sp.y0 + to; ++j) {
-		const float *r[2 * SOFT + 1];
-		for (int d = -SOFT; d <= SOFT; ++d) r[d + SOFT] = &spread[(j + d < sp.y0 ? sp.y0 : j + d >= sp.y1 ? sp.y1 - 1 : j + d) * VOX_WW];
-		float *out = &lost[j * VOX_WW];
-		for (int i = sp.x0; i < sp.x1; ++i) out[i] = (r[0][i] + r[1][i] + r[2][i] + r[3][i] + r[4][i]) * norm;
+/* ---- the blobs ---- */
+
+/* BN6's blobs, their edge spread over a pixel each way */
+static void blob_rows(int from, int to, void *ctx) {
+	const uint8_t *b = ((const Pass *)ctx)->s->blob;
+	for (int y = from; y < to; ++y)
+		for (int x = 0; x < VOX_W; ++x) {
+			int sum = 0;
+			for (int k = 0; k < 9; ++k) {
+				int bx = x + k % 3 - 1, by = y + k / 3 - 1;
+				if (bx >= 0 && by >= 0 && bx < VOX_W && by < VOX_H) sum += b[by * VOX_W + bx] * (k == 4 ? 4 : k & 1 ? 2 : 1);
+			}
+			w->blob[y * VOX_W + x] = (float)sum / 16.0f;
+		}
+}
+
+/* ---- the picture ---- */
+
+static inline void seen(const Pass *p, uint32_t px, float c[3]) {
+	c[0] = (float)(px & 0xFF) - p->veil[0];
+	c[1] = (float)(px >> 8 & 0xFF) - p->veil[1];
+	c[2] = (float)(px >> 16 & 0xFF) - p->veil[2];
+}
+
+/* The colour as it shows, the veil over it: light past white goes over to its other channels in part, so that a white floor by a lamp takes its hue */
+static inline uint32_t shown(const Pass *p, float r, float g, float b) {
+	float hi = r > g ? r : g;
+	if (b > hi) hi = b;
+	if (hi > 255.0f) {
+		float by = 1.0f - TINTS * (1.0f - 255.0f / hi);
+		r *= by; g *= by; b *= by;
 	}
+	r += p->veil[0]; g += p->veil[1]; b += p->veil[2];
+	uint32_t ir = r > 255.0f ? 255u : r < 0 ? 0u : (uint32_t)(r + 0.5f), ig = g > 255.0f ? 255u : g < 0 ? 0u : (uint32_t)(g + 0.5f), ib = b > 255.0f ? 255u : b < 0 ? 0u : (uint32_t)(b + 0.5f);
+	return 0xFF000000u | ib << 16 | ig << 8 | ir;
+}
+
+/* Whether body `id` ends at its neighbour `o`: nobody, or who stands farther back */
+static inline bool ends(const VoxScene *s, int id, int o) { return s->body[o] != id && (!s->body[o] || s->bodies[s->body[o]].gy < s->bodies[id].gy - 1); }
+
+/* A body's pixel at the way it faces: inside its outline, which stays as
+ * dark as it is drawn, the ones toward the sun catch it and those away
+ * from it fall a little behind */
+static float rimmed(const Pass *p, int id, int x, int si) {
+	const VoxScene *s = p->s;
+	bool r1 = x + 1 < VOX_W, r2 = x + 2 < VOX_W;
+	if (ends(s, id, si - 1) || ends(s, id, si - VOX_SW) || (r1 && ends(s, id, si + 1)) || ends(s, id, si + VOX_SW)) return 1.0f;
+	bool l = ends(s, id, si - 2), u = ends(s, id, si - 2 * VOX_SW);
+	if (l || u) return 1.0f + p->k->rim * (l && u ? 1.0f : l ? 0.8f : 0.7f);
+	return (r2 && ends(s, id, si + 2)) || ends(s, id, si + 2 * VOX_SW) ? 1.0f - 0.4f * p->k->rim : 1.0f;
+}
+
+static uint32_t body_pixel(const Pass *p, int x, int y, const float key[3]) {
+	const VoxScene *s = p->s;
+	int si = vox_sprite(x, y), id = s->body[si];
+	const VoxBody *b = &s->bodies[id];
+	float c[3], lamp[3], dark = w->lost[y * VOX_W + x];
+	seen(p, s->sprite[si], c);
+	/* (what shines is a light itself, and a blended one BN6's) */
+	if (!id || b->shine >= 0.5f) return shown(p, c[0], c[1], c[2]);
+	float rim = rimmed(p, id, x, si), more = rim > 1 ? (rim - 1) * RIM_WHITE : 0;
+	voxel_lamp_at(p->lamps, (float)x, (float)b->gy, lamp);
+	for (int i = 0; i < 3; ++i) c[i] = c[i] * (key[i] * rim * (1.0f - dark + p->k->shade[i] * dark) + p->k->lamp * ON_BODY * lamp[i]) + more * p->k->sun[i] * p->left[i];
+	return shown(p, c[0], c[1], c[2]);
+}
+
+static uint32_t map_pixel(const Pass *p, int x, int y, const float key[3]) {
+	const VoxScene *s = p->s;
+	int i = y * VOX_W + x, at = vox_at(x, y);
+	float c[3], lamp[3], dark = w->lost[i], face = w->tone[i], tone = 1.0f - p->k->contact * w->blob[i];
+	seen(p, s->map[at], c);
+	voxel_lamp_at(p->lamps, (float)x, (float)s->gy[at], lamp);
+	for (int k = 0; k < 3; ++k) {
+		float turned = 1.0f + (face < 0 ? face * (1.0f - FULL_KEEPS * c[k] / 255.0f) : face);
+		c[k] *= key[k] * tone * turned * (p->k->sun[k] * (1.0f - dark) + p->k->shade[k] * dark) + p->k->lamp * lamp[k];
+	}
+	return shown(p, c[0], c[1], c[2]);
+}
+
+/* What a pixel was taken for (VoxLook's debug): the sky blue, the ground
+ * green, a raised floor or a stair yellow, a side orange, what no floor of
+ * ours explains grey, a body its own colour, the lamps' light over them */
+static uint32_t taken_for(const Pass *p, int x, int y) {
+	static const uint32_t bodies[6] = { 0xFFE640F2u, 0xFFF2E640u, 0xFF4066F2u, 0xFFF29040u, 0xFF80F2F2u, 0xFFB0A0F0u };
+	const VoxScene *s = p->s;
+	int at = vox_at(x, y), id = s->body[vox_sprite(x, y)], i = y * VOX_W + x;
+	uint32_t c = id ? bodies[id % 6] : !s->map[at] ? 0xFF4D1F1Au : s->side[at] ? 0xFF2673E6u : s->gy[at] != y ? 0xFF33CCE6u : !p->g->known || on_floor(p, x, y) ? 0xFF46B03Cu : 0xFF707070u;
+	float v[3], lamp[3], lit = id ? 1.0f : (1.0f + w->tone[i]) * (1.0f - 0.5f * w->lost[i]) * (1.0f - 0.5f * w->blob[i]);
+	voxel_lamp_at(p->lamps, (float)x, (float)(id ? s->bodies[id].gy : s->gy[at]), lamp);
+	seen(p, c, v);
+	return shown(p, v[0] * lit + 90.0f * lamp[0], v[1] * lit + 90.0f * lamp[1], v[2] * lit + 90.0f * lamp[2]);
 }
 
 static void light_rows(int from, int to, void *ctx) {
-	const Light *c = ctx;
-	const VoxScene *s = c->s;
-	const VoxLook *k = c->k;
-	for (int j = c->sp.y0 + from; j < c->sp.y0 + to; ++j)
-		for (int i = c->sp.x0; i < c->sp.x1; ++i) {
-			int at = j * VOX_WW + i, kind = s->kind[at], x = i - VOX_LEFT, y = j - VOX_UP;
-			uint32_t px = s->map[at];
-			if (!px || kind == VOX_SKY) { c->map[at] = k->debug && px ? kinds[0] : px; continue; }
-			if (k->debug) { c->map[at] = shaded(kinds[kind], (float)(0.4 + 0.6 * ((px & 0xFF) + (px >> 8 & 0xFF)) / 510.0), 1.0f, 0); continue; }
-			float h = (float)(s->gy[at] - y), face = 1.0f, sun = 1.0f - lost[at];
-			if (kind == VOX_TOP) {
-				face = contact(s, x, (float)s->gy[at]);
-				/* (the edge that catches the light) */
-				if (j + 1 < c->sp.y1 && s->map[at + VOX_WW] && s->kind[at + VOX_WW] == VOX_WALL) face *= 1.10f;
-			} else {
-				/* (a side: less of the sun, and less of the sky's light the deeper under its edge) */
-				float under = h < 0 ? -h : 0;
-				sun *= 0.9f;
-				face = k->wall * (1.0f - 0.011f * (under > 30.0f ? 30.0f : under));
-			}
-			c->map[at] = shaded(px, face * (k->ambient + (1.0f - k->ambient) * sun), sun, k->veil);
+	const Pass *p = ctx;
+	const VoxScene *s = p->s;
+	for (int y = from; y < to; ++y)
+		for (int x = 0; x < VOX_W; ++x) {
+			uint32_t *out = &p->out->lit[y * VOX_W + x];
+			/* (from the corner at the sun, light and warm, to the one across from it) */
+			float at = 1.0f - (float)x / (float)VOX_W - (float)y / (float)VOX_H, light = 1.0f + p->k->key * at, warm = p->k->warm * at;
+			float key[3] = { light * (1.0f + warm), light * (1.0f + 0.35f * warm), light * (1.0f - warm) };
+			if (p->k->debug) *out = taken_for(p, x, y);
+			else if (s->sprite[vox_sprite(x, y)]) *out = body_pixel(p, x, y, key);
+			else *out = s->map[vox_at(x, y)] ? map_pixel(p, x, y, key) : 0;
 		}
 }
 
-void voxel_light(const VoxScene *s, const VoxGround *g, const VoxLook *k, uint32_t *map, uint32_t *sprite) {
-	if (!lost) {
-		lost = malloc(sizeof *lost * VOX_WN * 2);
-		if (!lost) return;
-		spread = lost + VOX_WN;
-	}
-	Light light = { s, g, k, map, vox_span(s) };
-	int rows = light.sp.y1 - light.sp.y0;
-	voxel_in_bands(lost_rows, rows, &light);
-	voxel_in_bands(soften_across, rows, &light);
-	voxel_in_bands(soften_down, rows, &light);
-	voxel_in_bands(light_rows, rows, &light);
-	for (int i = 0; i < VOX_SN; ++i) {
-		uint32_t c = s->sprite[i];
-		if (!c) { sprite[i] = 0; continue; }
-		if (k->debug) { sprite[i] = 0xFF40E6F2u; continue; }
-		const VoxBody *b = &s->bodies[s->body[i]];
-		float sun = 1.0f - shade_at(s, g, k, (float)(i % VOX_W), (float)b->gy, (float)(b->gy - (i / VOX_W - GBA_OVER)) + 0.5f, s->body[i]);
-		/* (one who stands in a shadow keeps more of its light than the floor: it is the eye's mark) */
-		sprite[i] = shaded(c, 0.80f + 0.20f * sun, sun, k->veil);
-	}
+/* ---- the sky ---- */
+
+/* Its colours as light (their squares: spread as they are, a pattern's
+ * bright lines went grey). Past the frame its last ones: what BN6 keeps
+ * there is not the sky's */
+static void sky_rows(int from, int to, void *ctx) {
+	const VoxScene *s = ((const Pass *)ctx)->s;
+	for (int j = from; j < to; ++j)
+		for (int i = 0; i < VOX_WW; ++i) {
+			int x = i - VOX_LEFT, y = j - VOX_UP;
+			uint32_t c = s->sky[vox_at(x < 0 ? 0 : x >= VOX_W ? VOX_W - 1 : x, y < 0 ? 0 : y >= VOX_H ? VOX_H - 1 : y)];
+			for (int k = 0; k < 3; ++k) {
+				unsigned v = c >> (8 * k) & 0xFFu;
+				w->sky[0][(j * VOX_WW + i) * 3 + k] = (uint16_t)(v * v);
+			}
+		}
+}
+
+/* ... each pixel a mean of the five about it, 1 4 6 4 1, across */
+static void sky_across(int from, int to, void *ctx) {
+	(void)ctx;
+	for (int j = from; j < to; ++j)
+		for (int i = 3 * VOX_LEFT, end = 3 * (VOX_LEFT + VOX_W); i < end; ++i) {
+			const uint16_t *v = &w->sky[0][j * VOX_WW * 3 + i];
+			w->sky[1][j * VOX_WW * 3 + i] = (uint16_t)((v[-6] + 4u * v[-3] + 6u * v[0] + 4u * v[3] + v[6]) >> 4);
+		}
+}
+
+/* ... and down, and its light */
+static void sky_down(int from, int to, void *ctx) {
+	const Pass *p = ctx;
+	enum { ROW = VOX_WW * 3 };
+	for (int y = from; y < to; ++y)
+		for (int x = 0; x < VOX_W; ++x) {
+			const uint16_t *v = &w->sky[1][vox_at(x, y) * 3];
+			float c[3];
+			for (int k = 0; k < 3; ++k, ++v) c[k] = sqrtf((float)(v[-2 * ROW] + 4u * v[-ROW] + 6u * v[0] + 4u * v[ROW] + v[2 * ROW]) / 16.0f) - p->veil[k];
+			p->out->sky[y * VOX_W + x] = shown(p, c[0] * p->k->sky, c[1] * p->k->sky, c[2] * p->k->sky);
+		}
+}
+
+static void sky_sharp(int from, int to, void *ctx) {
+	const Pass *p = ctx;
+	for (int y = from; y < to; ++y)
+		for (int x = 0; x < VOX_W; ++x) {
+			float c[3];
+			seen(p, p->s->sky[vox_at(x, y)], c);
+			p->out->sky[y * VOX_W + x] = shown(p, c[0] * p->k->sky, c[1] * p->k->sky, c[2] * p->k->sky);
+		}
+}
+
+static bool sky_shows(const VoxPicture *out) {
+	for (int i = 0; i < VOX_N; ++i)
+		if (!out->lit[i]) return true;
+	return false;
+}
+
+bool voxel_light(VoxScene *s, const VoxGround *g, const VoxLook *k, VoxPicture *out) {
+	if (!w) w = malloc(sizeof *w);
+	Pass p = { s, g, k, NULL, out, { (float)(k->veil & 0xFF), (float)(k->veil >> 8 & 0xFF), (float)(k->veil >> 16 & 0xFF) }, { 0 } };
+	if (!w) return false;
+	/* (what the veil leaves of any light under it) */
+	for (int i = 0; i < 3; ++i) p.left[i] = 1.0f - p.veil[i] / 255.0f;
+	p.lamps = voxel_lamps(s, k, out);
+	if (!voxel_shadows(s, g, k, w->lost)) return false;
+	voxel_in_bands(low_cols, VOX_WW, &p);
+	voxel_in_bands(tone_cols, VOX_W, &p);
+	voxel_in_bands(blob_rows, VOX_H, &p);
+	voxel_in_bands(light_rows, VOX_H, &p);
+	out->skies = sky_shows(out);
+	if (!out->skies) return true;
+	if (k->sharp) { voxel_in_bands(sky_sharp, VOX_H, &p); return true; }
+	voxel_in_bands(sky_rows, VOX_WH, &p);
+	voxel_in_bands(sky_across, VOX_WH, &p);
+	voxel_in_bands(sky_down, VOX_H, &p);
+	return true;
 }

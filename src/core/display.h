@@ -45,15 +45,12 @@ bool display_has_smooth(void);
 /* ... and lcd3x (all but the 3DS, whose picture its own GPU shows) */
 bool display_has_lcd3x(void);
 
-/* Voxel mode (docs/engine/voxel.md; settings.ini's voxel, --voxel on|off|debug
- * over it): off as it comes, and not on the 3DS or the Vita, too slow for
- * it. Its camera (--voxel-pitch DEGREES, BN6's 30; --voxel-zoom; --voxel-depth) */
+/* Depth lighting (docs/engine/voxel.md; settings.ini's depth_lighting,
+ * --depth-lighting on|off|debug over it): off as it comes, and not on the
+ * 3DS, the Vita or the PSP, too slow for it */
 enum { DISPLAY_VOXEL_OFF, DISPLAY_VOXEL_ON, DISPLAY_VOXEL_DEBUG };
 int display_voxel(void);
 bool display_has_voxel(void);
-float display_voxel_pitch(void);
-float display_voxel_zoom(void);
-float display_voxel_depth(void);
 /* A film's take (--film on|hud, the trailers' alone: docs/devtools/headless-shot.md):
  * the capture's pictures are the screen's instead of the canvas's, depth
  * lighting at the screen's own scale however long a frame takes ... */
