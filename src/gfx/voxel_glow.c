@@ -181,10 +181,10 @@ static void spread(float *v, const Part *p) {
 	}
 }
 
-/* ... as far about what is in it as it reaches */
-static Part about(int w, int h, int x0, int y0, int x1, int y1, int r, int times) {
-	int far = r * times;
-	return (Part){ w, x0 < far ? 0 : x0 - far, y0 < far ? 0 : y0 - far, x1 + far + 1 > w ? w : x1 + far + 1, y1 + far + 1 > h ? h : y1 + far + 1, r, times };
+/* A part and as far about it as it reaches, in a lattice of so many rows */
+static Part about(Part p, int rows) {
+	int far = p.r * p.times;
+	return (Part){ p.w, p.x0 < far ? 0 : p.x0 - far, p.y0 < far ? 0 : p.y0 - far, p.x1 + far + 1 > p.w ? p.w : p.x1 + far + 1, p.y1 + far + 1 > rows ? rows : p.y1 + far + 1, p.r, p.times };
 }
 
 /* A lattice under a camera that moved by (dx, dy) cells: each takes the
@@ -215,7 +215,7 @@ static void settle(bool first) {
 static void halo_out(const VoxLook *k, VoxPicture *out) {
 	out->glows = lamps->x1 >= lamps->x0 && k->glow > 0;
 	if (!out->glows) return;
-	Part p = about(VOX_W, VOX_H, lamps->x0, lamps->y0, lamps->x1, lamps->y1, HALO, TWICE);
+	Part p = about((Part){ VOX_W, lamps->x0, lamps->y0, lamps->x1, lamps->y1, HALO, TWICE }, VOX_H);
 	memset(out->glow, 0, sizeof out->glow);
 	for (int c = 0; c < 3; ++c) {
 		spread(lamps->halo[c], &p);
@@ -242,7 +242,7 @@ const VoxLamps *voxel_lamps(VoxScene *s, const VoxLook *k, VoxPicture *out) {
 	for (int id = 1; id <= s->nbodies; ++id) body_shines(s, &p, id);
 	pads_shine(s, &p);
 	if (lamps->lit) {
-		Part cells = about(COLS, ROWS, lamps->cx0, lamps->cy0, lamps->cx1, lamps->cy1, SPREAD, TIMES);
+		Part cells = about((Part){ COLS, lamps->cx0, lamps->cy0, lamps->cx1, lamps->cy1, SPREAD, TIMES }, ROWS);
 		for (int c = 0; c < 3; ++c) spread(lamps->next[c], &cells);
 	}
 	halo_out(k, out);
