@@ -49,9 +49,9 @@ is a rule. One small program does all of it for MegaMan, and it has said who
 sent it since the first layer: "DR.HIKARI SENT ME!"
 
 **What it's about.** Being late, and waiting up for somebody who is. Dad is
-late for breakfast. Lan stands at the window and says he isn't waiting. The
-program comes a moment too late to every pad. At the end everybody is on time
-but Lan, who oversleeps.
+late for breakfast. Lan stands at the window, says he isn't waiting, and falls
+asleep there. The program comes a moment too late to every pad. At the end
+everybody is on time but Lan, who oversleeps.
 
 **The word on the screen.** People say "nobody" when they've stopped looking.
 The machine says UNKNOWN, which only means that nobody has asked yet. It's
@@ -343,10 +343,11 @@ gone. "See you tomorrow!"
    poor kid. *Plants:* the last fight. Father and son have now told one small
    lie each, out of love.
 ```
-@M Bed,Lan. Dad's going to be late.
+@L ...Is Dad home yet?
+@M Not yet. Go to bed,Lan.
 @L I'm not waiting for him!
-@M ...You're at the window.
-@L ...It's a nice window.
+@L ...I'm just not tired.   [He falls asleep on his feet.]
+@M ...Good night,Lan.
 ```
 7. **Home after act 3, the night before the Nest** (built). "Is MegaMan's
    backup ready?" Each time the man has tested the backup the

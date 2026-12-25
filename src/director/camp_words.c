@@ -73,10 +73,11 @@ static const char *const said[CAMP_LINES] = {
 	[SAY_MAYL] = "@D? Mayl? It's Lan's dad.",
 	[SAY_A_MINUTE] = "@D? ...Do you have a minute?",
 	/* (and at home, that same evening) */
-	[SAY_TO_BED] = "@M Bed,Lan. Dad's going to be late.",
+	[SAY_HOME_YET] = "@L ...Is Dad home yet?",
+	[SAY_NOT_YET] = "@M Not yet. Go to bed,Lan.",
 	[SAY_NOT_WAITING] = "@L I'm not waiting for him!",
-	[SAY_AT_THE_WINDOW] = "@M ...You're at the window.",
-	[SAY_NICE_WINDOW] = "@L ...It's a nice window.",
+	[SAY_NOT_TIRED] = "@L ...I'm just not tired.",
+	[SAY_GOOD_NIGHT] = "@M ...Good night,Lan.",
 
 	[SAY_BACKUP] = "@D? Is MegaMan's backup ready?|" "@S Ready!",
 	[SAY_CHECK_AGAIN] = "@D? ...Check it again.",

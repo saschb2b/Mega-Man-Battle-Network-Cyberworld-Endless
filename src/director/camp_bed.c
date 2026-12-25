@@ -286,7 +286,7 @@ static void blanket_draw(PictureInk *px) {
 
 /* ---- Lan ---- */
 
-enum { FIGURE_W = 64, FIGURE_H = 64, FEET_X = 32, FEET_Y = 44 };
+enum { FIGURE_W = 64, FIGURE_H = 64, FEET_X = 32, FEET_Y = 44, NECK_Y = 27 };
 static uint32_t figure[FIGURE_H * FIGURE_W];   /* RGBA8888, gfx_draw_into's */
 
 typedef struct {
@@ -294,6 +294,7 @@ typedef struct {
 	bool flip;
 	int from;                /* the first column of him from his feet's, what is before it under the blanket */
 	int under;               /* hidden from this many rows under the blanket's upper end on, 0 none of him */
+	int nods;                /* his head, so many pixels lower */
 } Pose;
 
 static void pose_draw(PictureInk *px, const Pose *p) {
@@ -306,7 +307,7 @@ static void pose_draw(PictureInk *px, const Pose *p) {
 	gfx_draw_into(NULL, 0, 0, 0);
 	for (int j = 0; j < FIGURE_H; ++j) for (int i = p->from + FEET_X < 0 ? 0 : p->from + FEET_X; i < FIGURE_W; ++i) {
 		uint32_t c = figure[j * FIGURE_W + (p->flip ? 2 * FEET_X - 1 - i : i)];
-		int u = p->u + i - FEET_X, v = p->v + j - FEET_Y;
+		int u = p->u + i - FEET_X, v = p->v + j - FEET_Y + (j < NECK_Y ? p->nods : 0);
 		if (!c || (p->under && v >= upper_end(u) + p->under)) continue;
 		put(px, u, v, lit(pixel((int)(c >> 24), (int)(c >> 16 & 0xFF), (int)(c >> 8 & 0xFF)), light_near(&near, u, v)));
 	}
@@ -325,6 +326,12 @@ static void listening(Pose *p) {
 enum { STANDS_U = CAMP_ROOM_U + CAMP_BESIDE_X + CAMP_BESIDE_Y, STANDS_V = CAMP_ROOM_V + (CAMP_BESIDE_Y - CAMP_BESIDE_X) / 2 + 2 };
 enum { WINDOW_U = 190, WINDOW_V = 121, FACES_WINDOW = 1, FACES_BED = 2 };
 enum { SITS_U = 231, SITS_V = 142, LEAP_HIGH = 5, LET_GO = 3 };   /* (the leap's own picture is over its shadow already) */
+
+/* At the window his head goes down bit by bit, and starts up again once */
+static int nods(void) {
+	int t = camp.lan == LAN_DOZES ? camp.lan_t : 0;
+	return t < 24 ? 0 : t < 44 ? 1 : t < 52 ? 2 : t < 84 ? 0 : t < 110 ? 1 : 2;
+}
 
 static void lan_draw(PictureInk *px) {
 	Pose p = { LIES, 0, 229, 136, false, 3, 4 };
@@ -347,8 +354,8 @@ static void lan_draw(PictureInk *px) {
 		/* (held tight, until it is on: then he looks at who is there) */
 		bool on = camp.pet == PET_ON;
 		p = (Pose){ on ? HOLDS_PET : TAKES_PET, on ? 0 : 1, PC_U, PC_V, false, -FEET_X, 0 };
-	} else if (camp.lan == LAN_AT_WINDOW || camp.lan == LAN_LOOKS_ROUND) {
-		p = (Pose){ camp.lan == LAN_AT_WINDOW ? FACES_WINDOW : FACES_BED, 0, WINDOW_U, WINDOW_V, false, -FEET_X, 0 };
+	} else if (camp.lan >= LAN_AT_WINDOW && camp.lan <= LAN_DOZES) {
+		p = (Pose){ camp.lan == LAN_LOOKS_ROUND ? FACES_BED : FACES_WINDOW, 0, WINDOW_U, WINDOW_V, false, -FEET_X, 0, nods() };
 	} else if (camp.lan >= LAN_LISTENS) {
 		p = (Pose){ HOLDS_PET, 0, STANDS_U, STANDS_V, false, -FEET_X, 0 };
 		listening(&p);
@@ -381,13 +388,14 @@ static void zed(PictureInk *px, int u, int v, int n, int a) {
 }
 static void sleep_draw(PictureInk *px) {
 	enum { LIFE = 108, LAST = 86 };
-	bool sits = camp.lan == LAN_NODS;
-	if (camp.lan != LAN_ASLEEP && !(sits && camp.lan_t > 30)) return;
+	static const short from[][2] = { { 232, 126 }, { 226, 119 }, { WINDOW_U + 9, WINDOW_V - 32 } };
+	int how = camp.lan == LAN_NODS && camp.lan_t > 30 ? 1 : camp.lan == LAN_DOZES && camp.lan_t > 110 ? 2 : 0;
+	if (!how && camp.lan != LAN_ASLEEP) return;
 	for (int i = 0; i < 3; ++i) {
 		int t = (camp.time + i * LIFE / 3) % LIFE;
 		if (t >= LAST) continue;
 		int a = least(least(t * 24, (LAST - t) * 20), 230), sway = camp_breath(t * 2 + i * 40) / 64;
-		zed(px, (sits ? 226 : 232) - t / 7 + sway, (sits ? 119 : 126) - t * 32 / LIFE, 3 + t / 26, a);
+		zed(px, from[how][0] - t / 7 + sway, from[how][1] - t * 32 / LIFE, 3 + t / 26, a);
 	}
 }
 
@@ -412,6 +420,7 @@ void camp_bed_picture(PictureInk *px, const PictureInk *v) {
 	if (camp.lan >= LAN_JUMPS) {
 		if (camp.lan > LAN_AT_PC && camp.lan != LAN_TO_BED) pet_draw(px);
 		lan_draw(px);
+		sleep_draw(px);
 		return;
 	}
 	find_blanket(v);
