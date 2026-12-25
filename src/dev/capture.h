@@ -20,6 +20,9 @@ void capture_taps(void);
 extern void (*capture_drawn)(void);
 /* The pictures due this frame, once it is drawn */
 void capture_shots(void);
+/* What the run ends with: 0, or 3 where MegaMan wiggled in the frames
+ * --shot-range recorded (walk_watch.h) */
+int capture_code(void);
 /* --pad's virtual controller, or NULL */
 const char *capture_pad_kind(void);
 
