@@ -29,8 +29,9 @@ import wave
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
 sys.path[:0] = [ROOT, os.path.join(ROOT, 'tools')]
 
-LONGEST = 80.0          # seconds the whole may take
+LONGEST = 84.0          # seconds the whole may take, the maker's note in it
 STANDS = 5.0            # seconds one shot may
+NOTE = 6.4              # ... and the maker's note does, the shot named `coffee`: its code is scanned
 WORDS = 4               # in a corner's label
 LABELS = 14
 
@@ -124,7 +125,7 @@ def main():
         now = sum(1 for t in begins if at <= t < at + shot.frames / FPS) / (shot.frames / FPS)
         print(f'{shot.name:12s} {at:6.2f} {shot.frames / FPS:5.2f} {loud[shot.name]:6.1f} {decibels(float(np.abs(seg).max())):6.1f} '
               f'{low_share(seg, rate):5.0f} {now:5.1f} {min(before) - loudness(ear[a:a + int(0.2 * rate)]):5.1f}')
-        if shot.frames / FPS > STANDS:
+        if shot.frames / FPS > (NOTE if shot.name == 'coffee' else STANDS):
             wrong.append(f'{shot.name} stands {shot.frames / FPS:.1f} s')
         if len(shot.label.split()) > WORDS:
             wrong.append(f'{shot.name}: {shot.label!r} is more than {WORDS} words')

@@ -74,6 +74,7 @@ TAKES = {
         ('do', 'place 130 102 7; wait 12')], film='press A; wait 60; ' + 'press A; wait 130; ' * 14),     # Dad and Mayl by the bus, Roll last
     'cafe': dict(lit=True, start=netcafe.HOME, steps=netcafe.ENTER,
                  film='hold UP+RIGHT 90; hold RIGHT 60; hold DOWN+RIGHT 60; hold UP+RIGHT 100'),
+    'counter': dict(lit=True, start=netcafe.HOME, steps=netcafe.ENTER + [('do', 'place 12 -4 7; wait 60')], film='wait 396'),   # (beside the maker's note)
     'roll': dict(lit=True, start=duty_roll.dive(1), steps=duty_roll.MEET + duty_roll.ring(), film='wait 300'),
     'gutsman': dict(lit=True, start=netcafe.rescue(4, 7) + ',friends=6', steps=netcafe.FOUND,
                     film='wait 10; by patrol; wait 40; ' + 'press A; wait 80; ' * 5),

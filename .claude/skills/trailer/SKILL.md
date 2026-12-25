@@ -300,7 +300,7 @@ On the blueprint:
   frames) and look at all of it: overflowing text, a shot frozen or caught
   on a banner, words over the subject, a cut that reads as a glitch, a dead
   stretch, and anything the story keeps back.
-- On the blueprint, check the maker's note against the homepage. Scan the
+- Check the maker's note against the homepage, in either kind. Scan the
   QR in both encoded formats and check that the address stays legible at
   phone size.
 - `ffprobe` the MP4 (`--entrypoint ffprobe` on the ffmpeg image): 1280x720,

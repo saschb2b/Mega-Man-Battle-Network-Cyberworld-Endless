@@ -932,10 +932,10 @@ Keep only the picture and let Follow Me play through the replay. The
 question over it is for the friend receiving it. Dad signs off at
 1:20 and the credit card still holds for three bars before the split.
 
-## 0.30.0 — Lifeline (second cut 2026-12-25, the owner's word on it open), `tools/trailers/v0_30_0.py`
+## 0.30.0 — Lifeline (third cut 2026-12-25), `tools/trailers/v0_30_0.py`
 
 The first cinematic one (`cinematic.md` has the owner's brief and what the
-reference taught). 76.8 seconds, 52 shots, 48 bars at 150, 60 frames a
+reference taught). 83.2 seconds, 53 shots, 52 bars at 150, 60 frames a
 second. Its order of weight is the owner's: the story for half of it, the
 friends for 16 seconds, everything else in twelve pictures and 10 seconds.
 
@@ -944,7 +944,8 @@ beams out with the last chord. A lab at 4:12 A.M., one sound at a time, until
 the city goes dark. A phone at six, "Jack in!", the Net, two battles, and Lan
 at his window. Somebody calls and hangs up before anyone can answer, and Roll
 throws a line across the dark. The title stands alone after a white fall, and
-Lan has the last word with the line Dad had first.
+Lan has the last word with the line Dad had first. The maker's note stands
+beside the Net Café's counter, and a phone rings under the end card.
 
 **The first draft** (24 December: 69.6 seconds, an orchestra in the manner of
 BN5's "Hope", the game's name small in the black at the start). The owner:
@@ -966,6 +967,15 @@ notes, F A-flat B-flat on the band's 3+3+2, are a call: the logo's three
 hits, Dad's phone, a stranger who gets no further, Roll's line. The C that
 answers them is the jack-in's note and the title's. Two more sketches go the
 same way on 0.29.0's tune (`sketch_lifeline_a.py`) and 0.20.0's (`_b`).
+
+**The owner on the second** (25 December): "all good. music also good. But
+thee first scene has megaman walk "wiggly" which we have often in recordings
+and i want that gone for good and for future", and "the coffe and qr code
+slide needs to stay". The walk was the autopilot's: it took the best of the
+pad's eight ways afresh every frame, so two neighbours took turns, 39 turns in
+the opening's six seconds. The takes are filmed again on the straight one, and
+none that wiggles is taken any more. The note is the third cut's one new
+shot.
 
 What went wrong on the way:
 

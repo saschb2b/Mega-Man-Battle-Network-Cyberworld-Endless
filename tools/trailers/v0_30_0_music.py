@@ -17,7 +17,8 @@ What it tells, in bars of 96 frames:
    38  a dream on the music box; the blows; a stop on a chord that asks
    40  three notes a long way off, and a fall
    42  the name: the C, over a chord that opens instead of closing. Then the falling tune in A-flat major, a lullaby
-   46  the end card, and a phone that rings three notes"""
+   46  the maker's note: the lullaby goes on over the cafe's plucked strings, the band's backing softly round it
+   50  the end card, and a phone that rings three notes"""
 from trailers import house_music as H
 from trailers import lifeline_lib as B
 from trailers import sketch_bust_lib as L
@@ -298,12 +299,29 @@ def name(s, b):
 
 def lullaby(s):
     """The tune once more, in major, for five more minutes; the band packs up; and a phone."""
-    at, end = AT['five'], AT['end']
+    at, home, end = AT['five'], AT['coffee'], AT['end']
     hold(s, 'warm', at, 70, 'Db3 F3 Ab3 Eb4', 62, 0.3)
-    hold(s, 'warm', at + 72, end - at - 74, 'Ab2 Eb3 C4 Eb4', 62, 0.3)
+    hold(s, 'warm', at + 72, home - at - 74, 'Ab2 Eb3 C4 Eb4', 62, 0.3)
     tune(s, 'box', at, FALLS['hook'], 84, 12, stretch=1.5)
     whisper(s, at, FALLS['hook'], 34, 0, stretch=1.5)
     hold(s, 'warm', end + 96, 60, 'Ab2 Eb3 C4 G4', 54, 0.3)
+
+
+def counter(s, b):
+    """Four bars at the cafe's counter: the tune on the music box, and it leaves off before its end."""
+    at = AT['coffee']
+    for i, (names, line, root) in enumerate((('Abmaj7 Dbmaj7', 'answer', 'Ab2'), ('Bbm7 Eb6', 'hook', 'Bb2'), ('Abmaj7 Dbmaj7', 'answer', 'Ab2'),
+                                             ('Bbm7 Eb6', None, 'Bb2'))):
+        first, second = names.split()
+        L.backing(b, at // 96 + i, (first, second), rest=True, vel=-34)
+        for j, chord in enumerate((first, second)):
+            hold(s, 'warm', at + 96 * i + 48 * j, 46, CHORDS[PLAIN.get(chord, chord)][1], 50, 0.3)
+            low = root if not j else {'Dbmaj7': 'Db3', 'Eb6': 'Eb3'}[second]
+            for t, up in ((0, 0), (18, 12), (36, 7)):
+                s.hit('pizz', 0, at + 96 * i + 48 * j + t, 12, k(low, up), 80 - 3 * (t > 0), 0.1)
+        if line:
+            tune(s, 'box', at + 96 * i, FALLS[line], 80, 12)
+            whisper(s, at + 96 * i, FALLS[line], 30)
 
 
 def packed(b):
@@ -315,7 +333,7 @@ def packed(b):
 
 def arrangement():
     s, b = H.Score(), B.banded(PLAN, TUNES)
-    for part in (opening, ground, dive, friends, blows, name):
+    for part in (opening, ground, dive, friends, blows, name, counter):
         part(s, b)
     speaker(b)
     packed(b)
@@ -330,7 +348,7 @@ SPEAKER = [(AT['wake'] - 1, 0.0), (AT['wake'], 1.0), (AT['jack-in'] - 14, 1.0), 
 
 # (into the drop, the line across the dark, the punch, the run, the blows, and all of the title)
 PEAKS = ((AT['endless'], AT['galaxy'], 24), (AT['stay'] + 72, AT['roll'], 24), (AT['gutsman'] + 48, PUNCH, 12), (PUNCH + 36, AT['train'], 12),
-         (AT['meteor'], AT['beast'], 48), (AT['title'] - 4, AT['title'], AT['end'] - AT['title']))
+         (AT['meteor'], AT['beast'], 48), (AT['title'] - 4, AT['title'], AT['coffee'] - AT['title']))
 SWELLS = {**{name: swelling(under, PEAKS, 200) for name, under in dict(choir=92, violas=92, violins=104, low=112, horns=110).items()},
           'trem': [(AT['quake'], 40), (CRY, 118), (AT['wall'], 76), (AT['line'], 127), (AT['wake'] + 24, 30), (AT['jack-in'], 120),
                    (AT['unknown'], 30), (AT['gone'], 116), (AT['deep'], 34), (AT['title'], 127)]}
@@ -379,7 +397,7 @@ def sounds(o):
         (t(on('beast', 143)), o.burst(1.2, 48, seed=115), -15, 0.4),
         (t(deep), o.rush(t(title - deep), 240, 7500, seed=71, peak=0.985), -17, 0.3),
         (t(title), o.boom(5.0, 34.6), -14.0, 0.2),
-        (t(title + 20), o.deep(t(AT['end'] - title), 25, swells=0.36), -33, 0.15),
+        (t(title + 20), o.deep(t(AT['coffee'] - title), 25, swells=0.36), -33, 0.15),
         (t(AT['end'] + 120), rung(AT['end'] + 120, 12), -34, 0.5),                                     # (it is for you)
     ]
     for i, at in enumerate(LIGHTS):
@@ -399,6 +417,6 @@ LEVEL = [(seconds(AT[shot] + more), db) for shot, more, db in (
     ('name', 0, -2.5), ('night', -1, -2.5), ('night', 4, -7.0), ('quake', -24, -7.0), ('quake', 0, -2.0), ('wall', 0, -2.0), ('line', 0, 0.0),
     ('out', 0, -2.0), ('wake', 0, -3.0), ('jack-in', 0, 0.0), ('window', 0, 0.0), ('window', 20, -7.0), ('ringing', -1, -7.0), ('ringing', 0, -2.0),
     ('help', 0, -1.0), ('roll', 0, 0.0), ('dream', 0, 0.0), ('dream', 6, -3.0), ('meteor', -1, -3.0), ('meteor', 0, 0.0), ('light', 12, 0.0),
-    ('light', 24, -3.0), ('deep', 0, -2.0), ('title', -1, -2.0), ('title', 0, 4.0), ('title', 96, 2.0), ('five', 0, -5.0), ('end', 0, -3.0),
+    ('light', 24, -3.0), ('deep', 0, -2.0), ('title', -1, -2.0), ('title', 0, 4.0), ('title', 96, 2.0), ('five', 0, -5.0), ('coffee', 0, -4.0), ('end', 0, -3.0),
     ('end', 158, -3.0), ('end', 189, -30.0))]
 BANNER = (34 * 1.6, 2.9)              # (both tunes at once)

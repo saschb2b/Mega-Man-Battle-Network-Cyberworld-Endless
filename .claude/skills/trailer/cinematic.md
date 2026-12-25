@@ -54,7 +54,7 @@ for a game of 240 x 160 pixels with chat boxes.
 
 ## The arc
 
-Six parts, about these shares of 70 to 80 seconds:
+Six parts, about these shares of 70 to 84 seconds:
 
 1. **Whose it is** (3 seconds). The lockup over a moving picture of the
    game. Three hits, a run, a chord, and it is gone.
@@ -72,7 +72,7 @@ Six parts, about these shares of 70 to 80 seconds:
    full. It ends on a stop, never a fade.
 6. **The name** (a sixth). One small thing in the dark, the fall, white, the
    hit, the name. After it one quiet line that turns the beginning round,
-   then the end card.
+   then the maker's note for four bars, then the end card.
 
 Pick a **refrain**: a line from the start that comes back changed at the
 end (0.30.0: "...Five more minutes.", said by Dad, then by Lan). Pick a
@@ -112,6 +112,13 @@ our logo at the start and alone at the end, always in the logo's letters
   mended in the game, never painted over in the cut. Then film the takes
   again: the same steps give the same frames, and `scripts/sheets.py
   retaken VERSION OLD` shows whatever else the change has moved.
+- **MegaMan walks in straight lines.** The owner on the second draft (25
+  December 2026): "thee first scene has megaman walk "wiggly" which we have
+  often in recordings and i want that gone for good and for future". The
+  autopilot now holds one way until the path turns, and a take he wiggles in
+  is refused as it is filmed, with a picture of the place
+  (`docs/devtools/headless-shot.md`, A walk recorded). Walked by hand
+  (`hold`), give him one way at a time and let him stop before he turns back.
 - A cut goes from dark to bright or from wide to near, never between two
   pictures of the same kind.
 - The picture under a lockup is smaller than the screen and stands low, so
@@ -147,6 +154,15 @@ our logo at the start and alone at the end, always in the logo's letters
 - No version, no date, no "out now", no "featuring" before the end card.
   The end card is quiet: the lockup, where it is, whose games it plays with,
   that it is a fan project.
+- **The maker's note stays**, in this kind too. The owner, asked about a cut
+  without it (25 December 2026): "and the coffe and qr code slide needs to
+  stay". Four bars before the end card, after the story has had its last
+  word: who it is from, the homepage's words, the address in full and its
+  code, which stand still for all of it (`blueprint.md` has the rules). It is
+  a scene like the others, not a card: 0.30.0's stands beside the Net Café's
+  counter under its coffee sign, the picture falling into the dark where the
+  words are (`cinema.py`'s `aside`), the tune on the music box over the
+  café's plucked strings.
 
 **Sound**
 - **The house band leads.** It is the one the owner knows and likes from
@@ -197,9 +213,9 @@ The owner's five in `SKILL.md`, and these:
    between, and the owner chose it.
 7. `scripts/arc_check.py VERSION` ends well: quiet after the opening, a
    silence on the way, the loudest moment under the name, every box read, no
-   shot over 5 s, no label over 4 words, 80 s at most.
+   shot over 5 s but the maker's note, no label over 4 words, 84 s at most.
 8. Every frame of the cut was looked at against the story's list, by
-   somebody who has read it.
+   somebody who has read it, and nobody walks in a wiggle.
 9. It works without its labels, and the first ten seconds work without
    sound.
 10. Somebody who knows Battle Network would name the series from the sound

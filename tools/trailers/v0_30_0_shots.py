@@ -68,6 +68,7 @@ CLIMAX = [                             # one small light, the fall, the name, an
     Shot('deep', 96, 'deep', 0, push=(6.5, 6.74)),
     Shot('title', 240),
     Shot('five', 144, 'morning', 574, push=(6.5, 6.6), fade=(14, 16), hold=(640, 54), says=((589, 624, 645),)),    # "...Five more minutes..."
+    Shot('coffee', 384, 'counter', 0, push=(6.6, 6.74), drift=((-25, 0), (-22, 0)), fade=(16, 14)),       # (the maker's note beside it)
     Shot('end', 192),
 ]
 PARTS = dict(name=NAME, night=NIGHT, down=DOWN, friends=FRIENDS, rest=REST, climax=CLIMAX)

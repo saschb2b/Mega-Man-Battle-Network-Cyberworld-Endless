@@ -181,6 +181,14 @@ def sunk(im, shot, f, top=250, sides=330):
     return ImageChops.multiply(im, mask.convert('RGB'))
 
 
+def aside(im, bright, dark):
+    """The picture falling into the dark from left to right, all of it until column `bright` and none after `dark`: what a note stands beside."""
+    across = Image.new('L', (im.width, 1))
+    for v in range(im.width):
+        across.putpixel((v, 0), int(255 * (1 - eased((v - bright) / (dark - bright)))))
+    return ImageChops.multiply(im, across.resize(im.size).convert('RGB'))
+
+
 def play(im, x, y, r):
     """A thin ring with a play mark in it, as light on the picture."""
     k = 4
@@ -245,8 +253,9 @@ def seen(im, z, x, y):
     w, h = W * k / z, H * k / z
     cx, cy = big.width / 2 - x * k, big.height / 2 - y * k
     box = (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
-    if box[0] < 0 or box[1] < 0:        # (under 6 pixels a pixel there is more dark round it than the light reaches)
-        px, py = int(max(0, -box[0])) + 2, int(max(0, -box[1])) + 2
+    past = max(-box[0], box[2] - big.width), max(-box[1], box[3] - big.height)
+    if max(past) > 0:                   # (small or to one side there is more dark round it than the light reaches)
+        px, py = (int(max(0, v)) + 2 for v in past)
         more = Image.new('RGB', (big.width + 2 * px, big.height + 2 * py))
         more.paste(big, (px, py))
         big, box = more, (box[0] + px, box[1] + py, box[2] + px, box[3] + py)

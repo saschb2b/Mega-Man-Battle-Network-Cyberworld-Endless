@@ -7,10 +7,17 @@ The shots are in v0_30_0_shots.py, their footage in v0_30_0_footage.py, the
 music laid on them in v0_30_0_music.py. What is drawn here is what the game
 does not show: the lockup at the beginning, the name in the dark at the end,
 and the end card. Rendered at 1080p and 60 a second."""
+from functools import lru_cache
+from pathlib import Path
+
+from PIL import Image
+
+import trailer_youtube
 from trailers import cinema as c
 from trailers import cinema_letters as letters
 from trailers import cinema_takes
 from trailers import cinema_title as t
+from trailers import house
 from trailers import v0_30_0_footage
 from trailers.v0_30_0_shots import AT, FRAMES, SHOTS, TITLE, VERSION  # noqa: F401  (AT: sheets.py's)
 
@@ -22,6 +29,8 @@ NAME = TITLE.upper()
 OWN = 'Free. Play it with your own Battle Network 6 Gregar, 5 Double Team DS and 4.'
 SITE = 'saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless'
 NOTE = 'An unofficial fan project, not affiliated with Capcom.'
+THANKS = ('A coffee helps me pay for the', "Net Square's server and the tools", 'I use for each update.')      # (the homepage's words)
+COFFEE = trailer_youtube.COFFEE.removeprefix('https://')
 LIGHTS = (0.26, 0.42, 0.58)            # the Net under the logo's three parts; under the whole name it is as bright as it is
 
 
@@ -53,6 +62,29 @@ def title(im, f, shot, work):
     return c.dimmed(im, min(1.0, (shot.frames - f) / 22))
 
 
+@lru_cache(None)
+def _code():
+    """The address as a code to scan (coffee.png, as pet.py makes it), nine of the screen's pixels a module."""
+    with Image.open(Path(__file__).with_name('coffee.png')) as im:
+        return im.convert('RGB').resize((im.width * 9, im.height * 9), Image.NEAREST)
+
+
+def coffee(im, f, shot, work):
+    """The maker's own note beside a counter with coffee on it. The address in
+    full and its code stand still for all four bars."""
+    much, left = min(c.eased((f + 1) / 16), c.eased((shot.frames - f) / 14)), 1090
+    im = c.aside(im, 860, 1110)
+    letters.paste(im, letters.drawn('FROM SASCHB2B'), left - 8, 150, much, pixel=4)
+    for i, words in enumerate(THANKS):
+        c.lay(im, letters.line(words, 38), (left, 236 + 50 * i), much=0.95 * much)
+    im.paste(c.dimmed(_code(), much), (left, 420))
+    cup = house.icon('icon-coffee', 5)
+    im.paste(cup.convert('RGB'), (left, 824), cup.getchannel('A').point(lambda v: int(v * much)))
+    c.lay(im, letters.line('Buy me a coffee', 42), (left + cup.width + 22, 830), colour=(255, 214, 120), much=much)
+    c.lay(im, letters.line(COFFEE, 46), (left, 900), much=much)
+    return im
+
+
 def end(im, f, shot, work):
     """Where it is, and whose games it plays with."""
     t.lockup(im, NAME, 999, y=330)
@@ -63,7 +95,7 @@ def end(im, f, shot, work):
     return c.dimmed(im, min(c.eased((f + 1) / 12), c.eased((shot.frames - f) / 26)))
 
 
-OVER = dict(name=name, title=title, end=end)
+OVER = dict(name=name, title=title, coffee=coffee, end=end)
 
 
 def _work():
@@ -109,4 +141,4 @@ def compose(only=None):
     c.Cinema(_work(), SHOTS, OVER).compose(only)
 
 
-assert FRAMES <= 80 * FPS
+assert FRAMES <= 84 * FPS
