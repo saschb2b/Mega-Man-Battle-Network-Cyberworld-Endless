@@ -15,10 +15,11 @@ def shared(chip, lead, partner, needs=(), count=2, later=None):
             ('expect', f'partyhand~1:{chip}'),
             ('expect', 'mark0~hp 100 '),
             ('expect', 'mark1~hp 73 '),
-            ('expect', f'partypower=0:{lead} {powers}'),
+            # (one that grows with the Custom gauge, a point in four frames or twelve: how far it is by now hangs on the walk to the battle)
+            ('repeat', 'wait 1', f'partypower=0:{lead} {powers}', 40) if later else ('expect', f'partypower=0:{lead} {powers}'),
         ] + ([
-            ('do', 'wait 61'),
-            ('expect', f'partypower=0:{later} 1:{later}'),
+            ('do', 'wait 50'),
+            ('repeat', 'wait 1', f'partypower=0:{later} 1:{later}', 60),
         ] if later else []))
 
 
