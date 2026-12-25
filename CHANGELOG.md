@@ -215,6 +215,13 @@ Lan's friends come along.
   nobody through there, and now it's shut until you liberate one of them.
   Panels a Bladia darkens on its way block you as well. Thanks to
   HUB3180.
+- **Depth lighting has a new look.** It blurred the net's pixels, gave
+  everybody two shadows and hung a brown haze around the platforms. Now the
+  game's pixels stay as sharp as without it, and only the light changes.
+  Everybody has a shadow in their own shape, platforms have a lit and a dark
+  side, and fire, crystals and a charged buster light the floor. The light
+  reaches ChargeMan's train too. The net's lower camera is gone, because it
+  did the blurring. Options, under Display, off until you turn it on.
 - **LCD 3x and Depth lighting on a PS5.** Either one slowed the whole game
   down there. It keeps its full speed with them now. Thanks to Cubones.
 - **The PET's icon in Depth lighting.** In town it stood in the room like a

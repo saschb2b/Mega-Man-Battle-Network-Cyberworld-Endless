@@ -7,6 +7,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <stdio.h>
 
 /* This frame of the core's (`shown`: its colours as the picture shows
  * them) made into the lit picture, where display.h's voxel is on and the
@@ -23,5 +24,10 @@ enum { VOXEL_SCENE_NONE, VOXEL_SCENE_LAYER, VOXEL_SCENE_FLAT, VOXEL_SCENE_BATTLE
 int voxel_scene_kind(void);
 /* ... and the rows whose sprites are the HUD's (voxel_lift's hud_rows) */
 int voxel_scene_hud_rows(int kind);
+
+/* The state's line where depth lighting is on: `lit` and what the picture
+ * shown is of, a layer, another map, a battle or the train, `none` where it
+ * is BN6's own (docs/devtools/agents-tools.md) */
+void voxel_scene_describe(FILE *f);
 
 #endif

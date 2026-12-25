@@ -500,3 +500,10 @@ bool voxel_scene_frame(const uint32_t *shown, uint8_t *hud) {
 	if (display_film()) film_hud(hud);
 	return true;
 }
+
+void voxel_scene_describe(FILE *f) {
+	static const char *const of[] = { [SCENE_NONE] = "none", [SCENE_LAYER] = "layer", [SCENE_FLAT] = "map", [SCENE_BATTLE] = "battle" };
+	if (!display_voxel()) return;
+	int kind = vox && V.out && V.live + 1 >= P.frame ? V.kind : SCENE_NONE;
+	fprintf(f, "lit %s\n", kind == SCENE_BATTLE && !V.scene.battle ? "train" : of[kind]);
+}
