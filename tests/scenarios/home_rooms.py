@@ -42,6 +42,12 @@ MANY = {
             ('do', 'wait 60; place 144 60 3; wait 10; hold DOWN+RIGHT 40; wait 200'),
             ('expect', 'place=Virus Den'), ('expect', 'bay=Virus Den'),
         ]),
+    'back-second-slot': dict(
+        GUARDS="ACDC HP waits behind the pad, so the den has the other homepage: a trip back to Green HP over it is layer 5.",
+        START=home(10, 61, DEN), STEPS=ARRIVED + PANEL + [
+            ('do', 'press R; wait 20; press DOWN; wait 10'), ('expect', 'wayto=Green HP')] + TAKE + [
+            ('expect', 'layer=5'), ('expect', 'area=Green HP'), ('expect', 'backdrop=own'),
+        ]),
     'next-visit': dict(
         GUARDS="The den's homepage at one visit, the next act's first way: ACDC HP behind its own backdrop, not the den's.",
         START=home(9, 1, DEN), STEPS=ARRIVED + PANEL + TAKE + [
