@@ -3,6 +3,14 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
+## Unreleased
+
+- **Dark layers.** GyroMan and ChargeMan can't bomb the panel a guardian
+  stands on any more. That left the guardian on a lit panel, where you could
+  neither fight it nor get past it. If your run is stuck there, load it, walk
+  up to the guardian and press A. BonusPanels now open from all four sides,
+  and A works again right after you slide along the dark.
+
 ## 0.30.0 (2026-12-25)
 
 Dad's night at SciLab opens the game, Lan's friends come along, and every
