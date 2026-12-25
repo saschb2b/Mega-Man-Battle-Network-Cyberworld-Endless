@@ -76,10 +76,10 @@ up and where, are the youtube-publish skill's `thumbnail.md`.
 
 ## The narrator
 
-From 0.22.0 a trailer is told by Lan's father (the owner, 15 November
-2026): after the title card he says who he is, what Cyberworld Endless
-is, and hands over to the release's news; before the logo he thanks the
-players. BN has no voices, so he speaks as he does in the game, in BN6's
+A trailer on the blueprint (0.22.0 to 0.29.0) is told by Lan's father (the
+owner, 15 November 2026): after the title card he says who he is, what
+Cyberworld Endless is, and hands over to the release's news; before the logo
+he thanks the players. BN has no voices, so he speaks as he does in the game, in BN6's
 own chat box with his face: the game itself types his lines
 ([`--talk narrate`](../devtools/headless-shot.md), the boxes in
 `CYBERWORLD_NARRATE`), and the cut lays that box over footage that fits
@@ -87,7 +87,8 @@ what he says, since a chat stops the game under it (the owner: "having
 dad speak while megaman just sits there is boring"). His lines follow
 [the voice rules](../voice/rules.md)' Dad. The trailer skill's
 `blueprint.md` has the slots, the lines' rules and the rest of the
-series' blueprint.
+series' blueprint. A cinematic trailer (its `cinematic.md`) has nobody who
+presents it.
 
 ## Each video
 

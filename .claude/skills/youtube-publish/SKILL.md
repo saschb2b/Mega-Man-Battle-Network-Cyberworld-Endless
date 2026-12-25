@@ -14,8 +14,8 @@ release skill's after-the-tag steps.
 What a video looks like on YouTube before anyone plays it, its thumbnail
 and its title, is [thumbnail.md](thumbnail.md): what good ones do, the
 series' layout, the release's half (`THUMBNAILS` and `YOUTUBE_HOOK` in
-the cut) and its rules. The trailer itself, with Dad as its narrator, is
-the trailer skill's (`.claude/skills/trailer/blueprint.md`).
+the cut) and its rules. The trailer itself, cinematic or on the blueprint,
+is the trailer skill's (`.claude/skills/trailer/`).
 
 ## The owner's standing answers
 
@@ -41,7 +41,7 @@ nearest neighbour, at most 20 Mbit/s), the `.png` poster beside it and
 trailer takes a few minutes; it runs two at once. Pull a frame (`ffmpeg
 -ss 20 -frames:v 1`) and look: hard pixel edges, 3840x2160.
 
-A cut on the blueprint has thumbnails of its own. Make them first, so
+A cut has thumbnails of its own. Make them first, so
 `videos.json` names them:
 
 ```sh

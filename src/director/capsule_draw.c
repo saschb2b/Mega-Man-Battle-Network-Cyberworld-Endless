@@ -8,6 +8,7 @@
 #include "controls.h"
 #include "controls_glyph.h"
 #include "controls_prompt.h"
+#include "display.h"
 #include "emu.h"
 #include "gfx.h"
 #include "jukebox_draw.h"
@@ -217,7 +218,7 @@ static void song_marks(SDL_Rect box) {
 
 void capsule_draw(void) {
 	SDL_Rect core = { P.core_x, P.core_y, CORE_W, CORE_H }, box = capsule_box(), in = inside(box, 2);
-	if (P.frame > cap.frame + 1 || (cap.show == CAPSULE_NONE && box.y + box.h <= core.y)) return;
+	if (P.frame > cap.frame + 1 || (cap.show == CAPSULE_NONE && box.y + box.h <= core.y) || display_film_bare()) return;
 	/* (at rest it takes no finer grid: that copies the picture each frame, for as long as the song plays) */
 	if (cap.show != CAPSULE_REST || cap.title) platform_detail_begin();
 	if (cap.dim > 0) fill_rect(core.x, core.y, core.w, core.h, rgba(0, 0, 0, cap.dim));

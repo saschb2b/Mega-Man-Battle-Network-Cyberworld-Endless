@@ -31,11 +31,15 @@
 #define CAM_X        120
 #define CAM_Y        80
 #define SCALE_WHOLE  4
+#define SCALE_FILM   6         /* a film's take: every pixel of a 1440x960 screen */
 /* What a frame of it may take before the picture is made smaller */
 #define BUDGET_MS    11.0
 /* The rows whose sprites are the HUD's: an open chat box's from this row down, a battle's gauge and numbers above this one */
 #define CHAT_TOP     96
 #define BATTLE_TOP   40
+/* Where a layer's name stands, in the last corner */
+#define NAME_LEFT    144
+#define NAME_TOP     144
 /* The frame in tiles, a tile more where the scroll shows part of one */
 #define TILES_X      31
 #define TILES_Y      21
@@ -344,10 +348,10 @@ static bool under(const SDL_Rect *canvas, PlatformPicture *out) {
 static bool out_sized(void) {
 	/* (past 4x, half the screen's scale: each voxel two of its pixels a
 	 * side, a quarter of the work) */
-	int s = P.fill > 0 ? (int)(P.fill + 0.999f) : P.scale;
-	if (s > SCALE_WHOLE) s = (s + 1) / 2;
+	int s = P.fill > 0 ? (int)(P.fill + 0.999f) : P.scale, most = display_film() ? SCALE_FILM : SCALE_WHOLE;
+	if (s > most) s = (s + 1) / 2;
 	if (V.scale_most && s > V.scale_most) s = V.scale_most;
-	V.scale = s < 1 ? 1 : s > SCALE_WHOLE ? SCALE_WHOLE : s;
+	V.scale = s < 1 ? 1 : s > most ? most : s;
 	if (V.out && V.out_scale == V.scale) return true;
 	free(V.out);
 	V.out = malloc((size_t)VOX_N * (size_t)(V.scale * V.scale) * sizeof *V.out);
@@ -400,6 +404,26 @@ static bool scene_read(int kind, int cam_u, int cam_v) {
 	return true;
 }
 
+/* A system the frame takes too long on draws it smaller: a scale less after
+ * a second of frames over the budget, and no more again. A film's take has
+ * all the time it needs */
+static void mind_budget(uint64_t took) {
+	double ms = (double)took * 1000.0 / (double)SDL_GetPerformanceFrequency();
+	if (platform_frame_log) frame_log_depth(took, V.scale);
+	V.slow = ms > BUDGET_MS && !display_film() ? V.slow + 1 : 0;
+	if (V.slow >= 60 && V.scale > 1) { V.scale_most = V.scale - 1; V.slow = 0; }
+}
+
+/* What a film's take keeps of the HUD: a bare one a chat box, the other
+ * all but MegaMan's HP and the layer's name, in the corners across from
+ * each other (area_picture.c lets the dark over both) */
+static void film_hud(uint8_t *hud) {
+	bool chat = emu_read8(BN6_CHATBOX);
+	if (display_film_bare()) memset(hud, 0, (size_t)(chat ? CHAT_TOP : VOX_H) * VOX_W);
+	for (int y = 0; y < VOX_HP_BOTTOM; ++y) memset(hud + y * VOX_W, 0, VOX_HP_RIGHT);
+	for (int y = NAME_TOP; y < VOX_H && !chat; ++y) memset(hud + y * VOX_W + NAME_LEFT, 0, VOX_W - NAME_LEFT);
+}
+
 bool voxel_scene_frame(const uint32_t *shown, uint8_t *hud) {
 	int kind = display_voxel() ? scene_now() : SCENE_NONE;
 	if (kind == SCENE_NONE) return false;
@@ -440,14 +464,9 @@ bool voxel_scene_frame(const uint32_t *shown, uint8_t *hud) {
 	voxel_light(&V.scene, &V.ground, &look, V.lit_map, V.lit_sprite);
 	if (!voxel_draw(&V.scene, V.lit_map, V.lit_sprite, &look, &cam, V.scale, V.out)) return false;
 	++V.made;
-	/* (a system the frame takes too long on draws it smaller: a scale less
-	 * after a second of frames over the budget, and no more again) */
-	uint64_t took = SDL_GetPerformanceCounter() - t0;
-	double ms = (double)took * 1000.0 / (double)SDL_GetPerformanceFrequency();
-	if (platform_frame_log) frame_log_depth(took, V.scale);
-	V.slow = ms > BUDGET_MS ? V.slow + 1 : 0;
-	if (V.slow >= 60 && V.scale > 1) { V.scale_most = V.scale - 1; V.slow = 0; }
+	mind_budget(SDL_GetPerformanceCounter() - t0);
 	V.live = P.frame + 1;
 	memcpy(hud, V.scene.hud, VOX_N);
+	if (display_film()) film_hud(hud);
 	return true;
 }

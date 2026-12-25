@@ -110,6 +110,10 @@ float display_voxel_pitch(void) { return voxel_cam[0]; }
 float display_voxel_zoom(void) { return voxel_cam[1]; }
 float display_voxel_depth(void) { return voxel_cam[2]; }
 
+static bool film, film_hud;
+bool display_film(void) { return film; }
+bool display_film_bare(void) { return film && !film_hud; }
+
 bool display_has_stereo(void) {
 #ifdef __3DS__
 	return true;
@@ -152,6 +156,11 @@ bool display_arg(const char *flag, const char *val) {
 	if (!strcmp(flag, "--depth-lighting") || !strcmp(flag, "--voxel")) {
 		voxel = voxel_read(val);
 		voxel_forced |= 1u;
+		return true;
+	}
+	if (!strcmp(flag, "--film")) {
+		film_hud = !strcmp(val, "hud");
+		film = film_hud || yes(val);
 		return true;
 	}
 	static const char *const flags[] = { "--colour-correction", "--interframe-blending", "--lcd3x" };

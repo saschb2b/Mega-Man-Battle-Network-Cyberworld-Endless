@@ -20,6 +20,7 @@
 #include "devtools.h"
 #include "director.h"
 #include "director_hold.h"
+#include "display.h"
 #include "emu.h"
 #include "flags.h"
 #include "game.h"
@@ -322,11 +323,18 @@ static void drop_file(const char *path) {
 	if (e.drop.file && SDL_PushEvent(&e) != 1) SDL_free(e.drop.file);
 }
 
+/* A picture asked for: the canvas as it stands, or in a film's take the
+ * screen as this frame shows it, depth lighting under the canvas and all */
+static void save_picture(const char *path) {
+	if (display_film()) platform_shot_screen(path);
+	else platform_save_canvas(path);
+}
+
 /* The steps of no frames at the script's position: pictures, states. */
 static void script_actions(void) {
 	while (script_pos < script_len && script[script_pos].frames == 0) {
 		InputStep *s = &script[script_pos];
-		if (s->shot[0]) platform_save_canvas(s->shot);
+		if (s->shot[0]) save_picture(s->shot);
 		if (s->second[0]) platform_save_second_screen(s->second);
 		if (s->state[0]) write_state(s->state);
 		if (s->dump[0]) emu_debug_dump(s->dump);
@@ -574,14 +582,14 @@ void capture_shots(void) {
 	if (capture_drawn) { capture_drawn(); capture_drawn = NULL; }
 	if (stereo_shot_drawn) { stereo_shot_drawn(); stereo_shot_drawn = NULL; }
 	for (int i = 0; i < shot_count; ++i)
-		if (shots[i].frame == P.frame) platform_save_canvas(shots[i].path);
+		if (shots[i].frame == P.frame) save_picture(shots[i].path);
 	for (int i = 0; i < screen_shot_count; ++i)
 		if (screen_shots[i].frame == P.frame) platform_shot_screen(screen_shots[i].path);
 	for (int i = 0; i < second_shot_count; ++i)
 		if (second_shots[i].frame == P.frame) platform_save_second_screen(second_shots[i].path);
 	char path[256];
 	if (range_path(&range, path, sizeof path)) {
-		platform_save_canvas(path);
+		save_picture(path);
 		if (watch_len) watch_save();
 	}
 	if (range_path(&second_range, path, sizeof path)) platform_save_second_screen(path);

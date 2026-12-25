@@ -628,6 +628,9 @@ def needs_image(piece):
 def render_any(path, piece, seconds=None, rate=RATE, start=0.0):
     """render(), or for a piece that needs the soundfont the same render in
     its image (built when missing); `path` inside the repository."""
+    if getattr(piece, 'ORCHESTRA', None):       # (a cinematic one, played at the full rate)
+        import trailer_orchestra
+        return trailer_orchestra.render_any(path, piece, seconds, rate, start)
     if not needs_image(piece):
         return render(path, piece, seconds, rate, start)
     probe = ['docker', 'image', 'inspect', MUSIC_IMAGE]
@@ -709,4 +712,4 @@ if __name__ == '__main__':
     else:
         if banner:
             start, seconds = piece.BANNER
-        render(out, piece, seconds, rate, start)
+        (render_any if getattr(piece, 'ORCHESTRA', None) else render)(out, piece, seconds, rate, start)

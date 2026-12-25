@@ -11,6 +11,7 @@
 #include "camp_stage.h"
 #include "capitals.h"
 #include "den_motion.h"
+#include "display.h"
 #include "doubled.h"
 #include "dream_sky.h"
 #include "dream_stars.h"
@@ -245,7 +246,7 @@ static void light_draw(int x0, int y0) {
 static void title(int x0, int y0) {
 	enum { TITLE_Y = 139, BESIDE_IT = 8 };
 	const char *s = dream_title(camp_dream(L.want));
-	if (L.name && L.name < name_frames() - NAME_GOES) return;
+	if ((L.name && L.name < name_frames() - NAME_GOES) || display_film_bare()) return;
 	int half = look_text_width(s) / 2 + BESIDE_IT;
 	look_text(x0 + EMU_W / 2, y0 + TITLE_Y, s, rgba(255, 255, 255, 255), rgba(8, 16, 32, 255), TEXT_CENTER);
 	if (L.want > 0) look_arrow(x0 + EMU_W / 2 - half - LOOK_ARROW_W, y0 + TITLE_Y + 2, false);

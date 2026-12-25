@@ -14,6 +14,7 @@
 #include "camp_words.h"
 #include "controls_prompt.h"
 #include "director.h"
+#include "display.h"
 #include "dream_land.h"
 #include "game.h"
 #include "gfx.h"
@@ -313,7 +314,7 @@ static void card(void) {
  * nothing to skip. */
 enum { PROMPT_Y = 5 };
 static bool prompted(void) {
-	return camp.hint > 0 && !camp.skip && camp.page == PAGE_NONE && camp.shot != SHOT_DREAMS && (camp.black < 256 || camp.card_len);
+	return camp.hint > 0 && !camp.skip && !display_film_bare() && camp.page == PAGE_NONE && camp.shot != SHOT_DREAMS && (camp.black < 256 || camp.card_len);
 }
 
 int director_camp_hint(void) { return camp_playing() && prompted() ? PROMPT_Y + CONTROL_KEY_H : 0; }

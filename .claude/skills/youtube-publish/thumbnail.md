@@ -35,7 +35,7 @@ Sources: Google's help page "Test & compare thumbnails"
 2026 guides for the practice, both sellers of thumbnail tools, so their
 numbers are leads, their agreement on the points above the finding.
 
-## The layout (fixed: the blueprint's half)
+## The layout (fixed, for both kinds of trailer)
 
 `tools/trailer_thumbnail.py` draws it as an SVG and Chrome turns that
 into the PNG, so the layout is one template and no thumbnail drifts from
