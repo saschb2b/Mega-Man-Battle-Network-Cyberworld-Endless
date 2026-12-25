@@ -203,7 +203,8 @@ static void scene_make(void) {
 
 /* An area game's gauge, in front of everybody in the corner across from the
  * HP, is the HUD's; whoever stands there with people's priority is a body,
- * and so is a battle's */
+ * and so is a battle's. In the HP's own corner the same: its digits, and a
+ * piece of somebody who walks behind them */
 static void test_corner(void) {
 	scene_make();
 	for (int y = 4; y < 20; ++y)
@@ -220,6 +221,20 @@ static void test_corner(void) {
 		for (int x = 200; x < 230; ++x) layers.prio[y * VOX_W + x] = 2;
 	voxel_lift(&layers, 0, frame, &ground, &scene);
 	CHECK(!scene.hud[10 * VOX_W + 210] && scene.nbodies == 2, "corner: somebody who stands there is a body: %d bodies", scene.nbodies);
+	scene_make();
+	for (int y = 2; y < 10; ++y)
+		for (int x = 21; x < 37; ++x) {
+			layers.top[y * VOX_W + x] = GBA_LAYER_OBJ;
+			layers.obj[y * VOX_W + x] = 2;
+			layers.prio[y * VOX_W + x] = 1;
+		}
+	layers.x[1] = 21; layers.y[1] = 2; layers.w[1] = 16; layers.h[1] = 8;
+	voxel_lift(&layers, 0, frame, &ground, &scene);
+	CHECK(scene.hud[5 * VOX_W + 30] == 1 && scene.nbodies == 1, "corner: the HP's digits are the HUD's: %d bodies", scene.nbodies);
+	for (int y = 2; y < 10; ++y)
+		for (int x = 21; x < 37; ++x) layers.prio[y * VOX_W + x] = 2;
+	voxel_lift(&layers, 0, frame, &ground, &scene);
+	CHECK(!scene.hud[5 * VOX_W + 30] && scene.nbodies == 2, "corner: a crest behind them is somebody's: %d bodies", scene.nbodies);
 }
 
 static void test_lift(void) {
@@ -240,15 +255,13 @@ static void test_lift(void) {
 	layers.lying[65 * VOX_W + 110] = layers.lying[65 * VOX_W + 90] = 0;
 	scene.map[window(110, 65)] = 0xFF808080u;
 	scene.map[window(90, 65)] = 0;
-	/* (art beside the floor, under no edge: the scenery's, flat; a long run under an edge too; and in the HP's corner a sprite is the HUD's) */
+	/* (art beside the floor, under no edge: the scenery's, flat; a long run under an edge too) */
 	for (int x = 150; x < 160; ++x) scene.map[window(x, 65)] = 0xFF808080u;
 	for (int y = 110; y < 150; ++y) scene.map[window(100, y)] = 0xFF808080u;
-	layers.x[0] = 8; layers.y[0] = 0; layers.w[0] = 8; layers.h[0] = 16;
 	voxel_lift(&layers, 0, frame, &ground, &scene);
 	CHECK(scene.kind[window(155, 65)] == VOX_TOP && scene.gy[window(155, 65)] == 65, "lift: art beside the floor lies flat");
 	CHECK(scene.kind[window(100, 105)] == VOX_TOP && scene.kind[window(104, 105)] == VOX_TOP && scene.kind[window(120, 105)] == VOX_WALL,
 		"lift: a long run under an edge is more floor, a short one beside it too, one apart from it a side");
-	CHECK(scene.hud[60 * VOX_W + 120] == 1 && scene.nbodies == 0, "lift: a sprite all in the HP's corner is the HUD's");
 	/* (a stair: a ramp 20 rows high where the floor was, at columns 100-119; the pixel 10 rows up its ground row shows it 10 high) */
 	for (int y = 60; y < 100; ++y)
 		for (int x = 100; x < 120; ++x) {

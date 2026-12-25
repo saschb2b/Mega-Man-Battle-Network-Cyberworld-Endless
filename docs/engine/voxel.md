@@ -62,14 +62,18 @@ there and only the HUD drew (0.22.0 to 0.27.0, reported on Windows on
 2026-12-12). The HUD is: BG0; BG3 where its priority puts it
 before BG1 and BG2 (`gba_bg3_front`: a battle's Custom screen, measured
 there as priority 1 over the field's 2 and 3, where a net map's BG3 is
-the sky at priority 3); a sprite on either; a sprite all in the HP's
-corner (48 x 24), in an open chat box's rows, or in a battle's first 40
-rows (its gauge and emotion window); and on a map a sprite in front of
-everybody (priority 0 or 1, people have 2) in one of the two upper
-corners: the PET's icon in town, and what an area's game counts, Green's
-grams, the light's cells, the weapons left. Until 24 December 2026 those
-stood in the world as bodies, a few pixels off and with a shadow behind
-them, and in the dark of Sky's blackout the gauge was cut through.
+the sky at priority 3); a sprite on either; a sprite all in an open chat
+box's rows, or in a battle's first 40 rows (its gauge and emotion window);
+and on a map a sprite in front of everybody (priority 0 or 1) in one of
+the two upper corners: MegaMan's HP, the PET's icon in town, and what an
+area's game counts, Green's grams, the light's cells, the weapons left.
+People have priority 2 or 3 and no other: BN6's routine (`0x08035694`)
+gives 3 inside its twelve rectangles and on a map's marked cells, else 2.
+Until 24 December 2026 the icon and the gauges stood in the world as
+bodies, a few pixels off and with a shadow behind them, and in the dark of
+Sky's blackout the gauge was cut through. Until the 25th any sprite all in
+the HP's corner was the HUD's, and so was the crest of a Navi who walked
+behind it.
 
 ## The frame read
 
