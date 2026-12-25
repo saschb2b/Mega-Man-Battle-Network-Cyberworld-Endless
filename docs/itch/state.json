@@ -1,6 +1,6 @@
 {
  "page": {
-  "description.html": "f27fd170fad40cafbbb218be1ec9ec4d1d22f9d4",
+  "description.html": "97a19b0dad04d89766c109a124971b8f0fd1f500",
   "cover.png": "49dc58c693b187b9ff3d61a112027bd99759b347",
   "banner.png": "86fa03db0e5920a1540ebd3c2e5f4c7831579fa1",
   "embed.png": "c03e168ec2175596d53a882277532d2b7dffa4a6",
@@ -13,11 +13,18 @@
   "bn5-unite.gif": "https://img.itch.zone/aW1nLzMxMzIwNzE5LmdpZg==/original/4HHevj.gif",
   "online-square.gif": "https://img.itch.zone/aW1nLzMxMzIwNzQ3LmdpZg==/original/RCCKz8.gif",
   "online-battle.gif": "https://img.itch.zone/aW1nLzMxMzIwNzYwLmdpZg==/original/6nGUll.gif",
-  "vb-fight.gif": "https://img.itch.zone/aW1nLzMxMzc2NDMxLmdpZg==/original/pEIgoJ.gif"
+  "vb-fight.gif": "https://img.itch.zone/aW1nLzMxMzc2NDMxLmdpZg==/original/pEIgoJ.gif",
+  "train-30.gif": "https://img.itch.zone/aW1nLzM0ODY0MjM2LmdpZg==/original/zsykHk.gif",
+  "roll-30.gif": "https://img.itch.zone/aW1nLzM0ODY0MjEyLmdpZg==/original/rhDBcv.gif"
  },
  "devlog": {
   "since": "0.1.0",
   "posts": [
+   {
+    "version": "0.30.0",
+    "title": "0.30.0: Lifeline",
+    "url": "https://saschb2b.itch.io/cyberworld-endless/devlog/1911545/0300-lifeline"
+   },
    {
     "version": "0.29.2",
     "title": "0.29.2: Hotfix · A voice beyond the golden gate",

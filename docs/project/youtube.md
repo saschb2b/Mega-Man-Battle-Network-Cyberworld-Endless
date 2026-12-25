@@ -167,6 +167,7 @@ video_only=true`; [Discord](discord.md), Releases there).
 | 0.25.0 | <https://youtu.be/tl8kvmpyqT0> | 2026-11-30 |
 | 0.27.0 | <https://youtu.be/5EWpWHgw_Qo> | 2026-12-11 |
 | 0.29.0 | <https://youtu.be/DQAx9Gz4MXg> | 2026-12-20 |
+| 0.30.0 | <https://youtu.be/8DLPCPlaQs8> | 2026-12-25 |
 
 0.22.0's master, thumbnails and words were made on 15 November 2026,
 ahead of its release (the owner: the video and the release need not go
@@ -207,3 +208,10 @@ The master came from that morning's cut in git. Studio received it in
 0.27.0, thumbnail A and a description based on the draft of the
 [0.29.0 notes](../releases/v0.29.0.md). Studio's copyright check found
 no issue.
+
+0.30.0's went up on 25 December 2026, an hour after its release, public at
+once with thumbnail A. Its 4K master came from `docs/clips/trailer.mp4` in
+git, since the cut's lossless frames were gone, in 22 pieces joined and
+hash-checked in the page. The three takes its thumbnails show (`roll`,
+`hammer`, `train`) were filmed again for them. Studio's copyright check
+found no issue.
