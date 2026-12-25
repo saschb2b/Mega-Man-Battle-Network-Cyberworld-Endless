@@ -62,30 +62,38 @@ bool home_places_counter(int group, int number, int x, int y, int face, uint32_t
 	return dy < 0 && home_places_at(group, number) == HOME_PLACE_ASTER && indoors_counter(group, number, x + dx, y + dy, archive, script);
 }
 
-/* The TV's eight check cells form two staggered rows. A bounding box
- * would catch the wall as well. Read them once, on the first check. */
-static bool on_tv(int x, int y) {
-	static int cells[8][2], count;
-	if (!count) {
+/* A check of BN6's own in Lan's house: its map, its value, and its eight
+ * cells, read once, as it is first asked for. The TV's form two staggered
+ * rows: a bounding box would catch the wall as well. */
+typedef struct { int map, value, cells[8][2], count; } HouseCheck;
+static bool on_check(HouseCheck *k, int x, int y) {
+	if (!k->count) {
 		AreaSrc a;
-		if (!area_src_load(LAN_HOUSE_GROUP, LAN_HOUSE, &a)) return false;
-		for (int i = 0; i < a.nsec[3] && count < 8; ++i) {
+		if (!area_src_load(LAN_HOUSE_GROUP, k->map, &a)) return false;
+		for (int i = 0; i < a.nsec[3] && k->count < 8; ++i) {
 			const CoordCell *c = &a.sec[3][i];
-			if (c->value != BN6_HOUSE_TV_CHECK) continue;
-			cells[count][0] = c->x;
-			cells[count++][1] = c->y;
+			if (c->value != k->value) continue;
+			k->cells[k->count][0] = c->x;
+			k->cells[k->count++][1] = c->y;
 		}
 		area_src_free(&a);
 	}
-	for (int i = 0; i < count; ++i)
-		if ((unsigned)(x - cells[i][0]) < 8 && (unsigned)(y - cells[i][1]) < 8) return true;
+	for (int i = 0; i < k->count; ++i)
+		if ((unsigned)(x - k->cells[i][0]) < 8 && (unsigned)(y - k->cells[i][1]) < 8) return true;
 	return false;
+}
+static HouseCheck tv = { .map = LAN_HOUSE, .value = BN6_HOUSE_TV_CHECK }, bed = { .map = LAN_ROOM, .value = BN6_ROOM_BED_CHECK };
+
+bool home_places_bed(int group, int number, int x, int y, int face) {
+	int dx, dy;
+	npc_probe(face, &dx, &dy);
+	return group == LAN_HOUSE_GROUP && number == LAN_ROOM && on_check(&bed, x + dx, y + dy);
 }
 
 const char *home_places_check(int group, int number, int x, int y, int face, bool tv_playing) {
 	int dx, dy;
 	npc_probe(face, &dx, &dy);
-	if (tv_playing && group == LAN_HOUSE_GROUP && number == LAN_HOUSE && on_tv(x + dx, y + dy)) return place_tv;
+	if (tv_playing && group == LAN_HOUSE_GROUP && number == LAN_HOUSE && on_check(&tv, x + dx, y + dy)) return place_tv;
 	/* (the request board is BN6's own Request BBS, the visit's requests
 	 * posted on it: request_bbs.c) */
 	return aster_land_map(group, number) && aster_land_number_trader(x + dx, y + dy) ? place_number_trader : NULL;

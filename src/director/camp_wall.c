@@ -12,10 +12,12 @@
 
 #include "camp.h"
 #include "camp_places.h"
+#include "camp_screens.h"
 #include "camp_words.h"
 #include "chat_box.h"
 #include "director.h"
 #include "director_echo.h"
+#include "dream_land.h"
 #include "emu.h"
 #include "gfx.h"
 #include "platform.h"
@@ -269,7 +271,8 @@ static void shaken(PictureInk *px, const PictureInk *v) {
 
 static void shot(uint32_t *px) {
 	int fired = camp.shot == SHOT_FIRES ? camp.shot_t : 0;
-	if (camp.shot == SHOT_FALLS) camp_fall_picture(px, camp.shot_t, camp.shot_len);
+	if (camp.shot == SHOT_DREAMS) dream_land_picture(px);
+	else if (camp.shot == SHOT_FALLS) camp_fall_picture(px, camp.shot_t, camp.shot_len);
 	else camp_aim_picture(px, camp.aimed + fired, fired);
 }
 
@@ -297,7 +300,7 @@ void director_camp_picture(void) {
 	if (!director_camp_lights() || (P.skip_present && !P.blend)) return;
 	const PictureInk *v = emu_video_inks();
 	chat_box_find(v, camp.chat);
-	if (camp.shot && !camp.room) shot(emu_picture_blank());
+	if (camp.shot == SHOT_DREAMS || (camp.shot && !camp.room)) shot(emu_picture_blank());
 	else picture(emu_picture_inks(), v);
 	if (camp.shake > 0) shaken(emu_picture_inks(), v);
 }

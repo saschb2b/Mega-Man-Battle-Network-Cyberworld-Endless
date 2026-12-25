@@ -2,7 +2,7 @@
 title: ストーリー
 summary: Cyberworld Endlessのストーリーは、ダイブの前後に入る短い場面で語られます。舞台はおもに科学省。祐一朗と夜勤のスタッフが、コピーされたネットを見守っています。
 categories: Gameplay, Home
-sources: docs/GUIDE.md, docs/game/base-camp.md, docs/world/home/mom.md, docs/game/progression/structure.md, src/director/camp_story.c, src/director/camp_scenes.c, src/director/camp_unknown.c, src/director/camp_drawing.c, src/director/camp_kitchen.c, src/director/boss_caller.c, src/director/layer_story.c, src/map/sci_lab.c
+sources: docs/GUIDE.md, docs/game/base-camp.md, docs/game/dream-land.md, docs/world/home/mom.md, docs/game/progression/structure.md, src/director/camp_story.c, src/director/camp_scenes.c, src/director/camp_unknown.c, src/director/camp_drawing.c, src/director/camp_kitchen.c, src/director/dream_land.c, src/director/boss_caller.c, src/director/layer_story.c, src/map/sci_lab.c
 redirects: Opening, Dr._Hikari
 image: shots/story-lab.png
 caption: 午前4時12分の科学省
@@ -40,6 +40,14 @@ Cyberworld Endlessの**ストーリー**は、ダイブの前、あいだ、あ�
 
 帰宅のときの場面と電話、デリートのあとの場面は、プロフィールごとに1回だけです。短いネットの終わりは勝つたびに流れ、2回目からは思い出として始まります。
 
+### ドリームランド
+
+![ドリームランド。6つの夢の3つ目](shots/story-dream.png)
+
+熱斗のベッドでは、見た場面をもう一度見られます。ベッドでAを押して昼寝をすると、そのプロフィールで見た場面が、ストーリーの順に夢に出てきます。熱斗が数えているのはメットールで、1匹が夢1つです。電話は出てきません。
+
+ベッドが使えるのは、ストーリーのあるランの最初のダイブの前と、帰宅のたびです。オープニングが終わったばかりの朝は、起きたところなので眠れません。昼寝で時間は進まず、ランは何も変わりません。
+
 ストーリーが入る前から遊んでいるプロフィールでは、次の新しいランの前に、オープニングが思い出として1回だけ流れます。エンドレスネットの最初の巣より先へ進んだことがあれば、短いネットの終わりを見るまで、帰宅のときの場面は短いネットだけで流れます。
 
 ガーディアンのうち1人は、ストーリーの相手です。負けたり、そこまで行けなかったりすると、次のランでは1つ手前の幕で待っています。いちばん手前は最初の幕です。
@@ -52,6 +60,10 @@ Cyberworld Endlessの**ストーリー**は、ダイブの前、あいだ、あ�
 | --- | --- |
 | A | 次のページ |
 | START | 場面のその部分を終える |
+| 左右 | ドリームランドで、ほかの夢を選ぶ |
+| A | ドリームランドで、その夢を見る |
+| 夢の中のSTART | ドリームランドへもどる |
+| B | ドリームランドで、目を覚ます |
 
 オープニングは、科学省と熱斗の部屋の2つに分かれています。「最後の2つ」の1つ目も同じです。短いネットの終わりは、科学省、ランの結果、そのあとの3つです。[[Fast_forward|早送り]]はどこでも使えます。
 

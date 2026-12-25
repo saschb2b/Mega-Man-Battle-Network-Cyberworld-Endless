@@ -75,6 +75,9 @@ SESSIONS = {
     'story': (215, '--scene town --seed 2 --dev story=1,season=-1 --input ' + OPENING, '', "the story's opening, the way into the Net and the first layer"),
     'lab': (90, '--scene town --seed 2 --setup endless --run-depth 13 --dev story=19', 'CYBERWORLD_AUTOPILOT=1',
             'a night at the lab with everybody in it, and what the great display shows'),
+    'dream': (90, '--scene town --seed 2 --dev story=27,storytold=67108862 --input 420:,' + '6:RIGHT,70:,' * 6 + '6:LEFT,8:,' * 6 + '90:,' +
+              '6:A,700:,6:START,300:,' + '6:RIGHT,60:,6:A,400:,6:START,300:,' * 3 + '6:B,240:,' + mash(20, 36), '',
+              'Dream Land with everything told: along the row, four dreams and out of it'),
     'pet': (60, '--scene town --seed 2 --input 200:,' + mash(60) + '6:START,90:,' + '6:DOWN,20:,' * 6 + '6:A,120:,6:B,60:,' +
             '6:DOWN,20:,6:A,120:,6:B,90:,' * 6, '', "the PET's pages"),
     'again': (60, '--scene title --input 300:,6:START,60:,6:START,60:,6:A,400:,' + mash(40) + AROUND, '', 'a second start: CONTINUE from the title'),

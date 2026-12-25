@@ -3,7 +3,7 @@ type: Design
 title: "Unknown caller"
 description: "The whole story on one page, from the first picture to the last: what copies the Net, why it does, how it gets the name Unknown, every scene and call in the order a player meets them with what each plants and pays, who knows what when, and the Glitch that nobody ever explains."
 tags: [game, design, story, friends, home, glitch]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T02:37:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T22:45:00Z }
 sources:
   - id: arc
     resource: "Owner's request of 23 December 2026: the well-meant babysitter is a good twist, but its character needs meat, a past and an arc of its own, and the arcs mustn't contradict each other, so that people can follow, fill gaps and be surprised"
@@ -214,6 +214,8 @@ which is how you write something.
   at the wrong moment, at the end at the right one. Its own sound is one soft
   key, Dad's. For a long time it doesn't know it's funny. Then it puts out
   Dad's lamp.
+- **It tells stories.** While Lan has a nap it tells him what it has heard at the
+  lab, and he dreams it ([Dream Land](dream-land.md), built). Nobody asked it to.
 - **It's afraid** of the grey spot and goes the long way round it. **It learns
   by itself** to draw (crooked, and the first thing it made without copying),
   to ask first, and at last to do something nobody told it.
@@ -753,6 +755,9 @@ for breakfast? / @L Yeah! He burned the eggs! / @C ...Lucky you.
   know. I asked if you'd washed your hands. / @O You said yes right away.
 - **After E** (built). @O A letter came. To the RIGHT house. / @L It's a drawing! Nice duck! /
   @O That's your father,Lan.
+- **After call 8, as Lan wakes from a nap with a dream in it** (built). @M Your PET was on
+  all that time,Lan. / @L Huh? Who called? / @M Nobody. ...Unknown. / @L ...It tells me
+  STORIES!?
 - **After F, on a night Dad is home for dinner** (built). @O Your father got you a sitter.
   / @O To the wrong house. / @D? ...... / @O Eat your steak,dear.
 - **In town.** After A, the SubChip seller in AsterLand (built): There's a copy of my
@@ -808,6 +813,7 @@ Navi) and the echo between the two radio relays.
 | "Sorry! I'm late!" on the stage | A joke | He'll have to mean it once | D, F |
 | "...You're welcome." "I'm not waiting for him!" | An odd pause. A joke | Two small lies, one to be kind, one to be brave | B, the last fight |
 | The number twitches when the backup is tested. "It's already running!" | Alarm. A quick man | The two are one, and nobody started it | A |
+| Lan dreams what was said where he wasn't, and his PET is on. A small light draws the stars | It's a dream | It tells him | the nap after call 8 |
 | The light hops off the page | The shaking did it, or a thief | It went by itself, before the shaking | the last fight |
 | "When he's home," | A man who was interrupted | Nobody has told it when it's done | D |
 | "Nobody's found a way back up yet!" | A lost Navi | Something will, with all it has | C |

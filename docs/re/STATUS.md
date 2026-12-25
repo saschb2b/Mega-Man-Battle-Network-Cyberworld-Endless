@@ -48,6 +48,7 @@ Updated 24 Dec 2026. Written by `tools/re_status.py` from [the ledger](ledger/le
 - 24 Dec 2026: A Virus Pet strikes as it comes out. What each of the 27 families' decision reads is mapped, and the engine writes it: every form lands its chip's power and goes home, where a third of them never hit in the four seconds they had.
 - 24 Dec 2026: ChargeMan's train runs from an act's exit once a cycle: BN6's own ride between two layers, with a course from the run's seed, past the act's second layer to its guardian's.
 - 24 Dec 2026: The last chapter's EvilSpirits hover above a run's Nests, struck with BN6's own SoulWeapons on fields the engine makes, each with a way through that costs nothing.
+- 24 Dec 2026: BN6_ROOM_BED_CHECK is the check of Lan's bed in his room in Gregar (docs/rom/world.md). CYBERWORLD_TOWN_DEBUG showed eight cells of value 0xF0 on map 01:02, from (-16, 40) to (16, 64). A from beside them, from three sides, opened BN6's own "You don't have to sleep yet,right,Lan?".
 - 24 Dec 2026: ElecMan's dark comes to a run's Sky, the fourth of BN6's ten games on the map in a run. Navis walk their rounds there in place of random battles, and on an act's second layer the power is out until two cyberbatteries are found.
 
 ## Experiments

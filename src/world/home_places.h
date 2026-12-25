@@ -34,6 +34,8 @@ void home_places_frame(int group, int number);
  * the place answers instead of BN6 (the playing TV and AsterLand's Number Trader); NULL
  * elsewhere (its request board BN6's own Request BBS, request_bbs.c). */
 const char *home_places_check(int group, int number, int x, int y, int face, bool tv_playing);
+/* Whether A from world (x, y) facing `face` is at Lan's bed, in his room */
+bool home_places_bed(int group, int number, int x, int y, int face);
 /* Whether A from world (x, y) facing `face` talks to a keeper across a
  * counter in one of them (AsterLand's clerk and SubChip seller), whose
  * talk is script `script` of text archive `archive`. */
