@@ -209,7 +209,7 @@ The master came from that morning's cut in git. Studio received it in
 [0.29.0 notes](../releases/v0.29.0.md). Studio's copyright check found
 no issue.
 
-0.30.0's went up on 25 December 2026, an hour after its release, public at
+0.30.0's went up on 25 December 2026, half an hour after its release, public at
 once with thumbnail A. Its 4K master came from `docs/clips/trailer.mp4` in
 git, since the cut's lossless frames were gone, in 22 pieces joined and
 hash-checked in the page. The three takes its thumbnails show (`roll`,
