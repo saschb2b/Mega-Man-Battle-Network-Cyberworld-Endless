@@ -2850,18 +2850,19 @@ CLIPS = [
     # walk into BlastMan's arena and his card; the Undernet on its act's
     # third layer, where no call from Chaud comes)
     ('battle', RUN_7, {'CYBERWORLD_AUTOPILOT': 'weak'}, None, 7800, 8270),
-    ('guardian', RUN_7, {'CYBERWORLD_AUTOPILOT': 'weak'}, None, 1200, 1470),
+    ('guardian', RUN_7, {'CYBERWORLD_AUTOPILOT': 'weak'}, None, 790, 1060),
     ('undernet', ['--scene', 'emu', '--net-biome', '5', '--run-depth', '15', '--seed', '3', '--dev', 'quiet'], {},
      '150:,70:RIGHT,50:UP,70:LEFT,50:DOWN,100:', 150, 480),
     # (the areas walked, layer 1 by the weak autopilot past MegaMan's words;
     # on BN6's ROM alone, but acdc-bn5, with BN5's beside it: docs/multirom/)
-    ('sky', AREA_WALK + ['--net-biome', '2', '--seed', '2'], {'CYBERWORLD_AUTOPILOT': 'weak'}, None, 300, 620),
-    ('weather', AREA_WALK + ['--net-biome', '14', '--seed', '3'], {'CYBERWORLD_AUTOPILOT': 'weak'}, None, 260, 580),
+    # (Sky without its area's game, whose lookouts end the walk)
+    ('sky', AREA_WALK + ['--setup', 'endless,0,0,0,0,128', '--net-biome', '2', '--seed', '2'], {'CYBERWORLD_AUTOPILOT': 'weak'}, None, 590, 910),
+    ('weather', AREA_WALK + ['--net-biome', '14', '--seed', '3'], {'CYBERWORLD_AUTOPILOT': 'weak'}, None, 340, 660),
     ('central', AREA_WALK + ['--net-biome', '0', '--seed', '11'], {'CYBERWORLD_AUTOPILOT': 'weak'}, None, 260, 580),
     ('seaside', AREA_WALK + ['--net-biome', '1', '--seed', '11'], {'CYBERWORLD_AUTOPILOT': 'weak'}, None, 260, 580),
     ('green', AREA_WALK + ['--net-biome', '3', '--seed', '3'], {'CYBERWORLD_AUTOPILOT': 'weak'}, None, 260, 580),
     ('graveyard', AREA_WALK + ['--net-biome', '4', '--seed', '3'], {'CYBERWORLD_AUTOPILOT': 'weak'}, None, 260, 580),
-    ('acdc-bn5', AREA_WALK + ['--net-biome', '0', '--seed', '4'], {'CYBERWORLD_AUTOPILOT': 'weak'}, None, 260, 580),
+    ('acdc-bn5', AREA_WALK + ['--net-biome', '0', '--seed', '4'], {'CYBERWORLD_AUTOPILOT': 'weak'}, None, 700, 1020),
     # (0.8.0's set pieces, each forced on an act's first layer, its arrival
     # paged with A, MegaMan placed at it: Rush bridging a gap and the walk
     # over him, a teleport pair, an arrow lane's ride, an invisible path)
@@ -2954,7 +2955,7 @@ CLIPS = [
     # copy's first form glitching out and the next arriving on its panel)
     ('bn4-tourney', TOURNEY, {'CYBERWORLD_AUTOPILOT': '1'}, None, 1000, 1560),
     ('bn4-roll-summon', BN4_NAVI, {'CYBERWORLD_AUTOPILOT': '1'}, '460:,0:foes 380@52', 2290, 2550),
-    ('acdc-bn4', BN4_AREA + ['--net-biome', 'x15'], {'CYBERWORLD_AUTOPILOT': 'weak'}, None, 300, 700),
+    ('acdc-bn4', BN4_AREA + ['--net-biome', 'x15'], {'CYBERWORLD_AUTOPILOT': 'weak'}, None, 360, 760),
     ('glitch-warp', GLITCH_WARP, {}, None, 500, 900),
     ('glitch-layer', GLITCH_LAYER, {}, None, 600, 1300),
     ('glitch-copy', ['--scene', 'emu', '--net-biome', '0', '--seed', '15', '--dev', 'god,onehit,quiet'],

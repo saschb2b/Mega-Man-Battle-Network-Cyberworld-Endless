@@ -83,6 +83,10 @@ void sprite_draw_scaled(const Anim *a, int x, int y, int scale, bool flip, int a
 extern int gfx_obj_mosaic;
 extern int gfx_obj_alpha;
 void sprite_draw_frame(Sprite *s, int anim, int frame, int x, int y, bool flip, int pal, int fx);
+/* ... its shape alone, without its shadow: 1 for each pixel it puts, `most`
+ * by `most` at the most, a row after a row in `out`. Its box about the
+ * origin; w 0 where it has none, or one too large. */
+SDL_Rect sprite_shape(Sprite *s, int anim, int frame, bool flip, int fx, int most, uint8_t *out);
 /* ... in a palette of the caller's, 16 colours as the GBA's (MegaMan's
  * look on its screen: his colours as the core's ROM copy holds them) */
 void sprite_draw_palette(Sprite *s, int anim, int frame, int x, int y, bool flip, const uint8_t pal[32]);

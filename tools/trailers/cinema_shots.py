@@ -24,6 +24,7 @@ class Shot:
     label: str = ''                 # two or three words in the corner, on from its first frame to its last
     speed: float = 1.0              # the take's frames a frame (0.5: half as fast)
     hold: tuple = (0, 0)            # (a frame of its take, how long it stands there): a chat box waits for its reader
+    says: tuple = ()                # its chat boxes, in the take's frames: (the first letter's, the last one's, and when it is gone)
 
     def shown(self, f):
         """The take's frame that frame f of the shot shows."""
@@ -56,3 +57,23 @@ def seen(shots, name, take_frame):
     s = next(x for x in shots if x.name == name)
     stood = s.hold[1] if s.hold[1] and take_frame > s.hold[0] else 0
     return starts(shots)[name] + round((take_frame - s.first) / s.speed) + stood
+
+
+READ = 24                           # frames a box stands with all its letters, at least: a beat
+
+
+def boxes(shots):
+    """Every chat box as the cut shows it: (its shot, the frame its first letter comes on, its last one's, the one it is gone on)."""
+    out, at = [], starts(shots)
+    for s in shots:
+        begin, end = at[s.name], at[s.name] + s.frames
+        for box in s.says:
+            first, last, gone = (seen(shots, s.name, f) for f in box)
+            if first < end:
+                out.append((s, max(first, begin), last, min(gone, end)))
+    return out
+
+
+def unread(shots):
+    """What is wrong with them: a box a cut catches half typed, or one gone before it can be read."""
+    return [f'{s.name}: its box goes {gone - last} frames after its last letter' for s, _, last, gone in boxes(shots) if gone - last < READ]

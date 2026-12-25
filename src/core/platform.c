@@ -831,8 +831,9 @@ static void copy_frames(SDL_Texture *older, SDL_Texture *newer, Uint8 alpha, con
 	SDL_SetTextureAlphaMod(newer, 255);
 }
 
-/* The picture under the canvas (platform_set_under) drawn on the screen. */
-static bool draw_under(const PlatformPicture *p) {
+/* The picture under the canvas (platform_set_under) drawn on the screen, no
+ * farther than the canvas goes: a jolt moves it a few pixels off its place. */
+static bool draw_under(const PlatformPicture *p, const SDL_Rect *canvas) {
 	static SDL_Texture *tex;
 	static int w, h, lost;   /* (its size; P.textures_lost when it was made) */
 	static unsigned held;    /* (the picture on it) */
@@ -849,7 +850,9 @@ static bool draw_under(const PlatformPicture *p) {
 	SDL_SetTextureScaleMode(tex, p->at.w % p->w == 0 ? SDL_ScaleModeNearest : SDL_ScaleModeLinear);
 	if (held != p->made) SDL_UpdateTexture(tex, NULL, p->px, p->w * 4);
 	held = p->made;
+	SDL_RenderSetClipRect(P.renderer, canvas);
 	SDL_RenderCopy(P.renderer, tex, NULL, &p->at);
+	SDL_RenderSetClipRect(P.renderer, NULL);
 	return true;
 }
 
@@ -876,7 +879,7 @@ static void show_frames(SDL_Texture *older, SDL_Texture *newer, Uint8 alpha) {
 	SDL_SetRenderDrawColor(P.renderer, 0, 0, 0, 255);
 	SDL_RenderClear(P.renderer);
 	/* (the canvas is clear where the picture under it shows) */
-	over = over && draw_under(&under);
+	over = over && draw_under(&under, &dst);
 	if (P.fill > 0 && P.sharp) SDL_SetTextureBlendMode(P.sharp, over ? SDL_BLENDMODE_BLEND : SDL_BLENDMODE_NONE);
 	if (P.fill > 0 && P.sharp) SDL_RenderCopy(P.renderer, P.sharp, NULL, &dst);
 	else copy_frames(older, newer, alpha, &dst, over);
