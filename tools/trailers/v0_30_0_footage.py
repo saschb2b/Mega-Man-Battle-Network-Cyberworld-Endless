@@ -85,7 +85,7 @@ TAKES = {
     'giga': battle('x15', '3B8@52', 420, 120, 'quiet,god,folder=320'),         # (GigaCan1, the answer to it)
     'meteor': battle('0', '03@52/03@41/03@63', 460, 60, 'quiet,god,folder=674', depth=4, first=460),
     'volcano': battle('x1', '2F0@42/2F6@53/2FC@63', 780, 100),
-    'beast': dict(start='--scene emu --run-depth 4 --seed 4 --net-biome x1 --dev quiet,god,powers', steps=[('do', BEAST_OUT)], film='wait 200'),
+    'beast': dict(lit=True, start='--scene emu --run-depth 4 --seed 4 --net-biome x1 --dev quiet,god,powers', steps=[('do', BEAST_OUT)], film='wait 200'),
     # ---- the rest ----
     'train': dict(lit=True, start=layer_train.START, steps=layer_train.TO_THE_PAD + layer_train.TAKEN + layer_train.HIS_WORDS + [
         ('do', 'hold ASKED 500')], film='hold ASKED 200'),

@@ -420,3 +420,4 @@ LEVEL = [(seconds(AT[shot] + more), db) for shot, more, db in (
     ('light', 24, -3.0), ('deep', 0, -2.0), ('title', -1, -2.0), ('title', 0, 4.0), ('title', 96, 2.0), ('five', 0, -5.0), ('coffee', 0, -4.0), ('end', 0, -3.0),
     ('end', 158, -3.0), ('end', 189, -30.0))]
 BANNER = (34 * 1.6, 2.9)              # (both tunes at once)
+BANNER_AUDIO = '3ds/banner-0.30.0.wav'
