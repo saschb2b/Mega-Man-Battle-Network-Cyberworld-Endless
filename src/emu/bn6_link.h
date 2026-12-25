@@ -19,6 +19,7 @@
 #define BN6_ENTITY_PANEL      1           /* ... its panel, row << 4 | column, */
 #define BN6_ENTITY_ID         2           /* ... and its id, u16 */
 #define BN6_ENTITY_MEGAMAN    0x00        /* an entry's kind: MegaMan on side 0 (| 1: on side 1), a NetBattle's two its first entries */
+#define BN6_T3_METAL_CUBE     0x98        /* the third kind's type of a field's metal cube, the kind 0xA0's (0x0800748A, its spawn 0x080D9E60) */
 #define BN6_ENTITY_END        0xF0
 #define BN6_SIDE_PARTNER      4           /* BN6_BATTLE_PLAYERS + a side's BN6_BATTLE_PLAYER_STEP: its second Navi's object (0 none), its
                                              first the player's */

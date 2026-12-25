@@ -3,7 +3,7 @@ type: Design
 title: "Encounter groups"
 description: "The encounter rework, approved 11 November 2026: one pool of virus families across every ROM tagged by what they do, authored constellations beside each area's own battles, an arc per act around a signature family, rewards from the group fought; what replaces the visitors and the deep's coin, what was measured, and the phases."
 tags: [game, progression, multirom]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T17:18:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-25T18:52:00Z }
 sources:
   - id: cover
     resource: "Owner's call on wall and artillery, src/core/group_pool.c and tests/scenarios/echo_rebuild.py"
@@ -409,7 +409,8 @@ group until Step 3 turned them on (below).
   assumed from how the prediction is made, not measured.
 - **A constellation's field** follows the owner's second call: one of the
   area's own battles' fields on which every panel the group stands on is
-  plain or cracked, else the plain field. Two group battles in three
+  plain or cracked, else the plain field (and MegaMan's own panel since
+  25 December 2026, [below](#megamans-panel)). Two group battles in three
   stood on a field of their area's (four in five in the median area and
   layer; since the fields' pass a field must be fair too, and it is 63%,
   three in four in the median: Easing act 1's pair); the areas whose own fields are special panels where enemies
@@ -758,6 +759,59 @@ and its row still pays. Where no filling has both, the beat is as it was.
 A rebuilt Net's groups take one the same way
 (`src/core/group_endless.c`), its story's fights but. Never lured: the
 Server's challenge and a Glitch layer's groups.
+
+### MegaMan's panel
+
+A group took its field from the area's battles and left behind where they
+set MegaMan down: he always began at column 2, row 2. On fifteen of the
+fair fields BN6's own battles have him at column 1 instead, off what lies
+there. "Sometimes you start on a hole or poison panel" (a player on
+Discord, 25 December 2026).
+
+| At column 2, row 2 | The fields |
+| --- | --- |
+| No panel | `0x1B`, `0xAB` |
+| A conveyor | `0x21`, `0x29`, `0x2E`, `0x92` |
+| Poison | `0x7D`, `0x7F`, `0x80`, `0x83`, `0xE8` |
+| A volcano | `0x6B` |
+| Ice | `0x3E`, `0x4B`, `0xAF` |
+
+The first battle stood on one of them in ten layers of forty at depth 2
+(seeds 1 to 40), two of forty at depth 5 and none at depth 8. The rule
+since (`set_on`, `src/core/group_pool.c`; `src/core/footing.h`):
+
+- **MegaMan begins where the area's records have him** on that field, at
+  column 1 or 2 of the middle row. Where two records of one field differ,
+  column 2 is as safe as the other and is taken.
+- **That panel is plain, cracked, holy, grass or ice**, or the group takes
+  another field: never one that hurts him, moves him or is not there.
+- **No ice and no conveyor on his side beside a WuNote**, below.
+
+The harmless pair of The field, above, was fought again on the fifteen,
+four times from each panel. From column 1 the autopilot won every fight on
+fourteen and lost 20 HP at most on thirteen, as on the plain field. The
+two with no panel there it fought twelve times more: from column 1 it won
+31 of all 32 fights, from column 2 25, and it lost up to 50 HP from
+either. They stay among the fair fields as they were, since BN6's own
+battles are fought there so.
+
+**The virus that lays traps.** WuNote (BN5's, family 52) sets bushes on
+MegaMan's front column: beside his row they stand for twenty seconds, on
+it for four or five, and one costs 20 HP at V1, 80 at V3 and 160 at V5. On
+ice a step carries on into the next panel, and so into a bush: "WuNote
+viruses with ice panel result you to slide into its bushes" (the same
+player). No other family does this. Each of the pool was fought alone, at
+V1 and V3 and another game's at V5 too, by a MegaMan standing still, the
+work RAM read once a second for 22 seconds (184 battles). A few come over
+to his side themselves, BN6's family 7 for up to twelve seconds, and some
+attacks linger for up to five. BN5 itself sets WuNote on ice, in three
+records of its Undernet, and those battles stay as BN5 made them. A group,
+which no game made, does not do it, and neither does
+[ProtoMan's race without a hit](../rival.md).
+
+`build.py pacing` counts a group whose MegaMan would begin wrong among its
+misplaced ones, which are none. `tests/scenarios/battle_footing.py` begins
+the first battle of three such layers.
 
 ## The pair after a rebuild
 

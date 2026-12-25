@@ -12,6 +12,7 @@
 #include "director_folder.h"
 #include "director_state.h"
 #include "duel_words.h"
+#include "footing.h"
 #include "forms.h"
 #include "game.h"
 #include "loot.h"
@@ -78,12 +79,17 @@ void official_sync(bool resumed) {
 static const char *verdict_said = "none";
 
 /* The rival in the state's words (director_describe's; tests/scenarios
- * reads them): the layer's duel (none, waiting, on, fought), its rung, the
- * record, what his respect has opened, whether Chaud has called before,
- * and the last verdict. Reads alone. */
+ * reads them): the layer's duel (none, waiting, on, fought), its rung, its
+ * squad (each foe its family and version), the record, what his respect has
+ * opened, whether Chaud has called before, and the last verdict. Reads
+ * alone. */
 void duel_describe(FILE *f) {
 	fprintf(f, "duel %s\n", D.duel ? "on" : !duel_layer() ? "none" : duel_fought() ? "fought" : "waiting");
-	if (duel_layer()) fprintf(f, "rung %d\n", layer_objs_duel_rung);
+	if (duel_layer()) {
+		fprintf(f, "rung %d\nduelsquad", layer_objs_duel_rung);
+		for (int i = 0; i < D.duel_enc.nfoes; ++i) fprintf(f, " %d/%d", D.duel_enc.foes[i].family, D.duel_enc.foes[i].version);
+		fprintf(f, "\n");
+	}
 	if (D.duel && layer_objs_duel_rung == 1) fprintf(f, "duelhit %s\n", D.duel_hit ? "yes" : "no");
 	fprintf(f, "duelswon %d\nduelslost %d\nclearance %d\nchaud %s\nverdict %s\n", profile.duel_won, profile.duel_lost, rival_clearance(),
 		duel_called_before() ? "known" : "new", verdict_said);
@@ -108,7 +114,9 @@ static int duel_frames(int hp) {
  * in the air each time, on BN5's own timer (tools/xdiff.py powie_v1). */
 #define FAMILY_QUAKER 6   /* (the families are BN6's sprite categories less 0x0E) */
 #define FAMILY_POWIE 34   /* (BN5's AI 2, moved in as AI 34: docs/multirom/families.md) */
-static bool duel_race_fair(const Encounter *e) {
+static bool duel_race_fair(const Encounter *e, int rung) {
+	/* (the race without a hit: none whose traps he slides into, footing.h; a player's was lost to WuNote's bushes on ice) */
+	if (rung == 1 && footing_traps(e)) return false;
 	for (int i = 0; i < e->nfoes; ++i)
 		if (e->foes[i].kind == FOE_VIRUS && (e->foes[i].family == FAMILY_QUAKER || e->foes[i].family == FAMILY_POWIE)) return false;
 	return true;
@@ -156,7 +164,7 @@ void duel_roll(void) {
 	 * until it lands, so the clock times its hops, not the player; three of
 	 * a playtester's four duels were Quakers, "a Quaker lottery"; and two
 	 * of BN5's Powies made another's act 1 race "mostly luck", session 76) */
-	for (int tries = 0; layer_objs_duel_rung != 2 && tries < 8 && !duel_race_fair(&D.duel_enc); ++tries)
+	for (int tries = 0; layer_objs_duel_rung != 2 && tries < 8 && !duel_race_fair(&D.duel_enc, layer_objs_duel_rung); ++tries)
 		D.duel_enc = make_encounter(run.depth, run.biome, ENC_NORMAL);
 	layer_objs_duel_foes = 0;
 	for (int i = 0; i < D.duel_enc.nfoes; ++i)

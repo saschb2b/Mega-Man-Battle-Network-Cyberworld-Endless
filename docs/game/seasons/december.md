@@ -1,9 +1,9 @@
 ---
 type: Feature
 title: "December"
-description: "December, the first season: BN6's own snow over Central Town, one random battle in three on BN6's icy battlefields, BlizzardMan the likelier Darkloid, Dad's Holidays mail and his gift of the Holiday colours, and the town's people, the bystanders and Lan and MegaMan in the season's words."
+description: "December, the first season: BN6's own snow over Central Town, one group battle in three on BN6's icy battlefields, BlizzardMan the likelier Darkloid, Dad's Holidays mail and his gift of the Holiday colours, and the town's people, the bystanders and Lan and MegaMan in the season's words."
 tags: [game, seasons, town, looks, voice]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:34:23Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-25T18:52:00Z }
 sources:
   - id: owner
     resource: "The owner's brief in the project's session of 7 December 2026: \"let's get jolly\", lines from Dad, Lan and MegaMan"
@@ -69,22 +69,25 @@ with the street while the storm crosses both eyes at screen depth.
 
 ## Icy battlefields
 
-One random battle in three stands on one of nine of BN6's own
-battlefields with Ice panels (`group_snowed_in`, `src/core/group_pool.c`,
-called by `loot_random_battle` for the area's own battles, the groups'
-and the arc's alike, by its own draw, "SNOW", from the layer's seed and
-the battle's index). Only a battle of plain viruses is snowed in: none
-with another game's record, field objects, other sides or another place
-for MegaMan, and no Navi's. The fields:
+One group battle in three ([Encounter groups](../progression/encounter-groups.md),
+an act's arc among them) stands on one of nine of BN6's own battlefields
+with Ice panels (`group_snowed_in`, `src/core/group_pool.c`, by its own
+draw, "SNOW", from the layer's seed and the battle's index), unless a
+Mystery Data stands on its field. An area's own battles were meant to be
+snowed in too and never have been: every record names MegaMan's panel, and
+a battle that names one was left out from the first build on (seen 25
+December 2026, left as it is). The fields:
 - `0x3D`, `0x3E`, `0x3F`, `0x42`, `0x45`, `0x47`, `0x48` and `0x4C`;
 - `0xDF`, MegaMan's and the foes' back columns.
 
 Each was chosen for its ice spread evenly over both sides. Each is a
 field `group_field_fair` holds fair: the test autopilot won every fight
-on it ([encounter groups](../progression/encounter-groups.md)). The first of them
-on which every foe stands on a plain panel is taken; where none is, the
-battle keeps its field. The foes, every other field and every other
-roll stay as they were.
+on it. The first of them that suits the group as an area's field must is
+taken: every foe on a plain or cracked panel, MegaMan on a sound one, and
+no WuNote, whose bushes he would slide into
+([MegaMan's panel](../progression/encounter-groups.md#megamans-panel)).
+Where none does, the battle keeps its field. The foes, every other field
+and every other roll stay as they were.
 
 What BN6's ice does (bn6f, verified in its code):
 - **A Navi or virus on an Ice panel slides** on in the way it moved
@@ -96,11 +99,6 @@ What BN6's ice does (bn6f, verified in its code):
 BN6 has no bonus for Elec on ice: its one panel bonus is Fire on grass.
 The fields cost the run no HP that the fairness test sees, and give
 MegaMan's Aqua chips a second use.
-
-The fairness test was made for groups, which BN6's areas never
-authored. An area's own battle is snowed in on the same terms: its foes
-stand on plain panels, and the ice is even on both sides. Measured by an
-autopilot run in December ([Checks](#checks)).
 
 ## BlizzardMan, the guest
 

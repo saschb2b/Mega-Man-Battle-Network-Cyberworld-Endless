@@ -328,6 +328,9 @@ static void show(void) {
 	/* (a panel of a game whose ROM is not read now is fought as plain, the set keeping it) */
 	uint8_t panels[LAB_PANELS];
 	for (int i = 0; i < LAB_PANELS; ++i) panels[i] = lab_panel_offered(LS.set.panels[i]) ? LS.set.panels[i] : BN6_PANEL_PLAIN;
+	/* (and no hole under MegaMan where a Navi's own battle has him off column 2: BlastMan's, boss_field.h) */
+	int at = e.player ? e.player : 0x22, under = ((at >> 4) - 1) * LAB_COLS + (at & 15) - 1;
+	if (panels[under] == BN6_PANEL_HOLE) panels[under] = BN6_PANEL_PLAIN;
 	lab_battle_panels(panels);
 	/* (the background the set names, not one of its area's two by the dice: the stage stays as it is while the set
 	 * changes; one of a game whose ROM is not read now, BN6's of the area's place) */

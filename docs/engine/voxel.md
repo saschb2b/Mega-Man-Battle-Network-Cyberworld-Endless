@@ -3,7 +3,7 @@ type: Feature
 title: "Depth lighting: the world under a sun"
 description: "Options' Display's Depth lighting (off by default, `depth_lighting` in settings.ini; the code's `voxel_` files, its first name) lights the world as the game runs, on the net, in town, in battle and on ChargeMan's train, every pixel of the game's where BN6 puts it: soft shadows in each one's own shape, platforms whose sides fall away from the light, floors lit by what shines, the sky out of focus. How a frame is read, lifted over the layer's own floor and lit, what it costs, where it runs, what it leaves alone, what the first look got wrong, and what is still open."
 tags: [engine, display, options, voxel]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-25T03:05:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-25T08:21:00Z }
 sources:
   - id: reference-mod
     resource: "https://github.com/scottcandy34/DramaticShapeVoxelMod-latest"

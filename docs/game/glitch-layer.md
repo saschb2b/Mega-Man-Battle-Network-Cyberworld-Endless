@@ -3,7 +3,7 @@ type: Design
 title: "The Glitch layer"
 description: "A rare side layer behind a glitching exit pad: a normal layer of its area that comes apart the further MegaMan explores it, other areas' looks breaking through on the same floor, its data pulled from deeper in the Net, and a copy at its heart that glitches between guardians; designed with the game-design skill and the owner's calls of 4 November 2026."
 tags: [game, design, glitch]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T02:37:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-25T18:52:00Z }
 sources:
   - id: owner
     resource: "The owner's brief, given in the project's sessions on 4 November 2026"
@@ -370,6 +370,15 @@ as BN6 leaves any obstacle. Chosen over leaving everything (the bug: a
 form fighting on under the next) and over clearing every enemy object
 at the swap (a cleaner slate, but it ends objects BN6 never ties to the
 form and takes the seam away). Held by `tests/scenarios/battle_swap_leftovers.py`.
+
+**A form's own field** (25 December 2026). BN6 sets two metal cubes on
+BlastMan's field, the only shelter from his hot wind
+([His field](bosses/guardians.md#his-field)). The copy's forms change on
+one field, so with BlastMan among them the cubes stand from the battle's
+first frame, MegaMan and the first form at the places of his battle
+(`glitch_copy_fight`). The others fight on round them: each of BN6's
+sixteen other Navis was fought twice with the cubes and twice without, up
+to 16,000 frames under the autopilot, and hit MegaMan to the end.
 
 **What it pays** (the owner's call 3): a pick of one of its forms' Navi
 chips, a version above what the act's guardians are fought at (SP at

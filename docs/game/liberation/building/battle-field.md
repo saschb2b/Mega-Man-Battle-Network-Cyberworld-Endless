@@ -3,7 +3,7 @@ type: Feature
 title: "The battle's field, as BN5's"
 description: "A liberation battle's field as BN5's (`src/director/liberation_field.c`): the dark round the panel weighed into a level (`BN5_LIB_LEVEL`) that picks the column pattern, up to Surrounded, which BN6's engine keeps with no code moved."
 tags: [game, liberation, bn5]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T06:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-25T18:52:00Z }
 ---
 
 # The battle's field, as BN5's (25 October 2026)
@@ -51,7 +51,10 @@ set out on BN5's field for the level (`src/director/liberation_field.c`):
 its record's +6 (the Encounter's `sides`), MegaMan at column 3 where
 Surrounded, every other foe mirrored to the left-hand pair (BN5's records
 share them so), the foes in columns 5-6 where his side is four wide, the
-field's objects left out where they would stand on someone. The foes'
+field's objects left out where they would stand on someone. MegaMan moved
+so takes the nearest panel he can begin on, and only where there is none
+one that hurts or moves him
+([MegaMan's panel](../../progression/encounter-groups.md#megamans-panel)). The foes'
 strength still follows stage 1's bands of the unweighted dark.
 
 **What is not BN5's yet.** The "Surrounded!" line: BN6 dropped the opening

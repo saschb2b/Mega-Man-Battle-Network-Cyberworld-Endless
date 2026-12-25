@@ -3,7 +3,7 @@ type: Design
 title: "The shared dive"
 description: "The week's net dived together (being built since 15 November 2026): a portal in the Square, every diver on the seed seen live, crews of four formed by walking together, join-in battles, a queue of four at each guardian's door fought on one field and scaled by BN6's own versions, and the owner's calls on fairness."
 tags: [online, game]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T19:09:14Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-25T18:52:00Z }
 sources:
   - id: nfsu2
     resource: "https://nfsu2.xyz/"
@@ -1578,8 +1578,11 @@ stood.
 direction of 21 November and on his answer on the issue; his to turn
 over): on a party's field, a guardian's and a crew's alike, the partners
 stand beside the lead in his column, rows 1 and 3, a fourth behind him
-(column 1, row 2), then the rest (`party_field.c`'s `panels`), a hole of
-the battle's field passed over. **The lead keeps the middle row**, BN6's
+(column 1, row 2), then the rest (`party_field.c`'s `panels`). A panel of
+the battle's field that MegaMan would not begin on is passed over
+([MegaMan's panel](../game/progression/encounter-groups.md#megamans-panel);
+a hole alone until 25 December 2026) while another is free, and so is one
+an object stands on, BlastMan's metal cubes among them. **The lead keeps the middle row**, BN6's
 own place for him (column 2, row 2): chosen over the first partner in the
 middle (the order of seats on screen top to bottom) and over the lead on
 row 1. Every game of the field makes the same list, so the seats' hashes

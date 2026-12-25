@@ -53,8 +53,7 @@ void relay_round_fight(int rank, int *out_navi, int *out_ver) {
 	*out_navi = navi;
 	*out_ver = ver;
 	bool moved = guardian_moved(navi);
-	Encounter e = moved ? xguardian_encounter(navi, ver) : make_boss(run.depth, run.biome, navi);
-	if (!moved) e.foes[0].version = ver;
+	Encounter e = moved ? xguardian_encounter(navi, ver) : make_boss_at(run.depth, run.biome, navi, ver);
 	int own = moved ? xguardian_hp(navi, ver) : navi_hp(e.foes[0].family, e.foes[0].version);
 	int fought = pacing_clock_hp(moved ? b.hp[slot] : own, run.clock);
 	emu_battle_hp(own, fought);

@@ -309,6 +309,16 @@ too. The Japanese releases of all three games now fill the ROM slots.
 - **EraseMan's ghosts.** The Navi in a Glitch layer turns into another one
   mid-battle. When he stopped being EraseMan, the ghosts kept coming. They
   stop with him now.
+- **BlastMan's metal cubes.** His hot wind crosses the whole field, and in
+  BN6 you hide from it behind one of two metal cubes. We had left them out,
+  so there was nowhere to go. They're on his field now, and from EX on you
+  start right behind one. Thanks to Agergo100.
+- **Firm ground under MegaMan.** Some virus battles began with him over a
+  hole, on poison or on a conveyor belt. He starts on the panel beside it
+  now, like in BN6. Thanks to Agergo100.
+- **ProtoMan's race without a hit.** In the Undernet it could put a WuNote
+  on ice in front of you. One step, and you slid into its bushes and had
+  lost. That race never pairs the two now. Thanks to Agergo100.
 - **An S in the Graveyard.** The Graveyard mixed up the time and Busting
   LV of the battle you had just won there. Every win counted for Honor
   Roll's level 9, and an S never earned Top marks. Both are right now.

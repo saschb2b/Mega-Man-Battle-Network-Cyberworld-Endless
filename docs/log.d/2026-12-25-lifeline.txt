@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-6
-at: 2026-12-25T04:50:00Z
-* **Update**: code/tools.md (0.30.0's cut and its takes, the words in the logo's letters, the house band in stems beside the orchestra, its piece and two sketches), engine/voxel.md, devtools/headless-shot.md, code/gfx-and-audio.md and code/tests.md (a film's take: who stood under the HUD whole, `voxel_bare.c`).
