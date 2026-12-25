@@ -164,6 +164,7 @@ enum CampLan {
 	LAN_AT_PC,    /* before his PC, the PET in both hands */
 	LAN_AT_WINDOW,  /* his back to us */
 	LAN_LOOKS_ROUND, /* ... and from there to his PET, on the headboard */
+	LAN_DOZES,    /* ... and asleep there, on his feet */
 	LAN_TO_BED    /* into it, from where he stands */
 };
 enum { LAN_JUMP = 26, LAN_PUT = 12 };   /* the frames of it, and until the game's own is there */

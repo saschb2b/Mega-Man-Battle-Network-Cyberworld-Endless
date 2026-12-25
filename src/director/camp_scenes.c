@@ -368,7 +368,8 @@ static const CampBeat first_home[] = {
 	{ CB_END },
 };
 
-/* ... and the one who isn't waiting for him: dark, but for the window */
+/* ... and the one who isn't waiting for him: dark, but for the window, and
+ * asleep on his feet before he'd leave it */
 #define AT_THE_WINDOW \
 	{ CB_HOME }, \
 	{ CB_PAN, BY_WINDOW_X, BY_WINDOW_Y, 0 }, \
@@ -376,22 +377,26 @@ static const CampBeat first_home[] = {
 	{ CB_SONG, CAMP_HUSH }, \
 	{ CB_LIGHT, 70 }, \
 	{ CB_WAIT, 110 }, \
+	{ CB_SAY, SAY_HOME_YET }, \
+	{ CB_WAIT, 40 }, \
 	{ CB_RING, PET_ON }, \
-	{ CB_WAIT, 30 }, \
-	{ CB_SAY, SAY_TO_BED }, \
+	{ CB_WAIT, 40 }, \
+	{ CB_SAY, SAY_NOT_YET }, \
 	{ CB_WAIT, 16 }, \
 	{ CB_LAN, LAN_LOOKS_ROUND }, \
 	{ CB_WAIT, 12 }, \
 	{ CB_SAY, SAY_NOT_WAITING }, \
-	{ CB_WAIT, 40 }, \
-	{ CB_SAY, SAY_AT_THE_WINDOW }, \
 	{ CB_WAIT, 30 }, \
 	{ CB_LAN, LAN_AT_WINDOW }, \
 	{ CB_WAIT, 60 }, \
-	{ CB_SAY, SAY_NICE_WINDOW }, \
-	{ CB_WAIT, 40 }, \
+	{ CB_SAY, SAY_NOT_TIRED }, \
+	{ CB_WAIT, 70 }, \
+	{ CB_LAN, LAN_DOZES }, \
+	{ CB_WAIT, 170 }, \
+	{ CB_SAY, SAY_GOOD_NIGHT }, \
+	{ CB_WAIT, 30 }, \
 	{ CB_RING, PET_DARK }, \
-	{ CB_WAIT, 100 }, \
+	{ CB_WAIT, 130 }, \
 	{ CB_DARK, 70 }
 
 /* The evening: he is sent home, and stays; and stands before it */
