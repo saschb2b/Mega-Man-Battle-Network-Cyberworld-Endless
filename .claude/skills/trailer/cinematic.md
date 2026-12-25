@@ -87,10 +87,14 @@ it stands. Say it aloud after "Cyberworld Endless:".
   and battles for the camera: soft shadows and glow at the screen's scale.
   Story scenes and menus stay plain. Say in the report that players find it
   off.
-- A lit take, looked at large, finds what play does not. 0.30.0's showed
-  the PET's icon and the areas' gauges standing in the world as if they were
-  people, with a shadow each. Such a find is mended in the game, never
-  painted over in the cut.
+- A lit take, looked at large, finds what play does not. Look where the
+  hidden HUD would be, along the frame's four edges and under everybody's
+  feet. 0.30.0's showed the PET's icon and the areas' gauges standing in the
+  world as if they were people, a Navi without a head behind the HP box,
+  others cut off at a layer's edge, and warp pads on end. Such a find is
+  mended in the game, never painted over in the cut. Then film the takes
+  again: the same steps give the same frames, and `scripts/sheets.py
+  retaken VERSION OLD` shows whatever else the change has moved.
 - A cut goes from dark to bright or from wide to near, never between two
   pictures of the same kind.
 - The still is what most people see of it: the README, the notes and the
@@ -108,7 +112,8 @@ it stands. Say it aloud after "Cyberworld Endless:".
 - No box may be caught empty, opening on the next speaker, or half typed
   at its cut. The game clears a box a few frames before the next one, so
   this shows only in a shot's last frame: lay every cut's two frames side
-  by side. 0.30.0's second cut still had three such boxes.
+  by side (`scripts/sheets.py joins VERSION`). 0.30.0's second cut still had
+  three such boxes.
 - Labels: one to three words, no verb where a noun does, no full stop, no
   number. A label names what the picture shows, never what it is worth. It
   stands in the lower left, 40 pixels high at 1080, on a thread of light
@@ -170,7 +175,9 @@ The owner's five in `SKILL.md`, and these:
    the wide shots carry the promise.
 3. **Film** (`vX_Y_Z_footage.py`): `python3 tools/trailer.py VERSION
    --footage`, two games at once. `--film on` hides the HUD and prompts,
-   `--film hud` keeps what an area's game is played with.
+   `--film hud` keeps what an area's game is played with. Look at every
+   take large before the next step. A fault of the game's that is found in
+   the finished cut costs another filming and another render.
 4. **Lay the list** (`vX_Y_Z_shots.py`): every shot with its take, its first
    frame and its length on the beat. The list is the cut. Change it, and
    picture and music follow.
@@ -183,8 +190,7 @@ The owner's five in `SKILL.md`, and these:
    A tune under its own accompaniment, a part nobody can hear and a second
    big hit show there.
 7. **Draw** some frames, then all of it (`python3 tools/trailer.py VERSION
-   --keep`), and look at sheets of every sixth frame, then at every cut's
-   last and first frame side by side.
+   --keep`), and look at sheets of every sixth frame, then at its joins.
 8. **Send** the owner `review.mp4` (1080p, 60 frames a second), the
    sketches and the names. `docs/clips/trailer.*` stays what it was until
    they have said yes (`SKILL.md`, 6).
