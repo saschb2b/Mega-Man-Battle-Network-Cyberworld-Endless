@@ -3,7 +3,7 @@ type: Process
 title: "YouTube"
 description: "The trailers on YouTube: the channel (@Saschb2b), a video per trailer in one playlist, the 4K masters `tools/trailer_youtube.py` makes, the thumbnails `tools/trailer_thumbnail.py` draws, the narrator, what each video's fields hold, how an upload goes, and each release's step."
 tags: [project, youtube, trailers]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T23:22:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-25T22:35:10Z }
 ---
 
 # YouTube
