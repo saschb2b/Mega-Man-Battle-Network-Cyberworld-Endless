@@ -3,7 +3,7 @@ type: Feature
 title: "Guardians"
 description: "Guardian Navis' bodies and indexes (`guardian_body`): Gregar's sprites and mugshots, Falzar's Navis in battle sprites with `portrait.c` faces, BN5's copied in, navi indexes 1-29, how an act's HP band picks the guardian, and the field BN6 gives him, BlastMan's metal cubes on it."
 tags: [game, bosses]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-21T17:20:33Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-25T18:52:00Z }
 ---
 
 # Guardians
