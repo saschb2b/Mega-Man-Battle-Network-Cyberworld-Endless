@@ -44,7 +44,8 @@ the series:
 - **The picture**: a region of one whole frame of the trailer's footage,
   filling the thumbnail at a whole scale (240, 160 or 120 game pixels
   wide: 5.33x, 8x, 10.67x of nearest-neighbour pixels, drawn at 3840 and
-  shown at 1280). Its subject sits in the right two thirds.
+  shown at 1280; a lit take of a cinematic cut has six pixels a pixel already
+  and is scaled smoothly). Its subject sits in the right two thirds.
 - **A navy scrim** from the left and from below, under the words.
 - **The PET's cyan frame** round the edge: the series' mark at any size.
 - **Top left**: the logo, under it the version on BN's plate in gold and,
@@ -69,7 +70,7 @@ three crops of one idea:
 
 ```python
 THUMBNAILS = [
-    {'hero': ('cold-a', 80),         # scene, sample (or ('still', NAME), a docs/screenshots picture)
+    {'hero': ('cold-a', 80),         # scene, sample; a take, its frame (or ('still', NAME), a docs/screenshots picture)
      'region': (80, 40, 160),        # x, y, width in game pixels; 16:9
      'words': ('CLOUD', 'SAVES!'),   # two lines, four words in all, nine letters a line at most
      'lit': 1,                       # the gold line

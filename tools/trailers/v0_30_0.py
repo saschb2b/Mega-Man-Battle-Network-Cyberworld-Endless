@@ -6,7 +6,7 @@ friends, and the rest in a breath.
 The shots are in v0_30_0_shots.py, their footage in v0_30_0_footage.py, the
 music laid on them in v0_30_0_music.py. What is drawn here is what the game
 does not show: the lockup at the beginning, the name in the dark at the end,
-and the end card. Rendered at 1080p and 60 a second."""
+the maker's note and the end card. Rendered at 1080p and 60 a second."""
 from functools import lru_cache
 from pathlib import Path
 
@@ -31,6 +31,12 @@ SITE = 'saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless'
 NOTE = 'An unofficial fan project, not affiliated with Capcom.'
 THANKS = ('A coffee helps me pay for the', "Net Square's server and the tools", 'I use for each update.')      # (the homepage's words)
 COFFEE = trailer_youtube.COFFEE.removeprefix('https://')
+YOUTUBE_HOOK = f'{TITLE}: the Endless Net Gets a Story'
+THUMBNAILS = [
+    dict(hero=('roll', 200), region=(80, 34, 160), words=('WHO KEEPS', 'CALLING?'), lit=1),
+    dict(hero=('hammer', 132), region=(74, 34, 160), words=('FRIENDS', 'JOIN IN!'), lit=1, side='right'),
+    dict(hero=('train', 104), region=(0, 14, 240), words=('RIDE THE', 'TRAIN!'), lit=1, side='right'),
+]
 LIGHTS = (0.26, 0.42, 0.58)            # the Net under the logo's three parts; under the whole name it is as bright as it is
 
 
