@@ -3,7 +3,7 @@ title: ストーリー
 summary: Cyberworld Endlessのストーリーは、ダイブの前後に入る短い場面で語られます。舞台はおもに科学省。祐一朗と夜勤のスタッフが、コピーされたネットを見守っています。
 categories: Gameplay, Home
 sources: docs/GUIDE.md, docs/game/base-camp.md, docs/game/dream-land.md, docs/world/home/mom.md, docs/game/progression/structure.md, src/director/camp_story.c, src/director/camp_scenes.c, src/director/camp_unknown.c, src/director/camp_drawing.c, src/director/camp_kitchen.c, src/director/dream_land.c, src/director/boss_caller.c, src/director/layer_story.c, src/map/sci_lab.c
-redirects: Opening, Dr._Hikari
+redirects: Opening, Dr._Hikari, Dream_Land
 image: shots/story-lab.png
 caption: 午前4時12分の科学省
 infobox:
@@ -83,4 +83,4 @@ Cyberworld Endlessの**ストーリー**は、ダイブの前、あいだ、あ�
 
 ## 歴史
 
-- {{v|0.30.0}}：科学省での始まり、短いネットの終わり、ランのあとの夜の場面。
+- {{v|0.30.0}}：科学省での始まり、短いネットの終わり、ランのあとの夜の場面、ドリームランド。
