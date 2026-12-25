@@ -54,4 +54,4 @@ HOME's Exit Game ends the game at once, so a run goes on from its last checkpoin
 ## History
 
 - {{v|0.22.0}}: the first PSP build.
-- {{v|0.30.0}}: all three games fit its memory, a new area takes about 12 seconds, and CONTINUE no longer closes the game.
+- {{v|0.30.0}}: all three games fit its memory, a new area takes about 12 seconds, CONTINUE no longer closes the game, and prompts say Start and Select instead of Options and Share.

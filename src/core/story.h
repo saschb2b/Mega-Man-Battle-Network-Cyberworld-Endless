@@ -33,7 +33,10 @@ enum CampScene {
 	CAMP_DREW,         /* at that dive's end: it draws the night it began, and Lan has come up to see it */
 	CAMP_BREAKFAST,    /* a run begins: that night once more, and this time Dr. Hikari goes home */
 	CAMP_SHH,          /* and at a dive's end, the last of them: it's asleep */
-	CAMP_SCENES
+	CAMP_SCENES,
+	/* and two the profile keeps nothing of (docs/game/dream-land.md): */
+	CAMP_NAP = CAMP_SCENES,   /* Lan lies down in the middle of the day, */
+	CAMP_DREAMS               /* ... and where he is then, until he wakes */
 };
 bool story_told(int scene);
 
@@ -67,6 +70,7 @@ enum CampNote {
 	NOTE_SLEEVE,    /* ... and for one scene the lab's display was clean (camp_story.c); */
 	NOTE_NOT_THAT,  /* the other MegaMan would rather they walked around it, */
 	NOTE_SOMEWHERE, /* ... and Chaud has asked who is in there (layer_story.c) */
+	NOTE_TOLD_BY,   /* Lan has it from MegaMan whose light he dreams by (dream_words.h) */
 	NOTE_CLOSER = 28   /* two bits, a number: the acts it has come up since it stopped */
 };
 bool story_noted(int note);
@@ -74,9 +78,11 @@ bool story_noted(int note);
 /* The layer it stands on in this run, an act's last: the third act's, in the
  * short net the second's, and for whoever did not get there, or not past it,
  * an act higher on every dive since, up to the first's. As many acts as
- * that; and one more, for the dives after this one. */
+ * that; and one more, for the dives after this one. And where it stood as
+ * they were first told of it. */
 #define STORY_ACTS_CLOSER 2
 int story_stands_on(void);
+int story_stood_on(void);
 int story_closer(void);
 void story_comes_closer(void);
 

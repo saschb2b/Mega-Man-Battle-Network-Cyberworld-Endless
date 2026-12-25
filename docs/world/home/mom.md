@@ -3,7 +3,7 @@ type: Feature
 title: "12. Lan's mother"
 description: "Lan's mother in his house (`src/world/mom.c`, `src/director/home_mom.c`): her chores at each hour of the run's day, how she and Lan keep out of each other's way, what she says asked and unasked, the night his father is home for dinner, with a fifth plate and later a sixth, the one morning he has made breakfast, and her husband's keynote, which she was at."
 tags: [world, home, voice, town]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T01:45:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T22:45:00Z }
 sources:
   - id: owner
     resource: "The owner's words in the project's session of 23 December 2026: \"she should probably also develop a behavior. maybe in the house. doing mom stuff. feeling like a living character\", and \"at least that she isn't clueless\" on the keynote"
@@ -79,8 +79,9 @@ eat?"), the last run, or her husband's speech, and before any of them what
 [the base camp's story](../../game/base-camp.md#what-is-heard-at-home) let
 her hear: Lan shouted out of bed, a call in the evening, a dinner nobody
 came to. After all of them comes one small thing she wonders about: a letter
-that went to their old house, or the plant Lan waters every hour because she
-never said when to stop. Three times, once each, it's about [what they can't put a
+that went to their old house, the plant Lan waters every hour because she
+never said when to stop, or that he was up at six and could [take a
+nap](../../game/dream-land.md). Three times, once each, it's about [what they can't put a
 name to](../../game/unknown.md#whats-said-in-between) at the lab, and she has an
 answer each time. With the third a letter comes to the right house, and none goes to
 the old one after it. Each chore has two lines,
@@ -160,7 +161,7 @@ moment and starts the talk. So her lines can name what she is doing now.
 What a visit has said (`V`) goes with the act, so Lan back from a [trip to
 an older area](going-back.md) does not hear it all again. The profile keeps
 a bit for each thing said once (`Profile.mom`): told of the keynote, dined with him,
-the fifth plate and the sixth, and three about what nobody has a name for.
+the fifth plate and the sixth, three about what nobody has a name for, and the nap.
 
 The state says `mom fridge busy at 72 -62`, `momasked`, `dad home` and
 `tv keynote` ([Scenarios](../../devtools/scenarios.md)). A new chore needs

@@ -102,6 +102,9 @@ static const char *const calls[] = {
 static const char mirror_line[] = "@O Your father practiced a speech all week.|@O In front of the bathroom mirror.|@L Was it any good?|@O The mirror liked it.";
 static const char front_row[] = "@O Did you watch your father's video?|@L Um... Almost!|@O I'm in the front row,Lan.";
 
+/* Dream Land: once, whether he has tried his bed yet or not */
+const char mom_nap[] = "@O You were up at six,Lan. Take a nap.|@L MOM! I'm in SIXTH GRADE!|@O You still talk in your sleep.|@L What did I say!?|@O \"Five more minutes.\"";
+
 /* Small things she wonders about (docs/game/unknown-caller.md, For whoever talks to people) */
 static const char letters_line[] = "@O Another letter went to our old house.|@L Who still writes there?|@O Your father.";
 static const char watered_line[] = "@O Lan? Did you water my plant?|@L Yeah! Every hour!|@O ...Every hour.|@L You never said when to stop!";
@@ -131,7 +134,7 @@ const char *mom_mind(const MomKnows *m, int k) {
 	const char *mind[6];
 	int n = 0;
 	if (m->call > TOWN_CALL_NONE && m->call < (int)(sizeof calls / sizeof *calls) && calls[m->call]) mind[n++] = calls[m->call];
-	if (m->copies || m->rang || m->letter) mind[n++] = m->copies ? mom_copies : m->rang ? mom_rang : mom_letter;
+	if (m->copies || m->rang || m->letter || m->nap) mind[n++] = m->copies ? mom_copies : m->rang ? mom_rang : m->letter ? mom_letter : mom_nap;
 	if (dive_words(m)) mind[n++] = dive_words(m);
 	if (!m->seen && m->hour != MOM_NIGHT) mind[n++] = m->mailed ? front_row : mirror_line;
 	else if (m->recorded) mind[n++] = kitchen_line;

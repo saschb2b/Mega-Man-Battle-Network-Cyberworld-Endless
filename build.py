@@ -3565,10 +3565,12 @@ WIKI_SHOTS = [
             'wait 520; mash A 300; wait 270; place -144 84 3; wait 10; ' + 'press A; wait 140; ' * 3 + 'shot'),
     n24_run(['archive-gift'], '--scene emu --seed 3 --dev quiet,archive=30',
             'wait 300; ' + 'press A; wait 20; ' * 12 + 'wait 120; ' + 'press A; wait 30; ' * 5 + 'wait 60; press DOWN; wait 20; shot'),
-    # (the story's opening and the night before the Nest, rehearsed at a reader's pace; and Lan's friends: the NetCafe
+    # (the story's opening and the night before the Nest, rehearsed at a reader's pace, and Dream Land with the first
+    # run's six scenes in it, on the third; and Lan's friends: the NetCafe
     # with three of them in it, and Roll's night phone on layer 1, as netcafe.py and duty_roll.py reach them)
     n24_run(['story-lab'], '--scene town --seed 2 --dev story=1', 'wait 60; ' + 'press A; wait 96; ' * 4 + 'wait 60; shot'),
     n24_run(['story-count'], '--scene town --seed 2 --setup short --run-depth 10 --dev story=4', 'wait 60; ' + 'press A; wait 96; ' * 10 + 'wait 35; shot'),
+    n24_run(['story-dream'], '--scene town --seed 2 --dev story=27,storytold=126', 'wait 420; press RIGHT; wait 60; press RIGHT; wait 130; shot'),
     n24_run(['netcafe'], '--scene home --run-depth 7 --seed 3 --dev friends=3',
             'wait 300; mash A 900; wait 60; place 144 48 1; wait 10; hold UP+RIGHT 64; hold DOWN+RIGHT 32; hold UP+RIGHT 52; wait 260; '
             'hold UP+RIGHT 40; wait 60; hold UP+RIGHT 60; wait 60; shot'),
@@ -3582,7 +3584,7 @@ WIKI_SHOTS = [
             'wait 590; mash A 600; wait 60; place 176 118 3; wait 30; press A; wait 175; press L; wait 30; press A; wait 12; press A; wait 60; shot; wait 2'),
 ]
 SCREENSHOTS += WIKI_SHOTS
-WHOLE_ROMS_A += ('story-lab', 'story-count', 'netcafe', 'friend-roll')
+WHOLE_ROMS_A += ('story-lab', 'story-count', 'story-dream', 'netcafe', 'friend-roll')
 
 
 # 0.24.2's notes (a hotfix): a guardian's arena on BN5's area 5 at layer 18 (seed 4, issue #932: it had none), AsterLand's
@@ -3906,7 +3908,7 @@ README_GIFS.update({name: (None, 15) for name in (
     'den-partner-29')})
 # 0.30.0's come from its takes and the PRs' GIFs, cut by v0_30_0_pictures.py.
 README_GIFS.update({f'{name}-30': (None, 15) for name in (
-    'began', 'jack-in', 'roll', 'glide', 'mick', 'tab', 'gutsman', 'areas', 'train', 'capsule', 'song', 'keynote',
+    'began', 'jack-in', 'dream', 'roll', 'glide', 'mick', 'tab', 'gutsman', 'areas', 'train', 'capsule', 'song', 'keynote',
     'partner', 'exit-pad', 'corner')})
 
 # 0.28.0's notes, the net's scenery (the pairs against 0.27.0 are tools/before_after.py's *-28): Robot Control's

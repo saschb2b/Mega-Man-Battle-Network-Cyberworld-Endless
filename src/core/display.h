@@ -59,7 +59,7 @@ float display_voxel_depth(void);
  * lighting at the screen's own scale however long a frame takes ... */
 bool display_film(void);
 /* ... and, but for `hud`, bare: the world with none of the HUD over it, a
- * story scene without START's prompt */
+ * story scene without START's prompt, a dream without its name under it */
 bool display_film_bare(void);
 /* The 3DS's 3D depth (docs/engine/stereo.md): the same line of Options'
  * Display, settings.ini's depth_3d, on as it comes (the

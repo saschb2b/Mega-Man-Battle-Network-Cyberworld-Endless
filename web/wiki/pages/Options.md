@@ -108,6 +108,7 @@ Settings stay on each device: a save file carries none of them.
 - {{v|0.25.0}}: Run, for running on the field with no button held.
 - {{v|0.26.0}}: A’s reach can be set to BN6 or Wide.
 - {{v|0.27.0}}: Real-Op HUD, plus Saves and ROMs on the title’s Game page.
+- {{v|0.30.0}}: BN5 music, once a GBA version of BN5 is there.
 
 ## Gallery
 

@@ -19,6 +19,9 @@ too. The Japanese releases of all three games now fill the ROM slots.
 - **The Short Net's end.** It closes with a scene now, your results in the
   middle of it, and you'll see why there's an Endless Net under it. It
   plays after every Short Net you win, so you haven't missed it.
+- **Dream Land.** Lan can take a nap now. Press A at his bed and he dreams
+  the scenes you've seen so far, one Mettaur a dream. Watch any of them
+  again, as often as you like. It takes no time.
 - **The other MegaMan.** He remembers you now. He waits on the layer your
   last Endless Net run was lost on, and what you do there counts. Dad will
   tell you where to look. The story goes on from there, an evening a run,
@@ -232,6 +235,9 @@ too. The Japanese releases of all three games now fill the ROM slots.
   stuck goes on again. The DarkMegaMan who takes a guardian's place always
   had 800 HP on a PSP and has the right HP now. The game also sees your
   buttons a frame sooner.
+- **START is START on a PSP.** The prompts there told you to press Options.
+  A PSP has no such button, and neither has a Vita or a PS3's controller.
+  They say Start and Select now, and L and R on a PSP and a Vita.
 - **No more little hitches while you explore.** The next layer was built
   the moment you stepped on the exit pad, so the picture and the music
   stood still before MegaMan even jacked out. He jacks out first now, the

@@ -22,11 +22,12 @@ typedef struct {
 	bool copies, rang;       /* and of what calls down there (docs/game/unknown-caller.md): they have seen all it copied; it has rung at the lab, and it rang her, too; each till she has said so */
 	bool six;                /* it has a name and a home, and she has not laid its plate yet */
 	bool letter, moved;      /* ... and it has drawn them the house they lived in: one of those came to this one, till she has said so; and Dad has the address */
+	bool nap;                /* he has something to dream of (docs/game/dream-land.md), till she has told him to lie down */
 } MomKnows;
 
 /* What is on her mind at this visit, the `k`th from 0; NULL past the last. */
 const char *mom_mind(const MomKnows *m, int k);
-extern const char mom_copies[], mom_rang[], mom_letter[];   /* (three of them, said once each) */
+extern const char mom_copies[], mom_rang[], mom_letter[], mom_nap[];   /* (four of them, said once each) */
 /* Of what she is at, or, walking, of anything; asked the `nth` time from 0. */
 const char *mom_chore_words(const MomKnows *m, MomChore chore, int nth);
 const char *mom_walking_words(int nth);

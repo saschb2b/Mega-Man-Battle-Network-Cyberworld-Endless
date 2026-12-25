@@ -11,6 +11,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path[:0] = [p for p in (ROOT, os.path.join(ROOT, 'tools'), os.path.join(ROOT, 'tests', 'scenarios')) if p not in sys.path]
 import capsule  # noqa: E402
+import dream_land  # noqa: E402
 import duty_roll  # noqa: E402
 import keynote  # noqa: E402
 import layer_blackout  # noqa: E402
@@ -37,11 +38,6 @@ def walk(area, seed, first, frames):
                 steps=[('do', f'wait {first}')], film=f'wait {frames}')
 
 
-def called(chip, foe, film):
-    """A Virus Pet called in a fight, from the press that calls it."""
-    return dict(lit=True, start=viruses.START, steps=viruses.called(chip, foe)[:-1], film=film)
-
-
 TAKES = {
     # ---- the story ----
     'night': dict(start=OPENING, film='wait 492; press A; wait 74; press A; wait 98; press A; wait 398; press A; wait 420'),
@@ -58,9 +54,7 @@ TAKES = {
     'light': dict(lit=True, start=dark.TOLD, steps=dark.ARRIVE + [('do', 'by exit'), ('repeat', 'wait 1', 'leaving!=no', 30)], film='wait 70'),
     # ---- the Net, wide ----
     'galaxy': walk('x22', 5, 640, 260),
-    'stars': walk('x22', 11, 500, 220),
     'nebula': walk('x3', 6, 430, 280),
-    'graves': walk('4', 3, 440, 180),
     # ---- the friends ----
     'bus': dict(lit=True, start='room --run-depth 7 --dev friends=1', steps=netcafe.WALK[:7], film='wait 160'),
     'cafe': dict(lit=True, start=netcafe.HOME, steps=netcafe.ENTER,
@@ -77,8 +71,8 @@ TAKES = {
     'lamp': dict(lit=True, hud=True, start=layer_blackout.sky(depth=5), steps=layer_blackout.DARK, film='wait 40; by battery1; hold AHEAD 40; wait 60'),
     'spirits': dict(lit=True, hud=True, start=layer_spirits.haunt(), steps=layer_spirits.ARRIVE + layer_spirits.SEEN + [
         ('do', 'by strike1; wait 30; press A'), ('until', 'aim=knife', 200)], film='wait 10; press DOWN; wait 10; press A; wait 80'),
-    'starfish': called(852, f'{viruses.SNIPER}@52', 'press A; wait 20; press A; wait 140'),
-    'swordy': called(788, f'{viruses.SNIPER}@61', 'press A; wait 20; press A; wait 90'),
+    'starfish': dict(lit=True, start=viruses.START, steps=viruses.called(852, f'{viruses.SNIPER}@52')[:-1],      # (from the press that calls it)
+                     film='press A; wait 20; press A; wait 140'),
     'cartridges': dict(roms='empty', start='HOME={dir} --scene launcher', steps=[('do', 'wait 20')],
                        film='wait 10; drop {jp}/bn6.gba; wait 100'),        # (the game finds the other two beside it)
     'capsule': dict(lit=True, hud=True, start=capsule.LAYER, files=capsule.left_on('0 13'), steps=[('do', capsule.ARRIVE + '; wait 200')],
@@ -86,6 +80,7 @@ TAKES = {
     'keynote': dict(start=keynote.LAYER, steps=[
         ('do', 'wait 150; mash A 300; wait 20'), ('repeat', 'mash A 60; wait 30', 'chat=closed'), ('until', 'screen=map', 600),
         ('do', 'keynote start')], film='wait 480; mash A 300'),
+    'dream': dict(start=dream_land.FIRST_RUN, steps=[('do', 'wait 206')], film='wait 110'),
 }
 
 

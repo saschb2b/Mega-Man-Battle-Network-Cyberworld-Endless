@@ -62,6 +62,7 @@
 #include "test_keynote.h"
 #include "test_mom.h"
 #include "test_other.h"
+#include "test_dream.h"
 #include "test_duty_tab.h"
 #include "test_programs.h"
 #include "test_cartridge.h"
@@ -2722,7 +2723,7 @@ static void test_camp_words(void) {
 			char what[40];
 			snprintf(what, sizeof what, "the base camp's line %d", i);
 			const char *s = camp_line(i);
-			CHECK(s || (i >= SAY_CAME_OFF && !camp_story_clean()), "%s is left out", what);
+			CHECK(s || i == SAY_TOLD_BY || (i >= SAY_CAME_OFF && !camp_story_clean()), "%s is left out", what);
 			if (!s) continue;
 			CHECK(strcmp(s, "...") && s[0] == '@', "%s: no words, or nobody to say them", what);
 			check_breath(what, s);
@@ -4920,6 +4921,24 @@ static void test_padmap(void) {
 	CHECK(!strcmp(padmap_label(PAD_STYLE_PLAYSTATION, PAD_A), "Cross") && !strcmp(padmap_label(PAD_STYLE_NINTENDO, PAD_LEFTTRIGGER), "ZL") &&
 		!strcmp(padmap_label(PAD_STYLE_XBOX, PAD_LEFTSHOULDER), "LB") && !strcmp(padmap_label(PAD_STYLE_GENERIC, PAD_BACK), "Select") &&
 		!strcmp(padmap_label(PAD_STYLE_NINTENDO, PAD_AXIS(0, false)), "L stick left") && !strcmp(padmap_label(PAD_STYLE_XBOX, PAD_INPUTS), "?"), "a button's words are wrong");
+	/* (a PSP has no Options, nor a PS3's pad: START's prompts said so there) */
+	static const struct { int style; const char *start, *select, *left; } ages[] = {
+		{ PAD_STYLE_PLAYSTATION, "Options", "Share", "L1" }, { PAD_STYLE_PS3, "Start", "Select", "L1" },
+		{ PAD_STYLE_PS5, "Options", "Create", "L1" }, { PAD_STYLE_PSP, "Start", "Select", "L" },
+	};
+	for (size_t i = 0; i < sizeof ages / sizeof *ages; ++i)
+		CHECK(!strcmp(padmap_label(ages[i].style, PAD_START), ages[i].start) && !strcmp(padmap_label(ages[i].style, PAD_BACK), ages[i].select) &&
+			!strcmp(padmap_label(ages[i].style, PAD_LEFTSHOULDER), ages[i].left) && !strcmp(padmap_label(ages[i].style, PAD_A), "Cross") &&
+			padmap_marks(ages[i].style) == PAD_STYLE_PLAYSTATION, "a PlayStation's buttons, style %d: %s, %s, %s", ages[i].style,
+			padmap_label(ages[i].style, PAD_START), padmap_label(ages[i].style, PAD_BACK), padmap_label(ages[i].style, PAD_LEFTSHOULDER));
+	CHECK(padmap_marks(PAD_STYLE_NINTENDO) == PAD_STYLE_NINTENDO && padmap_marks(-1) == -1 && !strcmp(padmap_label(PAD_STYLES, PAD_A), "?"), "another pad has a PlayStation's marks");
+	/* (a style past the last name once ended the game as it opened the pad) */
+	for (int style = 0; style < PAD_STYLES; ++style) {
+		CHECK(padmap_style_name(style)[0] == 'a', "style %d has no name for the log", style);
+		/* (a trigger goes one way: its other has no word) */
+		for (int in = 0; in < PAD_INPUTS; ++in)
+			CHECK(!strcmp(padmap_label(style, in), "?") == (in == PAD_AXIS(4, false) || in == PAD_AXIS(5, false)), "style %d: input %d is called %s", style, in, padmap_label(style, in));
+	}
 	/* Android's Joy-Cons: a mapping each, alone or as a pair, of SDL's names */
 	char bad[64];
 	for (int pair = 0; pair < 2; ++pair)
@@ -11093,6 +11112,7 @@ int main(int argc, char **argv) {
 	failures += test_keynote(check_talk);
 	failures += test_mom(check_talk);
 	failures += test_other(check_breath);
+	failures += test_dream(check_breath);
 	failures += test_transfer_code();
 	failures += test_rom_file();
 	failures += test_rom_spare();

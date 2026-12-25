@@ -5,18 +5,15 @@
  * a dive of the week's, nor a typed seed's, which anyone may be racing. */
 #include "camp.h"
 
-#include "camp_drawing.h"
-#include "camp_room.h"
+#include "camp_dreamt.h"
 #include "camp_stage.h"
 #include "director.h"
-#include "director_echo.h"
 #include "director_home.h"
 #include "duty.h"
 #include "flags.h"
 #include "friends.h"
 #include "game.h"
 #include "layer_objs.h"
-#include "low_note.h"
 #include "meta.h"
 #include "other_mega.h"
 #include "run.h"
@@ -52,6 +49,7 @@ static bool knows_him(void) { return told(CAMP_ENDING) || met_him(); }
 void camp_scene_begun(int scene) {
 	/* (at home that flag is AsterLand's: aster_land.c sets it anew) */
 	flag_clear(LAYER_VOICE_FACE_FLAG);
+	if (camp_dreamt()) return;
 	/* (a profile that has dived already looks back on the night it began, one
 	 * that knows what comes after it on the night it did not end) */
 	camp.past = scene == CAMP_OPENING ? profile.seen_intro : scene == CAMP_ENDING && (told(CAMP_ENDING) || met_him());
@@ -64,7 +62,7 @@ static bool clean(int scene) {
 	bool friends = scene >= CAMP_FOR_FRIEND && scene < CAMP_FOR_FRIEND + FRIEND_COUNT;
 	return friends && told(CAMP_DUST) && story_noted(NOTE_US) && !story_noted(NOTE_SLEEVE);
 }
-bool camp_story_clean(void) { return clean(camp.scene); }
+bool camp_story_clean(void) { return !camp_dreamt() && clean(camp.scene); }
 
 void camp_scene_told(int scene, int count) {
 	if (rehearsed()) return;
@@ -82,11 +80,11 @@ void camp_scene_told(int scene, int count) {
 	profile_save();
 }
 
-int camp_count_before(void) { return rehearsed() ? 0 : profile.story_count; }
+int camp_count_before(void) { return camp_dreamt() ? camp_count_dreamt() : rehearsed() ? 0 : profile.story_count; }
 
 /* (a deletion hands it what MegaMan had on him: always more than the last
  * scene left, never as much as the next one finds) */
-int camp_count_fallen(void) { return told(CAMP_LAST_NIGHT) ? 98 : told(CAMP_LATE) ? 78 : told(CAMP_FIRST_HOME) ? 31 : 4; }
+int camp_count_fallen(void) { return camp_knew(CAMP_LAST_NIGHT) ? 98 : camp_knew(CAMP_LATE) ? 78 : camp_knew(CAMP_FIRST_HOME) ? 31 : 4; }
 
 /* ---- what else has been ---- */
 
@@ -113,19 +111,24 @@ static bool no_step_yet(void) { return profile.story_dive != run.seed; }
  * seen what the raised hand was */
 static bool feeds(void) { return camp_story_noted(NOTE_WAVED) && !told(CAMP_BREAKFAST); }
 
-bool camp_story_start(void) {
-	if (rehearsed()) return camp_begin(director_dev_story, CAMP_TO_ROOM, CAMP_AT_ONCE);
-	if (!on()) return false;
+static int start_due(void) {
+	if (rehearsed()) return director_dev_story;
+	if (!on()) return CAMP_NONE;
 	/* (an ending quit halfway: the run it ended is over and kept, so it is
 	 * told here, before the next) */
-	if (profile.story_now == CAMP_ENDING && !told(CAMP_ENDING)) return camp_begin(CAMP_ENDING, CAMP_TO_ROOM, CAMP_AT_ONCE);
-	if (!told(CAMP_OPENING)) return camp_begin(CAMP_OPENING, CAMP_TO_ROOM, CAMP_AT_ONCE);
-	int scene = !no_step_yet() ? CAMP_NONE : told(CAMP_RISES) && !told(CAMP_STOPPED) ? CAMP_STOPPED : feeds() ? CAMP_BREAKFAST : CAMP_NONE;
-	return scene && camp_begin(scene, CAMP_TO_ROOM, CAMP_AT_ONCE);
+	if (profile.story_now == CAMP_ENDING && !told(CAMP_ENDING)) return CAMP_ENDING;
+	if (!told(CAMP_OPENING)) return CAMP_OPENING;
+	return !no_step_yet() ? CAMP_NONE : told(CAMP_RISES) && !told(CAMP_STOPPED) ? CAMP_STOPPED : feeds() ? CAMP_BREAKFAST : CAMP_NONE;
 }
 
-/* (what plays elsewhere leads elsewhere, and all of it is gone with the title: director_camp_shut) */
-bool camp_story_opened(void) { return camp.beat && camp.then == CAMP_TO_ROOM; }
+bool camp_story_start(void) {
+	int scene = start_due();
+	if (!scene || !camp_begin(scene, CAMP_TO_ROOM, CAMP_AT_ONCE)) return false;
+	return camp.opened = true;
+}
+
+/* (gone with the title: director_camp_shut) */
+bool camp_story_opened(void) { return camp.opened; }
 
 /* Whether whoever waits down there has come up again since the last dive:
  * not on the one that began with it standing there */
@@ -313,19 +316,9 @@ bool camp_story_won(void) {
 	return true;
 }
 
-/* ---- for a headless run's state ---- */
+/* ---- Lan's naps ---- */
 
-void camp_describe(FILE *f) {
-	static const char *const places[] = { [AT_LAB] = "lab", [AT_NEST] = "nest", [AT_DARK] = "dark", [AT_HOME] = "home", [AT_HOUSE] = "house" };
-	static const char *const shots[] = { [SHOT_NONE] = "none", [SHOT_AIMS] = "aims", [SHOT_FIRES] = "fires", [SHOT_FALLS] = "falls" };
-	fprintf(f, "storytold %x\nstorynoted %x\nstorynow %d\nstorycount %d\nstorycall %d\ncampmorning %d\ncamp %d\n", (unsigned)profile.story, (unsigned)profile.story_more,
-		profile.story_now, profile.story_count, town_call, camp.morning, camp.scene);
-	layer_story_describe(f);
-	fprintf(f, "lownotes %d\n", low_note_count());
-	if (camp_playing()) fprintf(f, "campbeat %d\ncampplace %s\ncampcount %d\ncampline %d\ncampblack %d\ncampback %s\ncampcard %s\ncampshot %s\n", camp.beat, places[camp.place], camp_count_shown(),
-		camp.chat ? camp.line : -1, camp.black, camp.past ? "yes" : "no", !camp.result ? "none" : camp.runs_on ? "runs-on" : "up", shots[camp.shot]);
-	if (camp_playing()) fprintf(f, "campclean %s\ncampposes %s\n", camp_story_clean() ? "yes" : "no", camp_room_poses() ? "own" : "stray");
-	if (camp_playing() && (camp.scene == CAMP_RISES || camp.scene == CAMP_DOOR)) fprintf(f, "campdeep %d\n", camp_deep_shown());
-	if (camp_playing() && camp.scene == CAMP_DOOR) fprintf(f, "campholds %d\ncamplamp %s\n", camp_door_holds(), camp.lamp.to ? "on" : "off");
-	if (camp_playing() && camp.scene == CAMP_DREW) fprintf(f, "campdraws %d\ncampdrawn %d\n", camp.rows, camp_drawing_done());
-}
+/* (the second is what they make of it once they know whose light that is:
+ * docs/game/dream-land.md, Who tells him) */
+bool camp_story_dreams(void) { return on() && camp_dreams() > 0; }
+bool camp_story_told_by(void) { return camp_story_noted(NOTE_NAMED) && !camp_story_noted(NOTE_TOLD_BY); }

@@ -130,6 +130,7 @@ Options' Audio page sets both: **Vibration** (**Strong**, **Medium**, the defaul
 - {{v|0.16.0}}: rumble, and a DualSense's adaptive triggers.
 - {{v|0.25.0}}: Run in Options lets MegaMan and Lan run without holding B.
 - {{v|0.26.0}}: A’s reach defaults to BN6. Wide keeps the longer reach.
+- {{v|0.30.0}}: the [[Data_Capsule]]'s button. Prompts use the words printed on a PS3's or PS5's controller, a PSP and a Vita.
 
 ## Gallery
 

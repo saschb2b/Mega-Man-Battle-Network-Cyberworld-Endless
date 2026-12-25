@@ -53,7 +53,11 @@ Lose a run in the Endless Net and Dad tells you where to look on the next one. W
 
 You can hear it now when you come close. Talk to it, beat it, and people start to wonder: Lan and MegaMan, Chaud, the crew at the lab. Nobody has an answer.
 
-<!-- DREAM LAND: its place, with its picture, once it is on dev. Its words are the CHANGELOG's. -->
+### Dream Land
+
+<p align="center"><img src="../clips/dream-30.gif" width="480" alt="Dream Land at night. A Mettaur hops onto the fence before the moon, and a small light draws an alarm clock between the stars"></p>
+
+Lan can take a nap now. Press A at his bed and he dreams the scenes you've seen so far, one Mettaur a dream. Watch any of them again, as often as you like. It takes no time.
 
 ---
 
@@ -371,6 +375,7 @@ The PET's icon stood in the room like a person and threw a shadow. It lies flat 
 - **The right face in the box.** On some maps a face in a chat box went back and forth between two colours while you read. It keeps its own now.
 - **R at every corner of the PC.** At one end of Lan's desk R did nothing. He takes the step to his PC and jacks in from there, too.
 - **Your keyboard is no gamepad.** Linux reports the power and sleep keys of some keyboards as a joystick, and the game named gamepad buttons until you pressed a key. It names your keys now.
+- **START is START on a PSP.** The prompts there told you to press Options, and a PSP has no such button. They say Start and Select now, and L and R. A Vita and a PS3's controller get their own words, too.
 - **The PSP's chat box in town.** It went orange in the evening and dark blue at night along with the street. It stays white at any hour now.
 - **Tab's arcade cabinet.** After your third knockout in the Energy Converter, jewels could fall right through an empty column. Clear the whole board and nothing ever landed again. Now they land.
 - **An S in the Graveyard.** The Graveyard mixed up the time and Busting LV of the battle you had just won there. Every win counted for Honor Roll's level 9, and an S never earned Top marks. Both are right now.
