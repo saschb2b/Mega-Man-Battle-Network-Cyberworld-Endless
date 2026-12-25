@@ -53,7 +53,8 @@ TAKES = {
     'n-kitchen': dict(played=True, start=layer_kitchen.green(), steps=layer_kitchen.ARRIVE + layer_kitchen.begin(1),
                       film='wait 20; ' + f'{layer_kitchen.KEY}; wait 8; ' * 6 + 'wait 90'),
     'n-watch': dict(played=True, start=layer_lookouts.undernet(), steps=layer_lookouts.ARRIVE + [('do', 'wait 500; by lookout')], film='wait 200'),
-    'n-pet': dict(played=True, start='pet', film='wait 2'),
+    'n-pet': dict(played=True, start='layer --seed 4 --dev quiet', steps=[('do', 'wait 90; press START; wait 45')], film='wait 2'),
+    'n-dream': played('dream', steps=[('do', 'wait 130')], film='wait 250'),
 }
 
 
@@ -200,6 +201,7 @@ PICTURES = {
 MOVING = {
     'began': lambda: clip('began', filmed('night', 430, 700), 60),
     'jack-in': lambda: clip('jack-in', filmed('n-jack-in', 112, 400), 100),
+    'dream': lambda: clip('dream', filmed('n-dream', 0, 250), 95),
     'roll': lambda: clip('roll', replayed(FRIENDS + 'roll.gif', 36, 110), 30),
     'glide': lambda: clip('glide', replayed(FRIENDS + 'glide.gif', 62, 96) + replayed(FRIENDS + 'glide.gif', 130, 175), 100),
     'mick': lambda: clip('mick', replayed(FRIENDS + 'mick.gif', 62, 122), 60),

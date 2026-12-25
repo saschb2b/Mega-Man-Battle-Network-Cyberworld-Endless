@@ -3908,7 +3908,7 @@ README_GIFS.update({name: (None, 15) for name in (
     'den-partner-29')})
 # 0.30.0's come from its takes and the PRs' GIFs, cut by v0_30_0_pictures.py.
 README_GIFS.update({f'{name}-30': (None, 15) for name in (
-    'began', 'jack-in', 'roll', 'glide', 'mick', 'tab', 'gutsman', 'areas', 'train', 'capsule', 'song', 'keynote',
+    'began', 'jack-in', 'dream', 'roll', 'glide', 'mick', 'tab', 'gutsman', 'areas', 'train', 'capsule', 'song', 'keynote',
     'partner', 'exit-pad', 'corner')})
 
 # 0.28.0's notes, the net's scenery (the pairs against 0.27.0 are tools/before_after.py's *-28): Robot Control's

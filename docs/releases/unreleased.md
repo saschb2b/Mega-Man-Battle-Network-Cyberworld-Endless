@@ -53,7 +53,11 @@ Lose a run in the Endless Net and Dad tells you where to look on the next one. W
 
 You can hear it now when you come close. Talk to it, beat it, and people start to wonder: Lan and MegaMan, Chaud, the crew at the lab. Nobody has an answer.
 
-<!-- DREAM LAND: its place, with its picture, once it is on dev. Its words are the CHANGELOG's. -->
+### Dream Land
+
+<p align="center"><img src="../clips/dream-30.gif" width="480" alt="Dream Land at night. A Mettaur hops onto the fence before the moon, and a small light draws an alarm clock between the stars"></p>
+
+Lan can take a nap now. Press A at his bed and he dreams the scenes you've seen so far, one Mettaur a dream. Watch any of them again, as often as you like. It takes no time.
 
 ---
 

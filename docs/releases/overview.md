@@ -22,10 +22,10 @@ The players' notes of each release, which the site's versions page renders (`too
 
 ## In preparation
 
-[Lifeline](unreleased.md) is the illustrated draft for 0.30.0, with a place
-left for Dream Land. The versions page takes only numbered files. At the
-release the draft becomes `v0.30.0.md`, its title and its source lose the
-draft's words, and it joins the list below.
+[Lifeline](unreleased.md) is the illustrated draft for 0.30.0. The versions
+page takes only numbered files. At the release the draft becomes
+`v0.30.0.md`, its title and its source lose the draft's words, and it joins
+the list below.
 
 ## The releases
 
