@@ -14,15 +14,19 @@
 #include "pet_look.h"
 #include "platform.h"
 #include "text.h"
+#include "voxel_ours.h"
 
 static void pulse(int x, int y, int t);
 
-static void hammer(int x, int y, bool left, int t) {
+/* (BN4 drew a black shadow into him, which flies as he does. Depth lighting has his own.) */
+static void hammer(int x, int y, bool left, int t, int fly) {
+	enum { BLOB_W = 40 };
 	Sprite *s = cafe_gutsman();
 	if (!s) return;
 	bool swing = t >= 0 && t < 35;
-	int frame = t < 6 ? 0 : t < 12 ? 1 : t < 16 ? 2 : t < 20 ? 3 : t < 26 ? 4 : 5;
-	sprite_draw_frame(s, swing ? 6 : 0, swing ? frame : 0, x, y, left, 0, 0);
+	int pose = swing ? 6 : 0, frame = !swing || t < 6 ? 0 : t < 12 ? 1 : t < 16 ? 2 : t < 20 ? 3 : t < 26 ? 4 : 5;
+	bool lit = voxel_ours_stands(&(VoxelFigure){ s, pose, frame, left, 0, fly, BLOB_W }, (SDL_Point){ x, y });
+	sprite_draw_frame(s, pose, frame, x, y - fly, left, 0, lit ? FX_NO_SHADOW : 0);
 }
 
 void patrol_hammer_draw(const Patrol *p) {
@@ -31,7 +35,7 @@ void patrol_hammer_draw(const Patrol *p) {
 	SDL_Rect clip = { P.core_x, P.core_y, 240, 160 };
 	gfx_clip(&clip);
 	int fly = t < 9 ? 9 - t : t > 44 ? t - 44 : 0;
-	hammer(x, y - fly * fly, d < 0, t - 5);
+	hammer(x, y, d < 0, t - 5, fly * fly);
 	pulse(x, y - 18, t - 6);
 	int wave = t - (HAMMER_HIT - 6);
 	if (wave >= 0 && wave < 14) {
@@ -257,8 +261,10 @@ static void prowler(const Patrol *p, int k, int u, int v) {
 	int at = p->at[VIRUS + k].x;
 	bool turned = p->scene == LINKING || p->scene == BATTLE;
 	int prey = turned ? p->me.x : p->at[GUEST].x;
-	cafe_blob(u, v);
-	den_motion_draw(&p->virus[k], u, v - p->virus[k].lift, prey < at || (prey == at && !k), virus_palette(p->virus[k].ai, p->form[k]));
+	const DenMotion *m = &p->virus[k];
+	bool left = prey < at || (prey == at && !k);
+	patrol_floor_under(m->body.spr, m->body.anim, m->body.frame, left, den_motion_fx(m), (SDL_Point){ u, v }, m->lift);
+	den_motion_draw(m, u, v - m->lift, left, virus_palette(m->ai, p->form[k]));
 }
 
 /* From the back of the picture to the front, MegaMan among them. */

@@ -275,8 +275,10 @@ void den_motion_frame(DenMotion *m, bool nap, int reaction) {
 	m->travelling = false;
 }
 
+int den_motion_fx(const DenMotion *m) { return FX_NO_SHADOW | (m->ai == METTAUR ? 0 : FX_HALF); }
+
 void den_motion_draw(const DenMotion *m, int x, int y, bool left, int pal) {
-	int fx = FX_NO_SHADOW | (m->ai == METTAUR ? 0 : FX_HALF);
+	int fx = den_motion_fx(m);
 	/* Lay the links back down the curve to the burrow, behind the
 	 * moving head. These are parts of one body, not extra poses. */
 	if (m->ai == SNAKEARM && m->body.anim) {

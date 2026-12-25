@@ -105,13 +105,31 @@ static bool obj_blob(const GbaVideo *v, const Obj *o, bool flat) {
 	return first != 0;
 }
 
-/* Entry `n` lies on the floor: a plain one of the last priority, one said to, or a blob */
-static bool obj_lies(const GbaVideo *v, const Obj *o, int n, bool flat) {
-	return !(o->a0 >> 10 & 3u) && ((o->a2 >> 10 & 3u) == 3 || (v->laid && v->laid[n]) || obj_blob(v, o, flat));
+/* The way a sprite's entry is read: somebody (or something of the HUD's), a
+ * pad said to lie on the floor, or a blob under who stands */
+enum { STANDS, LAID, BLOB };
+static int obj_kind(const GbaVideo *v, const Obj *o, int n, bool flat) {
+	if (o->a0 >> 10 & 3u) return STANDS;
+	return v->laid && v->laid[n] ? LAID : obj_blob(v, o, flat) ? BLOB : STANDS;
+}
+
+/* Entry `n`'s pixel over what of the sprites is at `i` already: of two the
+ * lower priority's shows, then the earlier entry's, and the other is
+ * behind it where it is somebody else's */
+static void obj_over(GbaLayers *out, int i, int n, unsigned p, bool sheer) {
+	int was = out->obj[i];
+	bool other = was && out->bank[was - 1] != out->bank[n];
+	if (was && out->prio[i] <= p) {
+		if (other && !sheer && !out->behind[i]) out->behind[i] = (uint8_t)(n + 1);
+		return;
+	}
+	if (other && !out->sheer[i]) out->behind[i] = (uint8_t)was;
+	out->obj[i] = (uint8_t)(n + 1);
+	out->sheer[i] = sheer;
+	out->prio[i] = (uint8_t)p;
 }
 
 static void objs(const GbaVideo *v, GbaLayers *out) {
-	uint8_t *prio = out->prio;
 	bool flat = (gba_rd16(v->io, 0) & 0x40u) != 0;
 	for (int n = 0; n < GBA_OBJS; ++n) {
 		Obj o;
@@ -119,30 +137,42 @@ static void objs(const GbaVideo *v, GbaLayers *out) {
 		if (!obj_read(v, n, &o)) continue;
 		out->x[n] = (int16_t)o.x0; out->y[n] = (int16_t)o.y0;
 		out->w[n] = (uint8_t)o.bw; out->h[n] = (uint8_t)o.bh;
+		out->bank[n] = (uint8_t)(o.a2 >> 12);
 		unsigned p = o.a2 >> 10 & 3u;
-		bool lies = obj_lies(v, &o, n, flat);
+		int kind = obj_kind(v, &o, n, flat);
+		out->shadow[n] = kind == BLOB;
 		for (int iy = 0; iy < o.bh; ++iy)
 			for (int ix = 0; ix < o.bw; ++ix) {
 				int sx = o.x0 + ix, sy = o.y0 + iy, tx, ty, i = sy * W + sx;
 				if (sx < 0 || sy < 0 || sx >= W || sy >= H) continue;
 				unsigned c = obj_texel(&o, ix, iy, &tx, &ty) ? obj_pixel(v, o.a0, o.a2, o.w, tx, ty, flat) : 0;
 				if (!c) continue;
-				/* (one that lies on the floor: its colour kept, under whoever stands on it) */
-				if (lies) {
-					if (!out->lying[i] && v->pal) out->lying[i] = obj_colour(v, c);
-					continue;
-				}
-				/* (of two on a pixel the lower priority's, then the earlier entry's) */
-				if (out->obj[i] && prio[i] <= p) continue;
-				out->obj[i] = (uint8_t)(n + 1);
-				out->sheer[i] = (o.a0 >> 10 & 3u) == 1;
-				prio[i] = (uint8_t)p;
+				if (kind == STANDS) obj_over(out, i, n, p, (o.a0 >> 10 & 3u) == 1);
+				else if (kind == BLOB) out->blob[i] = (uint8_t)(p + 1);
+				else if (!out->pad[i] && v->pal) out->pad[i] = obj_colour(v, c);
 			}
 	}
 }
 
 /* The last y under the screen BN6 keeps a piece at: past it, it is over it */
 #define UNDER_LAST 192
+
+/* A piece of somebody (or, `laid`, a pad's) past the screen's edge, its pixels there */
+static void past_piece(const GbaVideo *v, const Obj *o, int n, bool laid, bool flat, GbaPast *out) {
+	uint32_t *to = laid ? out->pad : out->stand;
+	for (int iy = 0; iy < o->bh; ++iy) {
+		int y = o->y0 + iy;
+		if (y < -GBA_OVER || y >= H + GBA_BELOW) continue;
+		for (int ix = 0; ix < o->bw; ++ix) {
+			int x = o->x0 + ix, i = gba_wide(x, y), tx, ty;
+			if (x < -GBA_ASIDE || x >= W || (x >= 0 && y >= 0 && y < H) || to[i] || !obj_texel(o, ix, iy, &tx, &ty)) continue;
+			unsigned c = obj_pixel(v, o->a0, o->a2, o->w, tx, ty, flat);
+			if (!c) continue;
+			to[i] = obj_colour(v, c);
+			if (!laid) out->obj[i] = (uint8_t)(n + 1);
+		}
+	}
+}
 
 void gba_obj_past(const GbaVideo *v, GbaPast *out) {
 	unsigned dispcnt = gba_rd16(v->io, 0);
@@ -156,20 +186,11 @@ void gba_obj_past(const GbaVideo *v, GbaPast *out) {
 		unsigned p = o.a2 >> 10 & 3u;
 		/* (BN6 parks the entries it has no use for at (0, 240), and their tile 0 can hold somebody's pixels) */
 		if ((o.a0 == 0xF0u && !o.a1 && o.a2 == 0xC00u) || (o.a0 >> 10 & 3u) || p < 2) continue;
-		bool lies = obj_lies(v, &o, n, flat);
-		for (int iy = 0; iy < o.bh; ++iy) {
-			int y = o.y0 + iy, r = y < 0 ? y + GBA_OVER : y - H + GBA_OVER;
-			if ((y >= 0 && y < H) || r < 0 || r >= GBA_PAST) continue;
-			for (int ix = 0; ix < o.bw; ++ix) {
-				int x = o.x0 + ix, i = r * W + x, tx, ty;
-				if (x < 0 || x >= W || !obj_texel(&o, ix, iy, &tx, &ty)) continue;
-				unsigned c = obj_pixel(v, o.a0, o.a2, o.w, tx, ty, flat);
-				uint32_t *px = lies ? &out->lying[i] : &out->stand[i];
-				if (!c || *px) continue;
-				*px = obj_colour(v, c);
-				if (!lies) out->obj[i] = (uint8_t)(n + 1);
-			}
-		}
+		/* (one whole on the screen has nothing past it) */
+		if (o.x0 >= 0 && o.y0 >= 0 && o.y0 + o.bh <= H) continue;
+		out->bank[n] = (uint8_t)(o.a2 >> 12);
+		int kind = obj_kind(v, &o, n, flat);
+		if (kind != BLOB) past_piece(v, &o, n, kind == LAID, flat, out);
 	}
 }
 
@@ -394,9 +415,13 @@ bool gba_bg3_front(const uint8_t *io) {
 bool gba_layers_sprites(const GbaVideo *v, GbaLayers *out) {
 	unsigned dispcnt = gba_rd16(v->io, 0);
 	memset(out->obj, 0, sizeof out->obj);
+	memset(out->behind, 0, sizeof out->behind);
 	memset(out->sheer, 0, sizeof out->sheer);
-	memset(out->lying, 0, sizeof out->lying);
+	memset(out->pad, 0, sizeof out->pad);
+	memset(out->blob, 0, sizeof out->blob);
+	memset(out->shadow, 0, sizeof out->shadow);
 	if (dispcnt & 7u) return false;
+	for (unsigned b = 0; b < 4; ++b) out->bg_prio[b] = (uint8_t)gba_bg(v->io, b).prio;
 	if (dispcnt & 0x1000u) objs(v, out);
 	else memset(out->w, 0, sizeof out->w);
 	return true;

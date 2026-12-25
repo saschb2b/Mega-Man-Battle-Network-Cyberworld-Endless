@@ -20,5 +20,7 @@ bool den_stationary(int ai);
 int den_stride(DenMotion *m, int pace);
 void den_motion_frame(DenMotion *m, bool nap, int reaction);
 void den_motion_draw(const DenMotion *m, int x, int y, bool left, int pal);
+/* ... how its sprites are drawn (gfx.h's FX_) */
+int den_motion_fx(const DenMotion *m);
 
 #endif

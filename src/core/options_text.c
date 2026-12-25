@@ -293,9 +293,8 @@ const char *options_voxel_note(void) {
 		"# comes. Options' Display changes it too.\n";
 #endif
 	return "\n# depth_lighting: on lights the world as the game runs: a sun with soft\n"
-		"# shadows, shaded sides, a glow off what is bright and what is far a\n"
-		"# little out of focus, on the net, in town and in battle; on the net's\n"
-		"# layers the camera also looks from a little lower. Menus and the HUD\n"
+		"# shadows, shaded sides, a glow off what is bright and the sky a little\n"
+		"# out of focus, on the net, in town and in battle. Menus and the HUD\n"
 		"# stay as they are. Not on the 3DS (its depth_3d instead) or the Vita.\n"
 		"# Options' Display changes it too.\n";
 }

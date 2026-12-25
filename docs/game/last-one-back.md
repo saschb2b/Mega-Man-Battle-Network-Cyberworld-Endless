@@ -188,7 +188,8 @@ them and turns down any corner that would cut off a way. On 600 layers
 (seeds 1 to 100 on 7, 16, 26, 35, 45 and 54) it found one every time.
 They have no object on the map. MegaMan goes round them, covers them
 from the front and disappears behind them. BN6’s own fades take them
-along.
+along, and with [Depth lighting](../engine/voxel.md#the-shadows) on they
+throw a shadow as he does.
 
 The count of Navis, how the last one ended and what GutsMan has yet to
 tell live in the friendship file. The layer’s own flags remember the

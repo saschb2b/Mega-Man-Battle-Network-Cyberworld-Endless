@@ -309,7 +309,7 @@ void emu_picture_draw(int x, int y) {
 	if (out) return;
 #else
 	static uint8_t hud[EMU_W * EMU_H];
-	bool voxel = voxel_scene_frame(px, hud);
+	bool voxel = voxel_scene_frame(px, (SDL_Point){ x, y }, hud);
 	area_picture(voxel ? hud : NULL, true);
 	for (int i = 0; i < EMU_W * EMU_H; ++i) px[i] = voxel && !hud[i] ? 0 : px[i] | 0xFF000000u;
 	/* (the 3DS's 3D depth, stereo_scene.h: the frame's rows in depth at its present) */
@@ -319,16 +319,18 @@ void emu_picture_draw(int x, int y) {
 #endif
 }
 
-/* (a kept pixel of the frame as the canvas takes it, opaque: a standing
- * sprite's depth on the 3DS; clear where voxel mode drew the floor) */
-static uint32_t front_pixel(uint32_t c) {
+/* (the frame's kept pixel `at` as the canvas takes it, opaque: a standing
+ * sprite's depth on the 3DS; the lit picture's where depth lighting left the
+ * canvas clear) */
+static uint32_t front_pixel(uint32_t c, int at) {
+	(void)at;
 #ifdef __3DS__
 	if (!as_canvas) c = (c & 0xFF00u) | (c & 0xFFu) << 16 | (c >> 16 & 0xFFu);
 	return c | 0xFF000000u;
 #elif defined(CW_GPSP)
 	return c | 0xFF000000u;
 #else
-	return c;
+	return c ? c : voxel_scene_pixel(at);
 #endif
 }
 
@@ -347,7 +349,7 @@ void emu_picture_front(int x, int y, const SDL_Rect *box, const uint8_t *mask) {
 	for (int j = 0; j < b.h; ++j)
 		for (int i = 0; i < b.w; ++i) {
 			int at = (b.y + j) * EMU_W + b.x + i;
-			cut[j * b.w + i] = mask[at] ? front_pixel(picture_colour(px[at])) : 0;
+			cut[j * b.w + i] = mask[at] ? front_pixel(picture_colour(px[at]), at) : 0;
 		}
 	SDL_Rect src = { 0, 0, b.w, b.h }, dst = { x + b.x, y + b.y, b.w, b.h };
 	SDL_UpdateTexture(front, &src, cut, b.w * 4);
