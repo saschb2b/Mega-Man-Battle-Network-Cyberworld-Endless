@@ -270,6 +270,27 @@ static void test_hp_corner(void) {
 	CHECK(bodies.n == 1 && bodies.box[0].y0 == 4 && bodies.box[0].x1 == 26, "stereo: visible part of world sprite stays a body");
 }
 
+/* MegaMan on a pad is a body of his own: a pad the engine laid on the
+ * floor (GbaVideo's `laid`) is the map's, though it is drawn as he is */
+static void test_laid_pad(void) {
+	static StereoFlat f;
+	static uint8_t mask[STEREO_N];
+	uint8_t laid[GBA_OBJS] = { 0 };
+	StereoBodies bodies;
+	video_make();
+	memset(vram + 0x10000 + 2 * 32, 0x33, 32 * 20);
+	put16(oam, 0, 60); put16(oam, 2, 100 | 1 << 14); put16(oam, 4, 2 | 2 << 10);
+	put16(oam, 8, 64); put16(oam, 10, 92 | 2 << 14); put16(oam, 12, 6 | 2 << 10 | 1 << 12);
+	GbaVideo v = { vram, oam, io, NULL, laid };
+	stereo_flat(&v, 0, &f);
+	stereo_sprites(&v, 0, &f, mask, &bodies);
+	CHECK(bodies.n == 1 && bodies.box[0].y1 == 96, "stereo: one drawn over another is one body with it: %d to %d", bodies.n, bodies.box[0].y1);
+	laid[1] = 1;
+	stereo_sprites(&v, 0, &f, mask, &bodies);
+	CHECK(bodies.n == 1 && bodies.box[0].y1 == 76 && mask[70 * STEREO_W + 104] && !mask[90 * STEREO_W + 104], "stereo: not with one laid on the floor: %d to %d", bodies.n,
+		bodies.box[0].y1);
+}
+
 /* Battle moving background (BG1 + backdrop 0xFC, not BG3 Custom HUD), net
  * layer moving background (BG3 + backdrop 0xFC), and jumping prio=2 enemy in
  * battle's top 40 rows (Quaker, #1102) staying a 3D body while the prio=2
@@ -726,6 +747,7 @@ int test_stereo(void) {
 	test_sprite_wrap();
 	test_overlays();
 	test_hp_corner();
+	test_laid_pad();
 	test_battle_sky_and_jumper();
 	test_compose();
 	test_battle_perspective();

@@ -64,8 +64,15 @@ static inline int vox_ramp(const VoxGround *g, int x, int gy) {
 	return x < 0 || gy < 0 || x >= VOX_GW || gy >= VOX_GH ? 0 : g->ramp[gy * VOX_GW + x];
 }
 
-/* A sprite as it stands: its pixels' box in the frame, the ground row of
- * its feet and the floor's height there */
+/* The sprites' lattice: the frame, and the rows past its upper and lower
+ * edge (gba_layers.h) that a lower camera shows some of. Where its pixel
+ * (x, y) is, in the frame's coordinates: */
+#define VOX_ROWS   (GBA_OVER + VOX_H + GBA_BELOW)
+#define VOX_SN     (VOX_W * VOX_ROWS)
+static inline int vox_sprite(int x, int y) { return (y + GBA_OVER) * VOX_W + x; }
+
+/* A sprite as it stands: its pixels' box in the frame's coordinates, the
+ * ground row of its feet and the floor's height there */
 #define VOX_BODIES 48
 typedef struct { int x0, y0, x1, y1, gy, z; } VoxBody;
 
@@ -82,12 +89,13 @@ typedef struct {
 	uint32_t map[VOX_WN], sky[VOX_WN];
 	uint8_t kind[VOX_WN];
 	int16_t gy[VOX_WN];
-	/* the frame: its sprites' colours (0 none), each one's body (0 none),
-	 * and 1 where the HUD is (the canvas keeps it) */
-	uint32_t sprite[VOX_N];
-	uint8_t body[VOX_N], hud[VOX_N];
+	/* the sprites' colours (0 none) and each one's body (0 none), and 1
+	 * where the frame has the HUD (the canvas keeps it) */
+	uint32_t sprite[VOX_SN];
+	uint8_t body[VOX_SN], hud[VOX_N];
 	VoxBody bodies[VOX_BODIES + 1];
 	int nbodies;
+	int16_t fill[VOX_SN * 2];   /* (the lift's own: a body's pixels still to look about) */
 } VoxScene;
 
 /* The scene's span, the whole window where it has none */
@@ -96,11 +104,12 @@ static inline VoxSpan vox_span(const VoxScene *s) {
 }
 
 /* `scene`'s map sorted and placed over `ground`, and the frame's sprites
- * taken from `frame` (its colours as shown) by `layers` (gba_layers.h).
+ * taken from `frame` (its colours as shown) by `layers` (gba_layers.h),
+ * those past its edge from `past` (NULL: a camera that shows none).
  * `hud_rows`: the rows whose sprites are the HUD's, from that row down (a
  * chat box open: 96) or, negative, that many from the top (a battle); 0
  * none. A sprite on BG0 is the HUD's wherever it is. */
-void voxel_lift(const GbaLayers *layers, int hud_rows, const uint32_t *frame, const VoxGround *ground, VoxScene *scene);
+void voxel_lift(const GbaLayers *layers, const GbaPast *past, int hud_rows, const uint32_t *frame, const VoxGround *ground, VoxScene *scene);
 
 /* What the sun and the lens are set to */
 typedef struct {
@@ -116,7 +125,7 @@ typedef struct {
 VoxLook voxel_look_default(void);
 
 /* The scene under the sun: each map pixel's and each sprite pixel's
- * colour as lit (0xFFBBGGRR, 0 none), VOX_WN and VOX_N of them. */
+ * colour as lit (0xFFBBGGRR, 0 none), VOX_WN and VOX_SN of them. */
 void voxel_light(const VoxScene *scene, const VoxGround *ground, const VoxLook *look, uint32_t *map, uint32_t *sprite);
 
 /* The camera: BN6's looks down at 30 degrees, a ground row a row of the

@@ -14,6 +14,7 @@
 #include "director.h"
 #include "display.h"
 #include "emu.h"
+#include "floor_sprites.h"
 #include "frame_log.h"
 #include "gba_world.h"
 #include "glitch.h"
@@ -50,9 +51,10 @@ static struct Vox {
 	VoxGround ground;
 	VoxScene scene;
 	GbaLayers layers;
-	uint8_t vram[0x18000], oam[0x400], io[0x60], pal[0x400], raw[TILES_MOST * 2];
+	GbaPast past;
+	uint8_t vram[0x18000], oam[0x400], io[0x60], pal[0x400], laid[GBA_OBJS], raw[TILES_MOST * 2];
 	uint16_t tiles[TILES_MOST];
-	uint32_t lit_map[VOX_WN], lit_sprite[VOX_N];
+	uint32_t lit_map[VOX_WN], lit_sprite[VOX_SN];
 	/* each of the 32768 colours as the world shows them: made again when
 	 * the screen's correction or the town's hour changes */
 	uint32_t lut[0x8000];
@@ -331,6 +333,11 @@ static void lut_for(int hour) {
 
 /* A colour as mGBA shows it (gba_shown's) as the table shows it */
 static uint32_t by_lut(uint32_t c) { return V.lut[(c >> 3 & 31u) | (c >> 11 & 31u) << 5 | (c >> 19 & 31u) << 10]; }
+/* ... `n` pixels of them, where there is one */
+static void all_by_lut(uint32_t *px, int n) {
+	for (int i = 0; i < n; ++i)
+		if (px[i]) px[i] = by_lut(px[i]);
+}
 
 /* ---- the picture, and its place under the canvas ---- */
 
@@ -389,7 +396,8 @@ static bool scene_read(int kind, int cam_u, int cam_v) {
 	emu_read_bytes(0x04000000u, V.io, sizeof V.io);
 	emu_read_bytes(0x05000000u, V.pal, sizeof V.pal);
 	GbaWorld world;
-	GbaVideo video = { V.vram, V.oam, V.io, V.pal };
+	GbaVideo video = { V.vram, V.oam, V.io, V.pal, kind == SCENE_BATTLE ? NULL : V.laid };
+	if (video.laid) floor_sprites(V.oam, V.io, V.laid);
 	if (!gba_layers_sprites(&video, &V.layers) || !out_sized()) return false;
 	on_threads(layer_rows, VOX_H, &video);
 	if (kind == SCENE_BATTLE || !world_read(&world, cam_u, cam_v)) {
@@ -399,8 +407,12 @@ static bool scene_read(int kind, int cam_u, int cam_v) {
 	lut_for(kind == SCENE_FLAT && !online_visit_away() ? director_town_tint(&(bool){ false }) : 0);
 	world.lut = V.lut;
 	on_threads(world_rows, V.scene.span.y1 - V.scene.span.y0, &world);
-	for (int i = 0; i < VOX_N; ++i)
-		if (V.layers.lying[i]) V.layers.lying[i] = by_lut(V.layers.lying[i]);
+	all_by_lut(V.layers.lying, VOX_N);
+	if (kind != SCENE_LAYER) return true;
+	/* (a layer's camera looks lower than BN6's: its picture begins a few rows over the frame and ends a few under it) */
+	gba_obj_past(&video, &V.past);
+	all_by_lut(V.past.stand, VOX_W * GBA_PAST);
+	all_by_lut(V.past.lying, VOX_W * GBA_PAST);
 	return true;
 }
 
@@ -456,7 +468,7 @@ bool voxel_scene_frame(const uint32_t *shown, uint8_t *hud) {
 		memset(&V.ground, 0, sizeof V.ground);
 		V.ground_ok = false;
 	}
-	voxel_lift(&V.layers, voxel_scene_hud_rows(kind), shown, &V.ground, &V.scene);
+	voxel_lift(&V.layers, on_layer ? &V.past : NULL, voxel_scene_hud_rows(kind), shown, &V.ground, &V.scene);
 	VoxLook look = voxel_look_default();
 	look.debug = display_voxel() == DISPLAY_VOXEL_DEBUG;
 	/* (a battle is read whole: nothing of it out of focus) */
