@@ -3,7 +3,7 @@ type: Tool
 title: "An old checkpoint: the last release's run continued"
 description: "`tools/old_checkpoint.py` saves a run with the last releases' own builds, continues it in this build and plays it on by the autopilot, failing where the game stands still, and lists what the old state's RAM still holds that this build's own run does not."
 tags: [devtools, saves]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-17T01:33:31Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-25T21:25:00Z }
 ---
 
 # An old checkpoint: the last release's run continued
