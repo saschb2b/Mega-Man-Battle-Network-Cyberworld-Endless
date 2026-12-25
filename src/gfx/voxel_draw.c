@@ -87,6 +87,11 @@ static void draw_rows(int from, int to, void *ctx) {
 	}
 }
 
+uint32_t voxel_pixel(const VoxPicture *p, int at) {
+	uint32_t c = p->lit[at];
+	return c && p->glows ? 0xFF000000u | over(c, p->glow[at]) : c;
+}
+
 void voxel_draw(const VoxPicture *p, int scale, uint32_t *out) {
 	Draw d = { p, scale < 1 ? 1 : scale > SCALES ? SCALES : scale, out, { { false, 0 } } };
 	for (int i = 0; i < d.scale; ++i) {

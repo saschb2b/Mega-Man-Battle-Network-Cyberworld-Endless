@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-25
+* **Update**: devtools/headless-shot.md (A walk recorded: MegaMan walked in straight lines, a wiggle counted, refused and held by scenarios; the weak autopilot's walk changed on the owner's word), devtools/agents-tools.md (the state's `wiggles`), code/emu.md, code/dev.md, code/tests.md (their rows).
 * **Update**: world/home/lans-hp.md (a layer made after home was set up takes a room's borrowed homepage over, and its backdrop back), rom/net-maps.md (a native host's three entries put back before a layer), devtools/scenarios.md (the state's `backdrop`), code/tests.md (home_rooms.py).
 * **Update**: game/base-camp.md (At the window: Lan asks whether his dad is home and falls asleep on his feet; the owner's words on the lines before it), game/unknown-caller.md (call 2's lines at the window).
 * **Update**: engine/voxel.md (the light and the lens under a fade of BN6's to white: the veil, read from the palettes), rom/game-state.md (palette RAM has the fade's level a frame later, in all its 512 entries).

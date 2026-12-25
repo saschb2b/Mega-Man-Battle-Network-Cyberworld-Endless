@@ -32,6 +32,7 @@
 #include "soulproxy.h"
 #include "swap_dev.h"
 #include "talk.h"
+#include "voxel_scene.h"
 #include "walk_watch.h"
 #include "xbracket.h"
 
@@ -264,6 +265,7 @@ static void write_state(const char *path) {
 	fprintf(f, "uidensity %d\n", P.density ? P.density : 1);
 	if (scene_current() == &scene_emu) director_describe(f);
 	walk_watch_describe(f);
+	voxel_scene_describe(f);
 	/* (online play's lines: the visit, the Square, a trade, a NetBattle) */
 	if (scene_current() == &scene_emu) online_screen_describe(f);
 	/* (the title's step and its menu's row: a scenario's way through it) */

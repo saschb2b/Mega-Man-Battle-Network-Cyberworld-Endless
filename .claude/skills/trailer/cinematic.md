@@ -119,6 +119,11 @@ our logo at the start and alone at the end, always in the logo's letters
   is refused as it is filmed, with a picture of the place
   (`docs/devtools/headless-shot.md`, A walk recorded). Walked by hand
   (`hold`), give him one way at a time and let him stop before he turns back.
+- Lay a lit frame beside the same frame plain before the cut is built: where
+  the plain one looks better, the light is at fault. The owner approved
+  0.30.0's second cut and then saw its light ("it doesn't look good"), and
+  the look was made anew (`docs/engine/voxel.md`, What the first look got
+  wrong).
 - A cut goes from dark to bright or from wide to near, never between two
   pictures of the same kind.
 - The picture under a lockup is smaller than the screen and stands low, so

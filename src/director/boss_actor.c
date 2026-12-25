@@ -15,6 +15,7 @@
 #include "guardians.h"
 #include "platform.h"
 #include "rom.h"
+#include "voxel_ours.h"
 #include "xnavi_bn4_art.h"
 #include "xnavi_install.h"
 
@@ -155,6 +156,15 @@ void boss_actor_describe(FILE *f, bool left) {
 	if (boss_actor_visible()) fprintf(f, "fieldpalette %d\n", N.palette - SPRITE_PAL_GROUP);
 }
 
+/* A part with its pivot at x, `up` rows over the floor at `p`. A battle
+ * draws the shadow into the body, or as a part of its own under a giant.
+ * Depth lighting throws them another. */
+static void part_draw(const Anim *a, SDL_Point p, int up, bool left, int palette) {
+	bool shadow = N.navi == SUPER_CYBEAST && a == N.part;
+	bool lit = voxel_ours_stands(&(VoxelFigure){ a->spr, a->anim, a->frame, left, 0, up, shadow ? -1 : 0 }, p);
+	if (!lit || !shadow) anim_draw(a, p.x, p.y - up, left, palette, lit ? FX_NO_SHADOW : 0);
+}
+
 /* Clip the rising figure at the lip of the pool. BN6's chat has the
  * picture below it to itself. His soul hangs a panel in front of him. */
 static void draw_grey(SDL_Point p, bool left, int top, int bottom) {
@@ -164,10 +174,9 @@ static void draw_grey(SDL_Point p, bool left, int top, int bottom) {
 	int lip = p.y - P.core_y + 24;
 	if (lip < bottom && lip > top) gfx_clip(&(SDL_Rect){ P.core_x, P.core_y + top, CORE_W, lip - top });
 	gfx_obj_alpha = alpha * N.height / 256;
-	int y = p.y + (256 - N.height) * 90 / 256;
-	for (int i = FAR_ARM; i <= NEAR_ARM; ++i)
-		anim_draw(&N.part[i], p.x, y, left, SPRITE_PAL_GROUP, 0);
-	anim_draw(&N.part[SOUL], p.x + (left ? -36 : 36), y, left, SPRITE_PAL_GROUP, 0);
+	int up = (N.height - 256) * 90 / 256;
+	for (int i = FAR_ARM; i <= NEAR_ARM; ++i) part_draw(&N.part[i], p, up, left, SPRITE_PAL_GROUP);
+	part_draw(&N.part[SOUL], (SDL_Point){ p.x + (left ? -36 : 36), p.y }, up, left, SPRITE_PAL_GROUP);
 	gfx_obj_alpha = alpha;
 }
 
@@ -175,7 +184,6 @@ void boss_actor_draw(SDL_Point p, bool left, int top, int bottom) {
 	if (!boss_actor_visible()) return;
 	gfx_clip(&(SDL_Rect){ P.core_x, P.core_y + top, CORE_W, bottom - top });
 	if (guardian_nebula_grey(N.navi)) draw_grey(p, left, top, bottom);
-	else for (int i = 0; i < N.count; ++i)
-		anim_draw(&N.part[i], p.x, p.y + N.dy, left, N.palette, 0);
+	else for (int i = 0; i < N.count; ++i) part_draw(&N.part[i], p, -N.dy, left, N.palette);
 	gfx_clip(NULL);
 }

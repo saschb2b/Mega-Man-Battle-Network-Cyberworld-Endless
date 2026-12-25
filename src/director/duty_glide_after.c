@@ -7,7 +7,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "cafe_game.h"
 #include "director_state.h"
 #include "duty.h"
 #include "flags.h"
@@ -183,10 +182,10 @@ static void one_home(const Patrol *p, int group, int i, int x, int y) {
 	Sprite *s = sprite_get(SPR_NPC, face);
 	int count = sprite_frame_count(s, pose), hop = (p->tick + 37 * i) % 110;
 	if (!count) return;
-	cafe_blob(x, y);
 	hop = t < 0 && hop < 16 ? hop * (16 - hop) / 8 : 0;
-	int pal = who->pal[i] + (t >= 0 && face == FACE_NAVI);   /* (BN6 has a lighter one after each) */
-	sprite_draw_frame(s, pose, p->tick / 8 % count, x, y - hop, false, pal ? SPRITE_PAL_GROUP + pal : 0, FX_NO_SHADOW);
+	int pal = who->pal[i] + (t >= 0 && face == FACE_NAVI), frame = p->tick / 8 % count;   /* (BN6 has a lighter one after each) */
+	patrol_floor_under(s, pose, frame, false, 0, (SDL_Point){ x, y }, hop);
+	sprite_draw_frame(s, pose, frame, x, y - hop, false, pal ? SPRITE_PAL_GROUP + pal : 0, FX_NO_SHADOW);
 }
 
 void glide_after_describe(FILE *f) {

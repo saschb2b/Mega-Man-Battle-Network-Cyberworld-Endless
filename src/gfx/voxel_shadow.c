@@ -84,7 +84,7 @@ static void cast_body(const VoxScene *s, const VoxLook *k, int id) {
 	int back = THICK_STEP * (THICK - 1) / 2, rows = back + halves / 2 + 1;
 	if (halves > DEEPEST || wide > WIDEST || wide * rows > ROOM - sh->used) return;
 	for (int i = 0; i < halves; ++i) {
-		float *row = sh->half[i], h = ((float)i + 0.5f) / (2.0f * k->sun_g), step = 0.25f / k->sun_g, left = unit(1.0f - h / k->reach);
+		float *row = sh->half[i], h = ((float)i + 0.5f) / (2.0f * k->sun_g), step = 0.25f / k->sun_g, left = b->there * unit(1.0f - h / k->reach);
 		memset(row, 0, sizeof *row * (size_t)wide);
 		thrown(s, k, id, h - step * 0.5f, left * 0.5f, row + soft);
 		thrown(s, k, id, h + step * 0.5f, left * 0.5f, row + soft);

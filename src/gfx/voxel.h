@@ -75,10 +75,21 @@ static inline int vox_sprite(int x, int y) { return gba_wide(x, y); }
  * many they are, the hidden ones too, and how many show, their palette bank
  * plus 1, the ground row they stand at, the floor's height there, whether
  * the map's front layer goes over them, whether BN6 lays a blob of their own
- * under them, and how much they shine (voxel_glow.c; 0 not, 1 they are a
- * light). Every loose piece is one: who warps goes to forty stripes. */
+ * under them, how much they shine (voxel_glow.c; 0 not, 1 they are a light)
+ * and how much of them is there (1 all: who comes out of nothing has a
+ * shadow as faint as they are). Every loose piece is one: who warps goes to
+ * forty stripes. */
 #define VOX_BODIES 160
-typedef struct { int x0, y0, x1, y1, n, shown, bank, gy, z; bool back, stands; float shine; } VoxBody;
+typedef struct { int x0, y0, x1, y1, n, shown, bank, gy, z; bool back, stands; float shine, there; } VoxBody;
+
+/* Somebody the engine draws over the lit picture itself, GutsMan in a battle
+ * or the patrol on a layer: the light has their shadow alone. Their shape, 1
+ * where they have a pixel, its first at the frame's (x, y), where their feet
+ * stand, how wide BN6's blob would be under them (-1: they are one, the
+ * shadow a battle draws under a giant), and how much of them is there. */
+#define VOX_ACTORS 12
+#define VOX_SHAPE  160
+typedef struct { int x, y, w, h, feet_x, feet_y, blob; float there; uint8_t shape[VOX_SHAPE * VOX_SHAPE]; } VoxActor;
 
 typedef struct {
 	/* the window: the map's colour (0 none: the sky shows) and the sky's behind
@@ -113,6 +124,8 @@ typedef struct {
 	int cam_x, cam_y;        /* the camera's place, in columns and rows from anywhere: the light on the floor stays there while the picture moves */
 	bool battle;             /* a battle's: the sprites of its fixed palettes are marks (an HP, a chip's icon), no bodies */
 	bool first;              /* none was drawn right before it: what shone in the last one is forgotten */
+	const VoxActor *actors;  /* those of ours who stand on it */
+	int nactors;
 } VoxFrame;
 
 /* `scene`'s map (its `map` and `sky` read already) placed over `ground`, and
@@ -169,5 +182,7 @@ void voxel_in_bands(VoxBand band, int rows, void *ctx);
 /* The picture at `scale` (1-8) into `out`, VOX_W * scale wide and VOX_H *
  * scale high: the world's pixels whole, the sky and the glow smooth */
 void voxel_draw(const VoxPicture *picture, int scale, uint32_t *out);
+/* ... and the frame's pixel `at` alone, the glow over it (0 the sky's) */
+uint32_t voxel_pixel(const VoxPicture *picture, int at);
 
 #endif
