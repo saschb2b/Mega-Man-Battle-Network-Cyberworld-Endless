@@ -2567,7 +2567,7 @@ SCREENSHOTS += [
     ('title-best', N22_SAVED + ['--input', N22_TITLE + '60:,6:START,150:'], [(840, 'title-best')], {}),
     ('jukebox-bn5-towns', JUKEBOX_SHOT + [BN5_TOWNS], [(1080, 'jukebox-bn5-towns')], {}),
 ]
-WHOLE_ROMS_A += ('lab-leave',)
+WHOLE_ROMS_A += ('lab-leave', 'depth-net-off-30', 'depth-net-30', 'depth-gem-30')
 # (the pictures that talk to a server of this machine, started before the
 # run and stopped after it: 'square' a Net Square server from source,
 # 'update' a folder with a release's update.json over HTTP)
