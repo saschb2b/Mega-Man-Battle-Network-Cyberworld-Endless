@@ -10,6 +10,7 @@
 #include "cinema.h"
 #include "director.h"
 #include "emu.h"
+#include "floor_sprites.h"
 #include "forms_screen.h"
 #include "gba_layers.h"
 #include "jukebox.h"
@@ -32,7 +33,7 @@
 
 /* (made at the first frame in 3D: none of it where the 3D is off) */
 static struct Stereo {
-	uint8_t io[0x60];
+	uint8_t io[0x60], laid[GBA_OBJS];
 	StereoFlat flat, made_flat;   /* the frame's flat parts, and those the present's spans were last made from */
 	float made_sep;
 	uint8_t sprites[STEREO_N];    /* field sprites, or the battle pixel owners */
@@ -116,7 +117,8 @@ static void keep(void) {
 	const uint8_t *pal = emu_memory(0x05000000u, 0x400);
 	if (!vram || !oam) return;
 	emu_read_bytes(0x04000000u, st->io, sizeof st->io);
-	GbaVideo video = { vram, oam, st->io, pal };
+	GbaVideo video = { vram, oam, st->io, pal, kind == VOXEL_SCENE_BATTLE ? NULL : st->laid };
+	if (video.laid) floor_sprites(oam, st->io, st->laid);
 	if (kind == VOXEL_SCENE_FLAT && !emu_video_layer_shown(3)) snow_read(&video);
 	int hud_rows = voxel_scene_hud_rows(kind);
 	bool in_battle = kind == VOXEL_SCENE_BATTLE;

@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-6
-at: 2026-12-24T23:22:00Z
-* **Update**: project/agent-guide.md and project/youtube.md (two kinds of trailer, the cinematic one for a release with a name), code/tools.md (a cinematic trailer's kit and its orchestra), code/platforms.md (the orchestra's image), devtools/headless-shot.md (`--film`, a trailer's take).

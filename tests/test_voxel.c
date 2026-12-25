@@ -64,6 +64,76 @@ static void test_layers(void) {
 	CHECK(!gba_layers(&(GbaVideo){ vram, oam, io, pal }, &l), "layers: mode 1 is refused");
 }
 
+/* Where the rows past the screen's edge have (x, y) */
+static int past_at(int x, int y) { return (y < 0 ? y + GBA_OVER : y - 160 + GBA_OVER) * 240 + x; }
+
+/* The sprites past the screen's edge, by the y BN6 keeps them at: one the
+ * upper edge cuts, one wholly under the screen, one wholly over it and one
+ * on the floor. Not one in front of everybody, a blended one, or an entry
+ * BN6 parks, though its tile holds pixels. */
+static void test_past(void) {
+	static GbaPast p;
+	static const unsigned ys[] = { 252, 164, 236, 164, 164, 164 | 1 << 10 }, prio[] = { 2, 2, 2, 3, 1, 2 };
+	video_make();
+	put16(pal, 0x200 + 3 * 2, 0x03E0);
+	memset(vram + 0x10000, 0x33, 32);
+	for (unsigned n = 0; n < 6; ++n) {
+		put16(oam, n * 8, ys[n]);
+		put16(oam, n * 8 + 2, 20 * n + 4);
+		put16(oam, n * 8 + 4, 2 | prio[n] << 10);
+	}
+	put16(oam, 6 * 8, 0x00F0); put16(oam, 6 * 8 + 2, 0); put16(oam, 6 * 8 + 4, 0x0C00);
+	gba_obj_past(&(GbaVideo){ vram, oam, io, pal }, &p);
+	CHECK(p.obj[past_at(4, -1)] == 1 && p.stand[past_at(4, -1)] == 0xFF00FF00u && !p.obj[past_at(4, -5)], "past: the rows of a sprite the upper edge cuts");
+	CHECK(p.obj[past_at(24, 164)] == 2 && !p.obj[past_at(24, 163)] && p.obj[past_at(24, 171)] == 2 && !p.obj[past_at(24, 172)], "past: one wholly under the screen");
+	CHECK(p.obj[past_at(44, -20)] == 3 && p.obj[past_at(44, -13)] == 3 && !p.obj[past_at(44, -12)], "past: one wholly over it");
+	CHECK(p.lying[past_at(64, 164)] == 0xFF00FF00u && !p.obj[past_at(64, 164)], "past: one that lies on the floor");
+	CHECK(!p.obj[past_at(84, 164)] && !p.obj[past_at(104, 164)], "past: none in front of everybody, none blended");
+	CHECK(!p.lying[past_at(0, -16)] && !p.obj[past_at(0, -16)], "past: no entry BN6 has parked");
+}
+
+static void obj32(unsigned n, unsigned x, unsigned y, unsigned bank) {
+	put16(oam, n * 8, y);
+	put16(oam, n * 8 + 2, x | 2u << 14);
+	put16(oam, n * 8 + 4, 16 | 2u << 10 | bank << 12);
+}
+
+/* A pad drawn as people are, at (100, 80): its two halves found by their
+ * grid about it, the last run in one palette, and laid on the floor under
+ * whoever stands on it. The same past the frame's edge. */
+static void test_laid(void) {
+	static GbaLayers l;
+	static GbaPast p;
+	uint8_t laid[GBA_OBJS] = { 0 };
+	video_make();
+	memset(vram + 0x10000 + 16 * 32, 0x33, 16 * 32);
+	put16(pal, 0x200 + (16 + 3) * 2, 0x03E0);
+	/* (somebody on its grid by chance, somebody off it, its halves, somebody far behind it) */
+	obj32(1, 100, 66, 0);
+	obj32(2, 84, 52, 2);
+	obj32(3, 100, 66, 1);
+	obj32(4, 68, 66, 1);
+	obj32(5, 90, 20, 3);
+	gba_obj_lay(oam, 100, 80, laid);
+	CHECK(laid[3] && laid[4] && !laid[0] && !laid[1] && !laid[2] && !laid[5], "laid: a pad's two halves alone: %d%d%d%d%d", laid[1], laid[2], laid[3], laid[4], laid[5]);
+	GbaVideo v = { vram, oam, io, pal, laid };
+	gba_layers(&v, &l);
+	CHECK(l.lying[90 * 240 + 70] == 0xFF00FF00u && !l.obj[90 * 240 + 70], "laid: a pad is the floor's");
+	CHECK(l.obj[90 * 240 + 110] == 2 && l.lying[90 * 240 + 110] == 0xFF00FF00u, "laid: whoever stands on it still a sprite, the pad under them");
+	/* (the pad under the screen, by the y BN6 keeps it at, and nobody's by an entry that is off) */
+	obj32(3, 100, 186, 1);
+	obj32(4, 68, 186, 1);
+	memset(laid, 0, sizeof laid);
+	gba_obj_lay(oam, 100, 200, laid);
+	gba_obj_past(&v, &p);
+	CHECK(laid[3] && laid[4] && p.lying[past_at(70, 190)] == 0xFF00FF00u && !p.obj[past_at(70, 190)], "laid: past the edge too");
+	put16(oam, 3 * 8, 0x0200 | 186);
+	put16(oam, 4 * 8, 0x0200 | 186);
+	memset(laid, 0, sizeof laid);
+	gba_obj_lay(oam, 100, 200, laid);
+	CHECK(!laid[3] && !laid[4], "laid: no entry that is off");
+}
+
 /* A blended floor and a sprite can have the same high byte on the core's
  * picture. The Glitch layer must still leave the sprite and text whole. */
 static void test_field_mask(void) {
@@ -175,7 +245,7 @@ static void test_world(void) {
 static VoxScene scene;
 static VoxGround ground;
 static GbaLayers layers;
-static uint32_t frame[VOX_N], lit_map[VOX_WN], lit_sprite[VOX_N], out[VOX_N];
+static uint32_t frame[VOX_N], lit_map[VOX_WN], lit_sprite[VOX_SN], out[VOX_N];
 
 static int window(int x, int y) { return (y + VOX_UP) * VOX_WW + x + VOX_LEFT; }
 
@@ -203,7 +273,8 @@ static void scene_make(void) {
 
 /* An area game's gauge, in front of everybody in the corner across from the
  * HP, is the HUD's; whoever stands there with people's priority is a body,
- * and so is a battle's */
+ * and so is a battle's. In the HP's own corner the same: its digits, and a
+ * piece of somebody who walks behind them */
 static void test_corner(void) {
 	scene_make();
 	for (int y = 4; y < 20; ++y)
@@ -212,43 +283,55 @@ static void test_corner(void) {
 			layers.obj[y * VOX_W + x] = 2;
 		}
 	layers.x[1] = 200; layers.y[1] = 4; layers.w[1] = 32; layers.h[1] = 16;
-	voxel_lift(&layers, 0, frame, &ground, &scene);
+	voxel_lift(&layers, NULL, 0, frame, &ground, &scene);
 	CHECK(scene.hud[10 * VOX_W + 210] == 1 && scene.nbodies == 1, "corner: a gauge in front of everybody is the HUD's: %d bodies", scene.nbodies);
-	voxel_lift(&layers, -10, frame, &ground, &scene);
+	voxel_lift(&layers, NULL, -10, frame, &ground, &scene);
 	CHECK(!scene.hud[10 * VOX_W + 210] && scene.nbodies == 2, "corner: ... on a map alone: %d bodies", scene.nbodies);
 	for (int y = 4; y < 20; ++y)
 		for (int x = 200; x < 230; ++x) layers.prio[y * VOX_W + x] = 2;
-	voxel_lift(&layers, 0, frame, &ground, &scene);
+	voxel_lift(&layers, NULL, 0, frame, &ground, &scene);
 	CHECK(!scene.hud[10 * VOX_W + 210] && scene.nbodies == 2, "corner: somebody who stands there is a body: %d bodies", scene.nbodies);
+	scene_make();
+	for (int y = 2; y < 10; ++y)
+		for (int x = 21; x < 37; ++x) {
+			layers.top[y * VOX_W + x] = GBA_LAYER_OBJ;
+			layers.obj[y * VOX_W + x] = 2;
+			layers.prio[y * VOX_W + x] = 1;
+		}
+	layers.x[1] = 21; layers.y[1] = 2; layers.w[1] = 16; layers.h[1] = 8;
+	voxel_lift(&layers, NULL, 0, frame, &ground, &scene);
+	CHECK(scene.hud[5 * VOX_W + 30] == 1 && scene.nbodies == 1, "corner: the HP's digits are the HUD's: %d bodies", scene.nbodies);
+	for (int y = 2; y < 10; ++y)
+		for (int x = 21; x < 37; ++x) layers.prio[y * VOX_W + x] = 2;
+	voxel_lift(&layers, NULL, 0, frame, &ground, &scene);
+	CHECK(!scene.hud[5 * VOX_W + 30] && scene.nbodies == 2, "corner: a crest behind them is somebody's: %d bodies", scene.nbodies);
 }
 
 static void test_lift(void) {
 	scene_make();
-	voxel_lift(&layers, 0, frame, &ground, &scene);
+	voxel_lift(&layers, NULL, 0, frame, &ground, &scene);
 	CHECK(scene.kind[window(110, 65)] == VOX_TOP && scene.gy[window(110, 65)] == 65, "lift: a top on its own ground row");
 	CHECK(scene.kind[window(110, 105)] == VOX_WALL && scene.gy[window(110, 105)] == 100, "lift: a side hangs from the edge above: row %d", scene.gy[window(110, 105)]);
 	CHECK(scene.kind[window(50, 65)] == VOX_SKY, "lift: the sky where the map has nothing");
 	CHECK(scene.nbodies == 1 && scene.bodies[1].gy == 70 && scene.bodies[1].x0 == 118 && scene.bodies[1].y0 == 50, "lift: one body on its feet: %d at row %d", scene.nbodies,
 		scene.bodies[1].gy);
-	CHECK(scene.sprite[60 * VOX_W + 120] == 0xFF204060u && scene.body[60 * VOX_W + 120] == 1, "lift: the sprite's colour from the frame");
+	CHECK(scene.sprite[vox_sprite(120, 60)] == 0xFF204060u && scene.body[vox_sprite(120, 60)] == 1, "lift: the sprite's colour from the frame");
 	CHECK(scene.hud[0] == 1 && !scene.hud[60 * VOX_W + 120], "lift: BG0 is the HUD's, a sprite on the floor is not");
 	/* (a pad lying on the floor, and past its edge: the floor's colour there, floor where there was none) */
 	layers.lying[65 * VOX_W + 110] = layers.lying[65 * VOX_W + 90] = 0xFF00FF00u;
-	voxel_lift(&layers, 0, frame, &ground, &scene);
+	voxel_lift(&layers, NULL, 0, frame, &ground, &scene);
 	CHECK(scene.map[window(110, 65)] == 0xFF00FF00u && scene.kind[window(110, 65)] == VOX_TOP && scene.nbodies == 1, "lift: what lies on the floor is the floor's");
 	CHECK(scene.map[window(90, 65)] == 0xFF00FF00u && scene.kind[window(90, 65)] == VOX_TOP && scene.gy[window(90, 65)] == 65, "lift: ... and floor where the map had none");
 	layers.lying[65 * VOX_W + 110] = layers.lying[65 * VOX_W + 90] = 0;
 	scene.map[window(110, 65)] = 0xFF808080u;
 	scene.map[window(90, 65)] = 0;
-	/* (art beside the floor, under no edge: the scenery's, flat; a long run under an edge too; and in the HP's corner a sprite is the HUD's) */
+	/* (art beside the floor, under no edge: the scenery's, flat; a long run under an edge too) */
 	for (int x = 150; x < 160; ++x) scene.map[window(x, 65)] = 0xFF808080u;
 	for (int y = 110; y < 150; ++y) scene.map[window(100, y)] = 0xFF808080u;
-	layers.x[0] = 8; layers.y[0] = 0; layers.w[0] = 8; layers.h[0] = 16;
-	voxel_lift(&layers, 0, frame, &ground, &scene);
+	voxel_lift(&layers, NULL, 0, frame, &ground, &scene);
 	CHECK(scene.kind[window(155, 65)] == VOX_TOP && scene.gy[window(155, 65)] == 65, "lift: art beside the floor lies flat");
 	CHECK(scene.kind[window(100, 105)] == VOX_TOP && scene.kind[window(104, 105)] == VOX_TOP && scene.kind[window(120, 105)] == VOX_WALL,
 		"lift: a long run under an edge is more floor, a short one beside it too, one apart from it a side");
-	CHECK(scene.hud[60 * VOX_W + 120] == 1 && scene.nbodies == 0, "lift: a sprite all in the HP's corner is the HUD's");
 	/* (a stair: a ramp 20 rows high where the floor was, at columns 100-119; the pixel 10 rows up its ground row shows it 10 high) */
 	for (int y = 60; y < 100; ++y)
 		for (int x = 100; x < 120; ++x) {
@@ -258,31 +341,71 @@ static void test_lift(void) {
 		}
 	ground.z[1] = 20;
 	ground.ramps = true;
-	voxel_lift(&layers, 0, frame, &ground, &scene);
+	voxel_lift(&layers, NULL, 0, frame, &ground, &scene);
 	CHECK(scene.kind[window(110, 70)] == VOX_TOP && scene.gy[window(110, 70)] - 70 >= 9 && scene.gy[window(110, 70)] - 70 <= 11, "lift: a ramp's pixel stands as high as it shows: %d",
 		scene.gy[window(110, 70)] - 70);
 	CHECK(scene.kind[window(130, 70)] == VOX_TOP && scene.gy[window(130, 70)] == 70, "lift: ... and the floor beside it lies on the ground");
+}
+
+/* Somebody the frame's lower edge cuts at the knees: with the rows past it
+ * they stand on their feet, under the frame, and a lower camera shows their
+ * legs, where BN6's own shows none. A piece that is the HUD's stays out. */
+static void test_cut_by_the_edge(void) {
+	static GbaPast past;
+	scene_make();
+	memset(&past, 0, sizeof past);
+	for (int y = 140; y < 200; ++y)
+		for (int x = 100; x < 140; ++x) ground.floor[(y + VOX_UP + VOX_MARGIN) * VOX_GW + x + VOX_LEFT + VOX_MARGIN] = 1;
+	for (int x = 118; x <= 122; ++x) {
+		for (int y = 140; y < 160; ++y) {
+			layers.top[y * VOX_W + x] = GBA_LAYER_OBJ;
+			layers.obj[y * VOX_W + x] = 2;
+			frame[y * VOX_W + x] = 0x00204060u;
+		}
+		for (int y = 160; y < 172; ++y) {
+			past.obj[past_at(x, y)] = 3;
+			past.stand[past_at(x, y)] = 0xFF0000F0u;
+		}
+	}
+	voxel_lift(&layers, NULL, 0, frame, &ground, &scene);
+	CHECK(scene.nbodies == 2 && scene.bodies[2].gy == 160, "edge: cut by it they stood on the frame's last row: %d", scene.bodies[2].gy);
+	voxel_lift(&layers, &past, 0, frame, &ground, &scene);
+	CHECK(scene.nbodies == 2 && scene.bodies[2].gy == 172 && scene.bodies[2].y0 == 140 && scene.bodies[2].y1 == 171, "edge: one body on its own feet: %d at row %d", scene.nbodies,
+		scene.bodies[2].gy);
+	VoxLook look = voxel_look_default();
+	look.debug = 1;
+	voxel_light(&scene, &ground, &look, lit_map, lit_sprite);
+	lit_sprite[vox_sprite(120, 165)] = 0xFF0000F1u;
+	for (int pitch = 30; pitch >= 25; pitch -= 5) {
+		voxel_draw(&scene, lit_map, lit_sprite, &look, &(VoxCamera){ (float)pitch, 1.0f, 0.0f, 120.0f, 80.0f, 0.0f }, 1, out);
+		int shown = 0;
+		for (int y = 0; y < VOX_H; ++y) shown += out[y * VOX_W + 120] == 0xFF0000F1u;
+		CHECK(shown == (pitch == 30 ? 0 : 1), "edge: at %d degrees the leg's pixel on %d rows", pitch, shown);
+	}
+	layers.y[2] = 150; layers.w[2] = layers.h[2] = 32;
+	voxel_lift(&layers, &past, 96, frame, &ground, &scene);
+	CHECK(!scene.sprite[vox_sprite(120, 165)], "edge: a chat box's piece is no part of the world");
 }
 
 static unsigned red(uint32_t c) { return c & 0xFF; }
 
 static void test_light_and_draw(void) {
 	scene_make();
-	voxel_lift(&layers, 0, frame, &ground, &scene);
+	voxel_lift(&layers, NULL, 0, frame, &ground, &scene);
 	VoxLook look = voxel_look_default();
 	voxel_light(&scene, &ground, &look, lit_map, lit_sprite);
 	/* (the sun from the front left: the shadow falls behind the body, to its right) */
 	CHECK(red(lit_map[window(123, 66)]) < red(lit_map[window(104, 66)]), "light: the floor behind the body is in its shadow: %u against %u",
 		red(lit_map[window(123, 66)]), red(lit_map[window(104, 66)]));
 	CHECK(red(lit_map[window(104, 105)]) < red(lit_map[window(104, 66)]), "light: a side is darker than a top");
-	CHECK(lit_sprite[60 * VOX_W + 120] && !lit_sprite[0], "light: the sprite lit, nothing where it is not");
+	CHECK(lit_sprite[vox_sprite(120, 60)] && !lit_sprite[0], "light: the sprite lit, nothing where it is not");
 	/* (BN6's own camera, the look's soft layers off: every face where the frame has its pixel) */
 	look.debug = 1;
 	voxel_light(&scene, &ground, &look, lit_map, lit_sprite);
 	VoxCamera cam = { 30.0f, 1.0f, 0.0f, 120.0f, 70.0f, 0.0f };
 	CHECK(voxel_draw(&scene, lit_map, lit_sprite, &look, &cam, 1, out), "draw: a picture at 1x");
 	CHECK(out[65 * VOX_W + 110] == lit_map[window(110, 65)] && out[105 * VOX_W + 110] == lit_map[window(110, 105)], "draw: at BN6's camera a top and a side stay in place");
-	CHECK(out[60 * VOX_W + 120] == lit_sprite[60 * VOX_W + 120], "draw: ... and the sprite before the floor");
+	CHECK(out[60 * VOX_W + 120] == lit_sprite[vox_sprite(120, 60)], "draw: ... and the sprite before the floor");
 	/* (a lower camera: the floor's rows closer, the side longer) */
 	cam.pitch = 20.0f;
 	voxel_draw(&scene, lit_map, lit_sprite, &look, &cam, 1, out);
@@ -294,6 +417,28 @@ static void test_light_and_draw(void) {
 	CHECK(tops > 20 && tops < 32 && sides >= 1, "draw: at 20 degrees %d rows of top (40 at 30, 27 by the angle), the side still shown (%d)", tops, sides);
 }
 
+/* The floor's shadow on the sky under it runs on to the picture's edge: its
+ * first columns, with nothing to their left to read it from, as dark as the
+ * next (they stayed light, a straight line down the sky) */
+static void test_sky_shade(void) {
+	scene_make();
+	memset(ground.floor, 0, sizeof ground.floor);
+	memset(scene.map, 0, sizeof scene.map);
+	for (int y = 60; y < 90; ++y)
+		for (int x = -VOX_LEFT; x < 60; ++x) {
+			scene.map[window(x, y)] = 0xFF808080u;
+			ground.floor[(y + VOX_UP + VOX_MARGIN) * VOX_GW + x + VOX_LEFT + VOX_MARGIN] = 1;
+		}
+	for (int i = 0; i < VOX_WN; ++i) scene.sky[i] = 0xFF808080u;
+	voxel_lift(&layers, NULL, 0, frame, &ground, &scene);
+	VoxLook look = voxel_look_default();
+	voxel_light(&scene, &ground, &look, lit_map, lit_sprite);
+	VoxCamera cam = { 30.0f, 1.0f, 0.0f, 120.0f, 70.0f, 0.0f };
+	voxel_draw(&scene, lit_map, lit_sprite, &look, &cam, 1, out);
+	unsigned edge = red(out[96 * VOX_W + 3]), next = red(out[96 * VOX_W + 12]), open = red(out[96 * VOX_W + 200]);
+	CHECK(edge <= next + 3 && next + 8 < open, "draw: the floor's shadow on the sky up to the edge: %u, %u beside it, %u out of it", edge, next, open);
+}
+
 int test_voxel(void) {
 	failures = 0;
 	test_layers();
@@ -301,8 +446,12 @@ int test_voxel(void) {
 	test_field_mask();
 	test_glitch_field(false);
 	test_glitch_field(true);
+	test_past();
+	test_laid();
 	test_lift();
 	test_corner();
+	test_cut_by_the_edge();
 	test_light_and_draw();
+	test_sky_shade();
 	return failures;
 }

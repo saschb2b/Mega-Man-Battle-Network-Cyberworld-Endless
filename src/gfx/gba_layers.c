@@ -51,8 +51,8 @@ static uint32_t obj_colour(const GbaVideo *v, unsigned n) {
 
 typedef struct { unsigned a0, a1, a2; int x0, y0, w, h, bw, bh, pa, pb, pc, pd; bool turned; } Obj;
 
-/* OAM's entry `n`: false where it is not shown (off, a window's, or off the screen) */
-static bool obj_read(const GbaVideo *v, int n, Obj *o) {
+/* OAM's entry `n`: false where it is off or a window's */
+static bool obj_entry(const GbaVideo *v, int n, Obj *o) {
 	unsigned at = (unsigned)n * 8u;
 	*o = (Obj){ gba_rd16(v->oam, at), gba_rd16(v->oam, at + 2u), gba_rd16(v->oam, at + 4u), 0, 0, 0, 0, 0, 0, 256, 0, 0, 256, false };
 	o->turned = (o->a0 & 0x100u) != 0;
@@ -72,8 +72,11 @@ static bool obj_read(const GbaVideo *v, int n, Obj *o) {
 		o->pa = (int16_t)gba_rd16(v->oam, group + 6u); o->pb = (int16_t)gba_rd16(v->oam, group + 14u);
 		o->pc = (int16_t)gba_rd16(v->oam, group + 22u); o->pd = (int16_t)gba_rd16(v->oam, group + 30u);
 	}
-	return o->x0 + o->bw > 0 && o->y0 + o->bh > 0;
+	return true;
 }
+
+/* ... and false where it is off the screen */
+static bool obj_read(const GbaVideo *v, int n, Obj *o) { return obj_entry(v, n, o) && o->x0 + o->bw > 0 && o->y0 + o->bh > 0; }
 
 /* The pixel of its tiles its box's (ix, iy) shows: false where none */
 static bool obj_texel(const Obj *o, int ix, int iy, int *tx, int *ty) {
@@ -102,6 +105,11 @@ static bool obj_blob(const GbaVideo *v, const Obj *o, bool flat) {
 	return first != 0;
 }
 
+/* Entry `n` lies on the floor: a plain one of the last priority, one said to, or a blob */
+static bool obj_lies(const GbaVideo *v, const Obj *o, int n, bool flat) {
+	return !(o->a0 >> 10 & 3u) && ((o->a2 >> 10 & 3u) == 3 || (v->laid && v->laid[n]) || obj_blob(v, o, flat));
+}
+
 static void objs(const GbaVideo *v, GbaLayers *out) {
 	uint8_t *prio = out->prio;
 	bool flat = (gba_rd16(v->io, 0) & 0x40u) != 0;
@@ -112,7 +120,7 @@ static void objs(const GbaVideo *v, GbaLayers *out) {
 		out->x[n] = (int16_t)o.x0; out->y[n] = (int16_t)o.y0;
 		out->w[n] = (uint8_t)o.bw; out->h[n] = (uint8_t)o.bh;
 		unsigned p = o.a2 >> 10 & 3u;
-		bool lies = (o.a0 >> 10 & 3u) == 0 && (p == 3 || obj_blob(v, &o, flat));
+		bool lies = obj_lies(v, &o, n, flat);
 		for (int iy = 0; iy < o.bh; ++iy)
 			for (int ix = 0; ix < o.bw; ++ix) {
 				int sx = o.x0 + ix, sy = o.y0 + iy, tx, ty, i = sy * W + sx;
@@ -130,6 +138,61 @@ static void objs(const GbaVideo *v, GbaLayers *out) {
 				out->sheer[i] = (o.a0 >> 10 & 3u) == 1;
 				prio[i] = (uint8_t)p;
 			}
+	}
+}
+
+/* The last y under the screen BN6 keeps a piece at: past it, it is over it */
+#define UNDER_LAST 192
+
+void gba_obj_past(const GbaVideo *v, GbaPast *out) {
+	unsigned dispcnt = gba_rd16(v->io, 0);
+	bool flat = (dispcnt & 0x40u) != 0;
+	memset(out, 0, sizeof *out);
+	if ((dispcnt & 0x1007u) != 0x1000u) return;
+	for (int n = 0; n < GBA_OBJS; ++n) {
+		Obj o;
+		if (!obj_entry(v, n, &o)) continue;
+		if (o.y0 + o.bh <= 0 && o.y0 + 256 <= UNDER_LAST) o.y0 += 256;
+		unsigned p = o.a2 >> 10 & 3u;
+		/* (BN6 parks the entries it has no use for at (0, 240), and their tile 0 can hold somebody's pixels) */
+		if ((o.a0 == 0xF0u && !o.a1 && o.a2 == 0xC00u) || (o.a0 >> 10 & 3u) || p < 2) continue;
+		bool lies = obj_lies(v, &o, n, flat);
+		for (int iy = 0; iy < o.bh; ++iy) {
+			int y = o.y0 + iy, r = y < 0 ? y + GBA_OVER : y - H + GBA_OVER;
+			if ((y >= 0 && y < H) || r < 0 || r >= GBA_PAST) continue;
+			for (int ix = 0; ix < o.bw; ++ix) {
+				int x = o.x0 + ix, i = r * W + x, tx, ty;
+				if (x < 0 || x >= W || !obj_texel(&o, ix, iy, &tx, &ty)) continue;
+				unsigned c = obj_pixel(v, o.a0, o.a2, o.w, tx, ty, flat);
+				uint32_t *px = lies ? &out->lying[i] : &out->stand[i];
+				if (!c || *px) continue;
+				*px = obj_colour(v, c);
+				if (!lies) out->obj[i] = (uint8_t)(n + 1);
+			}
+		}
+	}
+}
+
+/* The grid of a pad's pieces: 32 apart across, 16 down, the first and the
+ * last of them from its place */
+enum { PAD_LEFT = -64, PAD_RIGHT = 32, PAD_TOP = -30, PAD_LOW = 2 };
+
+static bool pad_piece(unsigned a0, unsigned a1, unsigned a2, int x, int y) {
+	int dx = (int)(a1 & 511u) - x, dy = (int)(a0 & 255u) - y;
+	if ((a1 & 511u) >= 256u) dx -= 512;
+	if ((a0 & 255u) > UNDER_LAST) dy -= 256;
+	/* (a plain square of 32, at people's priority) */
+	return !(a0 & 0xCF00u) && a1 >> 14 == 2 && (a2 >> 10 & 3u) == 2
+		&& dx >= PAD_LEFT && dx <= PAD_RIGHT && !((dx - PAD_LEFT) & 31) && dy >= PAD_TOP && dy <= PAD_LOW && !((dy - PAD_TOP) & 15);
+}
+
+void gba_obj_lay(const uint8_t *oam, int x, int y, uint8_t laid[GBA_OBJS]) {
+	int bank = -1;
+	for (unsigned n = GBA_OBJS; n-- > 0;) {
+		unsigned a2 = gba_rd16(oam, n * 8u + 4u);
+		bool its = pad_piece(gba_rd16(oam, n * 8u), gba_rd16(oam, n * 8u + 2u), a2, x, y) && (bank < 0 || (int)(a2 >> 12) == bank);
+		if (its) { laid[n] = 1; bank = (int)(a2 >> 12); }
+		else if (bank >= 0) return;
 	}
 }
 
@@ -229,7 +292,7 @@ static void mark_objects(const GbaVideo *v, const uint8_t *want, uint8_t *mask, 
 			if (want && (!want[n] || ((v->oam[n * 8 + 5] >> 2) & 3) != prio)) continue;
 			Obj o;
 			if (!obj_read(v, n, &o)) continue;
-			if (want && (o.a0 >> 10 & 3u) != 0) continue;
+			if (want && ((o.a0 >> 10 & 3u) != 0 || (v->laid && v->laid[n]))) continue;
 			if (want && obj_blob(v, &o, flat)) {
 				drew[n] = GBA_OBJ_BLOB;
 				continue;

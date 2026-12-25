@@ -219,6 +219,12 @@ Lan's friends come along.
   down there. It keeps its full speed with them now. Thanks to Cubones.
 - **The PET's icon in Depth lighting.** In town it stood in the room like a
   person and threw a shadow. It lies flat on the screen now.
+- **The edges of a layer in Depth lighting.** Whoever left at the top lost
+  their head a little early, and whoever came in at the bottom had no legs
+  yet. They're whole now, and the floor's shadow no longer stops short of
+  the screen's left edge.
+- **Warp pads in Depth lighting.** They stood up a little and threw a
+  shadow. They lie flat on the floor again, in a 3DS's 3D too.
 - **It fits a PSP again.** With three games on board it had outgrown a
   PSP's memory, and a run could stay black there. Now it fits with room to
   spare. A few effects are thinner on a PSP, and BN5's songs come from
