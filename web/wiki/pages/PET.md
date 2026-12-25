@@ -1,17 +1,17 @@
 ---
 title: PET
-summary: The PET in a run is BN6's own, opened with START: its start menu laid out in two columns, with Save, E-Mail, KeyItem, the Library, Forms, Colours and Options given a use of the run's own.
+summary: The PET in a run is BN6's own, opened with START: its start menu laid out in two columns, with Save, E-Mail, KeyItem, the Library, Forms, Colours, the Navi Log and Options given a use of the run's own.
 categories: PET
-sources: docs/game/pet.md, docs/game/pet-menu.md, docs/GUIDE.md, docs/game/meta/library.md, docs/game/meta/forms-screen.md, docs/game/looks.md, docs/game/looks-earning.md, docs/game/meta/rumors.md, docs/game/meta/compression-codes.md, docs/game/fidelity.md
+sources: docs/game/pet.md, docs/game/pet-menu.md, docs/GUIDE.md, docs/game/meta/library.md, docs/game/meta/forms-screen.md, docs/game/looks.md, docs/game/looks-earning.md, docs/game/meta/rumors.md, docs/game/meta/compression-codes.md, docs/game/meta/achievements.md, docs/game/fidelity.md
 redirects: PET_menu, Start_menu, E-Mail, KeyItem
-image: shots/pet-menu-columns.png
+image: shots/pet-menu-30.png
 caption: The start menu over a darkened layer: two columns, EXIT under Save
 infobox:
   Kind: Menu
   Opened with: START on the map
-  Entries: 10 and EXIT
+  Entries: 11 and EXIT
   BN6's own: ChipFolder, SubChip, MegaMan, E-Mail's and KeyItem's screens
-  The run's own: Library, Forms, Colours, Options, Save
+  The run's own: Library, Forms, Colours, NaviLog, Options, Save
   Two columns since: {{v|0.24.0}}
 ---
 **The PET** is Lan's terminal, opened with START on the map as in BN6. A [[Run|run]] keeps BN6's entries and their screens, and gives the ones BN6 greys out, or has no use for in a run, a use of its own.
@@ -22,6 +22,7 @@ infobox:
 | Library | The run's own screen: a page per game ([[Library]]) |
 | Forms | The run's Crosses, five marked for CROSSSELECT, and its Souls ([[Forms]]) |
 | Colours | MegaMan's look ([[Colours]]) |
+| NaviLog | The profile's Emblems and its saved battle videos ([[Navi_Log]], [[Replays]]) |
 | E-Mail | BN6's screen, with the lab's mails |
 | KeyItem | BN6's screen, with the profile's items beside the run's |
 | Options | The game's [[Options]], in the row where BN6 has Comm |
@@ -34,17 +35,17 @@ BN6's menu is one column of eight rows down to EXIT. The run needed more rows, s
 
 | Left | Right |
 | --- | --- |
-| ChipFolder | E-Mail |
-| SubChip | KeyItem |
-| Library | Options |
-| MegaMan | Save |
-| Forms | EXIT |
-| Colours | |
+| ChipFolder | NaviLog |
+| SubChip | E-Mail |
+| Library | KeyItem |
+| MegaMan | Options |
+| Forms | Save |
+| Colours | EXIT |
 
 BN6's list is folded down the left column and then the right, so BN6's press counts from ChipFolder hold at both ends: Down three times is still MegaMan, Up once is still Save.
 
 - Up and Down walk the folded list and wrap. EXIT stays out of it, as out of BN6's column.
-- Left and Right hop to the same row in the other column; Right from Forms, Colours or the right column goes to EXIT.
+- Left and Right hop to the same row in the other column; Right from Colours or from the right column goes to EXIT.
 - A opens the entry; on EXIT it closes. B and START close.
 - START opens on ChipFolder every time; a screen left gives the menu back on its entry.
 
@@ -108,6 +109,7 @@ While the menu is open, a [[Second_screen|second screen]] dims its home panel un
 - {{v|0.14.1}}: the Jukebox in KeyItem.
 - {{v|0.21.0}}: the Library row opens the run's own Library.
 - {{v|0.24.0}}: the menu in two columns, with Forms and Colours.
+- {{v|0.29.0}}: the [[Navi_Log]] beside ChipFolder.
 
 ## Gallery
 

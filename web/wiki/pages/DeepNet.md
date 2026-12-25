@@ -128,6 +128,7 @@ The dive goes on while the link is down. The band says **Reconnecting...**, then
 - {{v|0.24.1}}: the New 3DS dives again, with both extra ROMs.
 - {{v|0.28.0}}: the Board accepts only dives begun with the standard setup and a fresh MegaMan.
 - {{v|0.29.0}}: The portal has its own dock below the plaza landmark. Follow the WEEKLY sign.
+- {{v|0.30.0}}: the dive says that it is a net of its own, and everyone starts one without partners.
 
 ## Gallery
 

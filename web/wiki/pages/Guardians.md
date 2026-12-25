@@ -71,6 +71,8 @@ Every area has a pool of its own Navis (the tables below). When a run is made, e
 | The short net's Nest | 1000 to 1300 | As act 4 |
 | The Secret Area, every later cycle | Any | SP |
 
+SlashMan, TenguMan and JudgeMan fit the first Net's act 2 as well: there they come with 700 HP in place of V1's 800.
+
 From the second act on, the area's own Navis that fit are twice as likely as the other Navis that do; in the first act all that fit are alike. No guardian comes twice in a run where another fits, and one MegaMan has never met is preferred.
 
 Two things push the numbers up. Each trip back to an area already won moves the Net's clock, and every guardian after it has a tenth more HP. And the threat rungs bring EX guardians from act 2, and a second guardian below the short net's [[Nest]].
@@ -88,10 +90,10 @@ The seventeen, with the areas whose pool holds each. The earliest act is where h
 | [[SpoutMan]] | Keeper of Tides | Seaside Area, Aquarium Comp | 600 | 1 | SpoutCross |
 | [[HeatMan]] | Flame of the Expo | Seaside Area, Undernet, Robot Control Comp, ACDC HP | 700 | 2 | HeatCross |
 | [[CircusMan]] | Ringmaster of Fear | A home computer, Aquarium HP, CopyBot's Comp | 700 | 2 | None |
-| [[SlashMan]] | The Swift Claw | Graveyard, Undernet, Judge Tree Comp, Green HP, the Nest | 800 | 3 | SlashCross |
+| [[SlashMan]] | The Swift Claw | Graveyard, Undernet, Judge Tree Comp, Green HP, the Nest | 800 | 2 | SlashCross |
 | [[EraseMan]] | The Deleter | Graveyard, Mr. Weather Comp, Sky HP, the Nest | 800 | 3 | EraseCross |
-| [[TenguMan]] | Lord of the Gale | Sky Area, Mr. Weather Comp | 800 | 3 | TenguCross |
-| [[JudgeMan]] | Voice of Verdict | Sky Area, a home computer, Judge Tree Comp | 800 | 3 | None |
+| [[TenguMan]] | Lord of the Gale | Sky Area, Mr. Weather Comp | 800 | 2 | TenguCross |
+| [[JudgeMan]] | Voice of Verdict | Sky Area, a home computer, Judge Tree Comp | 800 | 2 | None |
 | [[ElecMan]] | Master of Current | Central Area, Seaside Area, Sky Area, Aquarium Comp | 900 | 3 | ElecCross |
 | [[DustMan]] | The Scrap Heap | Graveyard, Sky HP | 900 | 3 | DustCross |
 | [[ElementMan]] | Lord of Elements | Sky Area, Aquarium HP, Mr. Weather Comp, Sky HP | 900 | 3 | None |
@@ -154,6 +156,7 @@ BurnerMan, SparkMan, TopMan, MetalMan, KendoMan and VideoMan fight in the [[Tour
 - {{v|0.26.0}}: LaserMan can guard BN4’s Undernet and ColdMan can guard a deep act in December. A crowned route offers a legend in place of the usual guardian.
 - {{v|0.28.0}}: a first meeting adds that version to the Battle Lab, even if MegaMan loses. The arena warning always plays.
 - {{v|0.29.0}}: A purple barrier seals the exit. Taking Guardian Data opens it. The full heal now comes on returning home. Every guardian of Battle Network 4's leaves a Navi chip of their own.
+- {{v|0.30.0}}: SlashMan, TenguMan and JudgeMan guard act 2, too. Busting Levels go by BN6's times for bosses, so an S is within reach.
 
 ## Gallery
 

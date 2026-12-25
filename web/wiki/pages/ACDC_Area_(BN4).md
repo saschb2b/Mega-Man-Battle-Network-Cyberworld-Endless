@@ -1,6 +1,6 @@
 ---
 title: ACDC Area (BN4)
-summary: BN4's ACDC Area stands in for Central Area with either US BN4 ROM beside BN6's: white walkways and framed squares, BN4's music and battle backgrounds, and GutsMan or AquaMan as its guardian in half the runs.
+summary: BN4's ACDC Area stands in for Central Area with either BN4 ROM beside BN6's: white walkways and framed squares, BN4's music and battle backgrounds, and GutsMan or AquaMan as its guardian in half the runs.
 categories: Areas, BN4_areas
 sources: docs/multirom/bn4.md, docs/game/bosses/bn4-navis.md, docs/world/level-design/roads.md, docs/world/level-design/identity.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 hatnote: This page is about Battle Network 4's ACDC Area. For Battle Network 5's, see [[ACDC_Area_(BN5)]].

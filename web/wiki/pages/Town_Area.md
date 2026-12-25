@@ -1,6 +1,6 @@
 ---
 title: Town Area
-summary: BN4's Town Area stands in for Seaside Area with either US BN4 ROM beside BN6's: pale cyan walkways one panel wide, yellow roads, and FireMan or Roll as its guardian in half the runs.
+summary: BN4's Town Area stands in for Seaside Area with either BN4 ROM beside BN6's: pale cyan walkways one panel wide, yellow roads, and FireMan or Roll as its guardian in half the runs.
 categories: Areas, BN4_areas
 sources: docs/releases/v0.28.0.md, docs/multirom/bn4.md, docs/game/bosses/bn4-navis.md, docs/world/level-design/roads.md, docs/world/level-design/identity.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 image: shots/bn4-town-exit-pad.png

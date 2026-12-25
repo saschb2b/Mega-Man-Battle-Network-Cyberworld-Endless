@@ -99,3 +99,4 @@ MegaMan's buster grows through the NaviCust alone, as in BN6. The run adds no ot
 - {{v|0.15.0}}: a kept code compresses its program as every run begins; the draft shows what is held.
 - {{v|0.17.0}}: the vendor on every act's middle layer, selling for BugFrags.
 - {{v|0.21.0}}: NumbrOpn from act 5; BN5's SoulT+1.
+- {{v|0.30.0}}: seven more programs that work on the net. The vendor compresses a program for BugFrags, and the Undernet and the Servers hold programs of their own.

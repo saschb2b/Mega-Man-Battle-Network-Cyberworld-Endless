@@ -3,7 +3,7 @@ title: ストーリー
 summary: Cyberworld Endlessのストーリーは、ダイブの前後に入る短い場面で語られます。舞台はおもに科学省。祐一朗と夜勤のスタッフが、コピーされたネットを見守っています。
 categories: Gameplay, Home
 sources: docs/GUIDE.md, docs/game/base-camp.md, docs/game/dream-land.md, docs/world/home/mom.md, docs/game/progression/structure.md, src/director/camp_story.c, src/director/camp_scenes.c, src/director/camp_unknown.c, src/director/camp_drawing.c, src/director/camp_kitchen.c, src/director/dream_land.c, src/director/boss_caller.c, src/director/layer_story.c, src/map/sci_lab.c
-redirects: Opening, Dr._Hikari
+redirects: Opening, Dr._Hikari, Dream_Land
 image: shots/story-lab.png
 caption: 午前4時12分の科学省
 infobox:
@@ -11,6 +11,7 @@ infobox:
   場所: 科学省、熱斗の部屋、ネットのいちばん底
   始まり: そのプロフィールの最初の[[Run|ラン]]の前
   とばす: START
+  登場: {{v|0.30.0}}
 ---
 Cyberworld Endlessの**ストーリー**は、ダイブの前、あいだ、あとに入る短い場面で語られます。舞台はおもに科学省。熱斗とロックマンがもぐっているあいだ、パパの光祐一朗と夜勤のスタッフが、コピーされたネットを見守っています。このページに書くのは場面が流れるときだけで、中身は伏せておきます。
 
@@ -80,3 +81,7 @@ Cyberworld Endlessの**ストーリー**は、ダイブの前、あいだ、あ�
 - 場面がランを変えることはありません。報酬も、値段も、ルールも同じです。
 - 研究室はこのゲームだけの部屋で、エグゼ5の科学省とエグゼ4の管制室を組み合わせています。スタッフはエグゼ6の人たち。祐一朗はエグゼ5からで、エグゼ6では笑顔だけの顔に、困った顔や苦しそうな顔があります。どれもプレイヤーの[[ROMs|ROM]]から読みます。
 - 1秒に3回を超えて点滅する画面はありません。
+
+## 歴史
+
+- {{v|0.30.0}}：科学省での始まり、短いネットの終わり、ランのあとの夜の場面、ドリームランド。

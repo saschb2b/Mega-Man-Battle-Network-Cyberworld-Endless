@@ -131,6 +131,9 @@ main.wrap { padding-top: 30px; }
 .wiki-body .table table { border-collapse: collapse; width: 100%; font-size: 0.94rem; line-height: 1.4; }
 .wiki-body .table th, .wiki-body .table td { padding: 9px 12px; border: 1px solid #9ccfd6; text-align: left; vertical-align: top; }
 .wiki-body .table th { background: #214a52; color: var(--white); font: 700 0.82rem/1.3 var(--caps); letter-spacing: 0.04em; }
+.wiki-body .table th code { color: inherit; }
+/* (a setting's name breaks where it must, but never three letters a line) */
+.wiki-body .table td:has(code) { min-width: 9em; }
 .wiki-body .table tbody tr:nth-child(even) td { background: #eef7ea; }
 
 /* the infobox: at the right of the lead, the page's facts in rows */
@@ -256,6 +259,7 @@ main.wrap { padding-top: 30px; }
 	.navbox th[scope="row"] { width: auto; text-align: left; }
 	.navbox li a, .navbox li .self { white-space: normal; }
 	.wiki-body .table th, .wiki-body .table td { padding: 4px 6px; }
+	.wiki-body .table td:has(code) { min-width: 6em; }
 	.wiki-tiles { gap: 8px; }
 	.wiki-tiles a { font-size: 0.97rem; border-width: 6px 20px 6px 6px; border-image-width: 6px 20px 6px 6px; min-height: 46px; gap: 6px; }
 	.wiki-tiles .icon { width: 24px; height: 24px; background-size: contain; }

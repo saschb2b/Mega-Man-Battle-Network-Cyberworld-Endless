@@ -85,6 +85,7 @@ Wins and losses stay on the profile. Dad's Records mail lists them ("Chaud and P
 - {{v|0.6.0}}: the netbattle's HP held to the act, so that it can be won.
 - {{v|0.8.0}}: the first clearance brings the TagChip system.
 - {{v|0.17.0}}: a lost netbattle costs the HP and the clearance, never the run.
+- {{v|0.30.0}}: no WuNote beside ice in the race without a hit.
 
 ## Gallery
 

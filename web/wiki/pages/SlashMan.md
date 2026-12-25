@@ -11,8 +11,9 @@ infobox:
   Element: Sword
   Weak to: Breaker
   In the pools of: Graveyard, Undernet, The Nest, Judge Tree Comp, Green HP
-  Acts, first trip: 3, 4, 5 and 6
+  Acts, first trip: 2, 3, 4, 5 and 6
   HP:
+  Act 2: 700 (V1)
   Act 3: 800 (V1)
   Act 4: 1200 (EX)
   Act 5: 1200 (EX)
@@ -22,7 +23,7 @@ infobox:
   Navi chip: SlashMan (V1, EX, SP)
   Since: {{v|0.1.0}}
 ---
-**SlashMan** is one of BN6's seventeen [[Guardians|guardians]]: a copy of the Navi, set by the Endless Net in the arena at the end of an [[Acts|act]]. His title card calls him "The Swift Claw". He guards from the third act on: 800 HP there, 1200 at EX in the three acts after it. The short net's Nest, which fights as a fourth act, has him in its own pool.
+**SlashMan** is one of BN6's seventeen [[Guardians|guardians]]: a copy of the Navi, set by the Endless Net in the arena at the end of an [[Acts|act]]. His title card calls him "The Swift Claw". He guards from the second act on: 700 HP there, 800 in the third and 1200 at EX in the three acts after it. The short net's Nest, which fights as a fourth act, has him in its own pool.
 
 ## Where he guards
 
@@ -30,6 +31,7 @@ SlashMan is in the pool of [[Graveyard]], [[Undernet]], [[Nest]], [[Judge_Tree_C
 
 | Act | The act's band | Version | HP |
 | --- | --- | --- | --- |
+| 2 | 600 to 700 | V1 | 700 |
 | 3 | 800 to 1000 | V1 | 800 |
 | 4 | 1000 to 1300 | EX | 1200 |
 | 5 | 1100 to 1500 | EX | 1200 |
@@ -84,3 +86,4 @@ What lasts beyond the run is his record. Deleting him twice as a guardian, in an
 - {{v|0.3.0}}: the Cross start: a run can begin in SlashCross once he has fallen.
 - {{v|0.7.0}}: the Net Dealers name his weakness, Breaker, where they had said he had none.
 - {{v|0.16.0}}: he joins a Liberation Mission's team with WideSwrd.
+- {{v|0.30.0}}: he guards the first Net's act 2 as well, with 700 HP.

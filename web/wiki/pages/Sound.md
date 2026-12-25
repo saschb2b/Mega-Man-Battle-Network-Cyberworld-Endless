@@ -76,6 +76,7 @@ The music plays on at its own pace while [[Fast_forward|fast forward]] runs the 
 - {{v|0.14.1}}: Soft, the Legacy Collection's balance.
 - {{v|0.15.0}}: Music and Effects, each on or off.
 - {{v|0.19.0}}: Music and Effects in ten steps, Output, and the mGBA filter.
+- {{v|0.30.0}}: BN5's music and sounds play as on a DS, from the player's cartridge.
 
 ## Gallery
 

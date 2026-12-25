@@ -12,6 +12,7 @@ infobox:
   On the net: Roll, GutsMan, Glide, Mick's Navi, Tab's Navi
   Begins: Home after the first battle with a [[Guardians|guardian]]
   Costs: Nothing
+  Since: {{v|0.30.0}}
 ---
 **Lan's friends** Mayl, Dex, Yai, Mick and Tab turn up in [[Central_Town]], and their Navis sit in a NetCafe off [[Lan's_HP]] and stand on [[Layers|layers]] of the Endless Net. None of it has to be done. A visit costs nothing and leaves the run as it was.
 
@@ -55,10 +56,14 @@ The two of a pair take turns from dive to dive, and past layer 19 the count star
 
 ## What they remember
 
-What the friends know about MegaMan stays from run to run, and so does the Navi he helped last. It travels with the [[Saves|saves]]. Two pages of the Navi Log in the PET are theirs, with 16 of its 98 Emblems.
+What the friends know about MegaMan stays from run to run, and so does the Navi he helped last. It travels with the [[Saves|saves]]. Two pages of the [[Navi_Log]] in the PET are theirs, with 16 of its 98 Emblems.
 
 ## Notes
 
 - A dive of the week's [[DeepNet]] has none of them.
 - A job left in the middle by a quit starts over at CONTINUE. One that is done pays once.
 - Friendship makes no run easier: what a friend gives on a dive is the same on the first day and after a year.
+
+## History
+
+- {{v|0.30.0}}: Mayl, Dex, Yai, Mick and Tab, the NetCafe and their Navis' jobs on the net.

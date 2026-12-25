@@ -1,6 +1,6 @@
 ---
 title: Net countries
-summary: The net of far countries of BN4 stands in for Sky Area with either US BN4 ROM beside BN6's: green floors and cream framed platforms, and ThunderMan or WindMan as its guardian in half the runs.
+summary: The net of far countries of BN4 stands in for Sky Area with either BN4 ROM beside BN6's: green floors and cream framed platforms, and ThunderMan or WindMan as its guardian in half the runs.
 categories: Areas, BN4_areas
 sources: docs/multirom/bn4.md, docs/game/bosses/bn4-navis.md, docs/world/level-design/roads.md, docs/world/level-design/identity.md, docs/game/progression/structure.md, src/core/rom.c, src/core/run.c, src/net/net_pieces.c
 image: shots/bn4-countries.png
@@ -35,7 +35,7 @@ The [[Set_pieces|set pieces]] are Sky Area's: Rush's gaps, Link Navi obstacles, 
 
 ## Battles
 
-The random battles are BN6's, those of Sky Area: BN4's own battle records are not used yet. They are fought in front of the map's own BN4 background, to BN4's battle music. The bystanders are BN6's. BN4's viruses come as an act's signature family ([[Encounter_groups]]), and BN4's chips are among the finds on its areas and in the deep acts.
+HeelNavis walk their rounds here as in Sky Area, and there are no random battles ([[Area_games#Sky's_patrols]]). The formations are Sky Area's in BN6: BN4's own battle records are not used yet. They are fought in front of the map's own BN4 background, to BN4's battle music. The bystanders are BN6's. BN4's viruses come as an act's signature family ([[Encounter_groups]]), and BN4's chips are among the finds on its areas and in the deep acts.
 
 ## Guardians
 

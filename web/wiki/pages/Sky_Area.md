@@ -43,7 +43,7 @@ BN6's Sky Area has three teleport pairs of its own, but a layer here lays none y
 
 ## Battles
 
-The random battles are the area's own in BN6, with its battlefields: its panels and, where BN6 set them, rocks and cubes. How hard they are is the act's doing, not the area's: each formation comes at the highest virus version that keeps it inside the act's band ([[Battles]]). One battle a layer is the act's signature family instead, which can be another game's ([[Encounter_groups]]).
+There are no random battles here. HeelNavis walk their rounds, on an act's second layer in the dark, and a battle starts when MegaMan bumps into one ([[Area_games#Sky's_patrols]]). What he fights is the area's own in BN6, with its battlefields: its panels and, where BN6 set them, rocks and cubes. How hard they are is the act's doing, not the area's: each formation comes at the highest virus version that keeps it inside the act's band ([[Battles]]). One battle a layer is the act's signature family instead, which can be another game's ([[Encounter_groups]]).
 
 With the other games' ROMs read, its layers can come as [[SciLab_Area|BN5's SciLab Area]] or [[Net_countries|BN4's net of far countries]] instead.
 
@@ -58,3 +58,4 @@ Where another game's area stands in for it, a Navi of that game guards it in abo
 - {{v|0.1.0}}: the area is in the first version.
 - {{v|0.6.0}}: its rooms take the original's fields of framed squares and its catwalks their own thin glass edges.
 - {{v|0.11.0}}: each layer gets its signature room, here the ring or the plaza.
+- {{v|0.30.0}}: patrols in place of its random battles, and a dark second layer.

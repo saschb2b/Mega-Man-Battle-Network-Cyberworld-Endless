@@ -76,6 +76,7 @@ What lasts beyond the run is his record. Deleting him twice as a guardian, in an
 
 - With ChargeCross held he joins a [[Liberation_Missions|Liberation Mission]]'s team with the command BombLiberation.
 - Once he has fallen as a guardian in any run, a run can start in ChargeCross ([[Crosses#Starting_in_a_Cross]]).
+- Once a cycle he stands at an act's first exit pad himself, no copy, with BN6's train, and MegaMan drives it to the guardian's layer ([[Area_games#ChargeMan's_train]]).
 - A playtester stepped into another row as the train passed, ran into a car and was deleted by him twice; the battle data's line on the cars is for that.
 
 ## History
@@ -83,6 +84,7 @@ What lasts beyond the run is his record. Deleting him twice as a guardian, in an
 - {{v|0.1.0}}: a guardian.
 - {{v|0.3.0}}: the Cross start; his battle data says where to stand when his train comes.
 - {{v|0.16.0}}: he joins a Liberation Mission's team with BombLiberation.
+- {{v|0.30.0}}: his train stops once a cycle.
 
 ## Gallery
 

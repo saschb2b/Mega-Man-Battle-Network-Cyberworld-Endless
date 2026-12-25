@@ -50,3 +50,4 @@ Online play is as on every system: the gate in [[Lan's_HP]], the [[Net_Square]],
 
 - {{v|0.18.0}}: the first PS5 build.
 - {{v|0.18.1}}: the app starts, where 0.18.0's was refused at launch, and goes online.
+- {{v|0.30.0}}: LCD 3x and Depth lighting run at full speed.

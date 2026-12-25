@@ -30,7 +30,7 @@ Jack MegaMan into a net that is new every run, and meet other players' MegaMen i
 <p align="center" lang="ja"><sub>ロックマンエグゼ6のローグライク、オンライン対応。日本版のROMでも遊べます。<a href="https://saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless/ja/">日本語のページはこちら</a></sub></p>
 
 <p align="center">
-<a href="docs/clips/trailer.mp4?raw=true"><img src="docs/clips/trailer-play.png" width="640" alt="Watch Home Away from Home, the 89-second trailer for Cyberworld Endless 0.29.0, with sound"></a>
+<a href="docs/clips/trailer.mp4?raw=true"><img src="docs/clips/trailer-play.png" width="640" alt="Watch Lifeline, the 83-second trailer for Cyberworld Endless 0.30.0, with sound"></a>
 </p>
 
 <p align="center">
@@ -84,6 +84,16 @@ Anyone can <a href="server/README.md">host a server</a>. <a href="docs/GUIDE.md#
 <b>About an hour</b> for the short net. Win it, and <b>the endless net</b> opens:
 nineteen layers down through the Undernet and the Graveyard to the Cybeast's den, then around again, harder.
 </p>
+
+<h2 align="center">You don't go alone</h2>
+
+<table align="center">
+<tr>
+<td align="center" width="33%"><img src="docs/clips/began-30.gif" width="250" alt="SciLab at night. The crew tells Dr. Hikari to go home, and he asks for five more minutes"><br><b>A night at SciLab</b><br><sub>It starts at 4:12 A.M., and the story goes on between your runs.</sub></td>
+<td align="center" width="33%"><img src="docs/clips/roll-30.gif" width="250" alt="Roll and MegaMan follow a caller's line of light through the dark"><br><b>Lan's friends</b><br><sub>Get to know them in town, and their Navis turn up on the deep net.</sub></td>
+<td align="center" width="33%"><img src="docs/clips/areas-30.gif" width="250" alt="A lookout in the Undernet, a vegetable cut in Green, a patrol in the dark, a firestorm in Robot Control and EvilSpirits above a Nest"><br><b>Every area plays along</b><br><sub>Lookouts, blackouts, a fire, and once a cycle ChargeMan's train.</sub></td>
+</tr>
+</table>
 
 <h2 align="center">Every layer is new</h2>
 

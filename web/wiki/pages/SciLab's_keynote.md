@@ -11,6 +11,7 @@ infobox:
   Starts: The [[Data_Capsule]]'s button, or its letter in [[PET#E-Mail]]
   Length: About two and a half minutes
   Skip it: START
+  Since: {{v|0.30.0}}
 ---
 **SciLab's keynote** is a show on a stage in the game. Dad presents the new PET to a full hall and goes through what this game adds to BN6's, one thing after the other. The screen behind him names the place to find each.
 
@@ -57,6 +58,10 @@ Seven more pass on cards while the show runs fast: always running and A's reach 
 ## The run meanwhile
 
 Nothing of the run goes on while the show is on. At its end MegaMan stands where he stood, the music goes on at its bar, and E-Mail is still open if the letter was read there. Quitting the game in the middle saves the run as always.
+
+## History
+
+- {{v|0.30.0}}: the keynote.
 
 ## Gallery
 

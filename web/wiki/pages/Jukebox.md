@@ -94,6 +94,7 @@ On the left the song playing: its game, its name, its number in its game's song 
 - {{v|0.15.0}}: BN5's songs named for where BN5 plays them.
 - {{v|0.21.0}}: BN4's songs.
 - {{v|0.22.0}}: the Unused section.
+- {{v|0.30.0}}: a song left playing becomes the music of the run's layers.
 
 ## Gallery
 

@@ -101,6 +101,7 @@ On a system with a second screen, the PET's home panel names the visit's hour, w
 - {{v|0.13.0}}: the gate to the Net Square in Lan's HP; the Order Service sorts.
 - {{v|0.17.0}}: all three requests are read on the Request BBS at AsterLand.
 - {{v|0.24.0}}: AsterLand's counter sells MegaMan's colours.
+- {{v|0.30.0}}: Lan's mother lives in the house.
 
 ## Gallery
 

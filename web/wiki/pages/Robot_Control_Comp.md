@@ -27,6 +27,8 @@ It is one of the eight middle areas. The run's seed draws [[Acts|act]] 2 from th
 
 A layer is a route of long white slabs, each framed by two bands, or a lattice of plus-shaped platforms. Its signature room is a plaza, less often a great plus. Robot figures stand in the void behind its floors and wires with red lights hang beside them, as in BN6's maps.
 
+Steel cubes stand off the way. Near one the floor turns red and a fire comes over the layer, and MegaMan is safe behind the cube ([[Area_games#Robot_Control's_fire]]).
+
 Its battles that fit act 1 are all OldStove and Mettaur, which is why it is no opening area; from act 2 Champy and Gunner join them.
 
 ## Set pieces
@@ -51,3 +53,4 @@ The area's own Navis are HeatMan, BlastMan, ChargeMan. Its [[Guardians|guardian]
 - {{v|0.1.0}}: the area is in the first version.
 - {{v|0.28.0}}: lights hang below platforms, robots stand in rows, and narrow paths join paired squares.
 - {{v|0.29.0}}: its layers can come as BN4's ToyRobo Comp or Dracky Comp.
+- {{v|0.30.0}}: it catches fire where a steel cube stands.

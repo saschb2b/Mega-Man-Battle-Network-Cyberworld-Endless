@@ -3,11 +3,11 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
-## Unreleased
+## 0.30.0 (2026-12-25)
 
-Bring your own Rockman EXE cartridges. The Japanese releases of all three
-games now fill the ROM slots. Dad's night at SciLab opens the game, and
-Lan's friends come along.
+Dad's night at SciLab opens the game, Lan's friends come along, and every
+area on the way has a game of its own. Bring your own Rockman EXE cartridges,
+too. The Japanese releases of all three games now fill the ROM slots.
 
 - **How it began.** Your first dive used to start with two sentences from
   Dad. Now you see his night at SciLab. The Net does something it
@@ -23,10 +23,9 @@ Lan's friends come along.
   the scenes you've seen so far, one Mettaur a dream. Watch any of them
   again, as often as you like. It takes no time.
 - **The other MegaMan.** He remembers you now. He waits on the layer your
-  last Endless Net run was lost on, and whether you send him HP or not, a
-  run can bring him home. Dad will tell you where to look. Once he lives at
-  the lab the story goes on, an evening a run. Somebody keeps calling, and
-  one day it stands at the end of an act and waits for you.
+  last Endless Net run was lost on, and what you do there counts. Dad will
+  tell you where to look. The story goes on from there, an evening a run,
+  and somebody keeps calling.
 - **What's in the Glitch layers?** You can hear it now when you come close.
   Talk to it, beat it, and people start to wonder: Lan and MegaMan, Chaud,
   the crew at the lab. Nobody has an answer.

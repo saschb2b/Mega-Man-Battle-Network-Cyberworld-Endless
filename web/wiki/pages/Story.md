@@ -3,7 +3,7 @@ title: Story
 summary: The story of Cyberworld Endless is told in short scenes before, between and after dives. Most play at SciLab, where Dr. Hikari and his night crew watch the copied Net.
 categories: Gameplay, Home
 sources: docs/GUIDE.md, docs/game/base-camp.md, docs/game/dream-land.md, docs/world/home/mom.md, docs/game/progression/structure.md, src/director/camp_story.c, src/director/camp_scenes.c, src/director/camp_unknown.c, src/director/camp_drawing.c, src/director/camp_kitchen.c, src/director/dream_land.c, src/director/boss_caller.c, src/director/layer_story.c, src/map/sci_lab.c
-redirects: Opening, Dr._Hikari
+redirects: Opening, Dr._Hikari, Dream_Land
 image: shots/story-lab.png
 caption: SciLab at 4:12 in the morning
 infobox:
@@ -11,6 +11,7 @@ infobox:
   Where: SciLab, Lan's room, the bottom of the Net
   Begins: Before a profile's first [[Run|run]]
   Skip it: START
+  Since: {{v|0.30.0}}
 ---
 The **story** of Cyberworld Endless is told in short scenes before, between and after dives. Most of them play at SciLab, where Dr. Hikari and his night crew watch the copied Net while Lan and MegaMan go down it. This page says when a scene plays and leaves out what happens in it.
 
@@ -80,3 +81,7 @@ Once the first run is over a mail offers [[SciLab's_keynote]]. That show is from
 - Nothing in a scene changes the run: no reward, price or rule depends on one.
 - The lab is a room of this game's own, built from pieces of BN5's SciLab and BN4's control room. The crew are BN6's people. Dr. Hikari is BN5's, whose portraits can be troubled or hurt where BN6's only smile. All of it is read from the player's own [[ROMs]].
 - Nothing in the pictures flashes more than three times a second.
+
+## History
+
+- {{v|0.30.0}}: the opening at SciLab, the short net's end, the evenings after a run and Dream Land.

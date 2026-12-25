@@ -21,11 +21,11 @@ The **Cybeast Nest**, the Nest for short, is the bottom of the net and the end o
 
 ## In a run
 
-Everything in the Endless Net is copied from the real net, and something at the bottom keeps copying. The Nest is where it sits, and the [[Guardians|guardians]] of a run are its copies.
+Everything in the Endless Net is copied from the real net, and something at the bottom keeps copying. The Nest is where it sits, and the [[Guardians|guardians]] of a run are its copies. The two layers above it are haunted: EvilSpirits hover off the way, unless the area there has a game of its own ([[Area_games#The_EvilSpirits]]).
 
 ### The short net
 
-A new run is the short net: three [[Acts|acts]], then the Nest on layer 10, about an hour. The last visit [[Home|home]] before it is at night. The Nest is paced as a fourth act: its battles lie in act 4's band, and its guardian is one of the Nest's own Navis, SlashMan, EraseMan or ProtoMan, picked and versioned as a fourth act's and never SP. When he falls, the run is won, and the [[Story|story]] goes on from there. The first win opens the endless net. The first win opens the endless net.
+A new run is the short net: three [[Acts|acts]], then the Nest on layer 10, about an hour. The last visit [[Home|home]] before it is at night. The Nest is paced as a fourth act: its battles lie in act 4's band, and its guardian is one of the Nest's own Navis, SlashMan, EraseMan or ProtoMan, picked and versioned as a fourth act's and never SP. When he falls, the run is won, and the [[Story|story]] goes on from there. The first win opens the endless net.
 
 ### The endless net
 
@@ -64,6 +64,7 @@ The Nest's own Navis are SlashMan, EraseMan and ProtoMan. In the short net one o
 - {{v|0.11.0}}: the Cybeast Gregar waits at the endless net's Nest, in BN6's final battle.
 - {{v|0.21.1}}: the Underground's teal emblems in its floors.
 - {{v|0.22.0}}: crystal stumps past its floors' edges.
+- {{v|0.30.0}}: EvilSpirits on the two layers above it.
 
 ## Gallery
 

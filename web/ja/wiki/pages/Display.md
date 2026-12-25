@@ -72,9 +72,9 @@ VBA、DS、PSPは、libretroの携帯機用カラーシェーダーをRetroArch�
 
 ## Depth lighting
 
-![Depth lightingを入れたところ](shots/depth-on.png)
+![Depth lightingを入れたところ](shots/depth-net-30.png)
 
-**Depth lighting**は、ゲームが動いているあいだ、世界を3Dで照らします。やわらかい影を落とす太陽、陰になった側面、光のにじみ、ピントの外れた遠景。ネットでも、町でも、バトルでも働きます。映像は画面の解像度で描き直され、ネットのレイヤーではカメラがエグゼ6より少し低くなります。HUD、会話の枠、エグゼ6のメニューは、ゲーム本来のピクセルのままです。自分で入れるまでは切ってあり（`depth_lighting = on`）、[[PS_Vita]]と[[PSP]]にはありません。
+**Depth lighting**は、ゲームが動いているあいだ、ネットでも、町でも、バトルでも、チャージマンの列車でも、世界に光をあてます。だれもが自分の形のやわらかい影を持ち、足場には明るい側と暗い側ができます。炎やクリスタルやチャージ中のバスターはまわりの床を照らし、奥の空は少しだけピントが外れます。ゲームのピクセルは、位置も、くっきりさも元のままです。HUD、会話の枠、エグゼ6のメニューには光があたりません。自分で入れるまでは切ってあり（`depth_lighting = on`）、[[PS_Vita]]と[[PSP]]にはありません。
 
 ### 3D depth
 
@@ -93,6 +93,7 @@ New 3DSでは、同じ行が**3D depth**になります。3Dボリュームで�
 - {{v|0.19.0}}：Colour correction、Frame blending、LCD 3x。
 - {{v|0.21.1}}：Depth lighting。
 - {{v|0.22.0}}：New 3DSの3D depth。
+- {{v|0.30.0}}：Depth lightingの見た目を一新。くっきりしたままのピクセル、1人に1つの影、光るもののまわりの明かり、チャージマンの列車にも光。
 
 ## ギャラリー
 
@@ -103,5 +104,5 @@ New 3DSでは、同じ行が**3D depth**になります。3Dボリュームで�
 ![PSP](shots/gba-psp.png)
 ![LCD 3x](shots/gba-lcd3x.png)
 ![点滅するロックマンで見るFrame blending](clips/gba-blend.gif)
-![Depth lightingなし](shots/depth-off.png)
+![Depth lightingなし](shots/depth-net-off-30.png)
 ![New 3DSで](shots/3ds.png)

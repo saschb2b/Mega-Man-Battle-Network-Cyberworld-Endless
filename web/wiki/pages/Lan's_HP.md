@@ -110,6 +110,7 @@ The stairs lead to the [[Battle_Lab]] once the profile has battle data on three 
 - {{v|0.21.0}}: the Battle Lab's Navi.
 - {{v|0.25.0}}: every way, on and back, is chosen at the pink pad on the ROUTE screen; no link is lit.
 - {{v|0.29.0}}: A boardwalk connects the two pads. Three crossings lead to the services, the Online Gate and the Virus Den. A bridge joins the two practice areas.
+- {{v|0.30.0}}: a last turn off the boardwalk leads to the NetCafe of [[Lan's_friends|Lan's friends]].
 
 ## Gallery
 
