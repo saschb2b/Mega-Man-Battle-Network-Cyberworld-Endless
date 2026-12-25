@@ -85,7 +85,13 @@ as it ends:
 - `src/gfx/gba_layers.c`: which layer shows at each of the frame's
   pixels, by the backgrounds' tile maps and OAM (mode 0; regular and
   affine sprites, 1D and 2D mapping, their priorities). Voxel mode takes
-  the sprites and the HUD from it.
+  the sprites and the HUD from it. A layer's lower camera shows some rows
+  over the frame and under it, so there `gba_obj_past` reads the sprites
+  past its edge too, 24 rows up and 64 down. BN6 keeps a piece of somebody
+  in OAM while its y is -32 to 192, and parks the entries it has no use
+  for at (0, 240) as `00F0 0000 0C00`, whose tile 0 can hold somebody's
+  pixels (both measured on five layers, where every piece past the edge
+  had priority 2).
 - `src/gfx/gba_world.c`: BG1 and BG2 (the map's two layers) drawn from
   the map's **whole** tile map in RAM (`BN6_MAP_TILEMAP`), so that more
   of the world than the frame holds can be shown, with BG3 (the sky,
@@ -120,13 +126,23 @@ Sky Area layer with a stair), and stairs taken as floor of both levels
 broke in two under the lower camera.
 
 A sprite of the last priority (3) lies on the floor and is drawn as part
-of it, under whoever stands there: BN6 gives a warp pad that priority
-(measured on a Sky Area layer: the pad's two halves 3, MegaMan's parts
-2, the HP's 1; the owner saw the pad stand up and float before this).
+of it, under whoever stands there, and so does a pad. The engine draws its
+pads at 2, as people are ([Floor sprites](../rom/graphics.md)), so
+`src/emu/floor_sprites.c` finds them by their objects, whose centre the
+engine shifts back by 64: a pad's pieces are the last run of 32x32 entries
+on a grid about its place, in a palette of their own (measured: the ring's
+two at (-32, -14) and (0, -14) on four layers, the six of the gate in Lan's
+HP). The owner had seen a pad stand up and float before the first rule, and
+from 21 December 2026, when the pads went from 3 to 2, until the 25th they
+all did again.
 The others are joined into bodies (8-connected) standing on the ground row
 of their lowest pixel; one in the air stands over the floor found within
 28 rows under it. A blended sprite (BN6's shadow blob) is left out: the
-sun casts its own.
+sun casts its own. Whoever the frame's edge cuts goes on past it and
+stands on their own feet there. Until 25 December 2026 a body ended with
+the frame, so on a layer a head was cut flat some seven rows under the
+picture's top, and whoever came in from below stood cut at the knees with
+floor in front of them (found filming 0.30.0's trailer, in a firestorm).
 
 ## The light and the camera
 
@@ -143,7 +159,7 @@ high) lies on the floor with the pads.
 `voxel_draw.c`: each pixel becomes a face (a top a ground row deep, a
 side or a sprite's pixel a row high) projected through a camera at
 `--voxel-pitch` degrees (BN6's is 30; 25 as it comes), with a z-buffer;
-seams of up to two voxels between a top and its side closed (they showed the sky in dots under the lower camera; the owner, 2026-11-13); then the sky softened and dimmed under the floor, a glow off the bright
+seams of up to two voxels between a top and its side closed (they showed the sky in dots under the lower camera; the owner, 2026-11-13); then the sky softened and dimmed under the floor (as far as the picture's edge since 25 December 2026: its first 8 columns and 13 rows, where the shadow's source lies outside it, had stayed light, a straight line down the NetCafe's), a glow off the bright
 panels, what is far from MegaMan out of focus, and a vignette. Past 4x
 the picture is made at half the screen's scale.
 
@@ -217,10 +233,11 @@ the lift. The borrowed tiles go through the same colour table.
 
 `tests/test_voxel.c` (in `build.py test`): the two readers on video
 memory of the test's own making (a tile, a sprite, priorities, a blended
-sprite, a fade, the map's place), the lift (a top, a side, the scenery, a
-stair's height, a body on its feet, the HUD), a shadow behind a body, and
-the camera (BN6's angle leaves every pixel in place; a lower one brings
-the floor's rows closer). On a layer the redrawn map equals the frame's
-own pixels wherever a map layer shows (26,538 of 26,538 on a Sky Area
-layer, 14,350 of 14,350 on RoboDog Comp, measured with a dev print since
-removed).
+sprite, a pad's halves, the sprites past the screen's edge, a fade, the
+map's place), the lift (a top, a side, the scenery, a stair's height, a
+body on its feet, one the edge cuts, the HUD), a shadow behind a body,
+and the camera (BN6's angle leaves every pixel in place; a lower one
+brings the floor's rows closer). On a layer the redrawn map equals the
+frame's own pixels wherever a map layer shows (26,538 of 26,538 on a Sky
+Area layer, 14,350 of 14,350 on RoboDog Comp, measured with a dev print
+since removed).
