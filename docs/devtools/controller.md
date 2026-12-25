@@ -1,9 +1,9 @@
 ---
 type: Tool
 title: "A controller in a test"
-description: "`--pad KIND` (xbox, playstation, ps5, nintendo, generic, raw, keyboard) attaches an SDL virtual controller to a headless shot or `tools/play.py` game, and `pad.NAME` and `key.NAME` steps press its buttons and keyboard keys as a player's."
+description: "`--pad KIND` (xbox, ps3, playstation, ps5, nintendo, generic, raw, keyboard) attaches an SDL virtual controller to a headless shot or `tools/play.py` game, and `pad.NAME` and `key.NAME` steps press its buttons and keyboard keys as a player's."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T12:52:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T22:50:00Z }
 ---
 
 # A controller in a test
@@ -15,9 +15,9 @@ python3 tools/play.py start NAME -- --pad playstation
 python3 tools/play.py do NAME "press pad.back; press key.J"
 ```
 
-`--pad KIND` (xbox, playstation, ps5, nintendo or generic) attaches one of
+`--pad KIND` (xbox, ps3, playstation, ps5, nintendo or generic) attaches one of
 SDL's virtual controllers, named and numbered as that kind is (an Xbox 360
-pad, a PS4 pad, a DualSense, a Switch Pro Controller), so the game opens and reads it
+pad, a PS3 pad, a PS4 pad, a DualSense, a Switch Pro Controller), so the game opens and reads it
 as a player's (`pads.c`): its family and labels, the controls screen,
 `pad.ini`, which the data folder then holds headless too (written with
 the defaults where missing, and when the controls screen keeps a map).
@@ -39,3 +39,8 @@ Until 24 December 2026 the game did, too. On such a laptop its hints named
 buttons ("BTN 10") until the first key was pressed.
 What the game sends it, rumble and a DualSense's trigger effects, it says
 on stdout: [The controller's feel: what was sent](feel.md).
+
+A headless game opens no other controller. One that is plugged into the
+machine stays with whoever plays on it, neither read nor shaken. Until 25
+December 2026 a test's battle sent its rumble to it, and
+`screens-controls/half-a-keyboard` failed while one was connected.

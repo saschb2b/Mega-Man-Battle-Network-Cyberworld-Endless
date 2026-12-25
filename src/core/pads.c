@@ -93,7 +93,13 @@ static void kind_of(SDL_GameController *gc, int *family, int *style) {
 #if defined(__vita__) || defined(__PSP__) || defined(CW_PS4) || defined(CW_PS5)
 	/* (a Vita's and a PSP's own pads and a PS4's and PS5's, by their places
 	 * as SDL's mapping gives them, are PlayStation's: Cross the GBA's A) */
+#if defined(CW_PS5)
+	*style = PAD_STYLE_PS5;
+#elif defined(CW_PS4)
 	*style = PAD_STYLE_PLAYSTATION;
+#else
+	*style = PAD_STYLE_PSP;
+#endif
 	return;
 #endif
 	int type = (int)SDL_GameControllerGetType(gc);
@@ -106,7 +112,7 @@ static void kind_of(SDL_GameController *gc, int *family, int *style) {
 		*family = PAD_FAMILY_NINTENDO;
 		*style = PAD_STYLE_NINTENDO;
 	} else if (type == SDL_CONTROLLER_TYPE_PS3 || type == SDL_CONTROLLER_TYPE_PS4 || type == SDL_CONTROLLER_TYPE_PS5) {
-		*style = PAD_STYLE_PLAYSTATION;
+		*style = type == SDL_CONTROLLER_TYPE_PS3 ? PAD_STYLE_PS3 : type == SDL_CONTROLLER_TYPE_PS5 ? PAD_STYLE_PS5 : PAD_STYLE_PLAYSTATION;
 	} else if (type == SDL_CONTROLLER_TYPE_XBOX360 || type == SDL_CONTROLLER_TYPE_XBOXONE) {
 		*style = PAD_STYLE_XBOX;
 	}
@@ -237,9 +243,8 @@ static void open_controller(int s, int i, SDL_JoystickID id) {
 	slot[s].gc = gc;
 	slot[s].id = id;
 	kind_of(gc, &slot[s].family, &slot[s].style);
-	static const char *const styles[] = { "a pad", "an Xbox pad", "a PlayStation pad", "a Nintendo pad" };
 	const char *name = SDL_GameControllerName(gc);
-	say("controller: %s, %s", name ? name : "(no name)", styles[slot[s].style]);
+	say("controller: %s, %s", name ? name : "(no name)", padmap_style_name(slot[s].style));
 }
 
 /* Whether it is a part of a keyboard or a mouse. Linux names a device's parts
@@ -288,9 +293,21 @@ static void open_raw(int s, int i, SDL_JoystickID id) {
 		slot[s].pov >= 0 ? ", its hat an axis" : "");
 }
 
+/* A headless game is a test's: the machine's own controllers belong to
+ * whoever plays on them, and are neither read nor shaken. The one a test
+ * plugs in (--pad) is a virtual one. */
+static bool somebody_elses(int i) {
+#if SDL_VERSION_ATLEAST(2, 24, 0)
+	return P.headless && !SDL_JoystickIsVirtual(i);
+#else
+	(void)i;
+	return P.headless;
+#endif
+}
+
 static void open_one(int i) {
 	SDL_JoystickID id = SDL_JoystickGetDeviceInstanceID(i);
-	if (slot_of(id) >= 0) return;
+	if (slot_of(id) >= 0 || somebody_elses(i)) return;
 	int s = 0;
 	while (s < SLOTS && used(s)) ++s;
 	if (s == SLOTS) return;
@@ -633,6 +650,7 @@ static int SDLCALL virtual_effect(void *user, const void *data, int size) {
 bool pads_virtual(const char *kind) {
 	static const struct { const char *kind, *name; Uint16 vendor, product; } kinds[] = {
 		{ "xbox", "Xbox 360 Controller", 0x045e, 0x028e },
+		{ "ps3", "PLAYSTATION(R)3 Controller", 0x054c, 0x0268 },
 		{ "playstation", "PS4 Controller", 0x054c, 0x09cc },
 		{ "ps5", "DualSense Wireless Controller", 0x054c, 0x0ce6 },
 		{ "nintendo", "Nintendo Switch Pro Controller", 0x057e, 0x2009 },

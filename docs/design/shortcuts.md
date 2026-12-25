@@ -11,7 +11,7 @@ ja_rules: {"Usage": "分かりにくい操作は対象のそばに示します�
 states: [[["Keyboard", "キーボード"], ["Show the bound key in a keycap. The example uses E.", "割り当てたキーを表示します。例ではEです。"]], [["Controller", "パッド"], ["Use the matching button shape. Here it reads RB.", "対応するボタンの形を使います。例ではRBです。"]], [["Remap", "変更"], ["Measure the new binding before placing the action.", "変更したキー名の幅を測ってから操作名を置きます。"]]]
 site: {"story": "chip-pad", "label": ["Dive Gift · controller", "ギフト・パッド"]}
 ja: ["操作の表示", "実際に割り当てたキーやボタンを、使う場所に表示します。", "操作のすぐそばにキーの形や短いラベルを置きます。機器によって幅が変わるので、表示する文字を測って配置します。チップコードは常にアルファベットです。"]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T21:42:35Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T22:50:00Z }
 sources:
   - resource: docs/engine/ui.md
   - resource: src/gfx/pet_look.h
@@ -37,7 +37,7 @@ Never collect commands in a footer. Keep familiar navigation, confirm and back i
 
 ## Behaviour
 
-Read the last device and active binding. A keyboard key, controller disc and PlayStation symbol have distinct silhouettes. Keep confirm and cancel implicit on PET lists. Leave out button footers. Put a less familiar shortcut beside the item it affects, as the [Navi Log](progress.md) does with Share. Let focus carry the prompt. Clear it during a committed move, a disabled state or a result. Move the touch target with its action. Show the timed input at the target only while meaningful.
+Read the last device and active binding. A keyboard key, controller disc and PlayStation symbol have distinct silhouettes. A PlayStation’s words go by its age: Options and Share on a PlayStation 4 pad, Create on the 5’s, Start and Select on a PlayStation 3 pad, a PSP and a Vita. Keep confirm and cancel implicit on PET lists. Leave out button footers. Put a less familiar shortcut beside the item it affects, as the [Navi Log](progress.md) does with Share. Let focus carry the prompt. Clear it during a committed move, a disabled state or a result. Move the touch target with its action. Show the timed input at the target only while meaningful.
 
 ## Accessibility
 
