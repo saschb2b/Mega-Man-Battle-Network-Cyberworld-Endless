@@ -166,6 +166,21 @@ def shaded(im, top=0, bottom=0, much=0.8):
     return im
 
 
+def sunk(im, shot, f, top=250, sides=330):
+    """A shot's picture sinking into the dark at its top and its sides, with
+    no light round it: what a lockup stands on. That picture is smaller than
+    the screen, and its edge right under the letters would show."""
+    z, x, y = placed(shot, f)
+    left, above = W / 2 + (x - GAME[0] / 2) * z, H / 2 + (y - GAME[1] / 2) * z
+    down, across = Image.new('L', (1, H)), Image.new('L', (W, 1))
+    for v in range(H):
+        down.putpixel((0, v), int(255 * eased((v - above) / top)))
+    for v in range(W):
+        across.putpixel((v, 0), int(255 * eased(min(v - left, left + GAME[0] * z - v) / sides)))
+    mask = ImageChops.multiply(down.resize((W, H)), across.resize((W, H)))
+    return ImageChops.multiply(im, mask.convert('RGB'))
+
+
 def play(im, x, y, r):
     """A thin ring with a play mark in it, as light on the picture."""
     k = 4

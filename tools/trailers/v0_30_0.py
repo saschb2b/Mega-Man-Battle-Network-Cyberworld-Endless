@@ -17,7 +17,7 @@ from trailers.v0_30_0_shots import AT, FRAMES, SHOTS, TITLE, VERSION  # noqa: F4
 FPS, SIZE = 60, (c.W, c.H)
 BN6_ONLY = ()
 PLAY_LABEL = f'Watch the {TITLE} trailer'
-POSTER_TAKE = ('roll', 120)            # the still's picture: a line thrown across the dark
+POSTER_TAKE = ('roll', 204)            # the still's picture: a line thrown across the dark, low enough to be seen under the name
 NAME = TITLE.upper()
 OWN = 'Free. Play it with your own Battle Network 6 Gregar, 5 Double Team DS and 4.'
 SITE = 'saschb2b.github.io/Mega-Man-Battle-Network-Cyberworld-Endless'
@@ -37,7 +37,7 @@ def _lit(im, much):
 
 def name(im, f, shot, work):
     """The logo, a part of it on each of the band's three hits, and the update's name under it."""
-    im = _lit(c.shaded(im, top=520, much=0.62), _lights(f))
+    im = _lit(c.sunk(im, shot, f), _lights(f))
     t.lockup(im, NAME, f, y=226)
     return c.dimmed(im, min(1.0, (shot.frames - f) / 14))
 

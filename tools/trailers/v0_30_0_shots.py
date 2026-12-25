@@ -25,7 +25,7 @@ DOWN = [                               # the way down, and how far it goes
     Shot('plug', 24, 'jack-in', 192, push=(6.6, 6.7)),
     Shot('dive', 96, 'jack-in', 216, push=(6.3, 6.6), speed=0.875),
     Shot('face', 96, 'jack-in', 300, push=(6.6, 6.72)),
-    Shot('endless', 96, 'endless', 0, push=(6.4, 6.55), says=((0, 36, 150),)),                     # "Whoa... So this is the Endless Net."
+    Shot('endless', 96, 'endless', 15, push=(6.4, 6.55), says=((19, 86, 169),)),                   # "Whoa... So this is the Endless Net."
     Shot('galaxy', 192, 'galaxy', 60, push=(6.74, 6.3)),
     Shot('nebula', 96, 'nebula', 0, push=(6.3, 6.6)),
     Shot('fight', 48, 'burner', 145, push=(6.6, 6.52)),

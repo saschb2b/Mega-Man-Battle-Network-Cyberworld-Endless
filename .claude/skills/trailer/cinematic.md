@@ -114,6 +114,9 @@ our logo at the start and alone at the end, always in the logo's letters
   retaken VERSION OLD` shows whatever else the change has moved.
 - A cut goes from dark to bright or from wide to near, never between two
   pictures of the same kind.
+- The picture under a lockup is smaller than the screen and stands low, so
+  the letters have room. Let it sink into the dark at its top and its sides
+  (`sunk`), or its edge runs right under the logo.
 - The still is what most people see of it: the README, the notes and the
   site show it before anybody presses play. It is a whole frame of the
   picture that says the name best, the lockup in its dark (`POSTER`,
