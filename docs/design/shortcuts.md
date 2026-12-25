@@ -11,7 +11,7 @@ ja_rules: {"Usage": "分かりにくい操作は対象のそばに示します�
 states: [[["Keyboard", "キーボード"], ["Show the bound key in a keycap. The example uses E.", "割り当てたキーを表示します。例ではEです。"]], [["Controller", "パッド"], ["Use the matching button shape. Here it reads RB.", "対応するボタンの形を使います。例ではRBです。"]], [["Remap", "変更"], ["Measure the new binding before placing the action.", "変更したキー名の幅を測ってから操作名を置きます。"]]]
 site: {"story": "chip-pad", "label": ["Dive Gift · controller", "ギフト・パッド"]}
 ja: ["操作の表示", "実際に割り当てたキーやボタンを、使う場所に表示します。", "操作のすぐそばにキーの形や短いラベルを置きます。機器によって幅が変わるので、表示する文字を測って配置します。チップコードは常にアルファベットです。"]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-22T21:42:35Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T22:50:00Z }
 sources:
   - resource: docs/engine/ui.md
   - resource: src/gfx/pet_look.h
