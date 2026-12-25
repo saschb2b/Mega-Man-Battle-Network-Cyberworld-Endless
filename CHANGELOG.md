@@ -217,6 +217,8 @@ Lan's friends come along.
   HUB3180.
 - **LCD 3x and Depth lighting on a PS5.** Either one slowed the whole game
   down there. It keeps its full speed with them now. Thanks to Cubones.
+- **The PET's icon in Depth lighting.** In town it stood in the room like a
+  person and threw a shadow. It lies flat on the screen now.
 - **It fits a PSP again.** With three games on board it had outgrown a
   PSP's memory, and a run could stay black there. Now it fits with room to
   spare. A few effects are thinner on a PSP, and BN5's songs come from

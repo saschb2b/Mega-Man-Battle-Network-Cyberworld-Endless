@@ -5,10 +5,12 @@
 
 #include <string.h>
 
-/* Where BN6 keeps what is no part of the world: its HP in the corner, and
- * with a chat box open the box's rows (its frame, face and arrow) */
-#define HP_RIGHT   48
-#define HP_BOTTOM  24
+/* The PET's icon in town, in the corner the HP has on a layer (voxel.h) and
+ * a little taller; across from it what an area's game counts, a gauge or
+ * the weapons left (bn6_field_games.h) */
+#define PET_BOTTOM  36
+#define GAME_LEFT   150
+#define GAME_BOTTOM 76
 
 /* How long a run of art under an edge is still its side (the rim and what
  * holds the slab up), in rows */
@@ -216,12 +218,21 @@ static void lift_bodies(const VoxGround *g, VoxScene *s) {
 }
 
 /* A sprite of the HUD: all of it in the HP's corner, or in the rows from
- * `hud_rows` down (an open chat box's), or in the first -`hud_rows` (a
- * battle's gauge and numbers along the top) */
+ * `hud_rows` down (an open chat box's frame, face and arrow), or in the
+ * first -`hud_rows` (a battle's gauge and numbers along the top) */
 static bool hud_obj(const GbaLayers *l, int n, int hud_rows) {
 	if (!l->w[n]) return false;
-	if (l->x[n] + l->w[n] <= HP_RIGHT && l->y[n] + l->h[n] <= HP_BOTTOM) return true;
+	if (l->x[n] + l->w[n] <= VOX_HP_RIGHT && l->y[n] + l->h[n] <= VOX_HP_BOTTOM) return true;
 	return hud_rows > 0 ? l->y[n] >= hud_rows : hud_rows < 0 && l->y[n] + l->h[n] <= -hud_rows;
+}
+
+/* A sprite's pixel in one of a map's two upper corners, in front of
+ * everybody there (people have priority 2): the PET's icon, an area game's
+ * gauge. As bodies they stood in the world a few pixels off and threw
+ * shadows on it. */
+static bool in_corner(const GbaLayers *l, int i, int hud_rows) {
+	int x = i % VOX_W, y = i / VOX_W;
+	return hud_rows >= 0 && l->prio[i] <= 1 && (x < VOX_HP_RIGHT ? y < PET_BOTTOM : x >= GAME_LEFT && y < GAME_BOTTOM);
 }
 
 void voxel_lift(const GbaLayers *l, int hud_rows, const uint32_t *frame, const VoxGround *ground, VoxScene *s) {
@@ -238,7 +249,7 @@ void voxel_lift(const GbaLayers *l, int hud_rows, const uint32_t *frame, const V
 	for (int i = 0; i < VOX_N; ++i) {
 		bool obj = l->top[i] == GBA_LAYER_OBJ;
 		/* (a sprite on BG0 sits on a window of the HUD) */
-		s->hud[i] = obj ? hud[l->obj[i] - 1] || l->hud[i] : l->hud[i];
+		s->hud[i] = obj ? hud[l->obj[i] - 1] || l->hud[i] || in_corner(l, i, hud_rows) : l->hud[i];
 		/* (a blended sprite, a shadow or a light, is left out: the sun casts its own) */
 		s->sprite[i] = obj && !s->hud[i] && !l->sheer[i] ? frame[i] | 0xFF000000u : 0;
 	}

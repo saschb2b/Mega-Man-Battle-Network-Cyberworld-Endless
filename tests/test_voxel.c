@@ -201,6 +201,27 @@ static void scene_make(void) {
 	layers.hud[0] = 1;
 }
 
+/* An area game's gauge, in front of everybody in the corner across from the
+ * HP, is the HUD's; whoever stands there with people's priority is a body,
+ * and so is a battle's */
+static void test_corner(void) {
+	scene_make();
+	for (int y = 4; y < 20; ++y)
+		for (int x = 200; x < 230; ++x) {
+			layers.top[y * VOX_W + x] = GBA_LAYER_OBJ;
+			layers.obj[y * VOX_W + x] = 2;
+		}
+	layers.x[1] = 200; layers.y[1] = 4; layers.w[1] = 32; layers.h[1] = 16;
+	voxel_lift(&layers, 0, frame, &ground, &scene);
+	CHECK(scene.hud[10 * VOX_W + 210] == 1 && scene.nbodies == 1, "corner: a gauge in front of everybody is the HUD's: %d bodies", scene.nbodies);
+	voxel_lift(&layers, -10, frame, &ground, &scene);
+	CHECK(!scene.hud[10 * VOX_W + 210] && scene.nbodies == 2, "corner: ... on a map alone: %d bodies", scene.nbodies);
+	for (int y = 4; y < 20; ++y)
+		for (int x = 200; x < 230; ++x) layers.prio[y * VOX_W + x] = 2;
+	voxel_lift(&layers, 0, frame, &ground, &scene);
+	CHECK(!scene.hud[10 * VOX_W + 210] && scene.nbodies == 2, "corner: somebody who stands there is a body: %d bodies", scene.nbodies);
+}
+
 static void test_lift(void) {
 	scene_make();
 	voxel_lift(&layers, 0, frame, &ground, &scene);
@@ -281,6 +302,7 @@ int test_voxel(void) {
 	test_glitch_field(false);
 	test_glitch_field(true);
 	test_lift();
+	test_corner();
 	test_light_and_draw();
 	return failures;
 }
