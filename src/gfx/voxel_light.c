@@ -34,7 +34,7 @@
 
 VoxLook voxel_look_default(void) {
 	return (VoxLook){ .sun_x = 0.56f, .sun_g = 0.34f, .reach = 95.0f, .sun = { 1.03f, 1.02f, 0.99f }, .shade = { 0.58f, 0.62f, 0.74f },
-		.contact = 0.42f, .under = { 0.10f, 0.28f, 0.48f }, .edge = 0.10f, .rim = 0.45f, .key = 0.08f, .warm = 0.04f, .lamp = 0.9f, .glow = 0.85f, .sky = 1.0f };
+		.contact = 0.42f, .under = { 0.10f, 0.28f, 0.48f }, .edge = 0.10f, .rim = 0.45f, .key = 0.08f, .warm = 0.04f, .lamp = 0.9f, .glow = 0.85f, .sky = 1.0f, .white = 0xFFFFFFu };
 }
 
 static inline float unit(float v) { return v < 0 ? 0.0f : v > 1 ? 1.0f : v; }
@@ -46,7 +46,11 @@ static struct Light {
 	uint16_t sky[2][3 * VOX_WN];      /* the sky's light, its colours squared */
 } *w;
 
-typedef struct { VoxScene *s; const VoxGround *g; const VoxLook *k; const VoxLamps *lamps; VoxPicture *out; float veil[3], left[3]; } Pass;
+/* A fade of BN6's to white over a colour, and what it leaves of any light under it */
+typedef struct { float over[3], left[3]; } Veil;
+
+/* (`veil` the bodies', `field` the map's and the sky's) */
+typedef struct { VoxScene *s; const VoxGround *g; const VoxLook *k; const VoxLamps *lamps; VoxPicture *out; Veil veil, field; } Pass;
 
 /* ---- the map's edges ---- */
 
@@ -154,21 +158,48 @@ static void blob_rows(int from, int to, void *ctx) {
 
 /* ---- the picture ---- */
 
-static inline void seen(const Pass *p, uint32_t px, float c[3]) {
-	c[0] = (float)(px & 0xFF) - p->veil[0];
-	c[1] = (float)(px >> 8 & 0xFF) - p->veil[1];
-	c[2] = (float)(px >> 16 & 0xFF) - p->veil[2];
+static Veil veil_of(uint32_t c) {
+	Veil v;
+	for (int i = 0; i < 3; ++i) {
+		v.over[i] = (float)(c >> (8 * i) & 0xFF);
+		v.left[i] = 1.0f - v.over[i] / 255.0f;
+	}
+	return v;
+}
+
+/* What lies over the map and the sky: the fade over everything, or a flash
+ * over them alone, by the darkest of their pixels where all are next to
+ * white (Beast Out's whitens their palettes, and whoever stands there stays
+ * as they are). Any other scene has a dark pixel soon. */
+static uint32_t over_field(const VoxScene *s, const VoxLook *k) {
+	uint32_t least = k->white;
+	for (int i = 0; i < VOX_N && !k->veil; ++i) {
+		int at = vox_at(i % VOX_W, i / VOX_W);
+		uint32_t c = s->map[at] ? s->map[at] : s->sky[at];
+		for (int b = 0; b < 24; b += 8) {
+			uint32_t v = c >> b & 0xFF;
+			if (4 * v < 3 * (k->white >> b & 0xFF)) return 0;
+			if (v < (least >> b & 0xFF)) least = (least & ~(0xFFu << b)) | v << b;
+		}
+	}
+	return k->veil ? k->veil : least;
+}
+
+static inline void seen(const Veil *v, uint32_t px, float c[3]) {
+	c[0] = (float)(px & 0xFF) - v->over[0];
+	c[1] = (float)(px >> 8 & 0xFF) - v->over[1];
+	c[2] = (float)(px >> 16 & 0xFF) - v->over[2];
 }
 
 /* The colour as it shows, the veil over it: light past white goes over to its other channels in part, so that a white floor by a lamp takes its hue */
-static inline uint32_t shown(const Pass *p, float r, float g, float b) {
+static inline uint32_t shown(const Veil *v, float r, float g, float b) {
 	float hi = r > g ? r : g;
 	if (b > hi) hi = b;
 	if (hi > 255.0f) {
 		float by = 1.0f - TINTS * (1.0f - 255.0f / hi);
 		r *= by; g *= by; b *= by;
 	}
-	r += p->veil[0]; g += p->veil[1]; b += p->veil[2];
+	r += v->over[0]; g += v->over[1]; b += v->over[2];
 	uint32_t ir = r > 255.0f ? 255u : r < 0 ? 0u : (uint32_t)(r + 0.5f), ig = g > 255.0f ? 255u : g < 0 ? 0u : (uint32_t)(g + 0.5f), ib = b > 255.0f ? 255u : b < 0 ? 0u : (uint32_t)(b + 0.5f);
 	return 0xFF000000u | ib << 16 | ig << 8 | ir;
 }
@@ -193,26 +224,26 @@ static uint32_t body_pixel(const Pass *p, int x, int y, const float key[3]) {
 	int si = vox_sprite(x, y), id = s->body[si];
 	const VoxBody *b = &s->bodies[id];
 	float c[3], lamp[3], dark = w->lost[y * VOX_W + x];
-	seen(p, s->sprite[si], c);
+	seen(&p->veil, s->sprite[si], c);
 	/* (what shines is a light itself, and a blended one BN6's) */
-	if (!id || b->shine >= 0.5f) return shown(p, c[0], c[1], c[2]);
+	if (!id || b->shine >= 0.5f) return shown(&p->veil, c[0], c[1], c[2]);
 	float rim = rimmed(p, id, x, si), more = rim > 1 ? (rim - 1) * RIM_WHITE : 0;
 	voxel_lamp_at(p->lamps, (float)x, (float)b->gy, lamp);
-	for (int i = 0; i < 3; ++i) c[i] = c[i] * (key[i] * rim * (1.0f - dark + p->k->shade[i] * dark) + p->k->lamp * ON_BODY * lamp[i]) + more * p->k->sun[i] * p->left[i];
-	return shown(p, c[0], c[1], c[2]);
+	for (int i = 0; i < 3; ++i) c[i] = c[i] * (key[i] * rim * (1.0f - dark + p->k->shade[i] * dark) + p->k->lamp * ON_BODY * lamp[i]) + more * p->k->sun[i] * p->veil.left[i];
+	return shown(&p->veil, c[0], c[1], c[2]);
 }
 
 static uint32_t map_pixel(const Pass *p, int x, int y, const float key[3]) {
 	const VoxScene *s = p->s;
 	int i = y * VOX_W + x, at = vox_at(x, y);
 	float c[3], lamp[3], dark = w->lost[i], face = w->tone[i], tone = 1.0f - p->k->contact * w->blob[i];
-	seen(p, s->map[at], c);
+	seen(&p->field, s->map[at], c);
 	voxel_lamp_at(p->lamps, (float)x, (float)s->gy[at], lamp);
 	for (int k = 0; k < 3; ++k) {
 		float turned = 1.0f + (face < 0 ? face * (1.0f - FULL_KEEPS * c[k] / 255.0f) : face);
 		c[k] *= key[k] * tone * turned * (p->k->sun[k] * (1.0f - dark) + p->k->shade[k] * dark) + p->k->lamp * lamp[k];
 	}
-	return shown(p, c[0], c[1], c[2]);
+	return shown(&p->field, c[0], c[1], c[2]);
 }
 
 /* What a pixel was taken for (VoxLook's debug): the sky blue, the ground
@@ -225,8 +256,8 @@ static uint32_t taken_for(const Pass *p, int x, int y) {
 	uint32_t c = id ? bodies[id % 6] : !s->map[at] ? 0xFF4D1F1Au : s->side[at] ? 0xFF2673E6u : s->gy[at] != y ? 0xFF33CCE6u : !p->g->known || on_floor(p, x, y) ? 0xFF46B03Cu : 0xFF707070u;
 	float v[3], lamp[3], lit = id ? 1.0f : (1.0f + w->tone[i]) * (1.0f - 0.5f * w->lost[i]) * (1.0f - 0.5f * w->blob[i]);
 	voxel_lamp_at(p->lamps, (float)x, (float)(id ? s->bodies[id].gy : s->gy[at]), lamp);
-	seen(p, c, v);
-	return shown(p, v[0] * lit + 90.0f * lamp[0], v[1] * lit + 90.0f * lamp[1], v[2] * lit + 90.0f * lamp[2]);
+	seen(&p->veil, c, v);
+	return shown(&p->veil, v[0] * lit + 90.0f * lamp[0], v[1] * lit + 90.0f * lamp[1], v[2] * lit + 90.0f * lamp[2]);
 }
 
 static void light_rows(int from, int to, void *ctx) {
@@ -280,8 +311,8 @@ static void sky_down(int from, int to, void *ctx) {
 		for (int x = 0; x < VOX_W; ++x) {
 			const uint16_t *v = &w->sky[1][vox_at(x, y) * 3];
 			float c[3];
-			for (int k = 0; k < 3; ++k, ++v) c[k] = sqrtf((float)(v[-2 * ROW] + 4u * v[-ROW] + 6u * v[0] + 4u * v[ROW] + v[2 * ROW]) / 16.0f) - p->veil[k];
-			p->out->sky[y * VOX_W + x] = shown(p, c[0] * p->k->sky, c[1] * p->k->sky, c[2] * p->k->sky);
+			for (int k = 0; k < 3; ++k, ++v) c[k] = sqrtf((float)(v[-2 * ROW] + 4u * v[-ROW] + 6u * v[0] + 4u * v[ROW] + v[2 * ROW]) / 16.0f) - p->field.over[k];
+			p->out->sky[y * VOX_W + x] = shown(&p->field, c[0] * p->k->sky, c[1] * p->k->sky, c[2] * p->k->sky);
 		}
 }
 
@@ -290,8 +321,8 @@ static void sky_sharp(int from, int to, void *ctx) {
 	for (int y = from; y < to; ++y)
 		for (int x = 0; x < VOX_W; ++x) {
 			float c[3];
-			seen(p, p->s->sky[vox_at(x, y)], c);
-			p->out->sky[y * VOX_W + x] = shown(p, c[0] * p->k->sky, c[1] * p->k->sky, c[2] * p->k->sky);
+			seen(&p->field, p->s->sky[vox_at(x, y)], c);
+			p->out->sky[y * VOX_W + x] = shown(&p->field, c[0] * p->k->sky, c[1] * p->k->sky, c[2] * p->k->sky);
 		}
 }
 
@@ -303,10 +334,8 @@ static bool sky_shows(const VoxPicture *out) {
 
 bool voxel_light(VoxScene *s, const VoxGround *g, const VoxLook *k, VoxPicture *out) {
 	if (!w) w = malloc(sizeof *w);
-	Pass p = { s, g, k, NULL, out, { (float)(k->veil & 0xFF), (float)(k->veil >> 8 & 0xFF), (float)(k->veil >> 16 & 0xFF) }, { 0 } };
+	Pass p = { s, g, k, NULL, out, veil_of(k->veil), veil_of(over_field(s, k)) };
 	if (!w) return false;
-	/* (what the veil leaves of any light under it) */
-	for (int i = 0; i < 3; ++i) p.left[i] = 1.0f - p.veil[i] / 255.0f;
 	p.lamps = voxel_lamps(s, k, out);
 	if (!voxel_shadows(s, g, k, w->lost)) return false;
 	voxel_in_bands(low_cols, VOX_WW, &p);

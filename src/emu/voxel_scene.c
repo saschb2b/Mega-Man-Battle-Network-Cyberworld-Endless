@@ -461,15 +461,17 @@ static bool lit_frame(void) { return vox && V.out && V.live == P.frame + 1; }
 
 uint32_t voxel_scene_pixel(int at) { return lit_frame() ? voxel_pixel(&V.picture, at) : 0; }
 
+/* A frame the loop plays to catch up is not shown: the core makes no picture
+ * for it (emu.c), and the last one's world stays too. Made for it as well,
+ * the world took the time to catch up in, and a system a little short of it
+ * stayed at 30 frames a second. */
+static bool kept(void) { return P.skip_present && !P.blend && vox && V.live == P.frame; }
+
 bool voxel_scene_frame(const uint32_t *shown, SDL_Point at, uint8_t *hud) {
 	int kind = display_voxel() ? lit_now() : SCENE_NONE;
 	if (kind == SCENE_NONE) return false;
 	if (vox) V.at = at;
-	/* (a frame the loop plays to catch up is not shown: the core makes no
-	 * picture for it, emu.c, and the last one's world stays too. Made for it
-	 * as well, the world took the time to catch up in, and a system a little
-	 * short of it stayed at 30 frames a second) */
-	if (P.skip_present && !P.blend && vox && V.live == P.frame) {
+	if (kept()) {
 		V.live = P.frame + 1;
 		voxel_ours_open(false);
 		return true;
@@ -504,6 +506,7 @@ bool voxel_scene_frame(const uint32_t *shown, SDL_Point at, uint8_t *hud) {
 	VoxLook look = voxel_look_default();
 	look.debug = display_voxel() == DISPLAY_VOXEL_DEBUG;
 	look.veil = veil();
+	look.white = V.lut[0x7FFF] & 0xFFFFFFu;
 	if (!voxel_light(&V.scene, &V.ground, &look, &V.picture)) return false;
 	voxel_draw(&V.picture, V.scale, V.out);
 	++V.made;

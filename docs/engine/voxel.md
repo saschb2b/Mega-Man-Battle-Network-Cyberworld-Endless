@@ -252,6 +252,15 @@ holds it before a battle showed the field's backdrop as a grey pattern, and
 the 20 of a jack-in's flash Lan's room as white card with grey shadows, the
 darkest pixel at 100 of 255 (found in the trailer's cut).
 
+Beast Out's flash whitens the field and its backdrop alone: three frames of
+white and four, black between, while the fighters and the HP keep their
+colours (their palettes as they were, BLDCNT's fade at none; measured on 25
+December 2026). So the map and the sky have a veil of their own where each of
+their pixels is at least three quarters of what white shows as (`VoxLook`'s
+`white`): the darkest of them. Any other scene has a darker one soon, and the
+search ends there. With the light over that white, the field had a yellow
+tint, shadows and a dark front edge for those seven frames.
+
 ## What shines
 
 `voxel_glow.c`: a charged buster, a flame, a crystal, a warp light the floor
@@ -377,9 +386,10 @@ the shadows (where one falls and where none does, a box's, the front layer's,
 on who stands in one, and that of somebody of ours equal to BN6's own pixel
 for pixel), the sides, the lamps (the floor lit, the light left
 behind by none, a flame and somebody bright), the sky, the world's pixels
-whole at 3x, and a fade to white over the lit picture (white alone at its end,
-each pixel halfway at half of it). Each of forty-two single lines of the
-renderer broken on purpose makes one of them fail. On a layer the redrawn map
+whole at 3x, a fade to white over the lit picture (white alone at its end,
+each pixel halfway at half of it) and a flash over the field and the sky alone.
+Each of forty-eight single lines of the renderer broken on purpose makes one of
+them fail. On a layer the redrawn map
 equals the frame's own pixels wherever a map layer shows (26,538 of 26,538 on
 a Sky Area layer, 14,350 of 14,350 on RoboDog Comp, measured with a dev print
 since removed).
