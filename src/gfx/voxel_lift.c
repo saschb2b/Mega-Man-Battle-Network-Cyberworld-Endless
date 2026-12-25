@@ -267,7 +267,7 @@ static void lift_actor(const VoxGround *g, const VoxActor *a, VoxScene *s) {
 /* A sprite of the HUD: all of it in the rows from `hud_rows` down (an open
  * chat box's frame, face and arrow), or in the first -`hud_rows` (a
  * battle's gauge and numbers along the top), or a battle's mark */
-static bool hud_obj(const VoxFrame *f, int n) {
+bool voxel_hud_obj(const VoxFrame *f, int n) {
 	const GbaLayers *l = f->layers;
 	if (!l->w[n]) return false;
 	if (f->battle && l->bank[n] >= MARK_FIRST && l->bank[n] <= MARK_LAST) return true;
@@ -309,7 +309,7 @@ static void sort_pixel(const VoxFrame *f, const bool *hud, int x, int y, VoxScen
 void voxel_lift(const VoxFrame *f, const VoxGround *g, VoxScene *s) {
 	const GbaPast *past = f->past;
 	bool hud[GBA_OBJS];
-	for (int n = 0; n < GBA_OBJS; ++n) hud[n] = hud_obj(f, n);
+	for (int n = 0; n < GBA_OBJS; ++n) hud[n] = voxel_hud_obj(f, n);
 	s->pads = false;
 	s->cam_x = f->cam_x;
 	s->cam_y = f->cam_y;

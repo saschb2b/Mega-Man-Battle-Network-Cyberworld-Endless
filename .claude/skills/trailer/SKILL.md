@@ -15,7 +15,7 @@ project's face changes with the game instead of piling up.
 | --- | --- | --- |
 | For | **a release with a name: the default** | a release that is a list of features, or whose news has to be understood to be wanted |
 | Says | one thing, the name, by its people and places | what is new, a chapter each |
-| Has | the whole screen, silence, few words, one hit, the title at the end | chapters, captions, a recap, Dad as the host, the house band |
+| Has | the whole screen, silence, few words, one hit, the name under our logo first and alone at the end, the house band before an orchestra | chapters, captions, a recap, Dad as the host, the house band |
 | The owner | 24 December 2026: "Trailer this time shouldn't be so technical just showcasing new features one after an other. It should be a cinematic trailer build around a nice update title" | 15 November 2026: "stable trailers. like a blueprint. So that not every trailer looks completetly different" |
 
 Say in the brief which kind it is and why. Never mix them. The gates and
@@ -103,8 +103,8 @@ time waits, it is not cut short. Each came from a cut the owner refused.
 | Its YouTube thumbnails, an SVG each drawn by Chrome | `tools/trailer_thumbnail.py`; the youtube-publish skill's `thumbnail.md` |
 | Helpers for this skill | `scripts/song_habits.py`, `scripts/music_check.py`, `scripts/sheets.py`, `scripts/arc_check.py` (a cinematic cut's loudness and shots) |
 | **Cinematic** | |
-| Takes at 60 frames a second, the list of shots, the picture | `tools/trailers/cinema_takes.py`, `cinema_shots.py`, `cinema.py`; a cut's list in `vX_Y_Z_shots.py` |
-| The orchestra: FluidR3 GM at 48 kHz in a hall, our own sounds, the limiter | `tools/trailer_orchestra.py`, `docker/Dockerfile.cinema` |
+| Takes at 60 frames a second, the list of shots, the picture, words in the logo's letters | `tools/trailers/cinema_takes.py`, `cinema_shots.py`, `cinema.py`, `cinema_letters.py`, `cinema_title.py`; the first cut is `v0_30_0.py` with its `_shots.py`, `_footage.py`, `_music.py` |
+| The house band in stems at 48 kHz, the orchestra behind it (FluidR3 GM in a hall), our own sounds, the limiter | `tools/trailer_band.py`, `tools/trailer_orchestra.py`, `docker/Dockerfile.cinema`; the first piece's tunes and voices `lifeline_lib.py` |
 | **On the blueprint** | |
 | Its fixed half: the house look (the frame, the slots' pictures, `Trailer`, `Segment`, `Shot`, `Tile`, `Narration`) and the house band (`form`, `arrangement`, `sketch`) | `tools/trailers/pet.py`, `tools/trailers/house.py`, `tools/trailers/house_music.py` |
 | Its footage's runs: `SCENES`, and `MARKS`, what each sample shows | `tools/trailers/vX_Y_Z_footage.py` |
@@ -181,8 +181,9 @@ the squares' jobs, bass, drums, arrangement, mix and timbre.
    --ref FILE` prints its balance and its punch (the swing inside a beat)
    to match.
 3. **Sketch first, never skipped** (the owner's gate 4).
-   - *Cinematic*: three pieces of about 30 s in different moods, each the
-     whole way from quiet to the hit (`cinematic.md`, Making one).
+   - *Cinematic*: two or three pieces of 20 to 30 s, each on another of our
+     approved tunes and the whole way from quiet to the hit
+     (`cinematic.md`, Making one).
    - *On the blueprint*: three tunes on the house band, nine bars each
      (`house_music.sketch(TUNE)`, `sketch_house_a.py`; `blueprint.md`, The
      music). Steps 1, 4 and 6 are the band's, done once.
@@ -299,7 +300,7 @@ On the blueprint:
   frames) and look at all of it: overflowing text, a shot frozen or caught
   on a banner, words over the subject, a cut that reads as a glitch, a dead
   stretch, and anything the story keeps back.
-- On the blueprint, check the maker's note against the homepage. Scan the
+- Check the maker's note against the homepage, in either kind. Scan the
   QR in both encoded formats and check that the address stays legible at
   phone size.
 - `ffprobe` the MP4 (`--entrypoint ffprobe` on the ffmpeg image): 1280x720,

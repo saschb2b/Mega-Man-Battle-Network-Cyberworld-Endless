@@ -94,12 +94,20 @@ def check(spec):
             raise SystemExit(f'thumbnail: "{line}" is over {MAX_LETTERS} letters, too small to read at 168 wide')
 
 
+def taken(kit, scene, sample):
+    """a frame of the cut's footage; a cinematic take's is numbered in five digits (trailers/cinema_takes.py)"""
+    path = os.path.join(kit.WORK, str(scene), f'{sample:05d}.png') if scene != 'still' else ''
+    return Image.open(path) if os.path.exists(path) else kit.shot(scene, sample)
+
+
 def hero(frame, region):
     """the frame's region at a whole scale (3840 wide), for the SVG to
-    show at 1280"""
+    show at 1280; a lit take has six pixels a pixel already, its light
+    between them"""
     x, y, w = region
-    part = frame.convert('RGB').crop((x, y, x + w, y + w * 9 // 16))
-    return part.resize((3840, 2160), Image.NEAREST)
+    k = frame.width // 240
+    part = frame.convert('RGB').crop((x * k, y * k, (x + w) * k, (y + w * 9 // 16) * k))
+    return part.resize((3840, 2160), Image.NEAREST if k == 1 else Image.LANCZOS)
 
 
 def svg(spec, frame, version, new=True):
@@ -173,13 +181,14 @@ def chrome():
 
 
 def draw(svg_path, png_path):
-    """the SVG as a 1280x720 PNG, by headless Chrome"""
+    """the SVG as a 1280x720 PNG, by headless Chrome (its window counts a
+    bar nobody sees, 87 rows of it in December 2026: a taller one, cropped)"""
     page = svg_path[:-4] + '.html'
     with open(svg_path, encoding='utf-8') as f, open(page, 'w', encoding='utf-8') as out:
         out.write('<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}'
                   'svg{display:block}</style>' + f.read())
     subprocess.run([chrome(), '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',
-                    f'--window-size={W},{H}', '--virtual-time-budget=3000', f'--screenshot={png_path}', 'file://' + page],
+                    f'--window-size={W},{H + 240}', '--virtual-time-budget=3000', f'--screenshot={png_path}', 'file://' + page],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     os.remove(page)
     im = Image.open(png_path).convert('RGB')
@@ -227,7 +236,7 @@ def main():
     made = []
     for spec, letter in zip(specs, 'abc'):
         check(spec)
-        frame = Image.open(frame_path) if frame_path else kit.shot(*spec['hero'])
+        frame = Image.open(frame_path) if frame_path else taken(kit, *spec['hero'])
         dest = os.path.join(OUT, f'cyberworld-endless-{version}-thumbnail-{letter}')
         with open(dest + '.svg', 'w', encoding='utf-8') as f:
             f.write(svg(spec, frame, version, spec.get('new', version == trailers.CURRENT)))

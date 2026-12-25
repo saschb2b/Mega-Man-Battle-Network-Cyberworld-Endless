@@ -22,6 +22,7 @@ What a piece names, beside its BPM, BARS, TAIL and arrangement():
         (how far their velocity does), `pan` (-1 to 1)
     SWELLS = {'strings': [(tick, 0-127), ...]}       an instrument's expression, joined by straight lines
     SQUARES = {'sq1': dict(gain=-18, hall=0.4, duty=0.25, decay=0.6), ...}    the Score's own channels
+    BAND, FADERS, SPEAKER       the trailers' own band beside it, played as a GBA plays it (trailer_band.py)
     HALL = dict(seconds=3.4, dark=0.35, before=0.02, level=0.8, shut=[(second, dB), ...])
         how long its sound takes to die, how dull it is, how much later it
         comes; `shut` lets it down where something ends at once
@@ -320,14 +321,73 @@ def breaker(seed=41, low=62.0):
     return wide(x, spread=0.3)
 
 
-def ring(times=2, k=(88, 93), seed=0):
-    """A PET somewhere rings: two square tones chasing each other, our own."""
-    one = np.zeros(int(0.62 * RATE))
-    for i in range(12):
-        f, a, m = tm.hz(k[i % 2]), int(i * 0.034 * RATE), int(0.034 * RATE)
-        s = np.arange(m) / RATE
-        one[a:a + m] += sum(math.sin(math.pi * h * 0.5) / h * np.cos(2 * math.pi * h * f * s) for h in (1, 3, 5, 7) if h * f < 16000) * np.minimum(1, np.minimum(s, (m / RATE - s)) / 0.003)
-    return np.stack([np.concatenate([one] * times)] * 2, 1).astype(np.float32) * 0.8
+def _tone(f, s, duty=0.25, top=12000):
+    """A square of `duty` at f hertz over the seconds s, built of its harmonics."""
+    return sum(math.sin(math.pi * h * duty) / h * np.cos(2 * math.pi * h * f * s) for h in range(1, 16) if h * f < top)
+
+
+def phone(beeps, seconds, small=5200.0):
+    """A PET rings: [(second, how long, key), ...], each a square and its
+    fifth over it, out of a speaker that has nothing under 700 hertz."""
+    out = np.zeros(int(seconds * RATE))
+    for at, long, k in beeps:
+        a, s = int(at * RATE), _time(long)
+        x = (_tone(tm.hz(k), s) + 0.4 * _tone(tm.hz(k + 12), s, 0.5)) * np.minimum(1, np.minimum(s, s[::-1]) / 0.002)
+        out[a:a + len(x)] += x[:max(0, len(out) - a)]
+    return np.stack([np.tanh(1.8 * band(out, 700, small, 3.0))] * 2, 1).astype(np.float32)
+
+
+def blips(times, k=77):
+    """A chat box's letters, a short dry tick each, one a little higher now and then."""
+    out = np.zeros((int((max(times) + 0.1) * RATE), 2), np.float32)
+    for i, at in enumerate(times):
+        a, s = int(at * RATE), _time(0.018)
+        x = _tone(tm.hz(k + (0, 0, 2, 0, -2)[i % 5]), s, 0.5) * np.exp(-s / 0.006) * np.minimum(1, s / 0.0008)
+        out[a:a + len(s)] += x[:, None].astype(np.float32)
+    return out
+
+
+def warp(seconds=0.5, low=400.0, high=3600.0, seed=43):
+    """Somebody leaves the Net as a beam: a tone that shoots up in steps, and the air behind it."""
+    s = _time(seconds)
+    up = np.minimum(1, s / (seconds * 0.6))
+    f = low * (high / low) ** (np.floor(up * 14) / 14)
+    x = np.sign(np.sin(2 * math.pi * np.cumsum(f) / RATE)) * np.exp(-s / (seconds * 0.4))
+    air = band(_noise(len(s), seed), 1200, 7000) * up * np.exp(-s / (seconds * 0.35))
+    return wide(band(x, 300, 6000) * 0.5 + air / np.abs(air).max() * 0.6, spread=0.5)
+
+
+def crickets(seconds, seed=45):
+    """A summer night outside a window: two of them, far off, three short pulls each."""
+    rnd, out = random.Random(seed), np.zeros((int(seconds * RATE), 2), np.float32)
+    for f, every, side in ((4350.0, 0.62, 0.3), (4720.0, 0.83, 0.75)):
+        t = rnd.uniform(0.0, 0.3)
+        while t < seconds - 0.2:
+            for pull in range(3):
+                a, s = int((t + 0.036 * pull) * RATE), _time(0.024)
+                x = np.sin(2 * math.pi * f * s) * np.sin(math.pi * s / 0.024) ** 2 * (0.6, 0.8, 1.0)[pull]
+                out[a:a + len(s), 0] += (x * (1 - side))[:len(out) - a]
+                out[a:a + len(s), 1] += (x * side)[:len(out) - a]
+            t += every * rnd.uniform(0.94, 1.12)
+    return out
+
+
+def burst(seconds=0.9, low=58.0, seed=47):
+    """Something blows up: a thump, the fire after it and its crackle."""
+    s = _time(seconds)
+    ph = 2 * math.pi * np.cumsum(low * (1 + 2.4 * np.exp(-s / 0.03))) / RATE
+    fire = band(_noise(len(s), seed), 60, 1100) * np.exp(-s / (seconds * 0.3))
+    crack = band(_noise(len(s), seed + 1), 1100, 5200) * np.exp(-s / (seconds * 0.12))
+    x = np.sin(ph) * np.exp(-s / 0.16) + 0.9 * fire / np.abs(fire).max() + 0.4 * crack / np.abs(crack).max()
+    return wide(np.tanh(1.7 * x) * np.clip((seconds - s) / 0.1, 0, 1), spread=0.35)
+
+
+def flame(seconds, seed=49):
+    """A jet of fire held on: a roar that flutters."""
+    s = _time(seconds)
+    flutter = 0.7 + 0.3 * np.sin(2 * math.pi * 17 * s + 2 * np.sin(2 * math.pi * 3.1 * s))
+    x = band(_noise(len(s), seed), 180, 1500) + 0.5 * band(_noise(len(s), seed + 1), 1500, 4800)
+    return wide(x * flutter * np.minimum(1, s / 0.03) * np.clip((seconds - s) / 0.08, 0, 1), spread=0.5)
 
 
 def rush(seconds, low=300.0, high=5200.0, seed=51, up=True, peak=0.92):
@@ -389,11 +449,20 @@ def pulse(seconds=0.5, k=74, soft=0.09):
 
 # ---- the whole ----
 
+def shaped(x, points, scale=1.0):
+    """x at the levels of `points`, (second or what `scale` makes one of, dB), joined by straight lines."""
+    if not points:
+        return x
+    t = np.arange(len(x)) / RATE
+    return x * (10 ** (np.interp(t, [p[0] * scale for p in points], [p[1] for p in points]) / 20))[:, None].astype(np.float32)
+
+
 def mixed(piece, n, parts=None):
     """The piece's parts and sounds in their hall, n samples."""
     score, bpm = piece.arrangement(), piece.BPM
     ticks = math.ceil(n / RATE * bpm * 24 / 60)
     dry, wet = np.zeros((n, 2), np.float32), np.zeros((n, 2), np.float32)
+    house = getattr(piece, 'BAND', None)
 
     def add(name, x, gain, hall):
         x = x * 10 ** (gain / 20)
@@ -404,7 +473,16 @@ def mixed(piece, n, parts=None):
         if hall:
             wet += x * hall
 
-    unknown = {e[2] for e in score.ds} - set(piece.ORCHESTRA)
+    plays = set()
+    if house:
+        import trailer_band
+        plays = trailer_band.names(house)
+        for name, x in trailer_band.played(score, house, bpm, n).items():
+            spec = house['parts'][name]
+            x = shaped(x, getattr(piece, 'FADERS', {}).get(name), 60 / (bpm * 24))
+            x = trailer_band.through_speaker(x, getattr(piece, 'SPEAKER', None), bpm, band)
+            add('band-' + name, x, spec.get('gain', 0.0) + house.get('level', 0.0), spec.get('hall', 0.1))
+    unknown = {e[2] for e in score.ds} - set(piece.ORCHESTRA) - plays
     if unknown:
         raise SystemExit(f'no ORCHESTRA entry for {", ".join(sorted(unknown))}')
     for name, spec in piece.ORCHESTRA.items():
@@ -416,7 +494,7 @@ def mixed(piece, n, parts=None):
             x = band(x, spec.get('low', 0), spec.get('high', 0))
         add(name, x, spec.get('gain', 0.0), spec.get('hall', 0.3))
     for ch, spec in getattr(piece, 'SQUARES', {}).items():
-        if score.psg[ch]:
+        if score.psg[ch] and ch not in plays:
             add(ch, squares(score.psg[ch], spec, bpm, n), spec.get('gain', -18), spec.get('hall', 0.4))
     for i, (at, x, gain, hall) in enumerate(piece.sounds(sys.modules[__name__]) if hasattr(piece, 'sounds') else ()):
         a = int(at * RATE)
@@ -425,10 +503,6 @@ def mixed(piece, n, parts=None):
         add(f'sound-{i:02d}', y, gain, hall)
     h = getattr(piece, 'HALL', dict(seconds=3.0, dark=0.35, before=0.02))
     wet = through(band(wet, 90, 9000), room(h['seconds'], h['dark'], h['before'])) * h.get('level', 0.8)
-
-    def shaped(x, points):
-        t = np.arange(n) / RATE
-        return x * (10 ** (np.interp(t, [p[0] for p in points], [p[1] for p in points]) / 20))[:, None].astype(np.float32) if points else x
     x = shaped(dry + shaped(wet, h.get('shut')), getattr(piece, 'LEVEL', None))
     if getattr(piece, 'AIR', None):
         x = shelf(x, *piece.AIR)

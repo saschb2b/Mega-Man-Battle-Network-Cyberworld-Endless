@@ -1,7 +1,8 @@
 """A cinematic trailer's picture (.claude/skills/trailer/cinematic.md): the
 game's whole frame as large as the screen takes it, moving slowly one way,
-its own light carried into the sides; black, white, a few thin words in one
-corner, one title. No frame round it, no captions, nobody who presents it.
+its own light carried into the sides; black, white, a few words in one
+corner in the logo's own letters (cinema_letters.py), one title
+(cinema_title.py). No frame round it, no captions, nobody who presents it.
 
 The game's picture is 3:2 and the screen 16:9. Nothing of it is cut off: at
 6.75 screen pixels a game pixel it stands as high as the screen, and what is
@@ -18,46 +19,22 @@ from functools import lru_cache
 import math
 import os
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 import pil_nearest  # noqa: F401  (Pillow's nearest resize kept working: tools/pil_nearest.py)
+from trailers.cinema_letters import PIXEL, drawn, paste
 from trailers.cinema_shots import starts
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 W, H = 1920, 1080
 GAME = (240, 160)
 WIDE = (320, 180)                      # the game's frame with its light round it, in game pixels
 WHOLE = H / GAME[1]                    # 6.75: the frame as high as the screen
 CORES = 4
-LATO = '/usr/share/fonts/truetype/lato/Lato-{}.ttf'
 WHITE = (255, 255, 255)
-LABEL = 40                             # the corner's words, in pixels, and where they begin, on their middle
-CORNER = (168, 968)
+CORNER = (132, 958)                    # where the corner's words begin, on their middle
 
 
 # ---- words ----
-
-@lru_cache(None)
-def font(weight, size):
-    return ImageFont.truetype(LATO.format(weight), size)
-
-
-def tracked(words, weight, size, track):
-    """`words` with `track` of its size between the letters, as a mask (white
-    on nothing) cut to its height; a letter's place is not rounded, so none
-    stands closer than another."""
-    f, scale = font(weight, size * 4), 4
-    xs, x = [], 0.0
-    for a, b in zip(words, words[1:] + ' '):
-        xs.append(x)
-        x += f.getlength(a + b) - f.getlength(b) + size * scale * track
-    top, bottom = f.getmetrics()
-    im = Image.new('L', (int(x - size * scale * track) + 2 * size, top + bottom), 0)
-    d = ImageDraw.Draw(im)
-    for c, at in zip(words, xs):
-        d.text((at + size, 0), c, font=f, fill=255)
-    return im.resize((im.width // scale, im.height // scale), Image.LANCZOS)
-
 
 def lay(im, mask, xy, colour=WHITE, much=1.0, shade=0.0, soft=6):
     """A mask on the picture in a colour, `much` of it, over its own soft shadow."""
@@ -84,11 +61,6 @@ def eased(t):
 
 
 @lru_cache(None)
-def _label(words):
-    return tracked(words, 'Regular', LABEL, 0.06)
-
-
-@lru_cache(None)
 def _corner():
     """The dark the corner's words stand in, whatever the picture has there: the light falls away towards it."""
     small = Image.new('L', (W // 8, H // 8))
@@ -100,20 +72,21 @@ def _corner():
 
 
 def label(im, words, f):
-    """The corner's words, there and gone with their picture, on the end of a
-    thread of light from the screen's edge."""
+    """The corner's words, there and gone with their picture: they run in on
+    a thread of light from the screen's edge and stand from its fourth frame
+    on, white for as long as they move."""
     if not words:
         return
     im.paste((0, 0, 0), (0, 0), _corner())
-    x, y = CORNER
-    mask = _label(words)
+    small = drawn(words, ((255, 255, 255),) * 9) if f < 4 else drawn(words)
+    x, y = CORNER[0] - (150, 60, 20, 5)[f] if f < 4 else CORNER[0], CORNER[1]
     thread = Image.new('L', im.size, 0)
-    px, long, ran = thread.load(), x + LABEL - 26, (f + 3) / 9
-    for i in range(long):
-        v = 170 * (i / long) ** 1.5 + 255 * math.exp(-((i / long - ran) / 0.12) ** 2)
+    px, long, ran = thread.load(), x + 40, (f + 3) / 9
+    for i in range(max(0, long)):
+        v = 150 + 60 * i / long + 255 * math.exp(-((i / long - ran) / 0.12) ** 2)
         px[i, y], px[i, y + 1] = min(255, int(v)), min(255, int(v * 0.6))
     shine(im, thread, (196, 226, 255), 5)
-    lay(im, mask, (x, y - mask.height * 0.56), much=0.97, shade=0.6)
+    paste(im, small, x, y - small.height * PIXEL / 2)
 
 
 # ---- light: a line of it, and out of white ----
@@ -183,13 +156,6 @@ def far(path, f, frames, much=0.3, soft=16):
     return dimmed(im.resize((W, H), Image.BICUBIC, box=(x, y, x + w, y + h)), much)
 
 
-@lru_cache(None)
-def logo():
-    """The game's own logo, eight screen pixels a pixel."""
-    with Image.open(os.path.join(ROOT, 'linux', 'steam', 'logo.png')) as im:
-        return im.convert('RGBA')
-
-
 def shaded(im, top=0, bottom=0, much=0.8):
     """The picture falling into the dark over its first `top` rows and its last `bottom`: where a still's words stand."""
     fall = Image.new('L', (1, im.height))
@@ -198,6 +164,29 @@ def shaded(im, top=0, bottom=0, much=0.8):
         fall.putpixel((0, y), int(255 * much * eased(t)))
     im.paste((0, 0, 0), (0, 0), fall.resize(im.size))
     return im
+
+
+def sunk(im, shot, f, top=250, sides=330):
+    """A shot's picture sinking into the dark at its top and its sides, with
+    no light round it: what a lockup stands on. That picture is smaller than
+    the screen, and its edge right under the letters would show."""
+    z, x, y = placed(shot, f)
+    left, above = W / 2 + (x - GAME[0] / 2) * z, H / 2 + (y - GAME[1] / 2) * z
+    down, across = Image.new('L', (1, H)), Image.new('L', (W, 1))
+    for v in range(H):
+        down.putpixel((0, v), int(255 * eased((v - above) / top)))
+    for v in range(W):
+        across.putpixel((v, 0), int(255 * eased(min(v - left, left + GAME[0] * z - v) / sides)))
+    mask = ImageChops.multiply(down.resize((W, H)), across.resize((W, H)))
+    return ImageChops.multiply(im, mask.convert('RGB'))
+
+
+def aside(im, bright, dark):
+    """The picture falling into the dark from left to right, all of it until column `bright` and none after `dark`: what a note stands beside."""
+    across = Image.new('L', (im.width, 1))
+    for v in range(im.width):
+        across.putpixel((v, 0), int(255 * (1 - eased((v - bright) / (dark - bright)))))
+    return ImageChops.multiply(im, across.resize(im.size).convert('RGB'))
 
 
 def play(im, x, y, r):
@@ -211,11 +200,6 @@ def play(im, x, y, r):
     whole = Image.new('L', im.size, 0)
     whole.paste(mask, (x - r - 8, y - r - 8))
     return shine(im, whole, (226, 240, 255), 7)
-
-
-def scaled(mask, by):
-    """A mask a hair larger: a title that comes nearer."""
-    return mask if abs(by - 1) < 1e-4 else mask.resize((round(mask.width * by), round(mask.height * by)), Image.BICUBIC)
 
 
 # ---- the frame and its light ----
@@ -269,8 +253,9 @@ def seen(im, z, x, y):
     w, h = W * k / z, H * k / z
     cx, cy = big.width / 2 - x * k, big.height / 2 - y * k
     box = (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
-    if box[0] < 0 or box[1] < 0:        # (under 6 pixels a pixel there is more dark round it than the light reaches)
-        px, py = int(max(0, -box[0])) + 2, int(max(0, -box[1])) + 2
+    past = max(-box[0], box[2] - big.width), max(-box[1], box[3] - big.height)
+    if max(past) > 0:                   # (small or to one side there is more dark round it than the light reaches)
+        px, py = (int(max(0, v)) + 2 for v in past)
         more = Image.new('RGB', (big.width + 2 * px, big.height + 2 * py))
         more.paste(big, (px, py))
         big, box = more, (box[0] + px, box[1] + py, box[2] + px, box[3] + py)

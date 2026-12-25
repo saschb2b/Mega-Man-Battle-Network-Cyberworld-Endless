@@ -367,6 +367,52 @@ static void test_corner(void) {
 	}
 }
 
+/* A film's take leaves a battle's HUD out, and who stood under it is whole:
+ * MegaMan lost his head to BATTLE START! for as long as it stood there.
+ * Somebody at (44, 60), a sign over their upper half, one of BG0's windows
+ * over the lower right with a sprite on it; a sign over a shadow of BN6's,
+ * and somebody else half behind both. */
+static void test_bare(void) {
+	static const struct { int x, y; uint32_t want; const char *what; } at[] = { { 46, 61, 0xFF0003E0u, "a sign" }, { 46, 57, 0, "a sign over the floor" },
+		{ 49, 65, 0xFF0003E0u, "a window with a sprite on it" }, { 54, 65, 0, "a window over the floor" }, { 102, 62, 0, "a sign over a shadow" },
+		{ 106, 62, 0xFF00001Fu, "a sign and a shadow over somebody" }, { 45, 66, 0xFFABCDEFu, "nothing" } };
+	static const struct { unsigned a0, x, prio, bank; } piece[] = { { 56, 44, 0, 10 }, { 60, 44, 2, 1 }, { 64, 48, 0, 4 },
+		{ 60, 100, 0, 10 }, { 60 | 1u << 10, 100, 2, 1 }, { 60, 104, 2, 3 } };
+	static uint32_t lut[0x8000];
+	video_make();
+	floor_make();
+	for (unsigned c = 0; c < 0x8000; ++c) lut[c] = 0xFF000000u | c;
+	for (int i = 0; i < VOX_N; ++i) frame[i] = 0x00ABCDEFu;
+	put16(pal, 0x200 + (3 * 16 + 3) * 2, 0x001F);
+	put16(io, 0x00, 0x1340);
+	put16(io, 0x08, 0x0900);
+	put16(vram, 0x4800 + (8 * 32 + 6) * 2, 1);
+	for (unsigned n = 0; n < 6; ++n) { put16(oam, n * 8, piece[n].a0); put16(oam, n * 8 + 2, piece[n].x); put16(oam, n * 8 + 4, 2 | piece[n].prio << 10 | piece[n].bank << 12); }
+	GbaVideo v = { vram, oam, io, pal, NULL };
+	const VoxFrame whole = { .layers = &layers, .shown = frame, .hud_rows = -40, .battle = true, .first = true };
+	gba_layers(&v, &layers);
+	voxel_lift(&whole, &ground, &scene);
+	CHECK(scene.hud[61 * VOX_W + 46] && scene.hud[65 * VOX_W + 49] && scene.hud[65 * VOX_W + 54] && scene.bodies[1].shown < 64, "bare: the HUD over them in a frame of the game: %d", scene.bodies[1].shown);
+	VoxFrame f = whole;
+	for (unsigned green = 0; green < 0x400; green += 0x3E0) {   /* (a frame before it, their colour another) */
+		put16(pal, 0x200 + (16 + 3) * 2, green);
+		put16(oam, 8 + 4, 2 | 2 << 10 | (green ? 1u : 3u) << 12);
+		f = whole;
+		gba_layers(&v, &layers);
+		voxel_bare(&f, &layers, &v, lut);
+	}
+	voxel_lift(&f, &ground, &scene);
+	int hud = 0;
+	for (int i = 0; i < VOX_N; ++i) hud += scene.hud[i];
+	CHECK(!hud && scene.nbodies == 2 && scene.bodies[1].shown == 64 && scene.bodies[2].shown == 64, "bare: %d pixels of the HUD, two bodies whole: %d and %d of 64 pixels", hud,
+		scene.bodies[1].shown, scene.bodies[2].shown);
+	for (int k = 0; k < 7; ++k) {
+		uint32_t c = scene.sprite[vox_sprite(at[k].x, at[k].y)];
+		CHECK(c == at[k].want, "bare: under %s: %08x, not %08x", at[k].what, (unsigned)c, (unsigned)at[k].want);
+	}
+	CHECK(oam[1] == 0 && f.shown != frame && frame[61 * VOX_W + 46] == 0x00ABCDEFu, "bare: the game's own sprites and picture as they were");
+}
+
 static void test_lift(void) {
 	scene_make();
 	lift();
@@ -823,6 +869,7 @@ int test_voxel(void) {
 	test_past();
 	test_laid();
 	test_lift();
+	test_bare();
 	test_bodies();
 	test_corner();
 	test_cut_by_the_edge();
