@@ -409,6 +409,7 @@ static void test_bodies(void) {
 	/* (a flame in a palette of its own over somebody: they stay one, hidden pixels and all, and it stands where they do) */
 	scene_make();
 	blob_put(5, 112, 66, 127, 71, 1);
+	blob_put(6, 112, 58, 127, 61, 9);
 	sprite_put(1, 110, 56, 130, 60, 0x00FFFFFFu, 3);
 	lift();
 	const VoxBody *b = &scene.bodies[1], *flame = &scene.bodies[2];
@@ -426,6 +427,12 @@ static void test_bodies(void) {
 	for (int i = 0; i < VOX_N; ++i) if (layers.obj[i]) layers.prio[i] = 3;
 	lift();
 	CHECK(scene.bodies[1].back, "bodies: priority 3 is behind the front layer");
+	/* (who warps goes to stripes, each a piece of its own; who stands below them is somebody still) */
+	scene_make();
+	for (int x = 0; x < 120; x += 2) sprite_put(1, 60 + x, 20, 60 + x, 39, 0x00FFFFFFu, 5);
+	lift();
+	b = &scene.bodies[scene.nbodies];
+	CHECK(scene.nbodies == 61 && b->n == 160 && b->gy == 70, "bodies: one below sixty stripes: %d bodies, the last of %d pixels at row %d", scene.nbodies, b->n, b->gy);
 	/* (a battle's marks, in palettes 10 to 14, stand nowhere: an HP under a virus) */
 	scene_make();
 	sprite_put(1, 110, 75, 130, 82, 0x00FFFFFFu, 14);
@@ -478,25 +485,84 @@ static void test_shadow(void) {
 	unsigned open = red_at(106, 74), near = red_at(125, 71);
 	CHECK(near * 5 < open * 4 && red_at(114, 72) * 10 > open * 9, "shadow: to the lower right of who stands, none to their left: %u, %u, open %u", near, red_at(114, 72), open);
 	CHECK(red_at(137, 72) * 10 > open * 9 && red_at(120, 95) * 10 > open * 9, "shadow: no longer than they are high: %u %u", red_at(137, 72), red_at(120, 95));
-	CHECK(red(lit.lit[60 * VOX_W + 119]) >= 0x58, "shadow: none of their own on them: %u", red(lit.lit[60 * VOX_W + 119]));
-	/* (one in front of them, in it) */
-	unsigned before = red_at(130, 62);
-	sprite_put(1, 125, 52, 134, 74, 0x00C0C0C0u, 2);
+	unsigned own = red_at(121, 52);
+	for (int y = 53; y < 68; ++y) if (red_at(121, y) < own) own = red_at(121, y);
+	CHECK(own >= 0x5E, "shadow: none of their own on them: %u", own);
+	/* (one behind the map's front layer: none on that) */
+	for (int y = 70; y < 80; ++y) layers.under[y * VOX_W + 125] = 2;
+	layers.bg_prio[2] = 2;
+	for (int i = 0; i < VOX_N; ++i) if (layers.obj[i]) layers.prio[i] = 3;
 	lift();
 	light();
-	unsigned in = red_at(127, 72), out_of = red_at(127, 54);
-	CHECK(in < out_of && in * 3 > out_of * 2 && before, "shadow: on one who stands in it half as dark: %u, over it %u", in, out_of);
+	CHECK(red_at(125, 71) * 10 > open * 9 && red_at(126, 71) * 10 < open * 9, "shadow: none of one behind the map's front layer on that: %u, %u", red_at(125, 71), red_at(126, 71));
+	for (int x = 110; x < 124; ++x) layers.under[70 * VOX_W + x] = 2;
+	lift();
+	light();
+	CHECK(red_at(126, 71) * 10 > open * 9, "shadow: ... nor beside it, where it stands before their feet: %u", red_at(126, 71));
+	/* (one in front of them, their right half in it) */
+	scene_make();
+	sprite_put(0, 116, 20, 123, 69, 0x00204060u, 1);
+	sprite_put(1, 122, 52, 136, 74, 0x00C0C0C0u, 2);
+	lift();
+	light();
+	unsigned in = red_at(132, 72), out_of = red_at(125, 72);
+	CHECK(in * 100 < out_of * 92 && in * 100 > out_of * 78, "shadow: on one who stands in it half as dark: %u, beside it %u", in, out_of);
+	/* (... and none on one who stands behind them) */
+	floor_make();
+	sprite_put(0, 116, 30, 123, 69, 0x00C0C0C0u, 1);
+	lift();
+	light();
+	unsigned alone = red_at(120, 50);
+	sprite_put(1, 122, 40, 136, 74, 0x00204060u, 2);
+	lift();
+	light();
+	CHECK(red_at(120, 50) == alone, "shadow: none on one who stands behind: %u, alone %u", red_at(120, 50), alone);
 	/* (a spark throws none) */
 	floor_make();
 	sprite_put(0, 118, 66, 121, 69, 0x00204060u, 1);
 	lift();
 	light();
-	CHECK(red_at(123, 71) * 10 > red_at(106, 71) * 9, "shadow: none of a few pixels: %u", red_at(123, 71));
+	unsigned least = 255;
+	for (int y = 66; y < 73; ++y)
+		for (int x = 122; x < 126; ++x) if (red_at(x, y) < least) least = red_at(x, y);
+	CHECK(least * 20 > red_at(106, 71) * 19, "shadow: none of a few pixels: %u", least);
 	/* (BN6's blob, softened) */
 	blob_put(5, 112, 80, 127, 85, 1);
 	lift();
 	light();
 	CHECK(red_at(120, 82) * 10 < red_at(106, 82) * 7 && red_at(111, 82) > red_at(112, 82), "shadow: the blob's is a soft one: %u of %u", red_at(120, 82), red_at(106, 82));
+}
+
+/* A box of palette 3, its front corner at (119, 84), 31 columns wide and `high` rows */
+static void box_put(int high) {
+	for (int x = 104; x <= 134; ++x) sprite_put(2, x, 70 + abs(x - 119) / 2 - high, x, 84 - abs(x - 119) / 2, 0x00808080u, 3);
+}
+
+/* A box stands on its four edges, not on a line through its front corner:
+ * its shadow starts along the edge away from the sun, none lies before the
+ * other, and who stands at its side toward the sun is out of it */
+static void test_box(void) {
+	floor_make();
+	sprite_put(0, 100, 56, 103, 71, 0x00C0C0C0u, 1);
+	sprite_put(1, 136, 65, 139, 80, 0x00C0C0C0u, 2);
+	lift();
+	light();
+	unsigned open = red_at(130, 84), beside = red_at(102, 58), behind = red_at(138, 76);
+	box_put(16);
+	lift();
+	light();
+	CHECK(red_at(131, 81) * 5 < open * 4 && red_at(134, 85) * 5 < open * 4, "box: its shadow starts at its foot: %u %u, open %u", red_at(131, 81), red_at(134, 85), open);
+	CHECK(red_at(110, 85) * 10 > open * 9 && red_at(119, 92) * 10 > open * 9, "box: none before it: %u %u", red_at(110, 85), red_at(119, 92));
+	CHECK(red_at(102, 58) == beside && red_at(138, 76) * 20 < behind * 19, "box: on who stands behind it, not at its side: %u of %u, %u of %u", red_at(138, 76), behind, red_at(102, 58), beside);
+	/* (a battle's floor is seen from its side) */
+	lift_by(0, NULL, true);
+	light();
+	CHECK(red_at(110, 85) * 10 < open * 9, "box: none in a battle: %u", red_at(110, 85));
+	floor_make();
+	box_put(1);
+	lift();
+	light();
+	CHECK(red_at(130, 83) * 10 > open * 9 && red_at(124, 86) * 10 > open * 9, "box: a flat one lies on the floor: %u %u", red_at(130, 83), red_at(124, 86));
 }
 
 /* A platform's sides over the void fall away from the light toward their
@@ -519,6 +585,17 @@ static void test_sides(void) {
 	CHECK(left < top && right * 4 < left * 3, "sides: darker than the floor, the right one the most: %u, left %u, right %u", top, left, right);
 	CHECK(red_at(140, 95) > right, "sides: ... toward their edge");
 	CHECK(red_at(120, 79) * 20 > red_at(110, 79) * 19, "sides: none at a grating's hole: %u, %u beside it", red_at(120, 79), red_at(110, 79));
+	/* (what hangs from the left one: no band down the side beside it) */
+	for (int x = 94; x < 100; ++x)
+		for (int y = 95; y < 112; ++y) scene.map[vox_at(x, y)] = GREY;
+	lift();
+	light();
+	int most = 0;
+	for (int x = 100; x < 112; ++x) {
+		int step = abs((int)red_at(x + 1, 90 + (x + 1 - 80) / 2) - (int)red_at(x, 90 + (x - 80) / 2));
+		if (step > most) most = step;
+	}
+	CHECK(most * 9 < (int)top, "sides: a band of %d beside what hangs from one", most);
 }
 
 /* What shines: a light throws no shadow and lights the floor about it, which
@@ -532,8 +609,15 @@ static void test_lamps(void) {
 	sprite_put(0, 112, 55, 123, 69, 0x0040E0FFu, 1);
 	lift();
 	light();
-	CHECK(scene.bodies[1].shine >= 1.0f && red_at(130, 70) > dim + 20 && red_at(125, 73) > dim, "lamps: the floor by it lit, no shadow on it: %u, was %u", red_at(130, 70), dim);
+	CHECK(scene.bodies[1].shine >= 1.0f && red_at(130, 70) > dim + 20, "lamps: the floor by it lit: %u, was %u", red_at(130, 70), dim);
+	CHECK(red_at(125, 70) * 20 > red_at(110, 70) * 19, "lamps: ... no shadow on it: %u, %u on the other side", red_at(125, 70), red_at(110, 70));
 	CHECK(lit.lit[60 * VOX_W + 118] == 0xFF40E0FFu && lit.glows && (lit.glow[60 * VOX_W + 125] & 0xFF), "lamps: its own colour kept, a glow about it");
+	for (int y = 60; y < 100; ++y)
+		for (int x = 100; x < 140; ++x) scene.map[vox_at(x, y)] = 0xFFFFFFFFu;
+	lift();
+	light();
+	uint32_t by = lit.lit[70 * VOX_W + 128];
+	CHECK(red(by) == 255 && red(by >> 16) + 20 < 255, "lamps: a white floor takes their hue: %08x", (unsigned)by);
 	/* (the same light 40 columns to the left of where it was, the camera gone 40 to the right) */
 	VoxLook look = voxel_look_default();
 	float was[3], here[3], there[3];
@@ -588,7 +672,7 @@ static void test_picture(void) {
 /* `c` as BN6's fade to white leaves it, `by` of 255 */
 static uint32_t faded(uint32_t c, unsigned by) {
 	uint32_t f = c & 0xFF000000u;
-	for (int s = 0; s < 24; s += 8) f |= ((c >> s & 0xFF) + (255 - (c >> s & 0xFF)) * by / 255) << s;
+	for (int s = 0; s < 24; s += 8) f |= ((c >> s & 0xFF) + ((255 - (c >> s & 0xFF)) * by + 127) / 255) << s;
 	return f;
 }
 
@@ -618,7 +702,7 @@ static void test_white_fade(void) {
 	int off = 0, grey = 0;
 	for (int i = 0; i < VOX_N; ++i) {
 		uint32_t want = faded(whole[i], 128);
-		for (int s = 0; s < 24; s += 8) off += abs((int)(want >> s & 0xFF) - (int)(fading[i] >> s & 0xFF)) > 3;
+		for (int s = 0; s < 24; s += 8) off += abs((int)(want >> s & 0xFF) - (int)(fading[i] >> s & 0xFF)) > 2;
 	}
 	fade_draw(255, fading);
 	for (int i = 0; i < VOX_N; ++i) grey += fading[i] != 0xFFFFFFFFu;
@@ -642,6 +726,7 @@ int test_voxel(void) {
 	test_corner();
 	test_cut_by_the_edge();
 	test_shadow();
+	test_box();
 	test_sides();
 	test_lamps();
 	test_picture();

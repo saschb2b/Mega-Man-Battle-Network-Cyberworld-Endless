@@ -76,8 +76,8 @@ static inline int vox_sprite(int x, int y) { return gba_wide(x, y); }
  * plus 1, the ground row they stand at, the floor's height there, whether
  * the map's front layer goes over them, whether BN6 lays a blob of their own
  * under them, and how much they shine (voxel_glow.c; 0 not, 1 they are a
- * light) */
-#define VOX_BODIES 48
+ * light). Every loose piece is one: who warps goes to forty stripes. */
+#define VOX_BODIES 160
 typedef struct { int x0, y0, x1, y1, n, shown, bank, gy, z; bool back, stands; float shine; } VoxBody;
 
 typedef struct {

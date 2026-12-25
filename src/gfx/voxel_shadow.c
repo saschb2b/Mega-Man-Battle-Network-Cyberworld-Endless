@@ -2,6 +2,7 @@
  * from what lies behind them (docs/engine/voxel.md, The shadows). */
 #include "voxel.h"
 
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -18,6 +19,12 @@
 #define SOFT_ROW    0.05f
 /* How much of a shadow one who stands in it takes: they are the eye's mark */
 #define ON_BODY     0.5f
+/* A box is known by its foot: in all but this part of its columns, so many
+ * at the least, its lowest pixel lies within a row of one of the two edges
+ * that run from its front corner, half a row up for each column */
+#define BOX_WIDE    24
+#define BOX_OFF     0.1f
+#define BOX_ROW     1.0f
 /* A raised slab's thickness in rows, and how much of the sun it keeps */
 #define SLAB        8
 #define SLAB_KEEPS  0.85f
@@ -28,7 +35,7 @@
 
 /* A body's shadow on the floor it stands on, the ground seen from above: its
  * pixel (i, r) is column x0 + i and ground row g0 + r, 255 no sun at all */
-typedef struct { int id, z, x0, g0, w, h; const uint8_t *px; } Cast;
+typedef struct { int id, z, x0, g0, w, h; bool box; const uint8_t *px; } Cast;
 
 static struct Shadows {
 	Cast cast[VOX_BODIES];
@@ -97,7 +104,97 @@ static void cast_body(const VoxScene *s, const VoxLook *k, int id) {
 			px[r * wide + i] = (uint8_t)(unit(most) * 255.0f + 0.5f);
 		}
 	sh->used += wide * rows;
-	sh->cast[sh->n++] = (Cast){ id, b->z, b->x0 - soft, b->gy - FEET - back, wide, rows, px };
+	sh->cast[sh->n++] = (Cast){ id, b->z, b->x0 - soft, b->gy - FEET - back, wide, rows, false, px };
+}
+
+/* ---- a box's ---- */
+
+/* The column and the ground row of its front corner, the columns of the corners to its left and right, and its height in rows */
+typedef struct { float x, g, left, right, high; } Box;
+
+static inline bool is_of(const VoxScene *s, int id, int x, int y) { return s->body[vox_sprite(x, y)] == id || s->body2[vox_sprite(x, y)] == id; }
+
+/* The body's lowest row in column x, and its highest */
+static int foot_at(const VoxScene *s, int id, int x) {
+	int low = s->bodies[id].y1;
+	while (low > s->bodies[id].y0 && !is_of(s, id, x, low)) --low;
+	return low;
+}
+
+static int head_at(const VoxScene *s, int id, int x) {
+	int high = s->bodies[id].y0;
+	while (high < s->bodies[id].y1 && !is_of(s, id, x, high)) ++high;
+	return high;
+}
+
+/* Whether the body is a box, as a storm's cube is: a card of it had its
+ * shadow start at a line through the corner, a gap beside it. What lies flat
+ * is one a row high. The frame's edge may cut one side of it off. */
+static bool box_of(const VoxScene *s, int id, Box *out) {
+	const VoxBody *b = &s->bodies[id];
+	int wide = b->x1 - b->x0 + 1, off = 0, lowest = 0, sum = 0;
+	bool cut_left = b->x0 <= -GBA_ASIDE, cut_right = b->x1 >= VOX_W - 1;
+	if (s->battle || wide < BOX_WIDE || (cut_left && cut_right)) return false;
+	for (int x = b->x0; x <= b->x1; ++x)
+		if (foot_at(s, id, x) == b->y1) { ++lowest; sum += x; }
+	float corner = (float)sum / (float)(lowest ? lowest : 1), left = (float)b->x0, right = (float)b->x1;
+	for (int x = b->x0; x <= b->x1; ++x) off += fabsf((float)(b->y1 - foot_at(s, id, x)) - fabsf((float)x - corner) * 0.5f) > BOX_ROW;
+	if ((float)off > BOX_OFF * (float)wide) return false;
+	int high_left = foot_at(s, id, b->x0) - head_at(s, id, b->x0), high_right = foot_at(s, id, b->x1) - head_at(s, id, b->x1);
+	if (cut_left) { left = 2.0f * corner - right; high_left = high_right; }
+	if (cut_right) { right = 2.0f * corner - left; high_right = high_left; }
+	*out = (Box){ corner, (float)(b->gy - 1), left, right, (float)(high_left < high_right ? high_left : high_right) + 1.0f };
+	return true;
+}
+
+/* The heights `lo` to `hi` cut down to those with n * h <= d */
+static void clip(float n, float d, float *lo, float *hi) {
+	if (n > 0 && d / n < *hi) *hi = d / n;
+	else if (n < 0 && d / n > *lo) *lo = d / n;
+	else if (n == 0 && d < 0) *hi = -1;
+}
+
+/* The lowest height at which the box is on the sun's way to the ground's
+ * (x, g), -1 at none: so high over its four edges the way passes */
+static float met(const Box *b, const VoxLook *k, float x, float g) {
+	float lo = 0, hi = b->high, a = k->sun_x * 0.5f, side = (x - b->x) * 0.5f, mid = (x + b->x) * 0.5f, back = b->g - g;
+	clip(a - k->sun_g, back + side, &lo, &hi);
+	clip(-a - k->sun_g, back - side, &lo, &hi);
+	clip(k->sun_g + a, mid - b->left - back, &lo, &hi);
+	clip(k->sun_g - a, b->right - mid - back, &lo, &hi);
+	return lo <= hi ? lo : -1;
+}
+
+/* A box's shadow: its footprint thrown from every height it has; false where the body is none */
+static bool cast_box(const VoxScene *s, const VoxLook *k, int id) {
+	Box b;
+	if (!box_of(s, id, &b)) return false;
+	int x0 = (int)floorf(b.left) - 2, g0 = (int)floorf(b.g - (b.right - b.left) * 0.5f) - 2;
+	int wide = (int)(b.right + k->sun_x * b.high) + 4 - x0, rows = (int)(b.g + k->sun_g * b.high) + 4 - g0;
+	if (rows > DEEPEST || wide > WIDEST || wide * rows > ROOM - sh->used) return true;
+	for (int r = 0; r < rows; ++r) {
+		for (int i = 0; i < wide; ++i) {
+			float h = met(&b, k, (float)(x0 + i), (float)(g0 + r));
+			sh->half[r][i] = h < 0 ? 0.0f : unit(1.0f - h / k->reach);
+		}
+		softened(sh->half[r], wide, 1);
+	}
+	uint8_t *px = sh->room + sh->used;
+	for (int r = 0; r < rows; ++r)
+		for (int i = 0; i < wide; ++i) {
+			float v = (sh->half[r ? r - 1 : 0][i] + 2.0f * sh->half[r][i] + sh->half[r + 1 < rows ? r + 1 : r][i]) * 0.25f;
+			px[r * wide + i] = (uint8_t)(v * 255.0f + 0.5f);
+		}
+	sh->used += wide * rows;
+	sh->cast[sh->n++] = (Cast){ id, s->bodies[id].z, x0, g0, wide, rows, true, px };
+	return true;
+}
+
+/* Whether the map's front layer stands before their feet: their shadow
+ * falls on its far side (the café's cook had his on half of the counter) */
+static bool behind_it(const VoxScene *s, const VoxBody *b) {
+	int x = (b->x0 + b->x1) / 2, y = b->y1 + 1;
+	return b->back && x >= 0 && x < VOX_W && y >= 0 && y < VOX_H && s->front[y * VOX_W + x];
 }
 
 /* What the shadow keeps from the ground's (x, g) */
@@ -148,7 +245,8 @@ static void on_body(const Pass *p, const Cast *c, int id, int from, int to) {
 	for (int y = most_of(from, b->y0); y < to && y <= b->y1; ++y) {
 		float up = (float)(b->gy - y - c->z), over = p->k->sun_x * up, g = (float)b->gy + p->k->sun_g * up;
 		for (int x = most_of(0, b->x0); x < VOX_W && x <= b->x1; ++x) {
-			if (s->body[vox_sprite(x, y)] != id) continue;
+			/* (one whose feet a box's shadow leaves out stands at its side) */
+			if (s->body[vox_sprite(x, y)] != id || (c->box && kept(c, (float)x, (float)b->gy) <= 0)) continue;
 			float v = ON_BODY * kept(c, (float)x + over, g);
 			if (v > p->lost[y * VOX_W + x]) p->lost[y * VOX_W + x] = v;
 		}
@@ -211,8 +309,10 @@ bool voxel_shadows(const VoxScene *s, const VoxGround *g, const VoxLook *k, floa
 	if (!sh) sh = malloc(sizeof *sh);
 	if (!sh) return false;
 	sh->n = sh->used = 0;
-	for (int id = 1; id <= s->nbodies; ++id)
-		if (s->bodies[id].n >= SMALL && s->bodies[id].shine < SHINES) cast_body(s, k, id);
+	for (int id = 1; id <= s->nbodies; ++id) {
+		const VoxBody *b = &s->bodies[id];
+		if (b->n >= SMALL && b->shine < SHINES && !behind_it(s, b) && !cast_box(s, k, id)) cast_body(s, k, id);
+	}
 	Pass p = { s, g, k, lost, g->known ? g->z[VOX_LEVELS - 1] : 0 };
 	voxel_in_bands(cast_rows, VOX_H, &p);
 	if (p.top <= 0) return true;

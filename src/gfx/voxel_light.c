@@ -75,20 +75,31 @@ static void low_cols(int from, int to, void *ctx) {
 		}
 }
 
+/* The edge's row so many columns beside column i, asked for at row `at` (-1 none) */
+static inline int beside(int i, int at, int by) { return i + by < 0 || i + by >= VOX_WW ? -1 : w->low[at * VOX_WW + i + by]; }
+
+/* The way the edge at (i, here) faces, from its rows `by` columns to either
+ * side: 0 to the left, 1 to the front, 2 to the right */
+static float facing(int i, int at, int here, int by) {
+	int l = beside(i, at, -by), r = beside(i, at, by);
+	if (l < 0) l = r < 0 ? here : 2 * here - r;
+	if (r < 0) r = 2 * here - l;
+	/* (1 down to the right, which faces left; -1 the other way) */
+	float down = (float)(r - l) / (float)by;
+	return 1.0f - (down > 1 ? 1.0f : down < -1 ? -1.0f : down);
+}
+
 /* The side whose last pixel is the window's (i, last): the row it ends at,
- * and how dark it is there by the way it faces (from its edge on either
- * side) and by the void under it */
+ * and how dark it is there by the way it faces and by the void under it */
 typedef struct { int last; float dark; } Side;
 
 static Side side_of(const Pass *p, int i, int last) {
 	const float *under = p->k->under;
-	int from = last < SIDE_MOST / 2 ? 0 : last - SIDE_MOST / 2, here = last, rows = 0;
-	int l = i >= BESIDE ? w->low[from * VOX_WW + i - BESIDE] : -1, r = i + BESIDE < VOX_WW ? w->low[from * VOX_WW + i + BESIDE] : -1;
+	int at = last < SIDE_MOST / 2 ? 0 : last - SIDE_MOST / 2, here = last, rows = 0, l = beside(i, at, -BESIDE), r = beside(i, at, BESIDE);
 	if (l >= 0 && r >= 0 && here - (l + r) / 2 > HANGS) here = (l + r) / 2;
-	if (l < 0) l = r < 0 ? here : 2 * here - r;
-	if (r < 0) r = 2 * here - l;
-	/* (1 down to the right, which faces left; -1 the other way) */
-	float down = (float)(r - l) / (float)BESIDE, face = 1.0f - (down > 1 ? 1.0f : down < -1 ? -1.0f : down);
+	/* (a mean over nearer and farther columns: by one distance alone, what hangs from the edge left a band as dark beside it) */
+	float face = 0;
+	for (int by = BESIDE - 2; by <= BESIDE + 4; ++by) face += facing(i, at, here, by) / 7.0f;
 	while (rows < VOID_ALL && last + rows + 1 < VOX_WH && !p->s->map[(last + rows + 1) * VOX_WW + i]) ++rows;
 	if (last + rows + 1 >= VOX_WH) rows = VOID_ALL;
 	return (Side){ here, void_part(rows) * (face < 1 ? under[0] + (under[1] - under[0]) * face : under[1] + (under[2] - under[1]) * (face - 1)) };

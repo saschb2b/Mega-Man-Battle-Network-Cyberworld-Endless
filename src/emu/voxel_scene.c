@@ -11,6 +11,7 @@
 #include "bn6.h"
 #include "bn6_fields.h"
 #include "bn6_map.h"
+#include "bn6_train.h"
 #include "director.h"
 #include "display.h"
 #include "emu.h"
@@ -383,11 +384,11 @@ static bool out_sized(void) {
 }
 
 /* What the frame is of: a layer (its own floor known), another map (the
- * town, Lan's HP: no floor of ours, all of it flat under BN6's own
- * camera), a battle (the same, its field from the screen maps), or
- * nothing voxel mode draws (a menu, a battle beginning, a liberation's
- * board, whose panels' tints are the picture's, the base camp, whose
- * wall's screen and light are too, a visit to another's Square) */
+ * town, Lan's HP: no floor of ours, all of it flat), a battle (the same,
+ * its field from the screen maps), or nothing depth lighting draws (a
+ * menu, a battle beginning, a liberation's board, whose panels' tints are
+ * the picture's, the base camp, whose wall's screen and light are too, a
+ * visit to another's Square) */
 enum { SCENE_NONE = VOXEL_SCENE_NONE, SCENE_LAYER = VOXEL_SCENE_LAYER, SCENE_FLAT = VOXEL_SCENE_FLAT, SCENE_BATTLE = VOXEL_SCENE_BATTLE };
 
 static int scene_now(void) {
@@ -400,6 +401,9 @@ static int scene_now(void) {
 }
 
 int voxel_scene_kind(void) { return scene_now(); }
+
+/* ... and ChargeMan's train, whose tracks and sky are laid as a battle's field and backdrop (the 3DS's battlefield in perspective is not made for them) */
+static int lit_now(void) { return emu_read8(emu_read32(BN6_TOOLKIT)) == BN6_MODE_TRAIN ? SCENE_BATTLE : scene_now(); }
 
 int voxel_scene_hud_rows(int kind) { return emu_read8(BN6_CHATBOX) ? CHAT_TOP : kind == SCENE_BATTLE ? -BATTLE_TOP : 0; }
 
@@ -452,7 +456,7 @@ static void film_hud(uint8_t *hud) {
 }
 
 bool voxel_scene_frame(const uint32_t *shown, uint8_t *hud) {
-	int kind = display_voxel() ? scene_now() : SCENE_NONE;
+	int kind = display_voxel() ? lit_now() : SCENE_NONE;
 	if (kind == SCENE_NONE) return false;
 	/* (a frame the loop plays to catch up is not shown: the core makes no
 	 * picture for it, emu.c, and the last one's world stays too. Made for it
@@ -467,7 +471,8 @@ bool voxel_scene_frame(const uint32_t *shown, uint8_t *hud) {
 	}
 	uint64_t t0 = SDL_GetPerformanceCounter();
 	int px = bn6_player_x(), py = bn6_player_y(), hofs = emu_read16(GBA_BG1HOFS) & 0x1FF, vofs = emu_read16(GBA_BG1VOFS) & 0x1FF;
-	bool on_layer = kind == SCENE_LAYER, in_battle = kind == SCENE_BATTLE;
+	/* (the train's passengers and boulders have the palettes a battle keeps for its marks) */
+	bool on_layer = kind == SCENE_LAYER, in_battle = kind == SCENE_BATTLE, fought = in_battle && scene_now() == SCENE_BATTLE;
 	/* (off a layer the scroll itself, on from the last frame's: only the tile map's place hangs on it) */
 	int cam_u = on_layer ? unwrap(hofs - 256, px + py) : unwrap(hofs, V.cam_u), cam_v = on_layer ? unwrap(vofs + 256, (py - px) / 2) : unwrap(vofs, V.cam_v);
 	if (!scene_read(kind, cam_u, cam_v)) return false;
@@ -478,7 +483,7 @@ bool voxel_scene_frame(const uint32_t *shown, uint8_t *hud) {
 		V.ground_ok = false;
 	}
 	/* (a battle's field stands still, its backdrop is what scrolls) */
-	VoxFrame frame = { &V.layers, in_battle ? NULL : &V.past, shown, voxel_scene_hud_rows(kind), in_battle ? 0 : cam_u, in_battle ? 0 : cam_v, in_battle, V.live != P.frame || V.kind != kind };
+	VoxFrame frame = { &V.layers, in_battle ? NULL : &V.past, shown, voxel_scene_hud_rows(kind), in_battle ? 0 : cam_u, in_battle ? 0 : cam_v, fought, V.live != P.frame || V.kind != kind };
 	V.cam_u = cam_u;
 	V.cam_v = cam_v;
 	V.kind = kind;
