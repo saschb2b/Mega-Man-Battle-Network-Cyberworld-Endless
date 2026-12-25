@@ -260,6 +260,12 @@ Lan's friends come along.
   Android, iPhone and iPad make by themselves, held the game a moment a few
   seconds after every save, right as you walked on. It is made beside the
   game now, and so are cloud saves.
+- **A layer that thought it was the Virus Den.** Leave home for ACDC HP or
+  Green HP and the layer could open as your Den, with its music and your
+  viruses walking around. EXIT gave you a black screen, and CONTINUE put
+  you back in front of the same way. It's a layer again now, and a run that
+  was stuck there goes on. ACDC HP also has its own background back. It
+  wore the Den's once you'd been home. Thanks to Hominghead.
 - **Whole floors on the move.** A strip of floor could go missing at the
   right of the screen as the view moved over a Liberation board or a Glitch
   layer flipped. The floor stays whole now.
