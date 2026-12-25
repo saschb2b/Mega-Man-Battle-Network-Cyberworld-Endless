@@ -522,6 +522,7 @@ TEST_SRCS := tests/test_core.c tests/test_backup.c tests/test_rom_file.c tests/t
 	tests/test_chip_power.c src/core/chip_power.c \
 	tests/test_chip_worth.c src/core/chip_worth.c \
 	tests/test_dark_prizes.c \
+	tests/test_battle_field.c src/core/footing.c src/core/boss_field.c src/core/formations.c \
 	tests/test_games.c tests/test_train.c \
 	tests/test_ds_song.c src/audio/ds_song.c src/audio/ds_seq.c src/audio/ds_channel.c src/audio/ds_spu.c src/audio/ds_out.c src/audio/ds_effects.c src/audio/ds_follow.c \
 	tests/test_discord.c src/discord/discord_activity.c src/discord/discord_text.c \

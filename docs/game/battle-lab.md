@@ -521,9 +521,11 @@ is used.
   SP, BN5's and BN4's as V1 to SP where their ROM is read, a super boss
   in his forms. One Navi a battle, alone: setting him takes the foes set
   off the field, and no virus joins him ("A Navi fights alone."). His
-  battle is his own record's (`make_boss`, `xguardian_encounter`) on the
+  battle is his own record's (`make_boss_at`, `xguardian_encounter`) on the
   set's panels, background and song, the boss theme where none is
-  chosen. Seen headless: BlastMan EX set and fought from `lab all`; Bass
+  chosen. BlastMan brings his two metal cubes and MegaMan's place behind
+  one ([His field](bosses/guardians.md#his-field)); set on another panel,
+  he leaves out the cube there. Seen headless: BlastMan EX set and fought from `lab all`; Bass
   and the Cybeast listed and Bass fought for a profile with a win over
   each (`--dev bass=1,beast=1`); ElecMan V1 noted in the profile after a
   guardian's battle won. BN5's Darkloids and Team ProtoMan's Navis came

@@ -50,6 +50,7 @@
 #include "scripts.h"
 #include "shop.h"
 #include "test_backup.h"
+#include "test_battle_field.h"
 #include "test_chip_power.h"
 #include "test_chip_worth.h"
 #include "test_dark_prizes.h"
@@ -11186,6 +11187,7 @@ int main(int argc, char **argv) {
 		"chip_targets: the stand-ins inside AquaNdl's and YoYo's ranges of their kind, outside the other's");
 	/* (last: it pairs BN5's chips with BN6's for the rest of the process, and test_xchips reads them unpaired) */
 	failures += test_dark_prizes();
+	failures += test_battle_field();
 	if (failures) { printf("%d check(s) failed\n", failures); return 1; }
 	printf("all core checks passed\n");
 	return 0;

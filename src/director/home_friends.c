@@ -277,7 +277,7 @@ static bool practice(bool start) {
 	int foe = F.lost, v = F.version;
 	if (!lab_there() || !foe || v >= 8 || !(lab_navi_versions(foe, false) & (1u << v))) return false;
 	Encounter e;
-	if (!lab_navi_encounter(foe, v, 4, 1, &e)) return false;
+	if (!lab_navi_encounter(foe, v, -1, -1, &e)) return false;
 	if (start) {
 		lab_battle_panels(NULL);
 		lab_battle_ask(&e, -1);

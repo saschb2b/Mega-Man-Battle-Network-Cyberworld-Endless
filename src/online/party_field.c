@@ -13,6 +13,7 @@
 #include "bn6_link.h"
 #include "bytes.h"
 #include "emu.h"
+#include "footing.h"
 #include "free_space.h"
 
 /* (the grown list in RAM_TEAM, --dev arena2v2's: on the party's core no
@@ -34,14 +35,20 @@ _Static_assert(SIDE_MOST == PARTY_MOST, "a party is a side's actors");
  * a crew stood behind the lead left him in every virus's line (issue #777) */
 static const uint8_t panels[] = { 0x12, 0x32, 0x21, 0x11, 0x31, 0x13, 0x33, 0x23, 0x22 };
 
-/* the panel taken by one of side 0's entries, or a hole where the battle's field has one */
+/* the panel taken by one of side 0's entries */
 static bool taken(uint8_t panel, const uint8_t *list, int count) {
 	for (int i = 0; i < count; ++i) {
 		const uint8_t *e = list + i * BN6_ENTITY_SIZE;
 		if (!(e[BN6_ENTITY_KIND] & 1) && e[BN6_ENTITY_PANEL] == panel) return true;
 	}
+	return false;
+}
+
+/* a panel a partner is set down on: one he can begin on (footing.h), or where `any` one that is there at all, whatever it does */
+static bool stands(uint8_t panel, bool any) {
 	unsigned col = panel & 15u, row = (unsigned)panel >> 4;
-	return hook_read8(BN6_FIELD_PANELS + (row * BN6_FIELD_COLUMNS + col) * BN6_PANEL_SIZE + BN6_PANEL_TYPE) == BN6_PANEL_HOLE;
+	int type = hook_read8(BN6_FIELD_PANELS + (row * BN6_FIELD_COLUMNS + col) * BN6_PANEL_SIZE + BN6_PANEL_TYPE);
+	return any ? type > BN6_PANEL_HOLE : footing_sound(type);
 }
 
 static void say_list(const PartyField *f, const uint8_t *list, int len, int added, int count) {
@@ -73,8 +80,9 @@ static HookAct spawn(HookRegs *r, void *user) {
 	int len = 0, added = 0;
 	memcpy(list, old, BN6_ENTITY_SIZE);
 	++len;
-	for (unsigned p = 0; p < sizeof panels && added < n - 1 && len < (int)LIST_MOST - 1; ++p) {
-		if (taken(panels[p], old, count)) continue;
+	for (unsigned k = 0; k < 2 * sizeof panels && added < n - 1 && len < (int)LIST_MOST - 1; ++k) {
+		unsigned p = k % sizeof panels;
+		if (taken(panels[p], old, count) || taken(panels[p], list, len) || !stands(panels[p], k >= sizeof panels)) continue;
 		uint8_t *e = list + len * BN6_ENTITY_SIZE;
 		memset(e, 0, BN6_ENTITY_SIZE);
 		e[BN6_ENTITY_KIND] = BN6_ENTITY_MEGAMAN;

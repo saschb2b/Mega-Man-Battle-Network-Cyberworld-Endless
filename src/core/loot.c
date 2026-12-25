@@ -4,6 +4,7 @@
 
 #include <string.h>
 
+#include "boss_field.h"
 #include "data.h"
 #include "chip_pool.h"
 #include "chips.h"
@@ -739,6 +740,14 @@ Encounter make_boss(int depth, int biome, int navi) {
 		(biome == BIOME_NEST && !run_short_nest(depth)) || biome == BIOME_SECRET, navi_hp);
 	/* (threat 4, docs/game/meta/: EX from act 2) */
 	if (run.threat >= 4 && pacing_act(depth) >= 1 && e.foes[0].version < 1) e.foes[0].version = 1;
+	boss_field_set(&e);
+	return e;
+}
+
+Encounter make_boss_at(int depth, int biome, int navi, int version) {
+	Encounter e = make_boss(depth, biome, navi);
+	e.foes[0].version = version;
+	boss_field_set(&e);
 	return e;
 }
 

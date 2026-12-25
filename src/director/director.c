@@ -192,8 +192,7 @@ static bool act_on_choices(void) {
 			return true;
 		case OBJ_NAVI_GATE: {
 			/* his SP, as a challenge: the boss theme, and his chip after */
-			Encounter e = make_boss(run.depth, run.biome, D.objs.gate_navi);
-			e.foes[0].version = 2;
+			Encounter e = make_boss_at(run.depth, run.biome, D.objs.gate_navi, 2);
 			set_encounter(&e, true);
 			D.challenge = true;
 			D.gate_fight = true;

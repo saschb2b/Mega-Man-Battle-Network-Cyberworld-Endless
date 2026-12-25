@@ -72,14 +72,21 @@ int lab_navi_hp(int navi, int version) { return moved(navi) ? xguardian_hp(navi,
 
 const char *lab_navi_version_word(int navi, int version) { return lab_navi_word(moved(navi) ? 1 : super_boss(navi) ? 2 : 0, version); }
 
-bool lab_navi_encounter(int navi, int version, int col, int row, Encounter *e) {
-	if (navi_id(navi, version) < 0) return false;
-	*e = moved(navi) ? xguardian_encounter(navi, version) : make_boss(1, 0, navi);
-	if (!e->nfoes) return false;
-	e->foes[0].version = version;
-	if (!moved(navi)) e->foes[0].id = -1;
+/* his place on the set's field, and what stands there on his own (BlastMan's cubes) out of his way */
+static void stand(Encounter *e, int col, int row) {
+	int n = 0;
 	e->foes[0].col = col;
 	e->foes[0].row = row;
+	for (int i = 0; i < e->nobj; ++i)
+		if (e->obj[i].panel != ((row + 1) << 4 | (col + 1))) e->obj[n++] = e->obj[i];
+	e->nobj = n;
+}
+
+bool lab_navi_encounter(int navi, int version, int col, int row, Encounter *e) {
+	if (navi_id(navi, version) < 0) return false;
+	*e = moved(navi) ? xguardian_encounter(navi, version) : make_boss_at(1, 0, navi, version);
+	if (!e->nfoes) return false;
+	if (col >= 0) stand(e, col, row);
 	e->map_backdrop = false;
 	e->held = false;
 	return true;

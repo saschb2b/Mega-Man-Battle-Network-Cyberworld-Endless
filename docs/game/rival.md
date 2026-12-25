@@ -121,7 +121,12 @@ clearance opens), which only matter to a player who plays on.
    three of a playtester's four duels); a Powie stands two seconds on its
    panel between jumps, out of reach in each (BN5's own timer, frame for
    frame in BN6's engine: `build.py xdiff powie_v1`), and two of them made
-   an act 1 race "mostly luck", 0:20.85 against 0:10.00 (session 76).
+   an act 1 race "mostly luck", 0:20.85 against 0:10.00 (session 76). The
+   race without a hit has no WuNote beside ice or a conveyor on MegaMan's
+   side either ([MegaMan's panel](progression/encounter-groups.md#megamans-panel)):
+   a step slides him into its bushes, and that lost a player the race (25
+   December 2026). BN5's Undernet sets every WuNote of its middle layer on
+   ice, and 17 of 40 such races there had one.
 4. **ProtoMan's time.** Set from the squad's HP so that a good hand beats
    it and a slow one does not (4 s and one for each 20 HP: a playtester's
    act 1 hand took 27.5 s to the 11 s of 3 s and one for each 30), then
