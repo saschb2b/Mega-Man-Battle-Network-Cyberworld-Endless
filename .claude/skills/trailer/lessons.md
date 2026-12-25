@@ -968,6 +968,10 @@ What went wrong on the way:
 - With the HUD away the layer's name was left as a hole in the light, and
   the areas' gauges stood in the world with shadows. The second was the
   game's own fault and is mended there.
+- Three more of the game's faults were seen only in the finished cut: a
+  Navi without a head behind the hidden HP box, bodies cut off at a layer's
+  edge, and warp pads on end since 0.29.2. Seen in the takes they would
+  have cost one more filming. Seen in the cut they cost three, and a render.
 - The hall was 8 dB too loud until it was measured apart from the parts,
   and the hit drove the limiter to 11 dB. At 7 dB it is as loud and
   leaves the strings alone.
