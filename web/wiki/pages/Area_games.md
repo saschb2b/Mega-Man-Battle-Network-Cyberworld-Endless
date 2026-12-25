@@ -13,6 +13,7 @@ infobox:
   On its second: The full one, as on a risked layer in its place
   Needs: The BN6 ROM alone
   Switch: Area games, on the setup's [[Unlocks#Extras|EXTRAS page]]
+  Since: {{v|0.30.0}}
 ---
 **Area games** are the games BN6 plays on its own maps, each of them there for one chapter. A [[Run|run]]'s area plays its own every time a run comes through it, in the short net and in the endless one. None of them is a lock: the way to the exit is open whatever MegaMan does.
 

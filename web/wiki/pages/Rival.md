@@ -23,7 +23,7 @@ The **rival** is Chaud, with the real ProtoMan. A [[Run|run]]'s [[Guardians|guar
 
 On a duel's layer, after the arrival words, Lan's PET rings: Chaud names ProtoMan's time on a squad of viruses on this layer and asks whether MegaMan can do better. ProtoMan stands on the layer, off the way on, and the map marks him. Talking to him gives the terms; the choice starts on No, and a duel is never forced.
 
-- **The squad** is one of the act's own battles, fixed by the layer's seed: the same viruses ProtoMan busted. The time is the test, not the squad's strength. A squad with a virus that decides when it can be hit (BN6's Quaker, BN5's Powie) is rolled again.
+- **The squad** is one of the act's own battles, fixed by the layer's seed: the same viruses ProtoMan busted. The time is the test, not the squad's strength. A squad with a virus that decides when it can be hit (BN6's Quaker, BN5's Powie) is rolled again. In the race without a hit, so is one with a WuNote beside ice: a step there would slide MegaMan into its bushes.
 - **ProtoMan's time** is set from the squad's HP: four seconds and one more for each 20 HP, then eight percent faster for each duel he has lost at that rung (never under a floor), and half a second either way from the layer's seed.
 - **In the battle,** under the Custom gauge, MegaMan's time so far stands against ProtoMan's, held while BN6's clock holds (the Custom screen, a pause).
 - **The verdict** is BN6's results screen and its DeleteTime, then Chaud's word.
@@ -85,6 +85,7 @@ Wins and losses stay on the profile. Dad's Records mail lists them ("Chaud and P
 - {{v|0.6.0}}: the netbattle's HP held to the act, so that it can be won.
 - {{v|0.8.0}}: the first clearance brings the TagChip system.
 - {{v|0.17.0}}: a lost netbattle costs the HP and the clearance, never the run.
+- {{v|0.30.0}}: no WuNote beside ice in the race without a hit.
 
 ## Gallery
 

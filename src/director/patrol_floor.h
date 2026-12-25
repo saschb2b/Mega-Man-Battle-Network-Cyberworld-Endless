@@ -25,5 +25,11 @@ bool patrol_floor_ways(const SDL_Point *world, int n, SDL_Point from, int level)
 void patrol_floor_open(void);
 void patrol_floor_row(int feet);
 void patrol_floor_close(void);
+/* What lies on the floor under somebody, before they are drawn: `s`'s frame,
+ * its feet at (x, y) and itself `hop` rows over them. The light's shadow of
+ * them where depth lighting has the floor they stand on (between open and
+ * close), anywhere else a faint blob. */
+struct Sprite;
+void patrol_floor_under(struct Sprite *s, int anim, int frame, bool flip, int fx, SDL_Point feet, int hop);
 
 #endif

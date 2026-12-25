@@ -1794,6 +1794,7 @@
 080C825C three_falling_rocks_third_kind_0x1d
 080C827C team_protoman_gyroman_3
 080C834A spawns_bn6_0x12
+080C9D84 each_spawned_by
 080CA2D8 kinds_table
 080CA454 called_bn5_proto_shield_spawn
 080CA91D souls_code_bn6_5
@@ -2073,6 +2074,10 @@
 080FDE8C cross_strokes
 080FDF74 cross_landing
 080FDFA0 BN6_PROTOMAN_CROSS_END
+080FE69E BN6_BLASTMAN_WIND_SIDE
+080FE6CC by_32_bytes
+080FE6F0 blastman_hot_wind.warning
+080FEF52 BN6_BLASTMAN_WIND_FLAMES
 081093B8 panel_taken_handed.take
 081094A8 panel_taken_handed.state_table
 08109D60 alliance_1_wanted

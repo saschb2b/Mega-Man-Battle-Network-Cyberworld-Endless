@@ -3,7 +3,7 @@ type: Design
 title: "Last one back"
 description: "Dad trusts each of Lan’s friends with a job on the deep Net. Follow the rescue drill, the cornered Navis who pay with GutsMan’s chip on every dive, and four other assignments."
 tags: [game, design, events, friends, netcafe]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T06:34:23Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-25T08:21:00Z }
 sources:
   - resource: "Owner’s request of 21 December 2026 for friends with a purpose on a dive, each taking a part of their own side objective while MegaMan fights"
   - resource: "Owner’s decisions of 21 December 2026 on a safe club exercise, GutsMan’s opening hammer, Dad’s rescue assignment and occasional escorts on deeper layers"
@@ -188,7 +188,8 @@ them and turns down any corner that would cut off a way. On 600 layers
 (seeds 1 to 100 on 7, 16, 26, 35, 45 and 54) it found one every time.
 They have no object on the map. MegaMan goes round them, covers them
 from the front and disappears behind them. BN6’s own fades take them
-along.
+along, and with [Depth lighting](../engine/voxel.md#the-shadows) on they
+throw a shadow as he does.
 
 The count of Navis, how the last one ended and what GutsMan has yet to
 tell live in the friendship file. The layer’s own flags remember the

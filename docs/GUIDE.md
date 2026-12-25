@@ -3,7 +3,7 @@ type: Player Guide
 title: "The player's guide"
 description: "The player's guide on GitHub: what you need, the install on each system, controls, a run in full, saving and moving saves, online play in the Net Square, screen, sound, the Jukebox, troubleshooting and building."
 tags: [player]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T21:04:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-25T08:21:00Z }
 ---
 
 # The player's guide
@@ -2371,12 +2371,13 @@ matches mGBA's is in [The GBA's screen](engine/lcd.md). The battle beside
 Display's lines shows each as you turn it, Frame blending on a MegaMan
 flickering from a hit, as a still picture never could.
 
-**Depth lighting**, under those lines, lights the world in 3D as the
-game runs: a sun with soft shadows, shaded sides, a glow, and the far
-distance out of focus, on the net, in town and in battle. The picture
-is drawn anew at the screen's scale, on a net layer under a camera a
-little lower than BN6's. The HUD, chat boxes and BN6's menus stay the
-game's own pixels. It is off until you turn it on
+**Depth lighting**, under those lines, lights the world as the game
+runs: everybody has a soft shadow in their own shape, platforms have a
+lit and a dark side, flames, crystals and a charged buster light the
+floor, and the sky behind lies a little out of focus. It works on the
+net, in town, in battle and on ChargeMan's train. The game's pixels stay
+as sharp as they are and where they are; the HUD, chat boxes and BN6's
+menus stay out of the light. It is off until you turn it on
 (`depth_lighting = on`), and not offered on the Vita. How it works is in
 [Depth lighting](engine/voxel.md).
 

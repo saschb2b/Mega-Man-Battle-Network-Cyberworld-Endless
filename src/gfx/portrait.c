@@ -113,6 +113,17 @@ SDL_Rect sprite_ink(Sprite *spr, int pose, int frame) {
 	return c->ink;
 }
 
+SDL_Rect sprite_shape(Sprite *s, int anim, int frame, bool flip, int fx, int most, uint8_t *out) {
+	const CachedFrame *c = gfx_frame_part(s, anim, frame, 0, SHAPE_PART);
+	int by = fx & FX_HALF ? 2 : 1;
+	if (!c || !c->raw || c->w / by > most || c->h / by > most) return (SDL_Rect){ 0 };
+	/* (where draw_cached puts it) */
+	SDL_Rect box = { (flip ? -c->ox - c->w : c->ox) / by, c->oy / by, c->w / by, c->h / by };
+	for (int y = 0; y < box.h; ++y)
+		for (int x = 0; x < box.w; ++x) *out++ = c->raw[y * by * c->w + (flip ? box.w - 1 - x : x) * by] != 0;
+	return box;
+}
+
 bool anim_shows(const Anim *a) {
 	for (int i = 0, n = sprite_frame_count(a->spr, a->anim); i < n; ++i)
 		if (sprite_ink(a->spr, a->anim, i).w > 0) return true;

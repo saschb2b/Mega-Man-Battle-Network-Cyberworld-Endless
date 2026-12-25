@@ -226,7 +226,7 @@ static CachedFrame *build_frame(Sprite *s, const uint8_t *f, int pal, int part) 
 	int banks = (int)(pal_len / 32);
 	if (banks < 1) banks = 1;
 	int k = 0;
-	bool no_shadow = part == SHADOWLESS_PART || (part <= VARIANT_BASE && VARIANT_NO_SHADOW(part));
+	bool no_shadow = part == SHADOWLESS_PART || part == SHAPE_PART || (part <= VARIANT_BASE && VARIANT_NO_SHADOW(part));
 	for (const uint8_t *o = obj; !(o[0] == 0xFF && o[1] == 0xFF); o += 5, ++k) {
 		if (!obj_drawn(o, k, part, s->hides)) continue;
 		const uint8_t *dim = obj_dims[o[4] & 3][o[3] & 3];
@@ -236,7 +236,7 @@ static CachedFrame *build_frame(Sprite *s, const uint8_t *f, int pal, int part) 
 	}
 	cf->ox = minx; cf->oy = miny; cf->w = W; cf->h = H;
 	/* (kept as pixels for memory: ARGB to RGBA, colour 0 left 0) */
-	if (part == RAW_PART) {
+	if (PART_IS_RAW(part)) {
 		for (int i = 0; i < W * H; ++i)
 			if (px[i]) px[i] = px[i] << 8 | 0xFF;
 		cf->raw = px;
@@ -255,7 +255,7 @@ static CachedFrame *build_frame(Sprite *s, const uint8_t *f, int pal, int part) 
 }
 
 CachedFrame *gfx_frame_part(Sprite *s, int anim, int frame, int pal, int part) {
-	if (part != RAW_PART) gfx_colours_follow();
+	if (!PART_IS_RAW(part)) gfx_colours_follow();
 	const uint8_t *f = frame_ptr(s, anim, frame);
 	if (!f) return NULL;
 	uint32_t off = (uint32_t)(f - s->base);
@@ -696,7 +696,7 @@ static void frames_forget(Sprite *s) {
 	if (!s) return;
 	for (CachedFrame **c = &s->cache; *c;) {
 		CachedFrame *f = *c;
-		if (f->part == RAW_PART) { c = &f->next; continue; }
+		if (PART_IS_RAW(f->part)) { c = &f->next; continue; }
 		*c = f->next;
 		if (f->tex) SDL_DestroyTexture(f->tex);
 		free(f);

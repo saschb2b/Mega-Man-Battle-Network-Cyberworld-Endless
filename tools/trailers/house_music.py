@@ -169,7 +169,8 @@ def plan(slots):
     return out
 
 
-def a_bar(s, bar, names, line, flags, nxt):
+def a_bar(s, bar, names, line, flags, nxt, under=None):
+    """the tune's bar; in the climax the saw an octave down on it, or on another line (`under`)"""
     top = 'climax' in flags
     L.backing(s, bar, names, vel=8 if top else 0)
     L.chords(s, bar, names, vel=100 if top else 94)
@@ -177,7 +178,7 @@ def a_bar(s, bar, names, line, flags, nxt):
     L.stab(s, bar, names, vel=110 if top else 104, until=14 if 'toms' in flags else 16)
     L.lead(s, bar, line, vel=120 if top else 116)
     if top:
-        L.double(s, bar, line)
+        L.double(s, bar, under or line)
     L.kit(s, bar, crash='crash' in flags, until=12 if 'toms' in flags else 16)
     if 'crash' in flags:
         L.power(s, bar, 0, 30, L.H[names[0]][0], vel=114)
@@ -223,6 +224,39 @@ def end_bar(s, bar, names, flags):
         s.hit('pad', bar, 0, 140, 'F3', 70, 0.35)
 
 
+def one_bar(s, bar, kind, names, line, flags, nxt, pickup=None, top='C5', under=None):
+    """a bar of one of plan()'s kinds; `nxt` the chord after it, `pickup` what the narrator's last bar leads on with"""
+    if kind == 'intro':
+        L.stab(s, bar, names, vel=96)
+        for q in range(16):
+            s.note('noise', bar, 6 * q, 3, 0, 28 + 4 * q, **L.V.HAT)
+        s.note('fx', bar, 0, 92, 0, 100, sweep=(1500, 120000), ramp=(1, 8))
+    elif kind == 'band':
+        L.backing(s, bar, names)
+        L.bass(s, bar, names, nxt)
+        L.stab(s, bar, names)
+        L.kit(s, bar, crash=True, until=12)
+        L.lead(s, bar, line, vel=108)
+    elif kind == 'break':
+        L.stab(s, bar, names, vel=100)
+        L.kit(s, bar, crash='crash' in flags, until=12 if line else 16)
+        if line:
+            L.lead(s, bar, line, vel=108)
+    elif kind == 'a':
+        a_bar(s, bar, names, line, flags, nxt, under)
+    elif kind == 'b':
+        b_bar(s, bar, names, line, flags, nxt)
+    elif kind == 'talk':
+        talk_bar(s, bar, names, pickup, flags, nxt)
+    elif kind == 'ring':
+        L.ring(s, bar, 'Fm9', top, 'F2')
+        s.hit('pad', bar, 0, 150, 'F4', 92, 0.35)          # F G C: the ninth
+    else:
+        end_bar(s, bar, names, flags)
+    if 'toms' in flags:
+        L.toms(s, bar)
+
+
 def arrangement(slots, tune):
     """The piece: the band on `slots`, playing `tune` (its lines by name:
     hook, answer, answer2, cadence, climb, climb2, pickup; `top` the
@@ -231,38 +265,9 @@ def arrangement(slots, tune):
     p = plan(slots)
     for bar in range(bars(slots)):
         kind, names, name, flags = p[bar]
-        line = tune[name] if name else None
-        nxt = p[bar + 1][1][0] if bar + 1 in p else None
-        if kind == 'intro':
-            L.stab(s, bar, names, vel=96)
-            for q in range(16):
-                s.note('noise', bar, 6 * q, 3, 0, 28 + 4 * q, **L.V.HAT)
-            s.note('fx', bar, 0, 92, 0, 100, sweep=(1500, 120000), ramp=(1, 8))
-        elif kind == 'band':
-            L.backing(s, bar, names)
-            L.bass(s, bar, names, nxt)
-            L.stab(s, bar, names)
-            L.kit(s, bar, crash=True, until=12)
-            L.lead(s, bar, line, vel=108)
-        elif kind == 'break':
-            L.stab(s, bar, names, vel=100)
-            L.kit(s, bar, crash='crash' in flags, until=12 if line else 16)
-            if line:
-                L.lead(s, bar, line, vel=108)
-        elif kind == 'a':
-            a_bar(s, bar, names, line, flags, nxt)
-        elif kind == 'b':
-            b_bar(s, bar, names, line, flags, nxt)
-        elif kind == 'talk':
-            # (the pickup into a segment, never into the stinger's chord)
-            talk_bar(s, bar, names, tune['pickup'] if p.get(bar + 1, ('',))[0] != 'ring' else None, flags, nxt)
-        elif kind == 'ring':
-            L.ring(s, bar, 'Fm9', tune.get('top', 'C5'), 'F2')
-            s.hit('pad', bar, 0, 150, 'F4', 92, 0.35)          # F G C: the ninth
-        else:
-            end_bar(s, bar, names, flags)
-        if 'toms' in flags:
-            L.toms(s, bar)
+        # (the pickup into a segment, never into the stinger's chord)
+        pickup = tune['pickup'] if p.get(bar + 1, ('',))[0] != 'ring' else None
+        one_bar(s, bar, kind, names, tune[name] if name else None, flags, p[bar + 1][1][0] if bar + 1 in p else None, pickup, tune.get('top', 'C5'))
     return doubled(s)
 
 

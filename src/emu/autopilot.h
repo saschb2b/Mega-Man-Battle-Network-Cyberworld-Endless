@@ -11,6 +11,15 @@ bool autopilot_on(void);
 /* GBA keys for this frame. */
 uint32_t autopilot_keys(void);
 
+/* His walk (autopilot_walk.c), from world (px, py): the keys to world
+ * (wx, wy) over free ground, 0 once he stands there, and over a layer's
+ * floor to panel (ex, ey); those of the way he walks; and those that get
+ * him off what he is stuck on, false where he isn't */
+uint32_t autopilot_walk_to(int px, int py, int wx, int wy);
+uint32_t autopilot_walk_floor(int px, int py, int ex, int ey);
+uint32_t autopilot_walk_held(void);
+bool autopilot_walk_stuck(int px, int py, uint32_t *keys);
+
 /* At an area's game (autopilot_games.c): the keys its scene asks for while
  * one runs, the panel its HP is got from in place of a Prog's patch, and
  * the one MegaMan waits on until it is over, `there` once he stands on it */

@@ -3,12 +3,12 @@ type: Status
 title: "Research status: Cyberworld Endless: online Net Squares (epic #120)"
 description: "Where each reverse-engineering feature stands, written by tools/re_status.py from docs/re/ledger/: its state, what is done and left, the changes since, experiments and decisions needed."
 tags: [re]
-generated: { by: process:re_status, at: 2026-12-24T00:00:00Z }
+generated: { by: process:re_status, at: 2026-12-25T00:00:00Z }
 ---
 
 # Research status: Cyberworld Endless: online Net Squares (epic #120)
 
-Updated 24 Dec 2026. Written by `tools/re_status.py` from [the ledger](ledger/ledger.json) and the folders beside it; the [dashboard](dashboard.html) shows the same.
+Updated 25 Dec 2026. Written by `tools/re_status.py` from [the ledger](ledger/ledger.json) and the folders beside it; the [dashboard](dashboard.html) shows the same.
 
 | Feature | Status | Now | What is left | Updated |
 | --- | --- | --- | --- | --- |
@@ -43,13 +43,9 @@ Updated 24 Dec 2026. Written by `tools/re_status.py` from [the ledger](ledger/le
 | [BN6's NaviCust compression, sold on a layer](../rom/navicust.md) | Works | The NaviCust vendor sets BN6's own compressed flags for a program MegaMan has, for BugFrags, and a program on the board gets its smaller shape where it stands (src/director/workshop.c, navicust_shrink in src/layer/navicust.c). BN6's NaviCust screen draws the result, its RUN finds no bug, and it picks the program up and sets it as its own. The placed list is read past the slots BN6 leaves empty. Seven scenarios play it (tests/scenarios/programs_workshop.py). | Not run on the Japanese cartridge: tools/rom_jp_audit.py needs one. | 23 Dec 2026 |
 | [A virus called beside MegaMan](../rom/virus-families.md) | Works | A Virus Pet's call is BN6's own virus with its AI and attack, for the BtlrCard's 27 families in six forms. The engine writes the few bytes each family's decision reads, so its form's own attack is picked at once where it reaches a foe, and runs its arrival and wind-up two frames in one. Each hit gets its share of the chip's power where BN6 reads a collision's damage. It leaves in white with its parts and counts as no deletion (src/emu/partner_call.c, src/emu/partner_moves.c, src/emu/bn6_called.h). Every form but WindBox's lands its chip's exact power on a foe held still, first hit 38 to 108 frames after the call. | Not run on the Japanese cartridge: tools/rom_jp_audit.py needs one. The guardians' band with a partner and without is to be read from players' runs. | 24 Dec 2026 |
 
-## Since the last update (23 Dec 2026)
+## Since the last update (24 Dec 2026)
 
-- 24 Dec 2026: A Virus Pet strikes as it comes out. What each of the 27 families' decision reads is mapped, and the engine writes it: every form lands its chip's power and goes home, where a third of them never hit in the four seconds they had.
-- 24 Dec 2026: ChargeMan's train runs from an act's exit once a cycle: BN6's own ride between two layers, with a course from the run's seed, past the act's second layer to its guardian's.
-- 24 Dec 2026: The last chapter's EvilSpirits hover above a run's Nests, struck with BN6's own SoulWeapons on fields the engine makes, each with a way through that costs nothing.
-- 24 Dec 2026: BN6_ROOM_BED_CHECK is the check of Lan's bed in his room in Gregar (docs/rom/world.md). CYBERWORLD_TOWN_DEBUG showed eight cells of value 0xF0 on map 01:02, from (-16, 40) to (16, 64). A from beside them, from three sides, opened BN6's own "You don't have to sleep yet,right,Lan?".
-- 24 Dec 2026: ElecMan's dark comes to a run's Sky, the fourth of BN6's ten games on the map in a run. Navis walk their rounds there in place of random battles, and on an act's second layer the power is out until two cyberbatteries are found.
+- 25 Dec 2026: BlastMan's hot wind is read: which side it comes from by version, its flames across the whole field and the metal cube that alone stops one. A run's battle against one of BN6's Navis is set out by BN6's own record of him now, so BlastMan's two cubes stand on it.
 
 ## Experiments
 

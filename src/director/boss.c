@@ -61,7 +61,6 @@ static struct {
 	bool checkpoint;      /* the guardian fell: the run wants saving past it */
 	bool door, door_taken;   /* MegaMan stepped in: the run wants saving at the arena's door (once an approach) */
 	bool there;              /* ... and has stepped up to the guardian */
-	int leg;                 /* ... the eighth his steps' leg keeps (walk_toward), -1 none yet */
 	uint32_t archive;
 	GuardianStage g;
 	Encounter fought;        /* his battle, as it was forced (the run log's), */
@@ -158,31 +157,6 @@ static bool steps_in(void) {
 	return !emu_read8(BN6_CHATBOX) && !cinema_busy() && entered();
 }
 
-/* The pad keys that walk MegaMan towards world (x, y), 0 once he is within
- * `near` units: UP moves him +X -Y, RIGHT +X +Y, DOWN -X +Y, LEFT -X -Y. In
- * straight legs, as BN6's cutscenes walk him: a leg keeps its eighth while
- * (x, y) still lies ahead along it, and only then turns, and one ended
- * within twice `near` is there (an eighth picked afresh each frame swung
- * him between two neighbours, left and right quickly: the owner, on the
- * Nova). */
-static uint32_t walk_toward(int x, int y, int near) {
-	static const struct { int x, y; uint32_t k; } dirs[8] = {
-		{ 7, -7, KEY_UP }, { 10, 0, KEY_UP | KEY_RIGHT }, { 7, 7, KEY_RIGHT }, { 0, 10, KEY_DOWN | KEY_RIGHT },
-		{ -7, 7, KEY_DOWN }, { -10, 0, KEY_DOWN | KEY_LEFT }, { -7, -7, KEY_LEFT }, { 0, -10, KEY_UP | KEY_LEFT },
-	};
-	int dx = x - (bn6_player_x()), dy = y - (bn6_player_y());
-	long left = (long)dx * dx + (long)dy * dy;
-	if (left <= (long)near * near) return 0;
-	if (B.leg >= 0 && (long)dirs[B.leg].x * dx + (long)dirs[B.leg].y * dy > 0) return dirs[B.leg].k;
-	if (B.leg >= 0 && left <= 4L * near * near) return 0;
-	long best = -1000000;
-	for (int i = 0; i < 8; ++i) {
-		long d = (long)dirs[i].x * dx + (long)dirs[i].y * dy;
-		if (d > best) { best = d; B.leg = i; }
-	}
-	return dirs[B.leg].k;
-}
-
 static struct { int n, hp_per, steps; } dev_party = { 0, -1, -1 };
 
 void boss_party_dev(int n, int hp_per, int steps) {
@@ -223,18 +197,18 @@ static void face_to(int face) {
  * cutscenes walk him (cs_move_player_in_facing_direction: as if the
  * player walked him, the pad the staging's while his is held): to his
  * place beside the guardian (guardian_stand), where the chat box under
- * them covers neither, then a turn to face him; straight at him to `near`
- * units where the layer gives no place. Whether he is there, at the
- * latest after `frames`. No random battle from its steps: one rolled as a
- * player ran in was fought under the staging's bars (issue #24); the
+ * them covers neither, then a turn to face him; straight at him to within
+ * WALK_NEAR units where the layer gives no place. Whether he is there, at
+ * the latest after WALK_FRAMES. No random battle from its steps: one rolled
+ * as a player ran in was fought under the staging's bars (issue #24); the
  * game lifts the flag as it enters the next map. */
-static bool enter_walk(int frames, int near) {
+static bool enter_walk(void) {
 	flag_set(BN6_FLAG_NO_ENCOUNTERS);
 	if (B.there) return true;
-	bool beside = B.g.stand_face >= 0;
-	uint32_t keys = B.t > frames ? 0 : beside ? walk_toward(B.g.stand_x, B.g.stand_y, STAND_NEAR) : walk_toward(B.g.x, B.g.y, near);
-	cinema_walk(keys);
-	if (keys) return false;
+	bool grand = super_grand(B.g.navi), beside = B.g.stand_face >= 0;
+	int near = grand ? GRAND_WALK_NEAR : WALK_NEAR;
+	if (B.t > (grand ? GRAND_WALK_FRAMES : WALK_FRAMES)) cinema_walk_stop();
+	else if (!(beside ? cinema_walk_to(B.g.stand_x, B.g.stand_y, STAND_NEAR) : cinema_walk_to(B.g.x, B.g.y, near))) return false;
 	B.there = true;
 	if (beside) face_to(B.g.stand_face);
 	return true;
@@ -271,8 +245,8 @@ static void wait_update(void) {
 	run_script(super_grand(B.g.navi) ? B.g.hush : B.g.fade);
 	guardian_meet(B.foe, B.foe_version);
 	B.there = false;
-	B.leg = -1;
 	to(B_ENTER);
+	enter_walk();   /* (his first step at once: a frame without one stopped him in the door) */
 }
 
 /* What the Guardian Data, taken, has told once: the draft the board's rules,
@@ -313,7 +287,7 @@ static void fight_begin(void) {
 	bool moved = guardian_moved(B.foe) || ambush_dark();
 	int version = moved ? party_version(B.foe_version, MOVED_VERSIONS) : 0;
 	Encounter e = moved ? xguardian_encounter(B.foe, version) : make_boss(run.depth, run.biome, B.foe);
-	if (!moved) e.foes[0].version = party_version(e.foes[0].version, BN6_VERSIONS);
+	if (!moved) e = make_boss_at(run.depth, run.biome, B.foe, party_version(e.foes[0].version, BN6_VERSIONS));
 	/* (BN5's last boss to its Final Battle, his story records' song, where it is copied in: docs/multirom/music.md) */
 	if (guardian_nebula_grey(B.foe) || (caller_here() && guardian_nebula_grey_song)) e.song = guardian_nebula_grey_song;
 	emu_encounters_hold(false);
@@ -350,10 +324,9 @@ static void fight_begin(void) {
 
 /* Both entrances wait for MegaMan to reach his mark. */
 static void enter_update(void) {
-	bool grand = super_grand(B.g.navi);
-	bool there = enter_walk(grand ? GRAND_WALK_FRAMES : WALK_FRAMES, grand ? GRAND_WALK_NEAR : WALK_NEAR);
+	bool there = enter_walk();
 	if (there && cinema_input_mode() == CINEMA_WALK) cinema_input(CINEMA_HOLD);
-	if (grand ? grand_enter(B.t, there) : boss_stage_enter(B.t, there)) to(B_TITLE);
+	if (super_grand(B.g.navi) ? grand_enter(B.t, there) : boss_stage_enter(B.t, there)) to(B_TITLE);
 }
 
 /* His last word read: a guardian logs out, BN6's beam beside him (a

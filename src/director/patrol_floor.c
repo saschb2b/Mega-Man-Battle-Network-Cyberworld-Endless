@@ -5,12 +5,14 @@
 #include <stdlib.h>
 #include <string.h>
 #include "bn6_fields.h"
+#include "cafe_game.h"
 #include "emu.h"
 #include "gba_layers.h"
 #include "gba_tiles.h"
 #include "gfx.h"
 #include "netmap.h"
 #include "platform.h"
+#include "voxel_ours.h"
 
 enum { APART = 13, STEP = 3 };          /* between two pairs of feet, and his most a frame, world units */
 enum { HALF_W = 18, TALL = 42, SOLE = 7 };   /* his sprite about his feet, pixels */
@@ -18,6 +20,7 @@ enum { HALF_W = 18, TALL = 42, SOLE = 7 };   /* his sprite about his feet, pixel
 static struct {
 	SDL_Point me, eye;      /* his feet on the picture; the camera, from world (0, 0) */
 	SDL_Point now, was;     /* where he stands in the world, and stood a frame ago */
+	bool open;              /* those on this floor are being drawn */
 	bool behind, waiting;   /* somebody stands behind him; his pixels still to come */
 	int alpha, mosaic;      /* what BN6's fade leaves of the picture, and its blocks */
 	uint8_t mask[EMU_W * EMU_H];
@@ -151,6 +154,7 @@ void patrol_floor_stand(const SDL_Point *world, int n, int z, bool solid) {
 }
 
 void patrol_floor_open(void) {
+	S.open = true;
 	S.waiting = S.behind;
 	gfx_obj_alpha = S.alpha;
 	gfx_obj_mosaic = S.mosaic;
@@ -165,6 +169,13 @@ void patrol_floor_row(int feet) {
 
 void patrol_floor_close(void) {
 	patrol_floor_row(EMU_H * 2);
+	S.open = false;
 	gfx_obj_alpha = 255;
 	gfx_obj_mosaic = 0;
+}
+
+void patrol_floor_under(Sprite *s, int anim, int frame, bool flip, int fx, SDL_Point feet, int hop) {
+	enum { BLOB_W = 18 };
+	if (S.open && voxel_ours_stands(&(VoxelFigure){ s, anim, frame, flip, fx, hop, BLOB_W }, feet)) return;
+	cafe_blob(feet.x, feet.y);
 }

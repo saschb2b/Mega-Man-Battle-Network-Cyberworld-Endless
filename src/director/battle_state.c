@@ -2,7 +2,8 @@
  * tests/scenarios reads (docs/devtools/scenarios.md, Battles and the
  * run's spine in the state): what kind it is, the phase it stands in, how
  * it ended, its busting level and what its RESULT paid, the form MegaMan fights in, his
- * buster's attack, the statuses its enemies are held in, the way he faces
+ * buster's attack, the statuses its enemies are held in, the panel under
+ * him and the metal cubes on the field, the way he faces
  * and the columns of the foes an attack struck, the Virus Pet's call, and a swap's form
  * and what the form taken off left at work (issue #733). On the map
  * after one, how the last ended. Reading changes nothing. */
@@ -14,6 +15,7 @@
 #include "bn6.h"
 #include "bn6_battler.h"
 #include "bn6_link.h"
+#include "bn6_panels.h"
 #include "boss.h"
 #include "chip_entry.h"
 #include "emu.h"
@@ -61,14 +63,46 @@ static void statuses(FILE *f) {
 	fprintf(f, "%s\n", seen ? "" : " none");
 }
 
+static int panel_type(uint32_t col, uint32_t row) {
+	return emu_read8(BN6_FIELD_PANELS + (row * BN6_FIELD_COLUMNS + col) * BN6_PANEL_SIZE + BN6_PANEL_TYPE);
+}
+
 /* The field's Ice panels (BN6_PANEL_ICE) on rows 1-3, columns 1-6:
  * December's snowed-in fields (docs/game/seasons/december.md) */
 static void ice(FILE *f) {
 	int n = 0;
 	for (uint32_t row = 1; row <= 3; ++row)
-		for (uint32_t col = 1; col <= 6; ++col)
-			n += emu_read8(BN6_FIELD_PANELS + (row * BN6_FIELD_COLUMNS + col) * BN6_PANEL_SIZE + BN6_PANEL_TYPE) == BN6_PANEL_ICE;
+		for (uint32_t col = 1; col <= 6; ++col) n += panel_type(col, row) == BN6_PANEL_ICE;
 	fprintf(f, "icepanels %d\n", n);
+}
+
+/* The panel MegaMan stands on, in a word (docs/game/progression/encounter-groups.md,
+ * MegaMan's panel) */
+static void underfoot(FILE *f) {
+	static const char *const kinds[] = { "gone", "hole", "plain", "cracked", "poison", "holy", "grass", "ice", "volcano" };
+	const char *on = "none";
+	for (uint32_t k = 0; k < BN6_T1_COUNT; ++k) {
+		uint32_t o = BN6_T1_OBJECTS + k * BN6_T1_SIZE;
+		if (!(emu_read8(o + BN6_T1_IN_PLAY) & 1) || emu_read8(o + BN6_T1_ALLIANCE) || !emu_read8(o + BN6_T1_PANEL_X)) continue;
+		int type = panel_type(emu_read8(o + BN6_T1_PANEL_X), emu_read8(o + BN6_T1_PANEL_Y));
+		on = type < (int)(sizeof kinds / sizeof *kinds) ? kinds[type] : type <= BN6_PANEL_CONVEYOR_END ? "conveyor" : "other";
+		break;
+	}
+	fprintf(f, "megamanpanel %s\n", on);
+}
+
+/* The metal cubes on the field, each its column and row: BlastMan's
+ * (docs/game/bosses/guardians.md, His field) */
+static void cubes(FILE *f) {
+	bool any = false;
+	fprintf(f, "metalcubes");
+	for (uint32_t k = 0; k < BN6_T3_COUNT; ++k) {
+		uint32_t o = BN6_T3_OBJECTS + k * BN6_T1_SIZE;
+		if (!(emu_read8(o + BN6_T1_IN_PLAY) & 1) || emu_read8(o + BN6_T1_TYPE) != BN6_T3_METAL_CUBE) continue;
+		fprintf(f, " %d%d", emu_read8(o + BN6_T1_PANEL_X), emu_read8(o + BN6_T1_PANEL_Y));
+		any = true;
+	}
+	fprintf(f, "%s\n", any ? "" : " none");
 }
 
 /* The way MegaMan faces (BN6_T1_FLIP: turned round on a Surrounded
@@ -129,6 +163,8 @@ void battle_state_describe(FILE *f) {
 	fprintf(f, "bustingby %s\n", boss ? "boss" : "virus");
 	statuses(f);
 	ice(f);
+	underfoot(f);
+	cubes(f);
 	aim(f);
 	call(f);
 	SwapState sw = battle_swap_state();

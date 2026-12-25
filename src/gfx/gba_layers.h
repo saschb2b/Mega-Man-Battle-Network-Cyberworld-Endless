@@ -27,31 +27,44 @@ typedef struct {
 	uint8_t top[240 * 160];     /* the layer on top: a background's number, GBA_LAYER_OBJ or GBA_LAYER_NONE */
 	uint8_t under[240 * 160];   /* the background on top of the others, sprites aside (or GBA_LAYER_NONE) */
 	uint8_t obj[240 * 160];     /* the sprite on top of the others, its OAM entry + 1 (0 none), whatever covers it */
+	uint8_t behind[240 * 160];  /* ... and the next one under it that is in another palette and not blended (0 none): somebody it covers */
 	uint8_t hud[240 * 160];     /* 1 where a background of the HUD lies under the sprites: BG0, or BG3 in front (gba_bg3_front) */
-	uint8_t sheer[240 * 160];   /* 1 where that sprite is a blended one (a shadow, a light) */
-	uint8_t prio[240 * 160];    /* that sprite's priority */
-	/* the sprites that lie on the floor under everyone, those of the last
-	 * priority (3), those said to (GbaVideo's `laid`: the pads) and the blobs
-	 * under who stands (one colour, wider than high): the colour of the first of them at each pixel, 0xFFBBGGRR (0 none), whatever stands on it; they are no
-	 * part of `top` and `obj` */
-	uint32_t lying[240 * 160];
-	/* each sprite's box on the screen (w 0: not shown) */
+	uint8_t sheer[240 * 160];   /* 1 where the sprite on top is a blended one (a shadow, a light) */
+	uint8_t prio[240 * 160];    /* its priority */
+	uint8_t bg_prio[4];         /* the backgrounds' */
+	/* the sprites that lie on the floor under everyone are no part of `obj`,
+	 * `behind` and `top`: those said to (GbaVideo's `laid`: the pads), the
+	 * colour of the first of them at each pixel, 0xFFBBGGRR (0 none), whatever
+	 * stands on it, and the blobs BN6 draws under who stands (one colour,
+	 * wider than high): the priority + 1 of the one there (0 none) */
+	uint32_t pad[240 * 160];
+	uint8_t blob[240 * 160];
+	/* each sprite's box on the screen (w 0: not shown), its bank of the
+	 * sprites' palette, and whether it is a blob */
 	int16_t x[GBA_OBJS], y[GBA_OBJS];
-	uint8_t w[GBA_OBJS], h[GBA_OBJS];
+	uint8_t w[GBA_OBJS], h[GBA_OBJS], bank[GBA_OBJS];
+	bool shadow[GBA_OBJS];
 } GbaLayers;
 
-/* The rows past the screen's upper and lower edge that a camera lower than
- * BN6's brings in: GBA_OVER over it, GBA_BELOW under it. BN6 keeps a piece
- * of somebody in OAM while its y is -32 to 192 (measured on five layers). */
+/* The sprites about the screen: BN6 keeps a piece of somebody in OAM a
+ * while before and after it shows (its y from -32 to 192, measured on five
+ * layers; its x from some 48 left of the screen, on thirty frames), so who
+ * the screen's edge cuts is whole here, and who stands past it still has a
+ * shadow that falls in. A lattice GBA_ASIDE columns wider at the left, and
+ * GBA_OVER rows higher and GBA_BELOW deeper: */
+#define GBA_ASIDE  40
 #define GBA_OVER   24
 #define GBA_BELOW  64
-#define GBA_PAST   (GBA_OVER + GBA_BELOW)
-/* ... the screen's row that their row `r` is */
-static inline int gba_past_row(int r) { return r < GBA_OVER ? r - GBA_OVER : r - GBA_OVER + 160; }
+#define GBA_WIDE_W (240 + GBA_ASIDE)
+#define GBA_WIDE_H (GBA_OVER + 160 + GBA_BELOW)
+#define GBA_WIDE   (GBA_WIDE_W * GBA_WIDE_H)
+/* ... where its pixel (x, y) is, in the screen's coordinates */
+static inline int gba_wide(int x, int y) { return (y + GBA_OVER) * GBA_WIDE_W + x + GBA_ASIDE; }
 typedef struct {
-	uint8_t obj[240 * GBA_PAST];      /* the sprite that stands there, its OAM entry + 1 (0 none) */
-	uint32_t stand[240 * GBA_PAST];   /* ... its colour, 0xFFBBGGRR */
-	uint32_t lying[240 * GBA_PAST];   /* the colour of one that lies on the floor (0 none) */
+	uint8_t obj[GBA_WIDE];       /* the sprite that stands there, its OAM entry + 1 (0 none, and none on the screen itself) */
+	uint32_t stand[GBA_WIDE];    /* ... its colour, 0xFFBBGGRR */
+	uint32_t pad[GBA_WIDE];      /* the colour of a pad there (0 none) */
+	uint8_t bank[GBA_OBJS];      /* each sprite's bank of the sprites' palette */
 } GbaPast;
 
 /* Whether BG3 stands in front of the map's two backgrounds (BG1, BG2) by
@@ -91,9 +104,9 @@ void gba_field_mask(const GbaVideo *v, uint8_t *mask);
  * near it (measured: a layer's ring has two, the gate in Lan's HP six). */
 void gba_obj_lay(const uint8_t *oam, int x, int y, uint8_t laid[GBA_OBJS]);
 
-/* The sprites in the rows past the screen's edge: who stands and what lies
- * on the floor, told as gba_layers tells them. Blended ones and those in
- * front of everybody (priority 0 and 1, the HUD's) are left out. */
+/* The sprites past the screen's edge: who stands and the pads, told as
+ * gba_layers tells them. Blended ones and those in front of everybody
+ * (priority 0 and 1, the HUD's) are left out. */
 void gba_obj_past(const GbaVideo *v, GbaPast *out);
 
 /* False in a mode other than 0 (its backgrounds are not tile maps alone). */

@@ -36,7 +36,7 @@ No version of his fits acts 2, 3, 4, 5 and 6, so he stays out of them while anot
 
 ## Behavior
 
-The battle is BN6's own boss battle against BlastMan, unchanged: his attacks, their damage and his HP by version are BN6's, and [The Rockman EXE Zone's wiki](https://www.therockmanexezone.com/wiki/) has them. What a run adds is around the fight.
+The battle is BN6's own boss battle against BlastMan, unchanged: his attacks, their damage and his HP by version are BN6's, and [The Rockman EXE Zone's wiki](https://www.therockmanexezone.com/wiki/) has them. BN6's two metal cubes stand on the field, and the only shelter from his hot wind is behind one. What a run adds is around the fight.
 
 - **On the net.** He stands on the arena in Gregar's own overworld sprite of him and speaks with his own face. Gregar draws that sprite only towards the camera (its story never turns him away), so where the arena would face him up into the screen he stands turned down-left or down-right instead. His sprite has no log-in: he shows with the beam and leaves by his own log-out.
 - **His words.** He speaks lines written for this game, chosen by his record with MegaMan. At a first meeting: "Kwohohoho... A visitor! I'll burn you to cinders!" There is a line for a rematch, for revenge, for a stronger version of him, and a last word when he falls.
@@ -78,6 +78,7 @@ What lasts beyond the run is his record. Deleting him twice as a guardian, in an
 - {{v|0.1.0}}: a guardian; act 1 takes him, DiveMan or SpoutMan alike.
 - {{v|0.9.0}}: he stands in his own sprite, turned towards the camera, where he had stood in a HeelNavi's body.
 - {{v|0.24.0}}: his chip in the Navi starting folder; his fall opens the Tide folder.
+- {{v|0.30.0}}: BN6's two metal cubes stand on his field, where it had been bare.
 
 ## Gallery
 

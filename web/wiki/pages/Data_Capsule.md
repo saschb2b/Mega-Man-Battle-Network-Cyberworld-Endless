@@ -11,6 +11,7 @@ infobox:
   Button: Y (Triangle on a PlayStation pad, X on a Nintendo one), I on a keyboard, or a tap on it
   Where: On the net, in [[Lan's_HP]] and in town
   Set in: [[Options]] › Game › Controls
+  Since: {{v|0.30.0}}
 ---
 **The Data Capsule** is the small box at the top of the screen. It tells what has happened while MegaMan walks, one thing at a time, and opens into a player for the run's song, without a way through the [[PET]].
 

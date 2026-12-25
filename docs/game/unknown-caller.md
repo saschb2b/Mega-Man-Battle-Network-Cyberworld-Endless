@@ -3,7 +3,7 @@ type: Design
 title: "Unknown caller"
 description: "The whole story on one page, from the first picture to the last: what copies the Net, why it does, how it gets the name Unknown, every scene and call in the order a player meets them with what each plants and pays, who knows what when, and the Glitch that nobody ever explains."
 tags: [game, design, story, friends, home, glitch]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T22:45:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-25T03:40:00Z }
 sources:
   - id: arc
     resource: "Owner's request of 23 December 2026: the well-meant babysitter is a good twist, but its character needs meat, a past and an arc of its own, and the arcs mustn't contradict each other, so that people can follow, fill gaps and be surprised"
@@ -49,9 +49,9 @@ is a rule. One small program does all of it for MegaMan, and it has said who
 sent it since the first layer: "DR.HIKARI SENT ME!"
 
 **What it's about.** Being late, and waiting up for somebody who is. Dad is
-late for breakfast. Lan stands at the window and says he isn't waiting. The
-program comes a moment too late to every pad. At the end everybody is on time
-but Lan, who oversleeps.
+late for breakfast. Lan stands at the window, says he isn't waiting, and falls
+asleep there. The program comes a moment too late to every pad. At the end
+everybody is on time but Lan, who oversleeps.
 
 **The word on the screen.** People say "nobody" when they've stopped looking.
 The machine says UNKNOWN, which only means that nobody has asked yet. It's
@@ -343,10 +343,11 @@ gone. "See you tomorrow!"
    poor kid. *Plants:* the last fight. Father and son have now told one small
    lie each, out of love.
 ```
-@M Bed,Lan. Dad's going to be late.
+@L ...Is Dad home yet?
+@M Not yet. Go to bed,Lan.
 @L I'm not waiting for him!
-@M ...You're at the window.
-@L ...It's a nice window.
+@L ...I'm just not tired.   [He falls asleep on his feet.]
+@M ...Good night,Lan.
 ```
 7. **Home after act 3, the night before the Nest** (built). "Is MegaMan's
    backup ready?" Each time the man has tested the backup the

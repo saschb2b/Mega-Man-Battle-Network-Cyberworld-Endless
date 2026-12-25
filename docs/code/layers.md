@@ -3,7 +3,7 @@ type: Measurement
 title: "The code's layers"
 description: "Which part of `src/` may include which: the dependencies between its folders measured (`tools/layers.py`), the intended order as 27 units lowest first (`tests/lint/layers.txt`), the rule `build.py lint` holds with a baseline that only shrinks, how to fix a violation, what the six widest headers' includers use of them, the files a tool writes, the first ten cuts and the numbers a release records."
 tags: [code, lint, architecture, process]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T15:25:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-25T21:25:00Z }
 sources:
   - { id: measure, title: "python3 tools/layers.py and its --cuts, --uses and --generated on dev at 2744367e (12 November 2026)", resource: "tools/layers.py" }
   - { id: rule, title: "tests/lint/layers.txt, the units and what each may include; tests/lint/layer_violations.txt, the includes it does not allow as they stood", resource: "tests/lint/layers.txt, tests/lint/layer_violations.txt" }
@@ -438,6 +438,7 @@ hold no cycle, so every pair has a baselined include in it.
 | v0.29.0 | 247068 | 37814 | 1716 | 34 | 35 | 133 |
 | v0.29.1 | 247030 | 37814 | 1716 | 34 | 35 | 133 |
 | v0.29.2 | 256400 | 48164 | 1769 | 34 | 35 | 133 |
+| v0.30.0 | 310010 | 48183 | 2143 | 34 | 36 | 131 |
 <!-- numbers: tools/layers.py --record adds a row above this line -->
 
 (v0.10.0's row is the count of that tag's `src/`, before the tool: its

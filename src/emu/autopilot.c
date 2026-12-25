@@ -1,11 +1,10 @@
-/* The autopilot finds a path of floor panels from MegaMan's panel to the
- * exit (breadth first on the layer grid), by the layer's heal when he is
- * hurt, and holds the pad toward the next panel's centre. In battles it
- * reads the fight: the chips that go together on the Custom screen, each
- * used from a panel where it reaches an enemy, attacks stepped away from,
- * the buster charged in between; never a DarkChip (either net's: their
- * price is the run's max HP), never UNITE (a Soul costs a chip it would
- * have used: docs/multirom/). In text it taps A. Testing only. */
+/* The autopilot walks MegaMan to the exit (autopilot_walk.c), by the
+ * layer's heal when he is hurt. In battles it reads the fight: the chips
+ * that go together on the Custom screen, each used from a panel where it
+ * reaches an enemy, attacks stepped away from, the buster charged in
+ * between; never a DarkChip (either net's: their price is the run's max
+ * HP), never UNITE (a Soul costs a chip it would have used: docs/multirom/).
+ * In text it taps A. Testing only. */
 #include "autopilot.h"
 
 #include "chip_entry.h"
@@ -66,47 +65,6 @@ static const Battle BN6_BATTLE = {
 	BN6_T1_OBJECTS, BN6_T1_COUNT, BN6_T3_OBJECTS, BN6_T3_COUNT, BN6_MEGAMAN_READY,
 };
 static const Battle *B = &BN6_BATTLE;
-
-/* a solid object (a talker), or a piece of the area's game, stands on the panel */
-static bool blocked(int x, int y) {
-	for (int i = 0; i < layer.nobj; ++i)
-		if (layer.obj[i].solid && (int)layer.obj[i].x == x && (int)layer.obj[i].y == y) return true;
-	return autopilot_game_blocks(x, y);
-}
-
-static int search(int sx, int sy, int tx, int ty, bool avoid, int *nx, int *ny) {
-	static int16_t prev[MAP_H][MAP_W];
-	static int16_t q[MAP_W * MAP_H];
-	for (int y = 0; y < MAP_H; ++y) for (int x = 0; x < MAP_W; ++x) prev[y][x] = -1;
-	int h = 0, t = 0;
-	q[t++] = (int16_t)(sy * MAP_W + sx);
-	prev[sy][sx] = (int16_t)(sy * MAP_W + sx);
-	while (h < t) {
-		int c = q[h++], x = c % MAP_W, y = c / MAP_W;
-		if (x == tx && y == ty) break;
-		static const int d[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
-		for (int k = 0; k < 4; ++k) {
-			int ax = x + d[k][0], ay = y + d[k][1];
-			if (ax < 0 || ay < 0 || ax >= MAP_W || ay >= MAP_H || prev[ay][ax] >= 0 || layer.cell[ay][ax] != C_PATH || (avoid && blocked(ax, ay) && (ax != tx || ay != ty)) ||
-				!layer_step_ok(x, y, ax, ay))
-				continue;
-			prev[ay][ax] = (int16_t)c;
-			q[t++] = (int16_t)(ay * MAP_W + ax);
-		}
-	}
-	if (prev[ty][tx] < 0) return 0;
-	int c = ty * MAP_W + tx;
-	while (prev[c / MAP_W][c % MAP_W] != sy * MAP_W + sx && c != sy * MAP_W + sx) c = prev[c / MAP_W][c % MAP_W];
-	*nx = c % MAP_W;
-	*ny = c / MAP_W;
-	return 1;
-}
-
-/* The next panel towards (tx, ty): around talkers when possible, else past
- * them (MegaMan fits beside one on a panel). */
-static int next_panel(int sx, int sy, int tx, int ty, int *nx, int *ny) {
-	return search(sx, sy, tx, ty, true, nx, ny) || search(sx, sy, tx, ty, false, nx, ny);
-}
 
 /* CYBERWORLD_AUTOPILOT=weak: enemies keep 1 HP, so every battle is won and
  * what follows a win (a guardian's reward, the exit opening) can be tested. */
@@ -658,49 +616,18 @@ uint32_t autopilot_keys(void) {
 	battle_frames = 0;
 	if (emu_read8(BN6_CHATBOX)) return chat_keys(frame);
 	int px = bn6_player_x(), py = bn6_player_y();
-	int cx, cy, ex, ey, nx, ny, wx, wy;
+	int ex, ey, wx, wy;
 	bool talk = false;
-	uint32_t home_keys = 0;
-	int home = home_goal(px, py, frame, &wx, &wy, &home_keys);
-	if (home == HOME_KEYS) return home_keys;
-	if (home == AWAY) {
-		if (!netmap_panel(px, py, &cx, &cy) || !layer_goal(&ex, &ey, &talk)) return 0;
-		if (cx < 0 || cy < 0 || cx >= MAP_W || cy >= MAP_H || !next_panel(cx, cy, ex, ey, &nx, &ny)) { nx = ex; ny = ey; }
-		netmap_world(nx, ny, &wx, &wy);
-	}
-	/* the pad direction whose world motion best follows the path (UP moves
-	 * +X -Y, RIGHT +X +Y, DOWN -X +Y, LEFT -X -Y; diagonals one axis) */
-	static const struct { int x, y; uint32_t k; } dirs[8] = {
-		{ 7, -7, KEY_UP }, { 10, 0, KEY_UP | KEY_RIGHT }, { 7, 7, KEY_RIGHT }, { 0, 10, KEY_DOWN | KEY_RIGHT },
-		{ -7, 7, KEY_DOWN }, { -10, 0, KEY_DOWN | KEY_LEFT }, { -7, -7, KEY_LEFT }, { 0, -10, KEY_UP | KEY_LEFT },
-	};
+	uint32_t keys = 0;
+	int home = home_goal(px, py, frame, &wx, &wy, &keys);
+	if (home == HOME_KEYS) return keys;
+	if (home == AWAY && !layer_goal(&ex, &ey, &talk)) return 0;
 	/* beside the guardian or the heal: face him and talk (A also answers Yes) */
 	if (talk) {
-		int gx, gy;
-		netmap_world(ex, ey, &gx, &gy);
-		if (abs(gx - px) + abs(gy - py) < 40) {
-			if (frame % 8 < 2) return KEY_A;
-			wx = gx; wy = gy;   /* walk into him: MegaMan faces him */
-		}
+		netmap_world(ex, ey, &wx, &wy);
+		talk = abs(wx - px) + abs(wy - py) < 40;
+		if (talk && frame % 8 < 2) return KEY_A | autopilot_walk_held();   /* (walking on: he stopped twice a panel for it) */
 	}
-	/* stuck on something (a Mystery Data, an NPC, a corner): take it, then
-	 * try each direction in turn */
-	static int last_x, last_y, still, unstick, tries;
-	still = px == last_x && py == last_y ? still + 1 : 0;
-	last_x = px; last_y = py;
-	if (still > 45) { still = 0; unstick = 30; ++tries; }
-	if (unstick > 0) {
-		--unstick;
-		if (unstick > 24) return unstick & 1 ? KEY_A : 0;
-		return dirs[tries % 8].k;
-	}
-	int dx = wx - px, dy = wy - py;
-	if (abs(dx) + abs(dy) < 3) return 0;
-	uint32_t k = 0;
-	long best = -1000000;
-	for (int i = 0; i < 8; ++i) {
-		long d = (long)dirs[i].x * dx + (long)dirs[i].y * dy;
-		if (d > best) { best = d; k = dirs[i].k; }
-	}
-	return k;
+	if (autopilot_walk_stuck(px, py, &keys)) return keys;
+	return home == HOME_WALK || talk ? autopilot_walk_to(px, py, wx, wy) : autopilot_walk_floor(px, py, ex, ey);
 }

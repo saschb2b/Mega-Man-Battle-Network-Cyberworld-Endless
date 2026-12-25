@@ -3,7 +3,7 @@ type: Tool
 title: "A battle on demand"
 description: "Dev steps for `--input` and `tools/play.py`: `battle` (the layer's next random battle), `foes` (named enemies at their panels), `lab` (the same foes as the Battle Lab's test battle, inside a snapshot of the game), `swap` (a Navi swapped mid-battle for the next), `xrecord` (a BN5 record), `bracket` (BN4's tournament bracket moved into BN6), `status` (a panel's type too), `chip`, `folder` and `sig`, with `tools/xcontrol.py` and `tools/xfamily.py`'s battle checks."
 tags: [devtools]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T02:00:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-25T18:52:00Z }
 ---
 
 # A battle on demand
@@ -43,7 +43,9 @@ instead: BN5's sea field 0x42 as `src/emu/xfields.c` installs it; `sides@33`
 with its columns shared as BN5's Surrounded liberation battles share
 them, the enemy's 1-2 and 5-6, `mm@32` putting MegaMan between, and
 `sides@30` or `sides@3C` MegaMan's four or two: [The battle's field, as BN5's](../game/liberation/building/battle-field.md), The
-battle's field), in
+battle's field; `obj@A0:22` one of the field's objects, its kind byte in
+hex, column and row: `A0` a metal cube, `30` a rock, four at most,
+[BN6's battles](../rom/battle.md), Field objects), in
 BN6's engine whatever the layer. It names the families moved into the
 engine ([Transplanted families](../multirom/families.md)) beside BN6's own: with
 BN5's ROM read, BN5's CanGard is AI 32 with ids 0x200-0x205 (its six

@@ -932,39 +932,63 @@ Keep only the picture and let Follow Me play through the replay. The
 question over it is for the friend receiving it. Dad signs off at
 1:20 and the credit card still holds for three bars before the split.
 
-## 0.30.0 — Lifeline (first cut 2026-12-24, the owner's word on it open), `tools/trailers/v0_30_0.py`
+## 0.30.0 — Lifeline (third cut 2026-12-25), `tools/trailers/v0_30_0.py`
 
 The first cinematic one (`cinematic.md` has the owner's brief and what the
-reference taught). 69.6 seconds, 41 shots, 43.5 bars at 150, 60 frames a
+reference taught). 83.2 seconds, 53 shots, 52 bars at 150, 60 frames a
 second. Its order of weight is the owner's: the story for half of it, the
-friends for 14 seconds, everything else in nine pictures and 8 seconds.
+friends for 16 seconds, everything else in twelve pictures and 10 seconds.
 
-Seven shots at SciLab at 4:12 A.M., one sound at a time, until the city
-goes dark. Then Lan's room, the plug, the Net, and Lan at his window. A
-line that asks and a picture that answers for each friend. The title
-stands alone after a white fall, and Lan has the last word with the line
-Dad had first. A thread of light runs through it: in the opening black,
-the wall's picture as it dies, the plug's cords, Roll's ribbon, under the
-labels and under the title.
+Our logo and the update's name over MegaMan running through the Net, and he
+beams out with the last chord. A lab at 4:12 A.M., one sound at a time, until
+the city goes dark. A phone at six, "Jack in!", the Net, two battles, and Lan
+at his window. Somebody calls and hangs up before anyone can answer, and Roll
+throws a line across the dark. The title stands alone after a white fall, and
+Lan has the last word with the line Dad had first. The maker's note stands
+beside the Net Café's counter, and a phone rings under the end card.
 
-The music grows from BN5's "Hope" (song 0x0E): its tempo, its bar of short
-notes over a held chord, its bass that repeats a note and leaps an octave.
-Three sketches in `sketch_dawn_a.py` (warm: a piano, a cello and a flute),
-`b` (deep: a drone and a choir) and `c` (running: hammered bass and drums).
-The cut stands on A, with B in its night and C in its run. Its tune is the
-words "five more minutes", four notes that fall under Dad's line and rise
-under Lan's.
+**The first draft** (24 December: 69.6 seconds, an orchestra in the manner of
+BN5's "Hope", the game's name small in the black at the start). The owner:
+"like the cut", "the at the window line is weird. doesn't feel human", "the
+music is... not fitting. seems to lean too heavy on the no mans sky
+reference. we should more lean into our previous music and arrange something
+new polished from that", "it doesn't really feel like a cinematic mmbn
+trailer yet", "the intro slide needs a redo. maybe our nice title + logo and
+then the update title below that", "lifeline is good".
+
+**What the second has instead:** the lockup at the start; everything written
+in the logo's letters; the jack-in as the door, with the plug and the words;
+two battles and three blows; the scene at the window written again in the
+game and filmed again; and a piece on the house band with the orchestra
+behind it. Its two tunes are 0.17.0's hook, which falls from F to C (Dad and
+Lan), and 0.24.0's, which climbs from the same F to the same C (the friends):
+written over the same chords, they are played at once in the quick run. Three
+notes, F A-flat B-flat on the band's 3+3+2, are a call: the logo's three
+hits, Dad's phone, a stranger who gets no further, Roll's line. The C that
+answers them is the jack-in's note and the title's. Two more sketches go the
+same way on 0.29.0's tune (`sketch_lifeline_a.py`) and 0.20.0's (`_b`).
+
+**The owner on the second** (25 December): "all good. music also good. But
+thee first scene has megaman walk "wiggly" which we have often in recordings
+and i want that gone for good and for future", and "the coffe and qr code
+slide needs to stay". The walk was the autopilot's: it took the best of the
+pad's eight ways afresh every frame, so two neighbours took turns, 39 turns in
+the opening's six seconds. The takes are filmed again on the straight one, and
+none that wiggles is taken any more. The note is the third cut's one new
+shot.
 
 What went wrong on the way:
 
 - Reading the reference by eye gave "dark and slow". Its numbers said 28
   shots in 45 seconds and six beginnings of a sound a second. Measure
   first.
+- Then its numbers were kept and its sound with them. An owner who points at
+  another game wants to feel that way about this one.
 - The first cut's labels stood on the HP's corner, faded in, and were gone
   after 0.6 seconds. Nobody would have read one (`cinematic.md`, Words).
 - Three boxes were caught empty or on the next speaker in a shot's last
   frame, through two cuts looked at every twelfth frame. Only the pairs of
-  frames at each cut showed them.
+  frames at each cut showed them. The second cut's boxes are counted.
 - With the HUD away the layer's name was left as a hole in the light, and
   the areas' gauges stood in the world with shadows. The second was the
   game's own fault and is mended there.
@@ -972,11 +996,19 @@ What went wrong on the way:
   Navi without a head behind the hidden HP box, bodies cut off at a layer's
   edge, and warp pads on end since 0.29.2. Seen in the takes they would
   have cost one more filming. Seen in the cut they cost three, and a render.
-- The hall was 8 dB too loud until it was measured apart from the parts,
-  and the hit drove the limiter to 11 dB. At 7 dB it is as loud and
-  leaves the strings alone.
+- The owner approved the third cut with MegaMan headless for the first 24
+  frames of GutsMan's shot. BATTLE START! had stood over him and went with the
+  HUD, and all seven battle shots had such holes, a meteor's tail among them.
+  Every cut's first frame had been looked at, a few hundred pixels wide. It
+  was seen while a frame was picked for a thumbnail. The light now fills in
+  whoever the HUD covered (`docs/engine/voxel.md`, A film's take).
+- The hall was 8 dB too loud until it was measured apart from the parts, and
+  the hit drove the limiter: to 11 dB in the first piece, to 7 in the second,
+  where a boom at the band's own level had 40% of the energy. 6 dB less of it
+  made the title louder.
 - A take drops one cartridge, not three: the game finds the other two
   beside it, and the second and third drop only said "already here".
 
 Devices now used up: the thread of light, one line said twice, the small
-light in the black, the white fall into a title.
+light in the black, the white fall into a title, a phone that rings the
+tune, two of our tunes at once.

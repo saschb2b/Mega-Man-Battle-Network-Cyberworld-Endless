@@ -102,7 +102,11 @@ bool loot_layer_nets(int biome, int tiles);
 int loot_family_stage(int family);
 int loot_stage_allowed(int depth);
 enum { FAMILY_STARFISH = 15, FAMILY_SCARCROW = 17, FAMILY_DARKMECH = 25 };
+/* The battle against BN6's Navi `navi`, at the act's version of him (a super boss in his form), on
+ * the field BN6's own battle against him has (boss_field.h) */
 Encounter make_boss(int depth, int biome, int navi);
+/* ... at version `version`, whose field can be another */
+Encounter make_boss_at(int depth, int biome, int navi, int version);
 /* The element that hits an act's guardian twice as hard (of either wheel),
  * else its area's viruses (ELEM_*, 0 for none): the Net Dealers stock a
  * chip of it. */

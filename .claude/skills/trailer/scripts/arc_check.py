@@ -13,10 +13,11 @@ something begins, and how far the sound dips right before the cut. With
 one nobody can hear or one that covers the others shows by its number.
 
 It fails (exit 1) a cut that breaks a rule that can be counted: longer than
-its limit, a shot that stands too long without a word, too many words, a
-beginning that is not quiet, a loudest moment that is not the title's, or no
-silence anywhere. Run in docker/Dockerfile.cinema's image, which has numpy;
-the script goes there by itself."""
+its limit, a shot that stands too long without a word, too many words, a chat
+box cut off half typed or gone before it can be read, an opening as loud as
+the title's hit or with nothing quiet after it, a loudest moment that is not
+the title's, or no silence anywhere. Run in docker/Dockerfile.cinema's image,
+which has numpy; the script goes there by itself."""
 import argparse
 import importlib
 import math
@@ -28,8 +29,9 @@ import wave
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
 sys.path[:0] = [ROOT, os.path.join(ROOT, 'tools')]
 
-LONGEST = 70.0          # seconds the whole may take
+LONGEST = 84.0          # seconds the whole may take, the maker's note in it
 STANDS = 5.0            # seconds one shot may
+NOTE = 6.4              # ... and the maker's note does, the shot named `coffee`: its code is scanned
 WORDS = 4               # in a corner's label
 LABELS = 14
 
@@ -108,7 +110,7 @@ def main():
             cmd += [name, os.path.relpath(os.path.abspath(path), ROOT)] if path else []
         raise SystemExit(subprocess.call(cmd))
     cut = importlib.import_module('trailers.v' + version.replace('.', '_') + '_shots')
-    from trailers.cinema_shots import FPS
+    from trailers.cinema_shots import FPS, unread
     x, rate = heard(sound or os.path.join(ROOT, '.build', f'trailer-{version}', 'music.wav'))
     begins, ear = onsets(x, rate), weighed(x, rate)
     stems = {f[:-4]: heard(os.path.join(parts, f))[0] for f in sorted(os.listdir(parts)) if f.endswith('.wav')} if parts else {}
@@ -123,10 +125,11 @@ def main():
         now = sum(1 for t in begins if at <= t < at + shot.frames / FPS) / (shot.frames / FPS)
         print(f'{shot.name:12s} {at:6.2f} {shot.frames / FPS:5.2f} {loud[shot.name]:6.1f} {decibels(float(np.abs(seg).max())):6.1f} '
               f'{low_share(seg, rate):5.0f} {now:5.1f} {min(before) - loudness(ear[a:a + int(0.2 * rate)]):5.1f}')
-        if shot.frames / FPS > STANDS:
+        if shot.frames / FPS > (NOTE if shot.name == 'coffee' else STANDS):
             wrong.append(f'{shot.name} stands {shot.frames / FPS:.1f} s')
         if len(shot.label.split()) > WORDS:
             wrong.append(f'{shot.name}: {shot.label!r} is more than {WORDS} words')
+    wrong += unread(cut.SHOTS)
     whole = cut.FRAMES / FPS
     if stems:
         print('\n' + ' ' * 10 + ' '.join(f'{s.name[:4]:>4s}' for s in cut.SHOTS))
@@ -144,8 +147,11 @@ def main():
         wrong.append(f'{whole:.1f} s long')
     if sum(1 for s in cut.SHOTS if s.label) > LABELS:
         wrong.append('too many labels')
-    if loudness(ear[:3 * rate]) > max(tenth) - 14:
-        wrong.append('the beginning is not quiet')
+    first = cut.SHOTS[0].frames / FPS
+    if max(tenth[:int(10 * first)]) > max(tenth) - 2:
+        wrong.append('the opening is as loud as the title')
+    if min(loud[s.name] for s in cut.SHOTS[:3]) > max(tenth) - 14:
+        wrong.append('nothing quiet at the beginning')
     if not title - 0.2 <= at <= title + 1.0:
         wrong.append('the loudest moment is not the title\'s')
     if min(tenth[int(3 * 10):int(title * 10)]) > max(tenth) - 28:

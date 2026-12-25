@@ -3,7 +3,7 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
-## Unreleased
+## 0.30.0 (2026-12-25)
 
 Dad's night at SciLab opens the game, Lan's friends come along, and every
 area on the way has a game of its own. Bring your own Rockman EXE cartridges,
@@ -214,6 +214,13 @@ too. The Japanese releases of all three games now fill the ROM slots.
   nobody through there, and now it's shut until you liberate one of them.
   Panels a Bladia darkens on its way block you as well. Thanks to
   HUB3180.
+- **Depth lighting has a new look.** It blurred the net's pixels, gave
+  everybody two shadows and hung a brown haze around the platforms. Now the
+  game's pixels stay as sharp as without it, and only the light changes.
+  Everybody has a shadow in their own shape, platforms have a lit and a dark
+  side, and fire, crystals and a charged buster light the floor. The light
+  reaches ChargeMan's train too. The net's lower camera is gone, because it
+  did the blurring. Options, under Display, off until you turn it on.
 - **LCD 3x and Depth lighting on a PS5.** Either one slowed the whole game
   down there. It keeps its full speed with them now. Thanks to Cubones.
 - **The PET's icon in Depth lighting.** In town it stood in the room like a
@@ -224,6 +231,10 @@ too. The Japanese releases of all three games now fill the ROM slots.
   the screen's left edge.
 - **Warp pads in Depth lighting.** They stood up a little and threw a
   shadow. They lie flat on the floor again, in a 3DS's 3D too.
+- **The way into a battle with Depth lighting.** For a good second you saw
+  a grey pattern where BN6 has a white flash, and Lan's room in grey and
+  white when MegaMan jacked in. The whole screen goes white now, and the
+  battlefield comes up out of it.
 - **It fits a PSP again.** With three games on board it had outgrown a
   PSP's memory, and a run could stay black there. Now it fits with room to
   spare. A few effects are thinner on a PSP, and BN5's songs come from
@@ -255,6 +266,12 @@ too. The Japanese releases of all three games now fill the ROM slots.
   Android, iPhone and iPad make by themselves, held the game a moment a few
   seconds after every save, right as you walked on. It is made beside the
   game now, and so are cloud saves.
+- **A layer that thought it was the Virus Den.** Leave home for ACDC HP or
+  Green HP and the layer could open as your Den, with its music and your
+  viruses walking around. EXIT gave you a black screen, and CONTINUE put
+  you back in front of the same way. It's a layer again now, and a run that
+  was stuck there goes on. ACDC HP also has its own background back. It
+  wore the Den's once you'd been home. Thanks to Hominghead.
 - **Whole floors on the move.** A strip of floor could go missing at the
   right of the screen as the view moved over a Liberation board or a Glitch
   layer flipped. The floor stays whole now.
@@ -292,6 +309,16 @@ too. The Japanese releases of all three games now fill the ROM slots.
 - **EraseMan's ghosts.** The Navi in a Glitch layer turns into another one
   mid-battle. When he stopped being EraseMan, the ghosts kept coming. They
   stop with him now.
+- **BlastMan's metal cubes.** His hot wind crosses the whole field, and in
+  BN6 you hide from it behind one of two metal cubes. We had left them out,
+  so there was nowhere to go. They're on his field now, and from EX on you
+  start right behind one. Thanks to Agergo100.
+- **Firm ground under MegaMan.** Some virus battles began with him over a
+  hole, on poison or on a conveyor belt. He starts on the panel beside it
+  now, like in BN6. Thanks to Agergo100.
+- **ProtoMan's race without a hit.** In the Undernet it could put a WuNote
+  on ice in front of you. One step, and you slid into its bushes and had
+  lost. That race never pairs the two now. Thanks to Agergo100.
 - **An S in the Graveyard.** The Graveyard mixed up the time and Busting
   LV of the battle you had just won there. Every win counted for Honor
   Roll's level 9, and an S never earned Top marks. Both are right now.

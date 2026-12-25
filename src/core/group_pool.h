@@ -38,15 +38,17 @@ unsigned group_nets(void);
  * number drawn, so a checkpoint's layer rolls the same), on the panels
  * (group_place); its field one of the area's own battles' on which every
  * panel the group stands on is plain or cracked, else the plain field
- * (the owner's call 2). `only` a template (groups.h's GROUP_*), or -1
- * any. False, `e` as it was, where the pool fills none. */
+ * (the owner's call 2), MegaMan where the area's battles there have him
+ * (Encounter.player), never on a panel that hurts or moves him, nor on ice
+ * beside a virus that lays traps on his side (footing.h). `only` a template
+ * (groups.h's GROUP_*), or -1 any. False, `e` as it was, where the pool
+ * fills none. */
 bool group_battle(int depth, int biome, uint32_t layer_seed, int index, int only, Encounter *e);
 /* December's snowed-in fields (docs/game/seasons/december.md): in a
- * December run, one random battle in three of plain viruses (no record of
- * another game's, no objects, no other sides or place for MegaMan) on one
- * of BN6's battlefields with Ice panels on both sides alike that its foes
- * all stand plain on, by a draw of its own from the layer's seed and the
- * battle's index; else its field as it was. */
+ * December run, one group's battle in three without a Mystery Data on one
+ * of BN6's battlefields with Ice panels on both sides alike that is fair
+ * to it as group_battle's is, by a draw of its own from the layer's seed
+ * and the battle's index; else its field as it was. */
 void group_snowed_in(Encounter *e, uint32_t layer_seed, int index);
 
 /* The arc of the act `depth` lies in, in area `biome`, of the run of seed

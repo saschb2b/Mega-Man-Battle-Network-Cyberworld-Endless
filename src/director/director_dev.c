@@ -289,13 +289,17 @@ static bool foes_parse(const char *spec) {
 	char buf[128];
 	snprintf(buf, sizeof buf, "%s", spec);
 	for (char *t = strtok(buf, " /,"); t; t = strtok(NULL, " /,")) {
-		unsigned id, field, sides;
+		unsigned id, field, sides, kind;
 		int c, r;
 		if (sscanf(t, "mm@%1d%1d", &c, &r) == 2 && c >= 1 && c <= 4 && r >= 1 && r <= 3) e.player = r << 4 | c;
 		else if (sscanf(t, "field@%x", &field) == 1 && field < BN6_FIELD_COUNT) e.field = (int)field;
 		else if (sscanf(t, "sides@%x", &sides) == 1 && sides && sides < 0x40) e.sides = (int)sides;
-		else if (sscanf(t, "%x@%1d%1d", &id, &c, &r) == 3 && e.nfoes < MAX_FOES && foe_of(id, c, r, &e.foes[e.nfoes])) ++e.nfoes;
-		else printf("foes: %s is no enemy at a panel (ID@CR, hex, column 1-6, row 1-3), nor mm@CR, field@HH or sides@HH\n", t);
+		else if (sscanf(t, "obj@%2x:%1d%1d", &kind, &c, &r) == 3 && e.nobj < MAX_FIELD_OBJS && c >= 1 && c <= 6 && r >= 1 && r <= 3) {
+			e.obj[e.nobj].kind = (int)kind;
+			e.obj[e.nobj].panel = r << 4 | c;
+			e.obj[e.nobj++].arg = 0;
+		} else if (sscanf(t, "%x@%1d%1d", &id, &c, &r) == 3 && e.nfoes < MAX_FOES && foe_of(id, c, r, &e.foes[e.nfoes])) ++e.nfoes;
+		else printf("foes: %s is no enemy at a panel (ID@CR, hex, column 1-6, row 1-3), nor mm@CR, field@HH, sides@HH or obj@KK:CR\n", t);
 	}
 	if (!e.nfoes) return false;
 	director_dev_due(&e);
