@@ -78,6 +78,7 @@ What lasts beyond the run is his record. Deleting him twice as a guardian, in an
 - {{v|0.1.0}}: a guardian; act 1 takes him, DiveMan or SpoutMan alike.
 - {{v|0.9.0}}: he stands in his own sprite, turned towards the camera, where he had stood in a HeelNavi's body.
 - {{v|0.24.0}}: his chip in the Navi starting folder; his fall opens the Tide folder.
+- {{v|0.30.0}}: BN6's two metal cubes stand on his field, where it had been bare.
 
 ## Gallery
 

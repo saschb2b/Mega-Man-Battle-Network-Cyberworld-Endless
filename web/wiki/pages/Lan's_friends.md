@@ -12,6 +12,7 @@ infobox:
   On the net: Roll, GutsMan, Glide, Mick's Navi, Tab's Navi
   Begins: Home after the first battle with a [[Guardians|guardian]]
   Costs: Nothing
+  Since: {{v|0.30.0}}
 ---
 **Lan's friends** Mayl, Dex, Yai, Mick and Tab turn up in [[Central_Town]], and their Navis sit in a NetCafe off [[Lan's_HP]] and stand on [[Layers|layers]] of the Endless Net. None of it has to be done. A visit costs nothing and leaves the run as it was.
 

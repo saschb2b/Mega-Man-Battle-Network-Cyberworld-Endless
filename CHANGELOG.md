@@ -3,7 +3,7 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
-## Unreleased
+## 0.30.0 (2026-12-25)
 
 Dad's night at SciLab opens the game, Lan's friends come along, and every
 area on the way has a game of its own. Bring your own Rockman EXE cartridges,

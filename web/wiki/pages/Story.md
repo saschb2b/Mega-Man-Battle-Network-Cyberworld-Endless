@@ -11,6 +11,7 @@ infobox:
   Where: SciLab, Lan's room, the bottom of the Net
   Begins: Before a profile's first [[Run|run]]
   Skip it: START
+  Since: {{v|0.30.0}}
 ---
 The **story** of Cyberworld Endless is told in short scenes before, between and after dives. Most of them play at SciLab, where Dr. Hikari and his night crew watch the copied Net while Lan and MegaMan go down it. This page says when a scene plays and leaves out what happens in it.
 
