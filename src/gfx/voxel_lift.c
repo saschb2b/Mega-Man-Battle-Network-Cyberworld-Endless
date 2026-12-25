@@ -217,19 +217,19 @@ static void lift_bodies(const VoxGround *g, VoxScene *s) {
 	}
 }
 
-/* A sprite of the HUD: all of it in the HP's corner, or in the rows from
- * `hud_rows` down (an open chat box's frame, face and arrow), or in the
- * first -`hud_rows` (a battle's gauge and numbers along the top) */
+/* A sprite of the HUD: all of it in the rows from `hud_rows` down (an open
+ * chat box's frame, face and arrow), or in the first -`hud_rows` (a
+ * battle's gauge and numbers along the top) */
 static bool hud_obj(const GbaLayers *l, int n, int hud_rows) {
 	if (!l->w[n]) return false;
-	if (l->x[n] + l->w[n] <= VOX_HP_RIGHT && l->y[n] + l->h[n] <= VOX_HP_BOTTOM) return true;
 	return hud_rows > 0 ? l->y[n] >= hud_rows : hud_rows < 0 && l->y[n] + l->h[n] <= -hud_rows;
 }
 
 /* A sprite's pixel in one of a map's two upper corners, in front of
- * everybody there (people have priority 2): the PET's icon, an area game's
- * gauge. As bodies they stood in the world a few pixels off and threw
- * shadows on it. */
+ * everybody there (people have priority 2 or 3): MegaMan's HP, the PET's
+ * icon, an area game's gauge. As bodies they stood in the world a few pixels
+ * off and threw shadows on it. Whoever walks behind them stays a body, every
+ * piece of them. */
 static bool in_corner(const GbaLayers *l, int i, int hud_rows) {
 	int x = i % VOX_W, y = i / VOX_W;
 	return hud_rows >= 0 && l->prio[i] <= 1 && (x < VOX_HP_RIGHT ? y < PET_BOTTOM : x >= GAME_LEFT && y < GAME_BOTTOM);
