@@ -1,7 +1,5 @@
 #include "gba_world.h"
 
-#include <stdbool.h>
-
 #include "gba_layers.h"
 #include "gba_tiles.h"
 
@@ -107,8 +105,8 @@ void gba_world(const GbaWorld *g, const GbaWindow *win) {
 			int at = j * stride + i;
 			unsigned n3 = i3[i], n2 = i2[i], n1 = i1[i];
 			unsigned behind = n3 ? bg[3].col[n3] : back;
-			sky[at] = shown_by(g, behind);
-			if (!n1 && !n2) { map[at] = 0; continue; }
+			sky[at] = shown_by(g, g->battle && n2 ? bg[second].col[n2] : behind);
+			if (!n1 && (!n2 || g->battle)) { map[at] = 0; continue; }
 			/* (the lower of the two over what is behind, then the upper over that: each mixed where BLDCNT pairs them) */
 			unsigned c = behind;
 			bool c_under = n3 ? bg[3].under : back_under;

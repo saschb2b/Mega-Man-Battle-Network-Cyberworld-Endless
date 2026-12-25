@@ -11,6 +11,7 @@
 #include "bn6.h"
 #include "bn6_fields.h"
 #include "bn6_map.h"
+#include "bn6_train.h"
 #include "director.h"
 #include "display.h"
 #include "emu.h"
@@ -54,7 +55,7 @@ static struct Vox {
 	GbaPast past;
 	uint8_t vram[0x18000], oam[0x400], io[0x60], pal[0x400], laid[GBA_OBJS], raw[TILES_MOST * 2];
 	uint16_t tiles[TILES_MOST];
-	uint32_t lit_map[VOX_WN], lit_sprite[VOX_SN];
+	VoxPicture picture;
 	/* each of the 32768 colours as the world shows them: made again when
 	 * the screen's correction or the town's hour changes */
 	uint32_t lut[0x8000];
@@ -64,6 +65,7 @@ static struct Vox {
 	bool ground_ok;
 	unsigned ground_serial;
 	int ground_u, ground_v;
+	int cam_u, cam_v, kind;   /* the last picture's camera, and what it was of */
 	uint32_t *out;
 	int scale, out_scale;
 	/* the tile map's place: its pixel at the frame's (0, 0) less the camera's, found by matching */
@@ -110,7 +112,7 @@ static bool world_read(GbaWorld *g, int cam_u, int cam_v) {
 	if (tw < TILES_X || th < TILES_Y || tw * th * 2 > TILES_MOST) return false;
 	emu_read_bytes(BN6_MAP_TILEMAP + BN6_MAP_TILEMAP_HEAD, V.raw, (uint32_t)(tw * th * 4));
 	for (int i = 0; i < tw * th * 2; ++i) V.tiles[i] = (uint16_t)(V.raw[i * 2] | V.raw[i * 2 + 1] << 8);
-	*g = (GbaWorld){ V.vram, V.pal, V.io, { V.tiles, V.tiles + tw * th }, tw, th, 0, 0 };
+	*g = (GbaWorld){ V.vram, V.pal, V.io, { V.tiles, V.tiles + tw * th }, tw, th, 0, 0, false, NULL };
 	g->ox = cam_u + V.place_x;
 	g->oy = cam_v + V.place_y;
 	if (V.placed_tw == tw && V.placed_th == th && misfit(g, g->ox, g->oy, 0) == 0) return true;
@@ -140,7 +142,7 @@ static void ground_rows(int from, int to, void *ctx) {
 	const Cells *c = ctx;
 	for (int j = from; j < to; ++j)
 		for (int i = c->x0; i < c->x1; ++i) {
-			int u = i - VOX_LEFT - VOX_MARGIN - CAM_X + c->cam_u, v = j - VOX_UP - VOX_MARGIN - CAM_Y + c->cam_v;
+			int u = i - VOX_GL - CAM_X + c->cam_u, v = j - VOX_GU - CAM_Y + c->cam_v;
 			/* (a stair is its ramp, floor of neither level) */
 			int ramp = V.ground.ramps ? netmap_stair_height(u - 2 * v, u + 2 * v) : -1;
 			unsigned bits = ramp < 0 && netmap_floor_at(u - 2 * v, u + 2 * v, 0) ? 1u : 0u;
@@ -174,6 +176,7 @@ static void ground_at(int cam_u, int cam_v) {
 	V.ground_u = cam_u;
 	V.ground_v = cam_v;
 	if (!keep) {
+		V.ground.known = true;
 		V.ground.z[0] = 0;
 		V.ground.z[1] = rise;
 		V.ground.ramps = netmap_stairs() > 0;
@@ -197,9 +200,8 @@ static void layer_rows(int from, int to, void *ctx) { gba_layers_rows(ctx, &V.la
 
 /* The map's picture over the window */
 static void world_rows(int from, int to, void *ctx) {
-	VoxSpan sp = V.scene.span;
-	int at = (sp.y0 + from) * VOX_WW + sp.x0;
-	GbaWindow win = { sp.x0 - VOX_LEFT, sp.y0 + from - VOX_UP, sp.x1 - sp.x0, to - from, VOX_WW, V.scene.map + at, V.scene.sky + at };
+	int at = from * VOX_WW;
+	GbaWindow win = { -VOX_LEFT, from - VOX_UP, VOX_WW, to - from, VOX_WW, V.scene.map + at, V.scene.sky + at };
 	gba_world(ctx, &win);
 	glitch_world(&win, V.lut);
 }
@@ -382,11 +384,11 @@ static bool out_sized(void) {
 }
 
 /* What the frame is of: a layer (its own floor known), another map (the
- * town, Lan's HP: no floor of ours, all of it flat under BN6's own
- * camera), a battle (the same, its field from the screen maps), or
- * nothing voxel mode draws (a menu, a battle beginning, a liberation's
- * board, whose panels' tints are the picture's, the base camp, whose
- * wall's screen and light are too, a visit to another's Square) */
+ * town, Lan's HP: no floor of ours, all of it flat), a battle (the same,
+ * its field from the screen maps), or nothing depth lighting draws (a
+ * menu, a battle beginning, a liberation's board, whose panels' tints are
+ * the picture's, the base camp, whose wall's screen and light are too, a
+ * visit to another's Square) */
 enum { SCENE_NONE = VOXEL_SCENE_NONE, SCENE_LAYER = VOXEL_SCENE_LAYER, SCENE_FLAT = VOXEL_SCENE_FLAT, SCENE_BATTLE = VOXEL_SCENE_BATTLE };
 
 static int scene_now(void) {
@@ -399,6 +401,9 @@ static int scene_now(void) {
 }
 
 int voxel_scene_kind(void) { return scene_now(); }
+
+/* ... and ChargeMan's train, whose tracks and sky are laid as a battle's field and backdrop (the 3DS's battlefield in perspective is not made for them) */
+static int lit_now(void) { return emu_read8(emu_read32(BN6_TOOLKIT)) == BN6_MODE_TRAIN ? SCENE_BATTLE : scene_now(); }
 
 int voxel_scene_hud_rows(int kind) { return emu_read8(BN6_CHATBOX) ? CHAT_TOP : kind == SCENE_BATTLE ? -BATTLE_TOP : 0; }
 
@@ -417,17 +422,16 @@ static bool scene_read(int kind, int cam_u, int cam_v) {
 	on_threads(layer_rows, VOX_H, &video);
 	if (kind == SCENE_BATTLE || !world_read(&world, cam_u, cam_v)) {
 		if (kind == SCENE_LAYER) return false;
-		world = (GbaWorld){ V.vram, V.pal, V.io, { NULL, NULL }, 0, 0, 0, 0, NULL };
+		world = (GbaWorld){ V.vram, V.pal, V.io, { NULL, NULL }, 0, 0, 0, 0, kind == SCENE_BATTLE, NULL };
 	}
 	lut_for(kind == SCENE_FLAT && !online_visit_away() ? director_town_tint(&(bool){ false }) : 0);
 	world.lut = V.lut;
-	on_threads(world_rows, V.scene.span.y1 - V.scene.span.y0, &world);
-	all_by_lut(V.layers.lying, VOX_N);
-	if (kind != SCENE_LAYER) return true;
-	/* (a layer's camera looks lower than BN6's: its picture begins a few rows over the frame and ends a few under it) */
+	on_threads(world_rows, VOX_WH, &world);
+	if (kind == SCENE_BATTLE) return true;
+	all_by_lut(V.layers.pad, VOX_N);
 	gba_obj_past(&video, &V.past);
-	all_by_lut(V.past.stand, VOX_W * GBA_PAST);
-	all_by_lut(V.past.lying, VOX_W * GBA_PAST);
+	all_by_lut(V.past.stand, GBA_WIDE);
+	all_by_lut(V.past.pad, GBA_WIDE);
 	return true;
 }
 
@@ -452,7 +456,7 @@ static void film_hud(uint8_t *hud) {
 }
 
 bool voxel_scene_frame(const uint32_t *shown, uint8_t *hud) {
-	int kind = display_voxel() ? scene_now() : SCENE_NONE;
+	int kind = display_voxel() ? lit_now() : SCENE_NONE;
 	if (kind == SCENE_NONE) return false;
 	/* (a frame the loop plays to catch up is not shown: the core makes no
 	 * picture for it, emu.c, and the last one's world stays too. Made for it
@@ -467,30 +471,28 @@ bool voxel_scene_frame(const uint32_t *shown, uint8_t *hud) {
 	}
 	uint64_t t0 = SDL_GetPerformanceCounter();
 	int px = bn6_player_x(), py = bn6_player_y(), hofs = emu_read16(GBA_BG1HOFS) & 0x1FF, vofs = emu_read16(GBA_BG1VOFS) & 0x1FF;
-	bool on_layer = kind == SCENE_LAYER;
-	/* (off a layer the scroll itself: only the tile map's place hangs on it) */
-	int cam_u = on_layer ? unwrap(hofs - 256, px + py) : hofs, cam_v = on_layer ? unwrap(vofs + 256, (py - px) / 2) : vofs;
-	VoxCamera cam = { 30.0f, 1.0f, 0.0f, CAM_X, CAM_Y, 0.0f };
-	if (on_layer) cam = (VoxCamera){ display_voxel_pitch(), display_voxel_zoom(), display_voxel_depth(), (float)(CAM_X + px + py - cam_u), (float)(CAM_Y + (py - px) / 2 - cam_v),
-		(float)bn6_player_z() };
-	/* (what the camera can show: the sides hang no deeper than their run's
-	 * longest and the slack about it, the raised floor no higher than its rise) */
-	V.scene.span = voxel_span(&cam, 40, on_layer ? netmap_rise() + 4 : 4);
+	/* (the train's passengers and boulders have the palettes a battle keeps for its marks) */
+	bool on_layer = kind == SCENE_LAYER, in_battle = kind == SCENE_BATTLE, fought = in_battle && scene_now() == SCENE_BATTLE;
+	/* (off a layer the scroll itself, on from the last frame's: only the tile map's place hangs on it) */
+	int cam_u = on_layer ? unwrap(hofs - 256, px + py) : unwrap(hofs, V.cam_u), cam_v = on_layer ? unwrap(vofs + 256, (py - px) / 2) : unwrap(vofs, V.cam_v);
 	if (!scene_read(kind, cam_u, cam_v)) return false;
 	if (kind == SCENE_FLAT) director_snow_steps(V.scene.map + VOX_UP * VOX_WW + VOX_LEFT, VOX_WW);
 	if (on_layer) ground_at(cam_u, cam_v);
-	else if (V.ground_ok || V.ground.z[1]) {
+	else if (V.ground_ok) {
 		memset(&V.ground, 0, sizeof V.ground);
 		V.ground_ok = false;
 	}
-	voxel_lift(&V.layers, on_layer ? &V.past : NULL, voxel_scene_hud_rows(kind), shown, &V.ground, &V.scene);
+	/* (a battle's field stands still, its backdrop is what scrolls) */
+	VoxFrame frame = { &V.layers, in_battle ? NULL : &V.past, shown, voxel_scene_hud_rows(kind), in_battle ? 0 : cam_u, in_battle ? 0 : cam_v, fought, V.live != P.frame || V.kind != kind };
+	V.cam_u = cam_u;
+	V.cam_v = cam_v;
+	V.kind = kind;
+	voxel_lift(&frame, &V.ground, &V.scene);
 	VoxLook look = voxel_look_default();
 	look.debug = display_voxel() == DISPLAY_VOXEL_DEBUG;
-	/* (a battle is read whole: nothing of it out of focus) */
-	if (kind == SCENE_BATTLE) look.focus = 0;
 	look.veil = veil();
-	voxel_light(&V.scene, &V.ground, &look, V.lit_map, V.lit_sprite);
-	if (!voxel_draw(&V.scene, V.lit_map, V.lit_sprite, &look, &cam, V.scale, V.out)) return false;
+	if (!voxel_light(&V.scene, &V.ground, &look, &V.picture)) return false;
+	voxel_draw(&V.picture, V.scale, V.out);
 	++V.made;
 	mind_budget(SDL_GetPerformanceCounter() - t0);
 	V.live = P.frame + 1;
