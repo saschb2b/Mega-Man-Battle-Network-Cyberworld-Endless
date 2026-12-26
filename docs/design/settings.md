@@ -42,7 +42,7 @@ Moving the editing cursor into a live preview makes it hard to return to the set
 
 ## Behaviour
 
-Each tab is a tap target. Keep the last page and row on return where supported. Launch and saves must work before the cartridge fonts are available. Keep slot readiness readable from its word and mark. Call an unfinished weekly dive Weekly wherever a run has its number, on CONTINUE, in RUNS and on the SAVES strip, so it is never taken for a run of the player’s own.
+Each tab is a tap target. Keep the last page and row on return where supported. Launch and saves must work before the cartridge fonts are available. Keep slot readiness readable from its word and mark. Explain a file that fills no slot once, where the player handed it over. What the ROMs screen finds on its own waits on the slot it was meant for, so the other cartridges keep their own lines. Call an unfinished weekly dive Weekly wherever a run has its number, on CONTINUE, in RUNS and on the SAVES strip, so it is never taken for a run of the player’s own.
 
 ## Accessibility
 

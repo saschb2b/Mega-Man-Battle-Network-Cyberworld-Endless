@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-6
+at: 2026-12-26T01:29:00Z
+* **Update**: multirom/music.md (BN5's GBA version lying in a folder is a hint on BN5's open spot, no longer a warning on every cartridge), design/settings.md (what the ROMs screen finds on its own waits on the slot it was meant for), GUIDE.md (that slot says what's wrong with a file).

@@ -156,7 +156,7 @@ static int read_one(const char *path, RomScan *scan, bool picked) {
 		/* (taken or refused once the whole drop is in: gba_in) */
 		if (picked && rom_bn5_gba(head, size)) { snprintf(scan->gba, sizeof scan->gba, "%s", path); return -1; }
 		int other = refuse_slot(code);
-		if (picked || other >= 0) refused(scan, other, file, refuse_why(code, -1), picked);
+		if (picked || other >= 0) refused(scan, other == SLOT_BN5 ? NEAR_GBA : other, file, refuse_why(code, -1), picked);
 		return -1;
 	}
 	bool have = roms_have(slot);
@@ -294,6 +294,8 @@ int roms_result(RomScan *scan, const char *rom_dir, char *out, size_t n) {
 	const char *why = scan->problem;
 	for (int s = 0; !*why && s < SLOTS; ++s)
 		if (!roms_have(s) && scan->near_miss[s][0]) why = scan->near_miss[s];
+	/* (BN5's GBA version beside a ROM that came in is no fault of that one's) */
+	if (!*why && !added && !scan->already && !roms_have(SLOT_BN5)) why = scan->near_miss[NEAR_GBA];
 	scan->copy_failed = lost != 0;
 	char games[600] = "";
 	if (lost) note_not_kept(lost, games, sizeof games);
