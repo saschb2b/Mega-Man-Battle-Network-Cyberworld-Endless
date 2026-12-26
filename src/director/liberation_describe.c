@@ -126,7 +126,7 @@ static const char *kind_word(int x, int y) {
 static const char *under_word(void) {
 	int px = bn6_player_x(), py = bn6_player_y(), x, y, wx, wy;
 	if (!netmap_panel(px, py, &x, &y)) return "none";
-	if (lib_walkable(&LB.b, x, y)) return panel_word(x, y);
+	if (lib_stood(&LB.b, x, y, lib_mate_command(LB.in_play) == LIB_DO_BOMB)) return panel_word(x, y);
 	netmap_world(x, y, &wx, &wy);
 	return abs(px - wx) > 8 || abs(py - wy) > 8 ? "rim" : panel_word(x, y);
 }

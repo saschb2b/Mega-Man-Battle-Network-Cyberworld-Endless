@@ -98,6 +98,24 @@ round panels, what BN6's coordinate data has room for. That covers 95 to
 100% of the panels they darkened in the planner's plays, and 53% on the
 largest board measured (329 panels), where the farthest stay open.
 
+**Where he stands.** BN6's walls are 8 units a cell and the panels, 32
+wide, lie 4 off them: coming at a held panel from its right or from above
+a Navi gets 4 units into it, from the other two sides he stops 5 short.
+The panel under his feet is therefore not always his. His is the nearest
+one he can stand on within 8 units of his feet (`lib_stand`,
+`liberation_rules.c`): a clean one, or a dark one for BombLiberation's
+flier, never one a unit stands on nor a BonusPanel. The fence holds him
+off every other by the same rule (`lib_stood`). Until 26 December 2026 a
+clean, bonus or flown panel under his feet was his. From those two sides a
+flier pressed into a guardian stood on the guardian's panel and bombed it
+lit from under it, and the guardian then blocked the way for good, since
+nobody pressed into it faced it (HUB3180's report). A BonusPanel opened no
+window from them, and a Navi who slid along the dark was still on the
+panel he had left. A CONTINUE on a board left so sets each Navi on the
+panel he stands on, and the guardian can be fought again. Held by
+`tests/scenarios/liberation_board.py`'s `fence/guardian`, `fence/bonus-right`,
+`fence/bonus-above`, `fence/slid-right` and `fence/slid-above`.
+
 A beside the panel he faces (the one his facing points at, a little ahead
 of him) opens the command menu on it: **Liberation** (a battle of BN6's: its
 virus battles' easier half with two dark panels round it or fewer, the

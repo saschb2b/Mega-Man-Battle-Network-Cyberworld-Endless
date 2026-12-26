@@ -143,6 +143,24 @@ bool lib_flown(const LibBoard *b, int x, int y) {
 	return k == LIB_DARK || k == LIB_ITEM || k == LIB_TRAP;
 }
 
+bool lib_stood(const LibBoard *b, int x, int y, bool flier) {
+	if (!on_board(b, x, y) || unit_standing(b, x, y)) return false;
+	return b->kind[y][x] == LIB_CLEAN || (flier && lib_flown(b, x, y));
+}
+
+bool lib_stand(const LibBoard *b, int *x, int *y, int ox, int oy, bool flier) {
+	int px = *x, py = *y, best = LIB_RIM + 1;
+	if (lib_stood(b, px, py, flier)) return true;
+	for (int d = 0; d < 8; ++d) {
+		/* (how far his feet are from that panel: past the edge, both of a corner's) */
+		int far = (dir8[d][0] ? 16 - ox * dir8[d][0] : 0) + (dir8[d][1] ? 16 - oy * dir8[d][1] : 0);
+		if (far >= best || !lib_stood(b, px + dir8[d][0], py + dir8[d][1], flier)) continue;
+		best = far;
+		*x = px + dir8[d][0]; *y = py + dir8[d][1];
+	}
+	return best <= LIB_RIM;
+}
+
 /* The shapes of the commands, from the panel faced (docs/game/liberation/bn5/navis.md,
  * The Navis: BN5's shapes table BN5_LIB_SHAPES, read for LongSwrd,
  * ScrenDiv, TomahawkSwing and the Cross Navis' five; the guides' for the
@@ -159,9 +177,11 @@ int lib_command_panels(const LibBoard *b, int command, int x, int y, int dir, in
 		[LIB_DO_WIDESWRD] = { 1, 1 }, [LIB_DO_MAGNET] = { 0, 0 }, [LIB_DO_SEARCH] = { 0, 0 }, [LIB_DO_BOMB] = { 1, 0 },
 	};
 	if (command < 0 || command >= LIB_DOS || dir < 0 || dir > 3) return 0;
-	/* (BombLiberation: a plain dark panel alone, BN5_LIB_BOMB_KINDS) */
+	/* (BombLiberation: a plain dark panel alone, BN5_LIB_BOMB_KINDS: one a
+	 * unit stands on is another kind there, and a guardian left on a lit
+	 * panel had nowhere to step) */
 	if (command == LIB_DO_BOMB) {
-		if (!on_board(b, x, y) || b->kind[y][x] != LIB_DARK) return 0;
+		if (!on_board(b, x, y) || b->kind[y][x] != LIB_DARK || unit_standing(b, x, y)) return 0;
 		xs[0] = x; ys[0] = y;
 		return 1;
 	}
