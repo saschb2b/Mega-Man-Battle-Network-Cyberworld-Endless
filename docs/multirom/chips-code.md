@@ -114,19 +114,19 @@ kind (+6), its card shows a power (+9, 0x02) and it is not one left alone (+9,
 
 HeatCross, EraseCross, TenguCross and DustCross charge no chip in BN6.
 
-Beast Out asks the same test, and takes every Null chip whatever its flags say.
-A full charge turns the chip into the beast's claws (120), a moved one now as
-BN6's own.
+Beast Out and the Cross Beasts ask the same test, and take every Null chip
+whatever its flags say. A full charge turns the chip into the beast's own attack
+(120 in Beast Out, 100 in SpoutBeast), a moved one now as BN6's own.
 
 A chip that can be charged is used as A is let go. Five of the moved chips work
 only while A is held: GunSol1 to 3 and GunSolEX from BN4, GunDelEX from BN5. In
-Beast Out they would have gone out as they lit up, so the test answers no for
-them, by a hook past the comparison (`0x08013244`), and they are used as A is
+a beast's form they would have gone out as they lit up, so the test answers no
+for them, by a hook past the comparison (`0x08013244`), and they are used as A is
 pressed. BN6's GunDelSol shines for its time after one press and is charged.
 
 Slasher waits for a foe while A is held too. It is a Sword chip that shows its
-power, so SlashCross charges it: held to the full it is BN6's long slash, let go
-early it does nothing.
+power, so SlashCross charges it, as ProtoSoul does by BN5's own rule: held to
+the full it is BN6's long slash, let go early it does nothing.
 
 `build.py scenarios battle-cross-charge` holds A on a moved chip in each of the
 six. In SpoutCross it plays one of BN6's own beside it, lets go early, and asks
