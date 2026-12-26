@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-26
+* **Update**: multirom/chips-code.md (A chip charged in a Cross: why no chip of BN5's or BN4's charged, the test's eleven ids refused now, what each Cross's and Beast Out's charge does, and the five sun guns kept out of it), rom/chips-code.md (the audit's row: 0x190, its three places, and the charge test's yes and no), rom/souls.md (the chip charge's test: the Crosses it is the rule for), code/emu.md (xchips_charge.c).
 * **Update**: game/glitch-layer.md (A form's strikes: what the forms of the Glitch layer's copy strike with stayed on the panels after them, measured over the pool, and is taken off with them now), rom/battle.md (What strikes on each panel: BN6's own list and the hit test that goes by it), rom/navis.md (a form's own objects: the types bound in the middle of an attack, their strikes off the panels first), devtools/scenarios.md and devtools/battle-on-demand.md (the state's `formstrikes` and `strays`), code/tests.md (the BlastMan case).
 * **Update**: game/liberation/building/stage-1.md (Where he stands: the one rule the fence and the board share, a guardian bombed lit from under itself, BonusPanels and slides on two sides), game/liberation/building/cross-navis-team.md (BombLiberation takes no unit's panel).
 
