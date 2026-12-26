@@ -36,6 +36,8 @@ typedef struct {
 	int fails;     /* spawns that found no room (each retried the next frame) */
 	int result;    /* the battle loop's phase as the battle ended (BN6_LOOP: 0x0C won, 0x10 lost), 0 while it goes on */
 	int leftovers; /* the objects bound to the last form taken off still at work under the next (0: ended with it, issue #733) */
+	int striking;  /* the panels the objects bound to the form fighting strike on now (BlastMan's flamethrower) */
+	int strays;    /* the panels struck on by an object no longer there: a hit from nothing seen (0) */
 } SwapState;
 
 /* What the plan came to, between frames */

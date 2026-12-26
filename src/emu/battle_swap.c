@@ -31,9 +31,11 @@
  * his ghosts' caller (BN6_T4_GHOST_CALLER). Left so, the form taken
  * off fought on under the next (issue #733: DiveMan's torpedoes under
  * JudgeMan). As its dying begins they are ended as the battle's end ends
- * them, their CurState BN6_STATE_DESTROYED, each by its own destroy; its
- * attacks not bound to it finish their flight (docs/game/glitch-layer.md,
- * A form's leftovers).
+ * them, their CurState BN6_STATE_DESTROYED, each by its own destroy, and
+ * what it strikes with is off the panels first, as its own update takes it
+ * off (end_strike: BlastMan's flamethrower, left there, hurt MegaMan under
+ * the next form for nothing seen); its attacks not bound to it finish
+ * their flight (docs/game/glitch-layer.md, A form's leftovers).
  *
  * Every hook here reads `S.armed` first and does nothing without it; they
  * are set at the first arm and taken off by battle_swap_disarm. The plan is
@@ -49,6 +51,7 @@
 #include "bn6_families.h"
 #include "bn6_forms.h"
 #include "bn6_navis.h"
+#include "bn6_panels.h"
 #include "debug.h"
 #include "emu.h"
 #include "hook.h"
@@ -125,6 +128,21 @@ static bool bound_to(uint32_t o, uint32_t form) {
 	return (hook_read8(o + BN6_T1_IN_PLAY) & 1) && hook_read32(o + BN6_T1_PARENT) == form && hook_read8(o + BN6_T1_STATE) != BN6_STATE_DESTROYED;
 }
 
+/* An object's strike off the panels it is listed on (BN6_PANEL_STRIKES),
+ * and its region none, as each of BN6's takes its own off before it ends
+ * itself: the destroy frees its collision data and leaves the bits, which
+ * strike for the rest of the battle */
+static void end_strike(uint32_t o) {
+	uint32_t c = hook_read32(o + BN6_T1_COLLISION);
+	if (c < BN6_EWRAM || c >= BN6_EWRAM_END || hook_read32(c + BN6_COLL_OBJECT) != o) return;   /* (none its own: DiveMan's launcher) */
+	uint32_t bit = hook_read32(c + BN6_COLL_INDEX_BIT);
+	for (uint32_t k = 0; k < BN6_PANEL_STRIKES_COUNT; ++k) {
+		uint32_t at = BN6_PANEL_STRIKES + 4 * k, on = hook_read32(at);
+		if (on & bit) hook_write32(at, on & ~bit);
+	}
+	hook_write8(c + BN6_COLL_REGION, 0);
+}
+
 /* one of them ended by its own destroy, as the battle's end ends it (CurState
  * BN6_STATE_DESTROYED: each kind's state table runs its destroy the next frame) */
 static void end_one(uint32_t o, const char *kind, uint32_t slot) {
@@ -134,6 +152,7 @@ static void end_one(uint32_t o, const char *kind, uint32_t slot) {
 		S.bound_type[S.nbound++] = type;
 	}
 	if (emu_debug_on()) fprintf(stderr, "swap: form %d's object of the %s kind %02X (slot %u) ended with it\n", S.cur + 1, kind, type, (unsigned)slot);
+	end_strike(o);
 	hook_write32(o + BN6_T1_STATE, BN6_STATE_DESTROYED);
 }
 
@@ -425,13 +444,29 @@ void battle_swap_disarm(void) {
 	hooked = false;
 }
 
+/* The panels struck on now (BN6_PANEL_STRIKES): by the objects bound to the
+ * form fighting, and by collision data no object holds, a hit from nothing */
+static void strikes(int *own, int *strays) {
+	uint32_t pool = emu_read32(BN6_TOOLKIT + BN6_TOOLKIT_COLLISION);
+	if (pool < BN6_EWRAM || pool >= BN6_EWRAM_END) return;
+	for (uint32_t i = 0; i < BN6_COLL_COUNT; ++i) {
+		uint32_t c = pool + i * BN6_COLL_SIZE, bit = emu_read32(c + BN6_COLL_INDEX_BIT);
+		int on = 0;
+		for (uint32_t k = 0; k < BN6_PANEL_STRIKES_COUNT; ++k) on += (emu_read32(BN6_PANEL_STRIKES + 4 * k) & bit) != 0;
+		if (!on) continue;
+		if (!emu_read8(c)) *strays += on;
+		else if (emu_read32(emu_read32(c + BN6_COLL_OBJECT) + BN6_T1_PARENT) == S.obj) *own += on;
+	}
+}
+
 SwapState battle_swap_state(void) {
 	emu_sync();
-	int left = 0;
+	int left = 0, own = 0, strays = 0;
+	if (S.armed && S.obj) strikes(&own, &strays);
 	for (int i = 0; i < S.nbound; ++i) {
 		uint32_t o = S.bound[i];
 		if ((emu_read8(o + BN6_T1_IN_PLAY) & 1) && emu_read32(o + BN6_T1_PARENT) == S.bound_parent &&
 			emu_read8(o + BN6_T1_STATE) != BN6_STATE_DESTROYED && emu_read8(o + BN6_T1_TYPE) == S.bound_type[i]) left++;
 	}
-	return (SwapState){ S.armed, S.n, S.cur, S.gone, S.fails, S.result, left };
+	return (SwapState){ S.armed, S.n, S.cur, S.gone, S.fails, S.result, left, own, strays };
 }
