@@ -33,6 +33,17 @@ learnt again. SKILL.md is the order; this is what bit on the way.
   C23): before tagging, `gcc -std=gnu2x -D_GNU_SOURCE -fsyntax-only` over
   `src/` in the build image (mGBA's headers at `/opt/mgba/host/include`,
   `-Ibuild/host/gen`); a static `fdiv` clashed with math.h in 0.21.1.
+- **`dev` can be green while `build.py lint` fails.** A push to `dev` runs
+  the unit tests alone; pull requests and Release run lint too. #1457
+  added two smells and merged over its own red run, so 0.30.1's tag would
+  have failed. Run `python3 build.py lint` on the commit to be tagged.
+- **Play the scenarios on a sanitizer build** of that commit. A write two
+  bytes past a buffer ended every December run on PS5 (0.29.0 to 0.30.0,
+  #1460), and Linux played on. `python3 -c "import build;
+  build.build('asan')"` makes `build/asan/cyberworld`;
+  `CYBERWORLD_CW_BIN` gives it to `tools/scenarios.py`, and
+  `ASAN_OPTIONS=detect_leaks=0:log_path=FILE` keeps its findings. All of
+  them take about 40 minutes.
 - A wiki article is pictured without the wasm build:
   `python3 tools/site_wiki.py OUT`, `docs/screenshots` copied to
   `OUT/shots`, `python3 -m http.server` in OUT, a full-page screenshot.
