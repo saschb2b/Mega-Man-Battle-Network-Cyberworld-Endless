@@ -2,7 +2,7 @@
  * #706): Falzar's five's flags beside Gregar's (BN6_FLAG_HEAT_CROSS on,
  * bn6.h), and the list, its count, its rows' art and palettes and R's
  * help, at Gregar's addresses (docs/rom/souls.md, CROSSSELECT;
- * src/emu/crossselect.c). */
+ * src/emu/crossselect.c); then the test of the chips a Cross charges. */
 #ifndef CW_BN6_CROSS_H
 #define CW_BN6_CROSS_H
 
@@ -39,5 +39,14 @@
 #define BN6_CROSS_HELP        0x08028B52u /* bl 0x08040358: R's help on the cursor's row, its Cross's text (r0 the archive 0x086ED458, r1 the
                                              Cross: its scripts 0-4 Gregar's five; Falzar's adds 5 to its own), */
 #define BN6_CROSS_HELP_SKIP   0x08028B64u /* ... past it, its sound and mode 0x58 (pop {r4,pc}): R does nothing */
+
+/* What a Cross charges with A held: BN6_CHARGE_TEST (bn6_forms.h) past its push (xchips_charge.c; docs/multirom/chips-code.md,
+ * A chip charged in a Cross) */
+#define BN6_CHARGE_IDS        0x08013238u /* the chip charge's test's ids: sub sp,#4; str r0,[sp]; ldr r1,=0x190; cmp r0,r1; blt on to the chip's record */
+#define BN6_CHARGE_IDS_FIRST  0x080133E4u /* ... that 0x190, loaded there alone: none from it on is charged (xchips_charge.c lets the registry's) */
+#define BN6_CROSS_CHIPS       0x190       /* the Crosses' own pseudo-chips' first id (HeatPres), */
+#define BN6_CROSS_CHIPS_COUNT 11          /* ... how many: 400-410 (to StepSwrd), BN6's last records */
+#define BN6_CHARGE_RECORD     0x08013244u /* the chip charge's test past its ids: the bl to the chip's record, r0 the chip */
+#define BN6_CHARGE_NO         0x08013360u /* ... its no: movs r0,#0; add sp,#4; pop {r4,r6,r7,pc} */
 
 #endif

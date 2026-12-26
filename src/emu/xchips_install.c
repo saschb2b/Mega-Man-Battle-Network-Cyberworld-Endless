@@ -16,7 +16,6 @@
 #include "xchips_charge.h"
 #include "xchips_code.h"
 #include "xchips_pack.h"
-#include "xchips_registry.h"
 #include "xchips_shown.h"
 #include "xchips_wide.h"
 #include "xinstall_log.h"
