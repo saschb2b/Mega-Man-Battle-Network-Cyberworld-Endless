@@ -81,8 +81,8 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
   "schema": "re-status/1",
   "written_by": "tools/re_status.py from docs/re/ledger/",
   "project": "Cyberworld Endless: online Net Squares (epic #120)",
-  "updated": "2026-12-25",
-  "previous": "2026-12-24",
+  "updated": "2026-12-26",
+  "previous": "2026-12-25",
   "features": [
     {
       "name": "Net Square",
@@ -358,8 +358,8 @@ footer { margin-top: 32px; font-size: 13px; color: var(--muted); }
   "decisions": [],
   "since": [
     {
-      "date": "2026-12-25",
-      "what": "BlastMan's hot wind is read: which side it comes from by version, its flames across the whole field and the metal cube that alone stops one. A run's battle against one of BN6's Navis is set out by BN6's own record of him now, so BlastMan's two cubes stand on it."
+      "date": "2026-12-26",
+      "what": "A form of the swap taken off has the strikes of the objects bound to it off the panels before they are ended (end_strike, src/emu/battle_swap.c). BN6_PANEL_STRIKES (0x02034F60, a u32 a panel) lists what strikes on each panel by its collision data's bit, and the hit test (IWRAM 0x030075F8) goes by the bits alone: object_genericDestroy frees the data and leaves them. BlastMan's flamethrower (the third kind's 0x44) left that way took 50 HP from MegaMan every 120 frames under TenguMan. Measured in Gregar with each Navi taken off as an object bound to him struck, V1, EX and SP: ElecMan, SlashMan, ChargeMan, TomahawkMan, TenguMan, GroundMan, BlastMan, JudgeMan and ElementMan left strikes before, none after. docs/rom/battle.md, What strikes on each panel; docs/game/glitch-layer.md, A form's strikes; held by tests/scenarios/battle_swap_leftovers.py."
     }
   ],
   "experiments": [

@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-26
+* **Update**: game/glitch-layer.md (A form's strikes: what the forms of the Glitch layer's copy strike with stayed on the panels after them, measured over the pool, and is taken off with them now), rom/battle.md (What strikes on each panel: BN6's own list and the hit test that goes by it), rom/navis.md (a form's own objects: the types bound in the middle of an attack, their strikes off the panels first), devtools/scenarios.md and devtools/battle-on-demand.md (the state's `formstrikes` and `strays`), code/tests.md (the BlastMan case).
 * **Update**: game/liberation/building/stage-1.md (Where he stands: the one rule the fence and the board share, a guardian bombed lit from under itself, BonusPanels and slides on two sides), game/liberation/building/cross-navis-team.md (BombLiberation takes no unit's panel).
 
 ## 2026-12-25

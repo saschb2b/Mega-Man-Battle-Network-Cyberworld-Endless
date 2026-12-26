@@ -3,12 +3,12 @@ type: Status
 title: "Research status: Cyberworld Endless: online Net Squares (epic #120)"
 description: "Where each reverse-engineering feature stands, written by tools/re_status.py from docs/re/ledger/: its state, what is done and left, the changes since, experiments and decisions needed."
 tags: [re]
-generated: { by: process:re_status, at: 2026-12-25T00:00:00Z }
+generated: { by: process:re_status, at: 2026-12-26T00:00:00Z }
 ---
 
 # Research status: Cyberworld Endless: online Net Squares (epic #120)
 
-Updated 25 Dec 2026. Written by `tools/re_status.py` from [the ledger](ledger/ledger.json) and the folders beside it; the [dashboard](dashboard.html) shows the same.
+Updated 26 Dec 2026. Written by `tools/re_status.py` from [the ledger](ledger/ledger.json) and the folders beside it; the [dashboard](dashboard.html) shows the same.
 
 | Feature | Status | Now | What is left | Updated |
 | --- | --- | --- | --- | --- |
@@ -43,9 +43,9 @@ Updated 25 Dec 2026. Written by `tools/re_status.py` from [the ledger](ledger/le
 | [BN6's NaviCust compression, sold on a layer](../rom/navicust.md) | Works | The NaviCust vendor sets BN6's own compressed flags for a program MegaMan has, for BugFrags, and a program on the board gets its smaller shape where it stands (src/director/workshop.c, navicust_shrink in src/layer/navicust.c). BN6's NaviCust screen draws the result, its RUN finds no bug, and it picks the program up and sets it as its own. The placed list is read past the slots BN6 leaves empty. Seven scenarios play it (tests/scenarios/programs_workshop.py). | Not run on the Japanese cartridge: tools/rom_jp_audit.py needs one. | 23 Dec 2026 |
 | [A virus called beside MegaMan](../rom/virus-families.md) | Works | A Virus Pet's call is BN6's own virus with its AI and attack, for the BtlrCard's 27 families in six forms. The engine writes the few bytes each family's decision reads, so its form's own attack is picked at once where it reaches a foe, and runs its arrival and wind-up two frames in one. Each hit gets its share of the chip's power where BN6 reads a collision's damage. It leaves in white with its parts and counts as no deletion (src/emu/partner_call.c, src/emu/partner_moves.c, src/emu/bn6_called.h). Every form but WindBox's lands its chip's exact power on a foe held still, first hit 38 to 108 frames after the call. | Not run on the Japanese cartridge: tools/rom_jp_audit.py needs one. The guardians' band with a partner and without is to be read from players' runs. | 24 Dec 2026 |
 
-## Since the last update (24 Dec 2026)
+## Since the last update (25 Dec 2026)
 
-- 25 Dec 2026: BlastMan's hot wind is read: which side it comes from by version, its flames across the whole field and the metal cube that alone stops one. A run's battle against one of BN6's Navis is set out by BN6's own record of him now, so BlastMan's two cubes stand on it.
+- 26 Dec 2026: A form of the swap taken off has the strikes of the objects bound to it off the panels before they are ended (end_strike, src/emu/battle_swap.c). BN6_PANEL_STRIKES (0x02034F60, a u32 a panel) lists what strikes on each panel by its collision data's bit, and the hit test (IWRAM 0x030075F8) goes by the bits alone: object_genericDestroy frees the data and leaves them. BlastMan's flamethrower (the third kind's 0x44) left that way took 50 HP from MegaMan every 120 frames under TenguMan. Measured in Gregar with each Navi taken off as an object bound to him struck, V1, EX and SP: ElecMan, SlashMan, ChargeMan, TomahawkMan, TenguMan, GroundMan, BlastMan, JudgeMan and ElementMan left strikes before, none after. docs/rom/battle.md, What strikes on each panel; docs/game/glitch-layer.md, A form's strikes; held by tests/scenarios/battle_swap_leftovers.py.
 
 ## Experiments
 
