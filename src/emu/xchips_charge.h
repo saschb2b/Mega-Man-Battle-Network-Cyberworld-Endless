@@ -7,7 +7,9 @@
  * on (xchips_registry.h) fell under it, SideBub1 used as A was pressed
  * where SpoutCross charges a chip of BN6's. Those eleven alone are refused
  * now; every other id goes by its record, as BN6's own do: its kind, its
- * power shown and not left alone. */
+ * power shown and not left alone. Five of them stay out of it, BN4's GunSol
+ * and BN5's GunDelEX: they shine while A is held, and a chip that charges is
+ * used as A is let go. */
 #ifndef CW_XCHIPS_CHARGE_H
 #define CW_XCHIPS_CHARGE_H
 

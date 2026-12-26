@@ -6,6 +6,7 @@
 
 #include "bn6_forms.h"
 #include "emu.h"
+#include "hook.h"
 #include "rom.h"
 
 #define BUS 0x08000000u
@@ -22,6 +23,17 @@ static const struct { uint16_t was, now; } ids[] = {
 };
 #define NIDS (sizeof ids / sizeof *ids)
 
+/* (past the ids, r0 the chip) the sun guns of BN4 and BN5 shine only while A is held: GunSol1 to 3, GunSolEX and GunDelEX. A
+ * Beast form charges every chip of their kind, and a chip that charges is used as A is let go, so they would never shine
+ * there. No for them: used as A is pressed, in every form. BN6's own GunDelSol shines its time from a press alone */
+static HookAct sun_guns(HookRegs *r, void *user) {
+	(void)user;
+	uint32_t chip = r->r[0];
+	if (!(chip >= 639 && chip <= 641) && chip != 699 && chip != 942) return HOOK_CONTINUE;
+	r->r[12] = BN6_CHARGE_NO | 1;
+	return HOOK_JUMP;
+}
+
 bool xchips_charge_install(void) {
 	bool own = emu_read32(BN6_CHARGE_IDS_FIRST) == BN6_CROSS_CHIPS && rom_u32(BN6_CHARGE_IDS_FIRST - BUS) == BN6_CROSS_CHIPS;
 	for (uint32_t i = 0; own && i < NIDS; ++i)
@@ -36,5 +48,6 @@ bool xchips_charge_install(void) {
 		code[2 * i + 1] = (uint8_t)(ids[i].now >> 8);
 	}
 	emu_write(BN6_CHARGE_IDS, code, sizeof code);
+	if (!emu_hook(BN6_CHARGE_RECORD, sun_guns, NULL)) fprintf(stderr, "chips: no hook on BN6's chip charge: Beast Out charges GunSol and GunDelEX\n");
 	return true;
 }

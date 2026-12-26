@@ -97,8 +97,7 @@ Soul's chips). Before it reads the chip's record it refuses every id from 400
 on. In BN6 only eleven pseudo-chips are there, 400 to 410, and their records
 would pass the rest of the test. The registry's chips start at 411.
 `src/emu/xchips_charge.c` rewrites that comparison: the eleven are refused, and
-every other id goes by its record. Beast Out asks the same test of a Null chip,
-so it charges a moved one too.
+every other id goes by its record.
 
 What the record must say is BN6's rule, as it was: the chip is of the Cross's
 kind (+6), its card shows a power (+9, 0x02) and it is not one left alone (+9,
@@ -115,9 +114,24 @@ kind (+6), its card shows a power (+9, 0x02) and it is not one left alone (+9,
 
 HeatCross, EraseCross, TenguCross and DustCross charge no chip in BN6.
 
+Beast Out asks the same test, and takes every Null chip whatever its flags say.
+A full charge turns the chip into the beast's claws (120), a moved one now as
+BN6's own.
+
+A chip that can be charged is used as A is let go. Five of the moved chips work
+only while A is held: GunSol1 to 3 and GunSolEX from BN4, GunDelEX from BN5. In
+Beast Out they would have gone out as they lit up, so the test answers no for
+them, by a hook past the comparison (`0x08013244`), and they are used as A is
+pressed. BN6's GunDelSol shines for its time after one press and is charged.
+
+Slasher waits for a foe while A is held too. It is a Sword chip that shows its
+power, so SlashCross charges it: held to the full it is BN6's long slash, let go
+early it does nothing.
+
 `build.py scenarios battle-cross-charge` holds A on a moved chip in each of the
 six. In SpoutCross it plays one of BN6's own beside it, lets go early, and asks
-that RainyDay is still used as A is pressed.
+that RainyDay is still used as A is pressed. In Beast Out it charges Pulsar1,
+and GunSol1 must shine while A is held.
 
 ## Earlier chip work
 

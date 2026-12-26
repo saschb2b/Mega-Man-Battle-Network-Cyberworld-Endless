@@ -35,6 +35,23 @@ def crossed(cross, chip):
     ]
 
 
+def beast(chip):
+    """A battle in Beast Out (--dev powers), its button under OK, one `chip` picked: as crossed()."""
+    return [
+        ('do', f'foes {TARGET}'),
+        ('until', f'drawn~{chip}', 900),
+        ('do', 'wait 60'),
+        ('repeat', 'press A; wait 10', 'handpicks=1'),
+        ('do', 'press START; wait 10; press DOWN; wait 10; press A; wait 60'),
+        ('repeat', 'press START; wait 10; press A; wait 60', 'phase=fight'),
+        ('until', 'form=BeastOut', 1200),
+        ('until', 'custom>=20', 900),
+        ('expect', 'hand=1'),
+        ('expect', f'enemyhp={HP}'),
+        ('do', 'status paralysis 900; wait 30'),
+    ]
+
+
 def left(hp):
     """The foe's HP down to `hp` and no further, and MegaMan free again: his buster takes the next point. None: BN6 rolls
     where the hit falls (GroundCross's rocks), so that he is free alone."""
@@ -101,4 +118,12 @@ MANY = {
     'charge_astroid1': charged('ChargeCross', 'Astroid1', 451, HP - 82, ('bn5',)),    # (60, and what the held A adds)
     'tomahawk_cactbal1': charged('TomahawkCross', 'CactBal1', 483, HP - 60, ('bn5',)),
     'ground_cannball': charged('GroundCross', 'CannBall', 427, None, ('bn5',)),
+    # (a Beast form charges a Null chip, which turns into his claws: 120. The sun guns shine only while A is held, and a
+    # chip that charges is used as A is let go: GunSol1 is used as A is pressed there too, its three hits of 40 as before)
+    'beast_pulsar1': dict(
+        START=START.format(414).replace('quiet', 'quiet,powers'), NEEDS=('bn5',), GUARDS='Pulsar1 charged in Beast Out: his claws',
+        STEPS=[*beast(414), ('do', 'hold A 60'), ('expect', 'hand=1'), ('do', 'wait 2'), ('expect', 'hand=0'), *left(HP - 120)]),
+    'beast_gunsol1': dict(
+        START=START.format(639).replace('quiet', 'quiet,powers'), NEEDS=('bn4', 'bn5'), GUARDS='GunSol1 in Beast Out: used as A is pressed, shining while it is held',
+        STEPS=[*beast(639), ('do', 'hold A 30'), ('expect', 'hand=0'), ('do', 'hold A 90'), *left(HP - 120)]),
 }
