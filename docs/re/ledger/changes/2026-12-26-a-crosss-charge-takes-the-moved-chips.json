@@ -1,0 +1,4 @@
+{
+  "date": "2026-12-26",
+  "what": "BN6's chip charge test (BN6_CHARGE_TEST 0x08013236) refuses every id from 0x190 on before it reads the chip's record (0x08013238, its literal 0x080133E4): in BN6 the eleven pseudo-chips 400-410 alone, in this game every chip of BN5's and BN4's in the registry too. Found through a player's report (SideBub1 in SpoutCross). The engine writes the comparison as a range of eleven (src/emu/xchips_charge.c). Past it (0x08013244, on to its no at 0x08013360) five chips are kept out by a hook, BN4's GunSol1-3 and GunSolEX and BN5's GunDelEX: they shine only while A is held, a chip that charges is used as A is let go, and a Beast form charges every Null chip. The three places that load 0x190 as a chip id, and what each Cross's charge does, are in docs/rom/chips-code.md and docs/multirom/chips-code.md (A chip charged in a Cross)."
+}
