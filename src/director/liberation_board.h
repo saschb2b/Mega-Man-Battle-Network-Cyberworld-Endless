@@ -193,11 +193,11 @@ bool lib_flown(const LibBoard *b, int x, int y);
  * every other (liberation_fence.c). */
 bool lib_stood(const LibBoard *b, int x, int y, bool flier);
 /* The panel a Navi stands on whose feet are (ox, oy) world units along the
- * grid from the middle of panel (x, y): that one where he can, else the
- * nearest he can within LIB_RIM of its edge, the one whose fence he is
- * pressed into; false where there is none */
+ * grid from the middle of panel (*x, *y), into them: that one where he can,
+ * else the nearest he can within LIB_RIM of its edge, the one whose fence he
+ * is pressed into; false and them as they were where there is none */
 #define LIB_RIM 8   /* the fence's walls are 8 units a cell on panels of 32: on two sides one lets him 4 into the panel it holds */
-bool lib_stand(const LibBoard *b, int x, int y, int ox, int oy, bool flier, int *sx, int *sy);
+bool lib_stand(const LibBoard *b, int *x, int *y, int ox, int oy, bool flier);
 /* The shield of KnightMan's StoneBody: no harm on the board to him or a
  * Navi beside him (BN5's guides) */
 bool lib_mate_shielded(const LibBoard *b, int k);

@@ -9701,33 +9701,38 @@ static void test_liberation_prize(void) {
 	run = before;
 }
 
+/* The panel lib_stand gives, as a number of its x and y, -1 none */
+static int stand_xy(const LibBoard *b, int x, int y, int ox, int oy, bool flier) {
+	return lib_stand(b, &x, &y, ox, oy, flier) ? x * 10 + y : -1;
+}
+
 /* The panel a Navi stands on (lib_stand): never a unit's nor a BonusPanel,
  * lit or dark, however far their fence lets him in; BombLiberation none
  * under a unit */
 static void lib_check_stand(void) {
 	static LibBoard b;
-	int x, y, xs[6], ys[6];
+	int xs[6], ys[6];
 	memset(&b, 0, sizeof b);
 	for (int gy = 4; gy <= 7; ++gy)
 		for (int gx = 4; gx <= 7; ++gx) b.kind[gy][gx] = gx < 6 ? LIB_DARK : LIB_CLEAN;
 	b.nunits = 1;
 	b.unit[0].x = b.unit[0].y = 5;
 	/* (the guardian at 5,5 on the dark, the clean column 6 to its right) */
-	CHECK(lib_stand(&b, 5, 5, 12, 0, false, &x, &y) && x == 6 && y == 5, "stand: 4 into a guardian's panel, his own still");
-	CHECK(lib_stand(&b, 5, 6, 12, 0, false, &x, &y) && x == 6 && y == 6, "stand: slid along the dark, the panel he came beside");
-	CHECK(lib_stand(&b, 5, 5, 0, -12, true, &x, &y) && x == 5 && y == 4, "stand: the flier over the dark above the guardian");
-	CHECK(!lib_stand(&b, 5, 5, 0, 0, true, &x, &y) && !lib_stand(&b, 5, 5, 0, -12, false, &x, &y), "stand: nowhere in a guardian's panel's middle, nor over the dark on foot");
-	CHECK(lib_stand(&b, 5, 6, 0, 0, true, &x, &y) && x == 5 && y == 6 && !lib_stand(&b, 5, 6, 0, 0, false, &x, &y), "stand: the dark the flier's alone");
+	CHECK(stand_xy(&b, 5, 5, 12, 0, false) == 65, "stand: 4 into a guardian's panel, his own still");
+	CHECK(stand_xy(&b, 5, 6, 12, 0, false) == 66, "stand: slid along the dark, the panel he came beside");
+	CHECK(stand_xy(&b, 5, 5, 0, -12, true) == 54, "stand: the flier over the dark above the guardian");
+	CHECK(stand_xy(&b, 5, 5, 0, 0, true) < 0 && stand_xy(&b, 5, 5, 0, -12, false) < 0, "stand: nowhere in a guardian's panel's middle, nor over the dark on foot");
+	CHECK(stand_xy(&b, 5, 6, 0, 0, true) == 56 && stand_xy(&b, 5, 6, 0, 0, false) < 0, "stand: the dark the flier's alone");
 	CHECK(!lib_command_panels(&b, LIB_DO_BOMB, 5, 5, 0, xs, ys) && lib_command_panels(&b, LIB_DO_BOMB, 5, 6, 0, xs, ys) == 1, "BombLiberation: none under a guardian");
 	b.kind[5][5] = LIB_CLEAN;
-	CHECK(!lib_stood(&b, 5, 5, false) && lib_stand(&b, 5, 5, 12, 0, false, &x, &y) && x == 6, "stand: a guardian on a lit panel is stood before");
+	CHECK(!lib_stood(&b, 5, 5, false) && stand_xy(&b, 5, 5, 12, 0, false) == 65, "stand: a guardian on a lit panel is stood before");
 	b.unit[0].gone = true;
-	CHECK(lib_stand(&b, 5, 5, 12, 0, false, &x, &y) && x == 5 && y == 5, "stand: the lit panel, once it is gone");
+	CHECK(stand_xy(&b, 5, 5, 12, 0, false) == 55, "stand: the lit panel, once it is gone");
 	b.kind[6][6] = LIB_BONUS;
-	CHECK(!lib_stood(&b, 6, 6, true) && lib_stand(&b, 6, 6, 0, 12, true, &x, &y) && x == 6 && y == 7, "stand: before a BonusPanel, not on it");
+	CHECK(!lib_stood(&b, 6, 6, true) && stand_xy(&b, 6, 6, 0, 12, true) == 67, "stand: before a BonusPanel, not on it");
 	b.kind[5][6] = b.kind[6][7] = LIB_DARK;
-	CHECK(lib_stand(&b, 6, 6, -12, 12, false, &x, &y) && x == 6 && y == 7, "stand: at a corner the nearer side");
-	CHECK(!lib_stand(&b, 0, 0, 12, 12, true, &x, &y), "stand: none off the board");
+	CHECK(stand_xy(&b, 6, 6, -12, 12, false) == 67, "stand: at a corner the nearer side");
+	CHECK(stand_xy(&b, 0, 0, 12, 12, true) < 0, "stand: none off the board");
 }
 
 /* Boards made for a team of BN5's (docs/game/liberation/decision.md, The team): BN5's

@@ -283,7 +283,7 @@ void lib_mate_track(int k) {
 	if (!netmap_panel(wx, wy, &x, &y)) return;
 	netmap_world(x, y, &cx, &cy);
 	/* (grid x is world y, grid y world -x) */
-	if (!lib_stand(&LB.b, x, y, wy - cy, cx - wx, lib_mate_command(k) == LIB_DO_BOMB, &x, &y)) return;
+	if (!lib_stand(&LB.b, &x, &y, wy - cy, cx - wx, lib_mate_command(k) == LIB_DO_BOMB)) return;
 	LB.b.mate[k].x = (uint8_t)x;
 	LB.b.mate[k].y = (uint8_t)y;
 }

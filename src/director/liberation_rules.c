@@ -148,16 +148,15 @@ bool lib_stood(const LibBoard *b, int x, int y, bool flier) {
 	return b->kind[y][x] == LIB_CLEAN || (flier && lib_flown(b, x, y));
 }
 
-bool lib_stand(const LibBoard *b, int x, int y, int ox, int oy, bool flier, int *sx, int *sy) {
-	*sx = x; *sy = y;
-	if (lib_stood(b, x, y, flier)) return true;
-	int best = LIB_RIM + 1;
+bool lib_stand(const LibBoard *b, int *x, int *y, int ox, int oy, bool flier) {
+	int px = *x, py = *y, best = LIB_RIM + 1;
+	if (lib_stood(b, px, py, flier)) return true;
 	for (int d = 0; d < 8; ++d) {
 		/* (how far his feet are from that panel: past the edge, both of a corner's) */
 		int far = (dir8[d][0] ? 16 - ox * dir8[d][0] : 0) + (dir8[d][1] ? 16 - oy * dir8[d][1] : 0);
-		if (far >= best || !lib_stood(b, x + dir8[d][0], y + dir8[d][1], flier)) continue;
+		if (far >= best || !lib_stood(b, px + dir8[d][0], py + dir8[d][1], flier)) continue;
 		best = far;
-		*sx = x + dir8[d][0]; *sy = y + dir8[d][1];
+		*x = px + dir8[d][0]; *y = py + dir8[d][1];
 	}
 	return best <= LIB_RIM;
 }
