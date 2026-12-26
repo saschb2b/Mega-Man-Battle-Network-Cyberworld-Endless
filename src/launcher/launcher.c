@@ -109,18 +109,25 @@ void launcher_cursor_note(char *out, size_t n, int *kind) {
 	else if (slot == FOCUS_ALT) note_alt(L.kinds, out, n);
 	else if (slot == FOCUS_PLAY) note_play(L.from_title, out, n);
 	else if (roms_have(slot)) note_slot_ready(slot, out, n);
-	else note_slot_empty(slot, L.kinds, out, n);
+	else if (L.near_miss[slot][0]) {
+		snprintf(out, n, "%s", L.near_miss[slot]);
+		*kind = NOTE_BAD;
+	} else note_slot_empty(slot, L.kinds, slot == SLOT_BN5 && L.near_miss[NEAR_GBA][0], out, n);
 }
 
 /* ---- what comes in ---- */
 
+/* A look nobody asked for comes every three seconds, so it speaks up only
+ * for a ROM that came in: what it refuses waits on its own slot's spot
+ * (launcher_cursor_note). Said wherever the cursor was, it stood on every
+ * cartridge in turn. */
 static void report(RomScan *scan, bool automatic) {
 	char msg[700];
 	int kind = roms_result(scan, L.rom_dir, msg, sizeof msg);
 	unsigned in = roms_loaded();
 	if (scan->copy_failed) L.copy_failed = true;
 	if (in != scan->before) L.focus = launcher_target();
-	else if (automatic && (L.note[0] || kind != NOTE_BAD)) return;
+	else if (automatic) return;
 	if (*msg) say(msg, kind);
 	else if (!automatic) say(launcher_word(!L.kinds ? W_RESCAN : in ? W_NO_MATCH : W_NO_FILES), NOTE_BAD);
 	if (!automatic) sound(*msg && kind != NOTE_BAD ? SFX_CONFIRM : SFX_ERROR);
@@ -133,6 +140,7 @@ static void reload(bool automatic, const PickResult *reply) {
 	char msg[512] = "";
 	if (!reply && (L.kinds & PICK_FILES) && L.folder[0]) pick_look(msg, sizeof msg);
 	roms_reload(L.rom_dir, use_defaults, &scan);
+	memcpy(L.near_miss, scan.near_miss, sizeof L.near_miss);
 	L.looked_at = L.t;
 	const char *said = reply ? reply->text : msg;
 	bool gba = reply && roms_picked_gba(&scan);
@@ -141,7 +149,9 @@ static void reload(bool automatic, const PickResult *reply) {
 		snprintf(scan.problem, sizeof scan.problem, "%.*s", (int)sizeof scan.problem - 1, said);
 	}
 	if (*said && !gba && scan.before == roms_loaded()) {
-		if (!automatic || !L.note[0]) say(said, NOTE_BAD);
+		/* (a phone's look at its folder: on the missing ROM's spot too, or on the button that adds it) */
+		bool here = L.focus == FOCUS_PLAY || L.focus == launcher_target();
+		if (!automatic || (here && !L.note[0])) say(said, NOTE_BAD);
 	} else report(&scan, automatic);
 }
 

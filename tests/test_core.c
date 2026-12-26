@@ -80,6 +80,7 @@
 #include "xguardian_bn4.h"
 #include "launcher_roms.h"
 #include "launcher_text.h"
+#include "pick.h"
 #include "fork_words.h"
 #include "fork_panel.h"
 #include "fork_read.h"
@@ -8689,8 +8690,14 @@ static void test_launcher(void) {
 	XR[XROM_BN4_RED_SUN_US] = (XRom){ &byte, blue, "" };
 	CHECK(!strcmp(slot_check_line(SLOT_BN4, 0), "BLUE") && !strcmp(slot_check_line(SLOT_BN4, 1), "MOON"), "ROM check: show the supplied BN4 edition");
 	XR[XROM_BN4_RED_SUN_US] = saved;
-	note_slot_empty(SLOT_BN4, 0, said, sizeof said);
+	note_slot_empty(SLOT_BN4, 0, false, said, sizeof said);
 	CHECK(strstr(said, "Red Sun or Blue Moon (USA or Japan)"), "launcher: either BN4 (%s)", said);
+	/* BN5's GBA version found and Double Team DS missing: what is needed first, then what that one is for */
+	for (int k = 0; k < 2; ++k) {
+		note_slot_empty(SLOT_BN5, k ? PICK_FILE | PICK_FOLDER : 0, true, said, sizeof said);
+		const char *ds = strstr(said, "Double Team DS (USA)"), *gba = strstr(said, "Your GBA version only adds music.");
+		CHECK(ds && gba && ds < gba, "launcher: BN5's GBA version a hint on its open spot (%s)", said);
+	}
 	/* a phone's saves' line: two lines, a long folder's name cut */
 	saves_line_phone("Mega Man Battle Network ROMs", true, false, said, sizeof said);
 	CHECK(!strcmp(said, "Saves: on this device\nA copy in Mega Man Bat..., for a reinstall"), "launcher: a long folder cut in the saves' line (%s)", said);

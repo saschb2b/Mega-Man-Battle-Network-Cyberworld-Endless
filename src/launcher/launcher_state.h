@@ -26,6 +26,7 @@ typedef struct {
 	int note_kind;            /* NOTE_* */
 	int note_focus;           /* the cursor's place when the note was set: moving on clears it */
 	bool note_asks;           /* ... it asks for BN5's GBA version: A again opens the chooser */
+	char near_miss[NEARS][400];   /* what the last look refused, told on its own slot's spot alone */
 	int filled_at[SLOTS];     /* the frame a cartridge goes in (its drop), -1 */
 	bool had[SLOTS];          /* in at the last look */
 	int looked_at;            /* the frame of the last look for a ROM put in by hand */

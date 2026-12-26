@@ -14,6 +14,11 @@ enum { SLOTS = ROM_SLOTS };
 /* What a note is about: its colour */
 enum { NOTE_INFO, NOTE_GOOD, NOTE_BAD };
 
+/* The files a look came across that all but fill a slot, a row for each
+ * slot, and one for BN5's GBA version. That one is no fault: it is there for
+ * its music, or from the days when it filled BN5's slot */
+enum { NEAR_GBA = SLOTS, NEARS };
+
 /* The words that stand alone */
 typedef enum {
 	W_TITLE, W_NEEDED, W_READY, W_CHECK, W_QUIT, W_RESTART, W_REPLACE,
@@ -36,8 +41,9 @@ const char *slot_short(int slot);
 const char *slot_caption(int slot, CaptionSize size);
 const char *slot_check_line(int slot, int line);
 
-/* The cursor's note and the results of a whole selection. */
-void note_slot_empty(int slot, unsigned kind, char *out, size_t n);
+/* The cursor's note and the results of a whole selection. `gba`: BN5's GBA
+ * version was found, and its open spot says what that one is for */
+void note_slot_empty(int slot, unsigned kind, bool gba, char *out, size_t n);
 void note_slot_ready(int slot, char *out, size_t n);
 void note_play(bool from_title, char *out, size_t n);
 void note_alt(unsigned kind, char *out, size_t n);

@@ -124,9 +124,12 @@ static void list_of(unsigned bits, char *out, size_t n) {
 	}
 }
 
-void note_slot_empty(int slot, unsigned kind, char *out, size_t n) {
+void note_slot_empty(int slot, unsigned kind, bool gba, char *out, size_t n) {
 	const char *tag = slots[clamp_slot(slot)].needed;
-	if (kind & PICK_FILES)
+	if (gba)
+		snprintf(out, n, kind ? "Add %s to play. Your GBA version only adds music." :
+			"Put %s in Downloads. Your GBA version only adds music.", tag);
+	else if (kind & PICK_FILES)
 		snprintf(out, n, "Add %s to play. Choose a folder or select ROMs.", tag);
 	else if (kind & PICK_FILE)
 		snprintf(out, n, "Add %s to play. Drop files or a folder here (.gba, .nds or .zip).", tag);

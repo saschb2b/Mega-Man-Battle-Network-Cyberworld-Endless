@@ -20,6 +20,10 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 - **HeadyA.** The same could happen with a HeadyA you called. Against a Virus
   in the front column, its bite stayed on the last panel of the row after it
   had gone home. It takes the bite with it now.
+- **The ROMs screen.** With BN5's GBA version in your folder and Double Team
+  DS still missing, the same yellow line about it came up on every cartridge
+  you moved to. Each of them keeps its own line now. BN5's empty slot says
+  what it needs, and that your GBA version only adds music.
 
 ## 0.30.0 (2026-12-25)
 

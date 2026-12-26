@@ -144,9 +144,14 @@ ROMs screen:
 - A file that just lies in the ROM folder changes nothing by itself. Team
   Colonel filled BN5's slot until 0.29.0, so many players still have it
   there. They find the line in Options, on DS.
-- It fills no slot. While Double Team DS is missing the screen still says
-  that this is the wrong version. A look through a phone's folder never
-  copies it, and [ROM sharing](../engine/rom-sharing.md) leaves it out.
+- It fills no slot. Hand it over while Double Team DS is missing and the
+  screen says that this is the wrong version. One that only lies in a folder
+  is no mistake. BN5's open spot says "Your GBA version only adds music."
+  behind what is needed, and nothing else on the screen speaks of it. Until
+  0.30.1 the look every three seconds called it the wrong version again, on
+  whichever cartridge the cursor was: "the yellow mmbn5 message all over"
+  (the owner, 26 December 2026). A look through a phone's folder never
+  copies the file, and [ROM sharing](../engine/rom-sharing.md) leaves it out.
 
 **What plays.** The GBA has 35 songs, 0x01 to 0x24 without 0x0A, and the DS
 numbers them the same. The five battle themes only the DS has (0x25 to

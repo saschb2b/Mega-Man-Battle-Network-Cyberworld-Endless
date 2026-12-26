@@ -217,7 +217,8 @@ over, checked. On a handheld's **ROM CHECK** press A.
   TCP. Windows asks at the first start: allow private networks.
 
 If you add BN4 or BN5 first, it stays ready while you find BN6. A wrong
-edition or damaged file leaves the good ones in place. **PLAY** appears
+edition or damaged file leaves the good ones in place, and the slot it was
+meant for says what's wrong with it. **PLAY** appears
 when all three slots are ready. Each label is its game's own title picture,
 read from your ROM.
 

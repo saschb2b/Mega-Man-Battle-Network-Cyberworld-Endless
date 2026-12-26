@@ -20,7 +20,7 @@ typedef struct {
 	unsigned before, local, already;
 	int rejected;
 	bool copy_failed;
-	char problem[400], near_miss[SLOTS][400];
+	char problem[400], near_miss[NEARS][400];
 	char beside[1024];
 	char gba[1024];      /* BN5's GBA version among the files picked (bn5_gba.h), "" none */
 	bool music;          /* BN5's music plays from one that came in now */
