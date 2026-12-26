@@ -3,23 +3,31 @@
 Come and talk: runs, folders, NetBattles, help and ideas on the game's
 Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
 
-## Unreleased
+## 0.30.1 (2026-12-26)
 
-- **Dark layers.** GyroMan and ChargeMan can't bomb the panel a guardian
-  stands on any more. That left the guardian on a lit panel, where you could
-  neither fight it nor get past it. If your run is stuck there, load it, walk
-  up to the guardian and press A. BonusPanels now open from all four sides,
-  and A works again right after you slide along the dark.
-- **Glitch layers.** When the Navi in there turned into the next one in the
-  middle of an attack, the attack could stay on its panels. You didn't see it
-  any more, but it kept hitting you until the battle was over. BlastMan's
-  flamethrower took 50 HP every two seconds that way, with TenguMan just
-  standing there. ElecMan, SlashMan, ChargeMan, TomahawkMan, TenguMan,
-  GroundMan, JudgeMan and ElementMan could do it too. Their attacks stop with
-  them now. Thanks to Agergo100.
-- **HeadyA.** The same could happen with a HeadyA you called. Against a Virus
-  in the front column, its bite stayed on the last panel of the row after it
-  had gone home. It takes the bite with it now.
+Stuck behind a guardian on a dark layer? Load that run, you can fight it
+now. In the Glitch layers nothing hits you any more that you can't see, and
+on PS5 you can start a run in December again.
+
+- **A guardian in the way.** GyroMan and ChargeMan could bomb the panel a
+  guardian stood on. That left it on a lit panel, where you could neither
+  fight it nor get past it. The bomb leaves a guardian's panel alone now. If
+  your run is stuck there, load it, walk up to the guardian and press A.
+  BonusPanels open from all four sides now, too, and A works again right
+  after you slide along the dark. Thanks to HUB3180.
+- **Killed by nothing.** When the Navi in a Glitch layer turned into the next
+  one in the middle of an attack, the attack could stay on its panels. You
+  didn't see it any more, but it kept hitting you until the battle was over.
+  BlastMan's flamethrower took 50 HP every two seconds that way, with
+  TenguMan just standing there. An attack stops with its Navi now, and a
+  HeadyA you called takes its bite home. Thanks to Agergo100.
+- **PS5.** In December the game could close as soon as you started a run. The
+  snow on the bird statue's flower bed in Central Town was to blame. Thanks
+  to gangouskhan, who found it and sent us the fix.
+- **Crosses charge more chips.** SideBub1 went off as soon as you pressed A
+  in SpoutCross. Hold A now and it charges like BN6's own Aqua chips. In
+  every Cross that charges chips, and in Beast Out, the ones from BN5 and BN4
+  do it, too. For a NetBattle both of you need 0.30.1. Thanks to Agergo100.
 - **The ROMs screen.** With BN5's GBA version in your folder and Double Team
   DS still missing, the same yellow line about it came up on every cartridge
   you moved to. Each of them keeps its own line now. BN5's empty slot says

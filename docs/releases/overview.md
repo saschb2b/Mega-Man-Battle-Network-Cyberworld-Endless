@@ -22,6 +22,7 @@ The players' notes of each release, which the site's versions page renders (`too
 
 ## The releases
 
+- [Cyberworld Endless 0.30.1](v0.30.1.md) - Your run goes on.
 - [Cyberworld Endless 0.30.0](v0.30.0.md) - Lifeline.
 - [Cyberworld Endless 0.29.2](v0.29.2.md) - Hotfix 0.29.2 and a voice beyond the golden gate.
 - [Cyberworld Endless 0.29.1](v0.29.1.md) - Back on screen.
