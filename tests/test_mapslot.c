@@ -6,12 +6,14 @@
  * map at it, and keep the layer's list. */
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "bn6.h"
 #include "bn6_map.h"
 #include "bytes.h"
 #include "emu.h"
+#include "lz.h"
 #include "mapslot.h"
 #include "netmap_frame.h"
 #include "run.h"
@@ -102,6 +104,43 @@ static uint32_t install_layer(int group, int number) {
 	return list;
 }
 
+/* A short final literal group must fit the bound used by the map's and
+ * town's allocations. The guard catches an overwrite without sanitizers. */
+static void literal_size_test(size_t n) {
+	size_t cap = LZ_LITERAL_MAX(n);
+	uint8_t *raw = malloc(n ? n : 1), *packed = malloc(cap + 16);
+	CHECK(raw && packed, "literal test allocation for %zu bytes", n);
+	if (!raw || !packed) { free(raw); free(packed); return; }
+	for (size_t i = 0; i < n; ++i) raw[i] = (uint8_t)(i * 37u + n);
+	memset(packed, 0xA5, cap + 16);
+	size_t written = lz_literal(raw, n, packed);
+	size_t expected = (4 + n + (n + 7) / 8 + 3) & ~(size_t)3;
+	CHECK(written <= cap && written == expected, "literal size %zu: wrote %zu, bound %zu, expected %zu", n, written, cap, expected);
+	CHECK(packed[0] == 0x10 && (get32(packed) >> 8) == n, "literal header for %zu bytes", n);
+	bool guard = true;
+	for (size_t i = cap; i < cap + 16; ++i) guard &= packed[i] == 0xA5;
+	CHECK(guard, "literal size %zu wrote beyond its allocation", n);
+	size_t at = 4;
+	for (size_t i = 0; i < n; i += 8) {
+		size_t take = n - i < 8 ? n - i : 8;
+		CHECK(packed[at++] == 0, "literal flag at input %zu of %zu", i, n);
+		CHECK(!memcmp(packed + at, raw + i, take), "literal bytes at input %zu of %zu", i, n);
+		at += take;
+	}
+	if (written <= cap) {
+		while (at < written) CHECK(packed[at++] == 0, "literal alignment padding for %zu bytes", n);
+	}
+	free(raw);
+	free(packed);
+}
+
+static void literal_test(void) {
+	for (size_t n = 0; n <= 64; ++n) literal_size_test(n);
+	static const size_t ends[] = { 32768, MAPSLOT_SPRITE_BYTES, 65536 };
+	for (size_t i = 0; i < sizeof ends / sizeof *ends; ++i)
+		for (size_t n = ends[i] - 8; n <= ends[i]; ++n) literal_size_test(n);
+}
+
 /* The extreme panels of seed 3961448323 at depth 16. The source's
  * origin shifts the right edge two panels beyond the left's extent. */
 static void frame_test(void) {
@@ -124,6 +163,7 @@ static void frame_test(void) {
 }
 
 int main(void) {
+	literal_test();
 	frame_test();
 	fixture();
 	/* Two bridges on the layer's slot, another map of its group, and

@@ -6,7 +6,7 @@
 #include <stdint.h>
 
 /* GBA LZ77 (type 0x10) of `n` bytes made of literal blocks only, padded to
- * 4 bytes; `out` needs 4 + n + n / 8 + 8 bytes. Returns the size written. */
+ * 4 bytes; `out` needs LZ_LITERAL_MAX(n) bytes. Returns the size written. */
 size_t lz_literal(const uint8_t *src, size_t n, uint8_t *out);
 /* ... its size for `n` bytes at most: the header, a flag byte for every
  * 8 bytes and the padding (a region's bound, docs/engine/emulation/free-space.md) */
