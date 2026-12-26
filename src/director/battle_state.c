@@ -4,9 +4,9 @@
  * it ended, its busting level and what its RESULT paid, the form MegaMan fights in, his
  * buster's attack, the statuses its enemies are held in, the panel under
  * him and the metal cubes on the field, the way he faces
- * and the columns of the foes an attack struck, the Virus Pet's call, and a swap's form
- * and what the form taken off left at work (issue #733) or on the panels. On the map
- * after one, how the last ended. Reading changes nothing. */
+ * and the columns of the foes an attack struck, the Virus Pet's call, a swap's form
+ * and what the form taken off left at work (issue #733), and the strikes left on the
+ * panels by nobody. On the map after one, how the last ended. Reading changes nothing. */
 #include "director_state.h"
 
 #include <stdio.h>
@@ -20,6 +20,7 @@
 #include "chip_entry.h"
 #include "emu.h"
 #include "glitch.h"
+#include "panel_strikes.h"
 #include "partner_call.h"
 #include "patrol.h"
 
@@ -168,7 +169,8 @@ void battle_state_describe(FILE *f) {
 	aim(f);
 	call(f);
 	SwapState sw = battle_swap_state();
-	if (sw.armed) fprintf(f, "swapform %d\nleftovers %d\nformstrikes %d\nstrays %d\n", sw.form + 1, sw.leftovers, sw.striking, sw.strays);
+	if (sw.armed) fprintf(f, "swapform %d\nleftovers %d\nformstrikes %d\n", sw.form + 1, sw.leftovers, sw.striking);
+	fprintf(f, "strays %d\n", panel_strikes_stray());
 	if (phase != BN6_PHASE_RESULTS) return;
 	fprintf(f, "result %s\n", result());
 	if (emu_read8(BN6_BATTLE_RESULT) == BN6_RESULT_WON) {

@@ -78,3 +78,11 @@ MANY['wind-pulls'] = dict(
         ('do', 'wait 280'), ('expect', 'called~817 out hp 130'), ('expect', 'foeshurt=4'),
         ('repeat', 'wait 20', 'called~817 home', 12), ('same', 'enemyhp'),
     ])
+MANY['headya-near'] = dict(
+    GUARDS="A HeadyA's face strikes from the foe's back column: against a foe of the front column it goes home with its face still out there, "
+           "and takes the strike off the panel with it. Left behind it hit whoever stood there with the next thing to hold its place, unseen.",
+    START=START,
+    STEPS=called(780, f'{SNIPER}@42') + [
+        ('repeat', 'wait 20', 'called~780 home', 30), ('expect', 'called~finishes 0'), ('expect', 'strays=0'),
+        ('do', 'wait 200'), ('expect', 'strays=0'),
+    ])

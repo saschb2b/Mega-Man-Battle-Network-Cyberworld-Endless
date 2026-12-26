@@ -21,6 +21,7 @@
 #include "debug.h"
 #include "emu.h"
 #include "hook.h"
+#include "panel_strikes.h"
 #include "partner_moves.h"
 #include "xattack_grow.h"
 #include "xchips_partner.h"
@@ -557,7 +558,8 @@ static bool part(const Field *f, const Caller *c, uint32_t o) {
 
 /* ... and each of them: no blink but its colours to white, as it came, and
  * its parts' with it, which BN6 takes away only as its HP runs out, and what
- * hangs on them (the blow of a HeadyA's face) */
+ * hangs on them (the blow of a HeadyA's face, still striking at the far end
+ * of the row where its foe stands in the front column) */
 static HookAct dies_white(HookRegs *r, void *user) {
 	(void)user;
 	uint32_t o = r->r[5];
@@ -569,7 +571,7 @@ static HookAct dies_white(HookRegs *r, void *user) {
 		uint32_t thing = in_slot(i);
 		if (!its(f, c, i) || (thing != o && !part(f, c, i < BN6_T1_COUNT ? thing : hook_read32(thing + BN6_T1_PARENT)))) continue;
 		if (i < BN6_T1_COUNT) hook_write16(thing + ((uint32_t)(hook_read8(thing + BN6_OBJ_SPRITE_AT) >> 4) << 4) + BN6_SPRITE_SHADER, (uint16_t)(level * 0x421));
-		if (!left && thing != o) hook_write32(thing + BN6_T1_STATE, BN6_STATE_DESTROYED);
+		if (!left && thing != o) panel_strikes_end(thing);
 	}
 	r->r[12] = BN6_DYING_OUT | 1;
 	return HOOK_JUMP;
