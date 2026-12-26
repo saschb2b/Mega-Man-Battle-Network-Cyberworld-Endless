@@ -10,6 +10,13 @@ Discord, https://discord.gg/mfZyWFvyfG. Bugs still go to GitHub's issues.
   neither fight it nor get past it. If your run is stuck there, load it, walk
   up to the guardian and press A. BonusPanels now open from all four sides,
   and A works again right after you slide along the dark.
+- **Glitch layers.** When the Navi in there turned into the next one in the
+  middle of an attack, the attack could stay on its panels. You didn't see it
+  any more, but it kept hitting you until the battle was over. BlastMan's
+  flamethrower took 50 HP every two seconds that way, with TenguMan just
+  standing there. ElecMan, SlashMan, ChargeMan, TomahawkMan, TenguMan,
+  GroundMan, JudgeMan and ElementMan could do it too. Their attacks stop with
+  them now. Thanks to Agergo100.
 
 ## 0.30.0 (2026-12-25)
 

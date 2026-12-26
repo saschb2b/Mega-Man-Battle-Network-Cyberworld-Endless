@@ -172,6 +172,17 @@
                                            * BN4's +0x58) */
 #define BN6_COLL_OBJECT       0x38        /* u32, its object (the setup's first store, 0x08019FB8; BN4's +0x60) */
 #define BN6_COLL_INDEX_BIT    0x44       /* a collision data's own bit of the 32 (bn6f CollisionIndexBit, set as the pool is made, 0x08019884) */
+#define BN6_TOOLKIT_COLLISION 0x30        /* eToolkit +0x30: the collision data's pool, BN6_COLL_COUNT of BN6_COLL_SIZE, each +0 not 0 while an object
+                                           * holds it (the take 0x08019892, the free 0x080198CE; BN4_TOOLKIT_COLLISION) */
+#define BN6_COLL_COUNT        32
+/* What strikes on each panel: a u32 a panel, row * 8 + column as
+ * BN6_FIELD_PANELS, the BN6_COLL_INDEX_BIT of every collision data whose
+ * region covers it. An object's update takes its bit off (IWRAM 0x0300787C)
+ * and presents it again (0x03007864); the hit test (0x030075F8) goes by the
+ * bits alone, never by the data's +0, so one left behind by an object
+ * freed strikes on with whatever its data holds */
+#define BN6_PANEL_STRIKES     0x02034F60u /* the words, zeroed as a battle is set up (0x08019FA4), */
+#define BN6_PANEL_STRIKES_COUNT 40        /* ... this many (its 0xA0 bytes): rows 0-4, columns 0-7 */
 #define BN6_HIT_HIDDEN        0x0300724Au /* the hit gate's test of an invisible target (IWRAM, the image at 0x081D774A): movs r4,#4; tst r0,r4;
                                              beq; ldr r4,=0x1008; tst r3,r4; bne; pop (r0 the target's flags, r3 the attack's +0x30, r6 the
                                              attack's collision data, r7 the target's), */

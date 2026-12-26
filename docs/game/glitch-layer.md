@@ -356,13 +356,37 @@ battle's end, 1,400 frames on under the next form still. With the fourth
 kind read as well, no other of BN6's Navis leaves one at work (ProtoMan
 fell in none of 60 tries behind his shield).
 
+**A form's strikes** (26 December 2026: a player died to something they
+could not see while TenguMan stood there, the forms HeatMan, BlastMan,
+TenguMan). BN6 lists on every panel what strikes there, and an object
+takes itself off that list in its own update
+([BN6's battles](../rom/battle.md), What strikes on each panel). Ended by
+its destroy alone it leaves its strike behind, drawn by nothing, until
+the battle ends. The sweep above read which objects lived on and not the
+panels, and it took each Navi off once, wherever the autopilot got him.
+Taken off the moment an object bound to him struck (the state's
+`formstrikes`, then the `wipe` step; V1, EX and SP, seeds 3 and 15,
+MegaMan standing still), nine of the sixteen left strikes on one to six
+panels, each time but for ElecMan (one fight of six): ElecMan (0x1E),
+SlashMan (0x43), ChargeMan (0x88), TomahawkMan (0x40, out from his first
+seconds), TenguMan (0x47), GroundMan (0x7E, 0x7F), BlastMan (0x44),
+JudgeMan (0x6D) and ElementMan (0x90, as early).
+HeatMan, EraseMan, SpoutMan, DustMan, ProtoMan, DiveMan and CircusMan
+struck with nothing bound to them in 4,000 frames. BlastMan's
+flamethrower is the one a player meets: it keeps him on MegaMan's row
+for some 200 frames, so that is where he falls. Shot by MegaMan's own
+buster from where he starts, BlastMan EX left strikes at (1, 2) and
+(3, 2) in 9 of 12 fights, and MegaMan on (3, 2) lost 50 HP every 120
+frames under TenguMan.
+
 The call, with the game-design skill: the copy is a boss in phases,
 each form a new read, so the player reads the form on the field, and an
 attack whose source has gone from the field is a telegraph that lies.
 **What a form owns ends with it; what it already let fly finishes.** As
 a form's dying begins, the third kind's objects bound to it (their
 RelatedObject1Ptr) and EraseMan's ghosts' caller are ended as the
-battle's end ends them, each by its own destroy (`src/emu/battle_swap.c`; [BN6's Navis](../rom/navis.md), A
+battle's end ends them, each by its own destroy, its strike taken off
+the panels first (`src/emu/battle_swap.c`; [BN6's Navis](../rom/navis.md), A
 form's own objects); shots in flight cross the field once and are gone
 before or while the next form arrives, which MegaMan sees and can dodge
 (the arrival never stops him), the glitch's seam; rods and stones stay

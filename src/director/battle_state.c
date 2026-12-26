@@ -5,7 +5,7 @@
  * buster's attack, the statuses its enemies are held in, the panel under
  * him and the metal cubes on the field, the way he faces
  * and the columns of the foes an attack struck, the Virus Pet's call, and a swap's form
- * and what the form taken off left at work (issue #733). On the map
+ * and what the form taken off left at work (issue #733) or on the panels. On the map
  * after one, how the last ended. Reading changes nothing. */
 #include "director_state.h"
 
@@ -168,7 +168,7 @@ void battle_state_describe(FILE *f) {
 	aim(f);
 	call(f);
 	SwapState sw = battle_swap_state();
-	if (sw.armed) fprintf(f, "swapform %d\nleftovers %d\n", sw.form + 1, sw.leftovers);
+	if (sw.armed) fprintf(f, "swapform %d\nleftovers %d\nformstrikes %d\nstrays %d\n", sw.form + 1, sw.leftovers, sw.striking, sw.strays);
 	if (phase != BN6_PHASE_RESULTS) return;
 	fprintf(f, "result %s\n", result());
 	if (emu_read8(BN6_BATTLE_RESULT) == BN6_RESULT_WON) {

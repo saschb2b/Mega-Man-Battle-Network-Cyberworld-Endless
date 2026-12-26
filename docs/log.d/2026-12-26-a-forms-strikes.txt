@@ -1,0 +1,3 @@
+by: claude-code/claude-opus-5-6
+at: 2026-12-26T00:21:00Z
+* **Update**: game/glitch-layer.md (A form's strikes: what the forms of the Glitch layer's copy strike with stayed on the panels after them, measured over the pool, and is taken off with them now), rom/battle.md (What strikes on each panel: BN6's own list and the hit test that goes by it), rom/navis.md (a form's own objects: the types bound in the middle of an attack, their strikes off the panels first), devtools/scenarios.md and devtools/battle-on-demand.md (the state's `formstrikes` and `strays`), code/tests.md (the BlastMan case).
