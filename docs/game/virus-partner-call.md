@@ -89,8 +89,8 @@ what it was worth.
    strikes costs it nothing, and no foe scores a counter on it.
 8. **The Custom screen and a dimmed screen stop its clock.** With no foe left
    it stays beside MegaMan.
-9. **It goes home in white, as it came,** with every part of it, and counts as
-   no deletion. Only a pet out of HP explodes.
+9. **It goes home in white, as it came,** with every part of it and what they
+   strike with, and counts as no deletion. Only a pet out of HP explodes.
 
 WindBox takes no HP in BN6 either. Its call is a wind that moves every foe:
 V1, V3 and Rare blow them to the back column, V2, SP and Rare 2 pull them
@@ -173,7 +173,8 @@ read from runs with a partner and runs without.
 `tests/scenarios/virus_partner_calls.py` calls one family of each way a
 strike comes at a Sniper held on its panel, and reads the damage off its HP.
 All of them fail on the call 0.29.0 shipped with. It also holds a row family
-to its row, a call to its one extra strike and WindBox to its knockout.
+to its row, a call to its one extra strike, WindBox to its knockout and a
+HeadyA to taking its face's strike home with it.
 `test_partner_blows` in `tests/test_core.c` keeps the table in shape: each
 form stronger than the one before it (a WindBox's wind longer), even shares
 between a strike's hits, nothing past 220, and no family without a number

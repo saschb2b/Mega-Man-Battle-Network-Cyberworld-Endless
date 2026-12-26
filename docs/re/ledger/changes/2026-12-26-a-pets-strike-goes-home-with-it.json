@@ -1,0 +1,4 @@
+{
+  "date": "2026-12-26",
+  "what": "A battle's object we end by hand has its strike off the panels first in one place, panel_strikes_end (src/emu/panel_strikes.c), for the swap's form taken off and for a called pet's parts (src/emu/partner_call.c). A HeadyA called at a foe of the front column went home while its face still struck the last panel of the row, and the bit stayed on BN6_PANEL_STRIKES until the battle's end, dealing the damage of whatever took the collision data next. Every battle's state says strays, the panels struck on by collision data nobody holds. Counted over every pet's call at two distances (350 calls): six left one before, all HeadyA's, none now. docs/rom/battle.md, What strikes on each panel; held by tests/scenarios/virus_partner_calls.py, headya-near."
+}

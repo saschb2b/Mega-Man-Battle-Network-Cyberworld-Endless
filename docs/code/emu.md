@@ -21,6 +21,7 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-26T00:14:00Z }
 | `src/emu/bn4_blue.h` | [Blue Moon](../rom/bn4.md#blue-moon) file ranges and displacements relative to the BN4 recipes. |
 | `src/emu/partner_call.c`, `partner_call.h` | The [call chip](../game/virus-partner-call.md)'s attack: the virus's spawn, when it strikes and goes home, what its hits deal, its HP and the finishes it is owed, a call per core and caller. |
 | `src/emu/partner_moves.c`, `partner_moves.h` | Each family's attack begun at once, by the step [its own decision](../rom/virus-families.md#a-familys-attack) waits for, the foe it strikes and where that has to stand. |
+| `src/emu/panel_strikes.c`, `panel_strikes.h` | A battle's object ended by hand, its strike off [the panels](../rom/battle.md) first, and the strikes left there by nobody counted: for [a pet's parts](../game/virus-partner-call.md) and [a form taken off](../game/glitch-layer.md). |
 | `src/emu/bn6_called.h` | Where [a called virus](../rom/virus-battler.md) stands in the life BN6 gives every virus: its frame, its arrival, its dying, its hits, and what its decision reads. |
 | `src/emu/bn6_field_games.h`, `bn4_objects.h` | Addresses of [the games BN6 plays on the map](../rom/field-games.md) and of [BN4's map objects](../rom/bn4.md), read for [the doodads' audit](../multirom/doodads.md). The first are what [the areas' games](../game/field-games.md) run on. |
 | `src/emu/bn6_train.h` | Addresses of [ChargeMan's ride](../rom/field-games.md), its state, what is on its tracks and the commands of its course. |
