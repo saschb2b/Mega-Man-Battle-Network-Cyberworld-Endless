@@ -85,6 +85,40 @@ Attack sort, which reads a record as the card does, for every chip id, and
 for BN6's 18 Navi chips SP on both sides of each time limit: 1,408 powers,
 and no card says otherwise.
 
+## A chip charged in a Cross
+
+BN6's SpoutCross, which its Falzar version calls AquaCross, charges an Aqua
+chip while A is held. SideBub1 was used as A was pressed instead (Agergo100's
+report, 26 December 2026), and so was every other chip moved in from BN5 and
+BN4, in each Cross that charges chips.
+
+BN6 asks one test about the hand's next chip ([`0x08013236`](../rom/souls.md), A
+Soul's chips). Before it reads the chip's record it refuses every id from 400
+on. In BN6 only eleven pseudo-chips are there, 400 to 410, and their records
+would pass the rest of the test. The registry's chips start at 411.
+`src/emu/xchips_charge.c` rewrites that comparison: the eleven are refused, and
+every other id goes by its record. Beast Out asks the same test of a Null chip,
+so it charges a moved one too.
+
+What the record must say is BN6's rule, as it was: the chip is of the Cross's
+kind (+6), its card shows a power (+9, 0x02) and it is not one left alone (+9,
+0x01). RainyDay, MetaGel and BigHamr are left alone.
+
+| Cross | Charges | What the full charge does, for BN6's chips and the moved ones |
+| --- | --- | --- |
+| ElecCross | Null | The hit also paralyses |
+| SlashCross | Sword | BN6's long slash takes the place of the chip's own attack |
+| ChargeCross | Fire | None: the power rises by 1 for every 5 frames A is held, after the first 10 |
+| SpoutCross | Aqua | Twice the damage |
+| TomahawkCross | Wood | Twice the damage |
+| GroundCross | Break | Rocks fall on the enemies' panels, then the chip is used |
+
+HeatCross, EraseCross, TenguCross and DustCross charge no chip in BN6.
+
+`build.py scenarios battle-cross-charge` holds A on a moved chip in each of the
+six. In SpoutCross it plays one of BN6's own beside it, lets go early, and asks
+that RainyDay is still used as A is pressed.
+
 ## Earlier chip work
 
 Issue #82's C2 and C3: a chip of BN5's proven to play as BN5 plays it,

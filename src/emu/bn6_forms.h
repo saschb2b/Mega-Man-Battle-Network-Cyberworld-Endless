@@ -322,6 +322,10 @@
 /* A Soul's chips (soulchips.c; S5) */
 #define BN6_COLL_INVULNERABLE 0x28        /* u16 frames left unharmed (0x0800EAFA writes it with BN6_OBJ_INVULNERABLE; BN5's +0x2A, 0x0800CD84) */
 #define BN6_CHARGE_TEST       0x08013236u /* the chip charge's test by the form (r0 the chip, r5 MegaMan; from 0x0801336C): push {r4,r6,r7,lr} */
+#define BN6_CHARGE_IDS        0x08013238u /* ... its ids, past the push: sub sp,#4; str r0,[sp]; ldr r1,=0x190; cmp r0,r1; blt on to the chip's record */
+#define BN6_CHARGE_IDS_FIRST  0x080133E4u /* ... that 0x190, loaded there alone: none from it on is charged (xchips_charge.c lets the registry's) */
+#define BN6_CROSS_CHIPS       0x190       /* the Crosses' own pseudo-chips' first id, */
+#define BN6_CROSS_CHIPS_COUNT 11          /* ... how many: 400-410, BN6's last records */
 #define BN6_CHARGED_RELEASE   0x0800FBA4u /* cmp r1,#0xd in the release of a charged A (0x0800FB74 on): r1 the A power attack (AI data +5), */
 #define BN6_CHARGED_CHIP_SET  0x0800FBF2u /* ... its bl to the family's set (0x08011688, r0 the family 0x080127C0 returned), r7 the attack's variables */
 #define BN6_OBJECT_HEAL       0x0800E2ECu /* r0 HP, r5 an object: its HP (+0x24) that much more, held to its max (+0x26); BN4's 0x0800ABBA the same */
