@@ -1,6 +1,7 @@
 # The knowledge base's log
 
 ## 2026-12-26
+* **Create**: releases/v0.30.1.md (the hotfix's notes). **Update**: releases/overview.md (link to 0.30.1), code/layers.md (release counts).
 * **Update**: multirom/music.md (BN5's GBA version lying in a folder is a hint on BN5's open spot, no longer a warning on every cartridge), design/settings.md (what the ROMs screen finds on its own waits on the slot it was meant for), GUIDE.md (that slot says what's wrong with a file).
 * **Update**: rom/battle.md (What strikes on each panel: panel_strikes.c, the one way we end an object by hand, and the kettle's own bit), rom/navis.md (its function's place), code/emu.md (panel_strikes.c), code/tests.md (the pets' row), game/virus-partner-call.md (a HeadyA's strike goes home with it), devtools/scenarios.md and devtools/battle-on-demand.md (strays in every battle's state).
 * **Update**: multirom/chips-code.md (A chip charged in a Cross: why no chip of BN5's or BN4's charged, the test's eleven ids refused now, what each Cross's and Beast Out's charge does, and the five sun guns kept out of it), rom/chips-code.md (the audit's row: 0x190, its three places, and the charge test's yes and no), rom/souls.md (the chip charge's test: the Crosses it is the rule for), code/emu.md (xchips_charge.c).
