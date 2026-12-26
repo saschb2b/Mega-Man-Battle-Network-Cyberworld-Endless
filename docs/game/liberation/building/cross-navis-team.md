@@ -3,7 +3,7 @@ type: Feature
 title: "The Cross Navis and the team picked, as built"
 description: "BN6's Cross Navis on a dark board with Team ProtoMan's commands traced in BN5's ROM, each fought as MegaMan in that Cross, the team picked on arrival (`liberation_team.c`, `liberation_pick.c`), and the real ProtoMan with his own WideSwrd where ProtoSoul is held; the owner's decisions 9 and 10."
 tags: [game, liberation, bn5]
-generated: { by: codex/gpt-6.3-astra, at: 2026-12-16T23:18:54Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-25T23:55:11Z }
 ---
 
 # The Cross Navis and the team picked, as built (25 October 2026)

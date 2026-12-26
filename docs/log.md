@@ -1,5 +1,8 @@
 # The knowledge base's log
 
+## 2026-12-26
+* **Update**: game/liberation/building/stage-1.md (Where he stands: the one rule the fence and the board share, a guardian bombed lit from under itself, BonusPanels and slides on two sides), game/liberation/building/cross-navis-team.md (BombLiberation takes no unit's panel).
+
 ## 2026-12-25
 * **Update**: project/youtube.md (0.30.0's trailer, its row and how it went up), project/owners-chrome.md (a page without animation frames: Studio's dialogs, its backdrop, stray keys).
 * **Update**: releases/v0.30.0.md (0.30.0's notes, Lifeline, with BlastMan's cubes, the ground under MegaMan and the race without a hit), releases/overview.md (its row, nothing in preparation any more), code/layers.md (0.30.0's numbers), devtools/old-checkpoint.md (0.29.2's and 0.29.1's runs continued by 0.30.0), code/tools.md (`v0_30_0_pictures.py`'s row).
