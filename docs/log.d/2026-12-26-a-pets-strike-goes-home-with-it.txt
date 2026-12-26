@@ -1,3 +1,0 @@
-by: claude-code/claude-opus-5-6
-at: 2026-12-26T01:00:00Z
-* **Update**: rom/battle.md (What strikes on each panel: panel_strikes.c, the one way we end an object by hand, and the kettle's own bit), rom/navis.md (its function's place), code/emu.md (panel_strikes.c), code/tests.md (the pets' row), game/virus-partner-call.md (a HeadyA's strike goes home with it), devtools/scenarios.md and devtools/battle-on-demand.md (strays in every battle's state).

@@ -3,7 +3,7 @@ type: Design
 title: "What a Virus Pet does when it is called"
 description: "A called virus strikes at once, deals what its chip says and goes home: the rules, each family's power and reach by form, what the first version got wrong, what this one measured against still foes and Navis, and what was weighed."
 tags: [game, design, viruses, battle, balance]
-generated: { by: claude-code/claude-opus-5-6, at: 2026-12-24T20:23:00Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-26T01:00:00Z }
 sources:
   - id: reports
     resource: "Two players on the project's Discord, Desticler and another who had raised every Mettaur, December 2026"
