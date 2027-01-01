@@ -4,7 +4,7 @@
 # (docker/mgba.sh).
 # The game builds into an EBOOT.PBP for
 # the memory stick's PSP/GAME folder (build.py psp).
-FROM pspdev/pspdev@sha256:ee385df3aa783189d5a033af5eb1d4a9cdd93718fb8bf652ec7bb48e54038a8b
+FROM pspdev/pspdev@sha256:197b0f4e483ad9d1a24cf43a1656d2bd19ab372666421d181c37d2b5fbb0b945
 RUN apk add --no-cache curl patch python3
 COPY sdl2.sh sdl2-psp.patch /tmp/
 RUN sh /tmp/sdl2.sh psp
